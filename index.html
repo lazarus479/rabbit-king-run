@@ -1,16 +1,21 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RABBIT KING — Kingdom Patrol</title>
+<title>Legend of the Moon Rabbit</title>
 <style>html,body{margin:0;height:100%;background:#060b1e;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #hud{position:fixed;top:12px;left:14px;font-weight:900;text-shadow:0 2px 8px #000;pointer-events:none}
 #hud .big{font-size:24px;color:#ffd54a}
-#msg{position:fixed;left:0;right:0;bottom:26px;text-align:center;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none}</style>
+#msg{position:fixed;left:0;right:0;bottom:26px;text-align:center;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none}#cards{position:fixed;inset:0;display:none;flex-direction:row;gap:14px;align-items:center;justify-content:center;background:rgba(5,8,25,.55);z-index:20;flex-wrap:wrap}
+.ctitle{position:absolute;top:18%;color:#ffd54a;font-size:30px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 12px #000}
+.card{width:150px;padding:22px 10px;background:linear-gradient(180deg,#1b2450,#101736);border:2px solid #d4af37;border-radius:16px;text-align:center;cursor:pointer;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.card:hover{transform:translateY(-4px)}
+.cicon{font-size:52px}.cname{font-weight:900;margin:8px 0 4px}.cdesc{color:#9fdcff}.clv{color:#ffd54a;margin-top:6px}
+</style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head><body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="big">👑 KINGDOM PATROL</div><div id="stat">🥕 0 &nbsp; ☠ 0 &nbsp; ♥♥♥♥♥</div></div>
+<div id="hud"><div class="big">🌙 LEGEND OF THE MOON RABBIT</div><div id="stat">🥕 0 &nbsp; ☠ 0 &nbsp; ♥♥♥♥♥</div></div>
 <div id="msg">WASD / drag to patrol · sword swings itself</div>
 <script type="module">
 import * as THREE from 'three';
@@ -144,7 +149,7 @@ const ALIENS=[
 function spawnEnemy(){
  let a=Math.random()*Math.PI*2;const r=42;
  for(let t=0;t<8&&Math.hypot(Math.cos(a)*r-king.position.x,Math.sin(a)*r-king.position.z)<16;t++)a=Math.random()*Math.PI*2;
- const type=ALIENS[Math.floor(Math.random()*ALIENS.length)];
+ const type=ALIENS[0];
  const sp=stripSprite(ASSETS[type.key],8,type.h);
  sp.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
  scene.add(sp);
@@ -160,17 +165,39 @@ cvs.addEventListener('pointermove',e=>{if(joy){joy.dx=e.clientX-joy.x;joy.dy=e.c
 addEventListener('pointerup',()=>joy=null);
 addEventListener('pointercancel',()=>joy=null);
 const stat=document.getElementById('stat'),msg=document.getElementById('msg');
+
+const SKILLS=[
+ {id:'blade',name:'MOON BLADE',icon:'🌙',desc:'+25% DMG'},
+ {id:'rapid',name:'RAPID FIRE',icon:'⚡',desc:'+20% SPEED'},
+ {id:'heart',name:'MOON HEART',icon:'💙',desc:'+1 HP'},
+ {id:'swift',name:'SWIFT STEP',icon:'🥾',desc:'+10% MOVE'},
+ {id:'carrot',name:'MOON CARROT',icon:'🥕',desc:'+30% XP'},
+ {id:'lucky',name:'LUCKY EARS',icon:'🍀',desc:'+10% CRIT'},
+];
+function checkLevel(){if(G.xp>=G.xpNext){G.xp-=G.xpNext;G.level++;G.xpNext=Math.round(G.xpNext*1.5)+2;showCards()}}
+function showCards(){G.paused=true;const pool=[...SKILLS].sort(()=>Math.random()-.5).slice(0,3);
+ const box=document.getElementById('cards');box.innerHTML='<div class="ctitle">LEVEL UP! PICK 1</div>';
+ pool.forEach(sk=>{const d=document.createElement('div');d.className='card';
+  d.innerHTML='<div class="cicon">'+sk.icon+'</div><div class="cname">'+sk.name+'</div><div class="cdesc">'+sk.desc+'</div><div class="clv">Lv'+((G.skillLv[sk.id]||0)+1)+'</div>';
+  d.onclick=()=>{G.skillLv[sk.id]=(G.skillLv[sk.id]||0)+1;
+   if(sk.id==='heart')G.hp=Math.min(8,G.hp+1);
+   box.style.display='none';G.paused=false;msg.textContent=sk.icon+' '+sk.name+' Lv'+G.skillLv[sk.id]};
+  box.appendChild(d)});
+ box.style.display='flex';}
+addEventListener('keydown',e=>{if(e.code==='Space'&&G.dashCd<=0){G.dashT=.18;G.dashCd=4;G.invuln=Math.max(G.invuln,.25)}});
+
 let last=performance.now(),camYaw=Math.PI;
 function frame(now){
  requestAnimationFrame(frame);
- const dt=Math.min(.033,(now-last)/1000);last=now;const t=now/1000;
+ const dt=G.paused?0:Math.min(.033,(now-last)/1000);last=now;const t=now/1000;
+ G.dashCd=Math.max(0,G.dashCd-dt);G.dashT=Math.max(0,G.dashT-dt);
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
  let mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
  if(joy&&(joy.dx||joy.dy)){mx=joy.dx/55;mz=joy.dy/55;if(Math.abs(mx)<.18)mx=0;if(Math.abs(mz)<.18)mz=0}
  const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
  P.moving=ml>.12;
  if(P.moving){
-   const speed=11;
+   const speed=(11*(1+.1*(G.skillLv.swift||0)))*(G.dashT>0?3.2:1);
    // move relative to camera yaw
    const sin=Math.sin(camYaw),cos=Math.cos(camYaw);
    const wx=mx*cos+mz*sin,wz=-mx*sin+mz*cos;
@@ -217,7 +244,7 @@ function frame(now){
    const tp=b.target.sp.position.clone();tp.y=1.7;
    const d=b.mesh.position.distanceTo(tp);
    b.mesh.rotation.z+=dt*22;b.mesh.rotation.y+=dt*9;
-   if(d<1.1){b.target.hp-=15;b.target.flash=.14;burst(b.target.sp.position,0x9fdcff,10,7);
+   if(d<1.1){b.target.hp-=15*(1+.25*(G.skillLv.blade||0))*(Math.random()<.1*(G.skillLv.lucky||0)?2:1);b.target.flash=.14;burst(b.target.sp.position,0x9fdcff,10,7);
      scene.remove(b.mesh);blades.splice(i,1);continue}
    b.mesh.position.lerp(tp,Math.min(1,dt*7));
  }
@@ -233,14 +260,15 @@ function frame(now){
    if(d<2&&P.invuln<=0){P.hp--;P.invuln=1;
      msg.textContent=P.hp>0?'💥 Ouch! ♥ '+P.hp:'👑 The king falls... tap WASD to rise again';
      if(P.hp<=0){P.hp=5;P.pos.set(0,0,10);G.kills=0}}
-   if(e.hp<=0){burst(e.sp.position,0xffd54a,26,10);scene.remove(e.sp);enemies.splice(i,1);G.kills++;G.carrots+=3;
+   if(e.hp<=0){burst(e.sp.position,0xffd54a,26,10);scene.remove(e.sp);enemies.splice(i,1);G.kills++;G.carrots+=3;G.xp+=1;checkLevel();
      msg.textContent='☠ Alien down! +3 🥕';}
  }
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t-=dt;if(f.t<=0){scene.remove(f.m);fx.splice(i,1);continue}
    f.vy-=16*dt;f.m.position.x+=f.vx*dt;f.m.position.y+=f.vy*dt;f.m.position.z+=f.vz*dt;
    f.m.rotation.x+=dt*9;f.m.rotation.y+=dt*7;const sc=Math.max(.01,f.t*1.8);f.m.scale.set(sc,sc,sc);}
- stat.textContent='🥕 '+G.carrots+'  ☠ '+G.kills+'  '+'♥'.repeat(P.hp);
+ stat.textContent='🥕 '+G.carrots+'  ☠ '+G.kills+'  '+'♥'.repeat(Math.max(0,G.hp))+'  Lv'+G.level+' XP '+G.xp+'/'+G.xpNext;
+ if(false)stat.textContent='🥕 '+G.carrots+'  ☠ '+G.kills+'  '+'♥'.repeat(P.hp);
  renderer.render(scene,camera);
 }
 requestAnimationFrame(frame);
-</script></body></html>
+</script><div id="cards"></div></body></html>
