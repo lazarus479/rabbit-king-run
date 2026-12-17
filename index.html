@@ -170,7 +170,7 @@ function frame(now){
    const speed=11;
    // move relative to camera yaw
    const sin=Math.sin(camYaw),cos=Math.cos(camYaw);
-   const wx=mx*cos-mz*sin,wz=-mx*sin-mz*cos;
+   const wx=-mx*cos+mz*sin,wz=mx*sin+mz*cos;
    P.pos.x+=wx*speed*dt;P.pos.z+=wz*speed*dt;
    const rr=Math.hypot(P.pos.x,P.pos.z);
    if(rr>44){P.pos.x*=44/rr;P.pos.z*=44/rr}
