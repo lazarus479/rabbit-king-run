@@ -142,7 +142,8 @@ const ALIENS=[
  {key:'robot',hp:75,speed:2.3,h:3.9},
 ];
 function spawnEnemy(){
- const a=Math.random()*Math.PI*2,r=42;
+ let a=Math.random()*Math.PI*2;const r=42;
+ for(let t=0;t<8&&Math.hypot(Math.cos(a)*r-king.position.x,Math.sin(a)*r-king.position.z)<16;t++)a=Math.random()*Math.PI*2;
  const type=ALIENS[Math.floor(Math.random()*ALIENS.length)];
  const sp=stripSprite(ASSETS[type.key],8,type.h);
  sp.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
@@ -150,27 +151,29 @@ function spawnEnemy(){
  enemies.push({sp,hp:type.hp,speed:type.speed,dist:0,flash:0});
 }
 const keys={};let joy=null;
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+addEventListener('keydown',e=>keys[e.code]=1);
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy=null});
+addEventListener('keyup',e=>keys[e.code]=0);
 const cvs=document.getElementById('c');
 cvs.addEventListener('pointerdown',e=>joy={x:e.clientX,y:e.clientY,dx:0,dy:0});
 cvs.addEventListener('pointermove',e=>{if(joy){joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y}});
 addEventListener('pointerup',()=>joy=null);
+addEventListener('pointercancel',()=>joy=null);
 const stat=document.getElementById('stat'),msg=document.getElementById('msg');
 let last=performance.now(),camYaw=Math.PI;
 function frame(now){
  requestAnimationFrame(frame);
  const dt=Math.min(.033,(now-last)/1000);last=now;const t=now/1000;
- let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
- let mz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
- if(joy&&(joy.dx||joy.dy)){mx=joy.dx/55;mz=joy.dy/55}
+ let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ let mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+ if(joy&&(joy.dx||joy.dy)){mx=joy.dx/55;mz=joy.dy/55;if(Math.abs(mx)<.18)mx=0;if(Math.abs(mz)<.18)mz=0}
  const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
  P.moving=ml>.12;
  if(P.moving){
    const speed=11;
    // move relative to camera yaw
    const sin=Math.sin(camYaw),cos=Math.cos(camYaw);
-   const wx=-mx*cos+mz*sin,wz=mx*sin+mz*cos;
+   const wx=mx*cos+mz*sin,wz=-mx*sin+mz*cos;
    P.pos.x+=wx*speed*dt;P.pos.z+=wz*speed*dt;
    const rr=Math.hypot(P.pos.x,P.pos.z);
    if(rr>44){P.pos.x*=44/rr;P.pos.z*=44/rr}
@@ -184,13 +187,9 @@ function frame(now){
  active.position.y=P.moving?Math.abs(Math.sin(P.dist*1.9))*.14:Math.sin(t*2.2)*.05;
  const fi=P.moving?Math.floor(P.dist*1.55)%13:Math.floor(t*7)%12;
  active.userData.tex.offset.x=fi/active.userData.frames;
+ if(mx!==0)active.scale.x=Math.abs(active.scale.x)*Math.sign(mx);
  kingShadow.position.x=P.pos.x;kingShadow.position.z=P.pos.z;
- // camera follows behind, smooth yaw toward movement
- if(P.moving){
-   let target=P.angle+Math.PI;
-   let diff=((target-camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
-   camYaw+=diff*Math.min(1,dt*1.6);
- }
+ // fixed quarter-view camera (QA fix: auto-rotate made screen spin)
  const camDist=17,camH=10.5;
  camera.position.set(
    P.pos.x+Math.sin(camYaw)*camDist,
