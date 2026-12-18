@@ -935,16 +935,16 @@ const FALLBACK_CARDS=[
 const RARITY={common:{label:'COMMON',mult:1,color:'#9aa3ad'},rare:{label:'RARE',mult:1.15,color:'#4da3ff'},
  epic:{label:'EPIC',mult:1.3,color:'#b06bff'},legendary:{label:'LEGENDARY',mult:1.5,color:'#ffd54a'}};
 const ITEM_DEFS={
- basestaff:{name:'MOON STAFF',slot:'weapon',icon:'itemEmber',rarity:'common',price:0,starter:1,fx:{}},
+ basestaff:{name:'MOON STAFF',slot:'weapon',hands:1,icon:'itemEmber',rarity:'common',price:0,starter:1,fx:{}},
  baserobe:{name:'BLUE ROBE',slot:'armor',icon:'itemRobe',rarity:'common',price:0,starter:1,fx:{}},
  basiccrown:{name:'SOLOMON CROWN',slot:'helmet',icon:'itemCrownhelm',rarity:'common',price:0,starter:1,fx:{}},
- ember:{name:'EMBER STAFF',slot:'weapon',icon:'itemEmber',rarity:'common',price:40,fx:{dmgPct:.10}},
- starwand:{name:'STAR WAND',slot:'weapon',icon:'itemStarwand',rarity:'rare',price:90,fx:{dmgPct:.12,intervalPct:-.08}},
- crescent:{name:'CRESCENT SWORD',slot:'weapon',icon:'itemCrescent',rarity:'rare',price:90,fx:{dmgPct:.18,speedPct:-.03}},
- bow:{name:'MOON BOW',slot:'weapon',icon:'itemBow',rarity:'epic',price:160,fx:{intervalPct:-.16,crit:.10}},
- hammer:{name:'MOON HAMMER',slot:'weapon',icon:'itemHammer',rarity:'epic',price:160,fx:{dmgPct:.30,blastPct:.35,speedPct:-.06}},
- fangs:{name:'TWIN FANGS',slot:'weapon',icon:'itemFangs',rarity:'legendary',price:260,fx:{dmgPct:.22,intervalPct:-.14,crit:.08}},
- inferno:{name:'INFERNO STAFF',slot:'weapon',icon:'itemInferno',rarity:'legendary',price:320,fx:{dmgPct:.35,blastPct:.60}},
+ ember:{name:'EMBER STAFF',slot:'weapon',hands:1,icon:'itemEmber',rarity:'common',price:40,fx:{dmgPct:.10}},
+ starwand:{name:'STAR WAND',slot:'weapon',hands:1,icon:'itemStarwand',rarity:'rare',price:90,fx:{dmgPct:.12,intervalPct:-.08}},
+ crescent:{name:'CRESCENT SWORD',slot:'weapon',hands:1,icon:'itemCrescent',rarity:'rare',price:90,fx:{dmgPct:.18,speedPct:-.03}},
+ bow:{name:'MOON BOW',slot:'weapon',hands:2,icon:'itemBow',rarity:'epic',price:160,fx:{intervalPct:-.16,crit:.10}},
+ hammer:{name:'MOON HAMMER',slot:'weapon',hands:2,icon:'itemHammer',rarity:'epic',price:160,fx:{dmgPct:.30,blastPct:.35,speedPct:-.06}},
+ fangs:{name:'TWIN FANGS',slot:'weapon',hands:2,icon:'itemFangs',rarity:'legendary',price:260,fx:{dmgPct:.22,intervalPct:-.14,crit:.08}},
+ inferno:{name:'INFERNO STAFF',slot:'weapon',hands:1,icon:'itemInferno',rarity:'legendary',price:320,fx:{dmgPct:.35,blastPct:.60}},
  robe:{name:'ROYAL ROBE',slot:'armor',icon:'itemRobe',rarity:'common',price:40,fx:{maxHp:10}},
  plate:{name:'GOLD PLATE',slot:'armor',icon:'itemPlate',rarity:'rare',price:100,fx:{maxHp:20,speedPct:-.04}},
  silk:{name:'MOON SILK',slot:'armor',icon:'itemSilk',rarity:'epic',price:150,fx:{maxHp:10,speedPct:.10}},
@@ -964,11 +964,13 @@ const ITEM_DEFS={
 function itemDesc(id){ // generated from the SAME numbers equipFx applies
  const d=ITEM_DEFS[id],m=RARITY[d.rarity].mult,parts=[];
  const pct=v=>{const n=Math.round(Math.abs(v)*1000)/10;return (n%1?n.toFixed(1):n)+'%'};
- if(d.starter)return 'Starter gear of Solomon';
+ if(d.slot==='weapon')parts.push(d.hands===2?'Two-handed · no shield':'One-handed · shield OK');
+ if(d.starter)return parts.join(', ')+', starter gear';
  if(id==='bow')parts.push('Piercing arrows');
  if(id==='crescent')parts.push('Sword slash arc');
  if(id==='hammer')parts.push('Quake ring');
  if(id==='fangs')parts.push('Fast twin stabs');
+ if(d.slot==='shield')parts.push('One-handed weapons only');
  for(const k in d.fx){const v=d.fx[k]*(k==='maxHp'?1:m);
    if(k==='dmgPct')parts.push('Damage +'+pct(v));
    else if(k==='intervalPct')parts.push('Attack interval -'+pct(v));
@@ -999,6 +1001,11 @@ const SKILL_GATE={
  eclipse:{groups:['bow','staff','wand'],label:'🏹🪄 BOW/STAFF'},
 };
 function weaponGroup(){const id=G.equip.weapon;return id?(WEAPON_GROUP[id]||'staff'):'none'}
+function isTwoHanded(id){return !!(id&&ITEM_DEFS[id]&&ITEM_DEFS[id].hands===2)}
+function shieldLocked(){return isTwoHanded(G.equip.weapon)}
+function enforceHandRule(){ // legacy/in-session both-equipped state: shield comes off
+ if(shieldLocked()&&G.equip.shield){G.equip.shield=null;lookCache.key=null;return true}
+ return false}
 function skillActive(id){const g=SKILL_GATE[id];
  return !g||g.groups.includes(weaponGroup())}
 const WEAPON_LABEL={staff:'STAFF · FIREBALL',wand:'WAND · STAR BOLT',bow:'BOW · ARROWS',
@@ -2650,16 +2657,21 @@ function toggleEquip(id){
  const d=ITEM_DEFS[id],before=stats().maxHp;
  if(d.slot==='weapon'&&G.equip.weapon!==id&&(G.swapCd||0)>0){
    msg('WEAPON SWAP IN '+Math.ceil(G.swapCd)+'s');return}
+ if(d.slot==='shield'&&G.equip.shield!==id&&shieldLocked()){
+   msg('TWO-HANDED WEAPON · NO SHIELD');sfx('buy');return}
+ const shieldOff=d.slot==='weapon'&&G.equip.weapon!==id&&isTwoHanded(id)&&!!G.equip.shield;
  G.equip[d.slot]=G.equip[d.slot]===id?null:id;lookCache.key=null;
+ if(shieldOff)G.equip.shield=null;
  if(d.slot==='weapon'){G.swapCd=3;P.castT=0;P.pendingFire=null;
    G.fireCd=Math.max(G.fireCd,.25);renderSkillBar()}
  const after=stats().maxHp;
  if(after>before)P.hp+=after-before;
  if(P.hp>after)P.hp=after;
  sfx('buy');saveGame();
- msg((G.equip[d.slot]?'EQUIPPED ':'UNEQUIPPED ')+d.name);
+ msg(shieldOff?'SHIELD OFF · TWO-HANDED WEAPON':(G.equip[d.slot]?'EQUIPPED ':'UNEQUIPPED ')+d.name);
 }
 function openPanel(kind){
+ enforceHandRule();
  G.panel=kind;G.paused=true;portalGameplay(false);
  const box=document.getElementById('panelBox');
  if(kind==='shop'){
@@ -2713,15 +2725,18 @@ function openPanel(kind){
    let h='<h2>🎒 INVENTORY</h2><div class="sub">Tap an item below to equip it on the matching body part</div>';
    h+='<div class="paperdoll">'+figureHTML();
    for(const sd of SLOT_DEFS){const id=G.equip[sd.slot];
-     h+='<div class="pdSlot'+(id?' filled':'')+'" style="'+sd.pos+'"><div class="box">'+
-       (id?'<img src="'+ASSETS[ITEM_DEFS[id].icon]+'">':'<span class="ghost">'+sd.ghost+'</span>')+
-       '</div>'+sd.label+(id?'<span class="nm">'+ITEM_DEFS[id].name+'</span>':'')+'</div>'}
+     const locked=sd.slot==='shield'&&shieldLocked();
+     h+='<div class="pdSlot'+(id?' filled':'')+'" style="'+sd.pos+(locked?';opacity:.55':'')+'"><div class="box">'+
+       (id?'<img src="'+ASSETS[ITEM_DEFS[id].icon]+'">':'<span class="ghost">'+(locked?'🔒':sd.ghost)+'</span>')+
+       '</div>'+sd.label+(locked?'<span class="nm">2H · NO SHIELD</span>':id?'<span class="nm">'+ITEM_DEFS[id].name+'</span>':'')+'</div>'}
    h+='</div>';
    h+=assignHTML();
    if(!G.bag.length)h+='<div class="sub">Bag is empty. Buy items in the SHOP (left button).</div>';
    else{h+='<div class="shopGrid">';
      for(const id of G.bag){const d=ITEM_DEFS[id],eq=G.equip[d.slot]===id;
        let label=eq?'EQUIPPED ✓':'EQUIP';
+       if(d.slot==='shield'&&!eq&&shieldLocked())label='🔒 2H WEAPON<br>NO SHIELD';
+       if(d.slot==='weapon'&&!eq&&isTwoHanded(id)&&G.equip.shield)label+='<br>SHIELD OFF';
        if(d.slot==='weapon'&&!eq){
          const g2=WEAPON_GROUP[id]||'staff';
          const off=Object.keys(G.skillLv).filter(k=>skillActive(k)&&SKILL_GATE[k]&&!SKILL_GATE[k].groups.includes(g2));
