@@ -119,7 +119,7 @@ function step(dt){
    if(P.castT<=0){if(Math.abs(ix)>Math.abs(iy))P.dir=ix<0?2:3;else P.dir=iy<0?1:0}
    P.animT+=dt*9;P.frame=Math.floor(P.animT)%4;
  }else if(P.castT<=0)P.frame=0;
- if(P.castT>0){P.dir=P.castDir;P.frame=1}
+ if(P.castT>0)P.dir=P.castDir;
  const sp=P.speed*(P.dashT>0?3.1:1);
  P.x+=ix*sp*dt;P.y+=iy*sp*dt;collide(P,26);
  P.dashCd=Math.max(0,P.dashCd-dt);P.dashT=Math.max(0,P.dashT-dt);P.invuln=Math.max(0,P.invuln-dt);
@@ -257,27 +257,23 @@ function render(){
    shadow(P.x,P.y,36);
    if(P.invuln>0&&Math.floor(performance.now()/90)%2===0)ctx.globalAlpha=.55;
    if(IMG.king.complete){
+     // body stays still; only the wand tip charges and flashes
+     drawSheet(IMG.king,P.dir,P.frame,P.x,P.y+8,150,0);
      if(P.castT>0){
-       // cast motion: crouch+lean back (windup) -> thrust forward (swing) -> settle
        const ph=1-P.castT/.42; // 0..1
-       const wind=ph<.43?Math.sin(ph/.43*Math.PI*.5):0;
-       const swing=ph>=.43?Math.sin((ph-.43)/.57*Math.PI):0;
-       const lunge=-7*wind+13*swing;
-       const tilt=(P.castDx*.16)*(wind*.7-swing)+P.castDy*.05*swing;
-       ctx.save();ctx.translate(P.x+P.castDx*lunge,P.y+P.castDy*lunge*.5);
-       ctx.rotate(tilt);
-       ctx.scale(1+.05*wind-.03*swing,1-.07*wind+.06*swing);
-       drawSheet(IMG.king,P.dir,1,0,8,150,0);
-       ctx.restore();
-       // wand tip glow: grows while charging, flashes on release
        const tip=wandTip();
-       const gr=ph<.43?14+ph/.43*30:44-(ph-.43)/.57*30;
+       const gr=ph<.43?16+ph/.43*34:50-(ph-.43)/.57*34;
        const g=ctx.createRadialGradient(tip.x,tip.y,2,tip.x,tip.y,gr);
        g.addColorStop(0,'rgba(255,246,210,.95)');g.addColorStop(.4,'rgba(255,160,60,.75)');
        g.addColorStop(1,'rgba(255,80,30,0)');
        ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;
-       ctx.beginPath();ctx.arc(tip.x,tip.y,gr,0,6.29);ctx.fill();ctx.restore();
-     }else drawSheet(IMG.king,P.dir,P.frame,P.x,P.y+8,150,0);
+       ctx.beginPath();ctx.arc(tip.x,tip.y,gr,0,6.29);ctx.fill();
+       // charging orb core grows at the wand tip, pops on release
+       const core=ph<.43?3+ph/.43*8:11-(ph-.43)/.57*8;
+       ctx.fillStyle='#fff3d6';ctx.shadowColor='#ff8a3d';ctx.shadowBlur=18;
+       ctx.beginPath();ctx.arc(tip.x,tip.y,Math.max(2,core),0,6.29);ctx.fill();
+       ctx.restore();
+     }
    }
    ctx.globalAlpha=1}});
  draw.sort((a,b)=>a.y-b.y);for(const d of draw)d.f();
