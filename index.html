@@ -68,10 +68,20 @@ canvas{display:block}
 @keyframes orbWave{from{transform:translateX(-4px) rotate(-1.2deg)}to{transform:translateX(4px) rotate(1.2deg)}}
 .orb .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;text-shadow:0 2px 6px #000,0 0 10px rgba(0,0,0,.8);z-index:2}
 .orb .num b{font-size:21px;line-height:1}.orb .num span{font-size:10px;letter-spacing:2px;opacity:.9}
+#quickbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:8px;z-index:15}
+.qslot{width:58px;height:58px;border-radius:14px;border:2px solid #8a7a3a;background:rgba(16,23,54,.88);color:#fff;position:relative;cursor:pointer;font-family:inherit;padding:0}
+.qslot img{width:40px;height:40px;pointer-events:none}
+.qslot .key{position:absolute;left:5px;top:3px;font-size:11px;font-weight:900;color:#ffe082}
+.qslot .cnt{position:absolute;right:5px;bottom:3px;font-size:14px;font-weight:900;color:#ffd54a;text-shadow:0 1px 3px #000}
+.qslot.empty{opacity:.45}
+.assignRow{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.assignBtn{padding:9px 14px;border-radius:999px;border:2px solid #8a7a3a;background:#101736;color:#ffe082;font-weight:900;cursor:pointer;font-family:inherit}
+.assignBtn.on{background:#ffd54a;color:#101736}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(2,4,18,.5) 100%);z-index:5}
 </style></head><body>
 <div id="xpbar"></div><div id="hud"></div><div id="msg"></div><div id="vig"></div>
 <div id="hpOrb" class="orb"><div class="fill" id="hpFill"></div><div class="num"><b id="hpNum">50/50</b><span>HP</span></div></div><div id="xpOrb" class="orb"><div class="fill" id="xpFill"></div><div class="num"><b id="xpNum">Lv 1</b><span id="xpSub">XP 0/3</span></div></div><div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
+<div id="quickbar"></div>
 <div id="sideBtns"><button class="sideBtn" id="shopBtn">🛒<br>SHOP</button><button class="sideBtn" id="bagBtn">🎒<br>BAG</button><button class="sideBtn" id="guideBtn">★<br>GUIDE</button></div>
 <button id="dashBtn">⚡</button>
 <div id="panel"><div id="panelBox"></div></div>
@@ -115,11 +125,12 @@ const PROPS=[
  {img:'posterEarth',x:1618,y:1795,w:262,r:48,sign:'EARTH VIEW',rot:-.046},
 ];
 const P={x:1200,y:1050,vx:0,vy:0,dir:0,frame:0,animT:0,hp:50,maxHp:50,speed:265,dashCd:0,dashT:0,invuln:0,castT:0,castDir:0,castDx:1,castDy:0,pendingFire:null};
-const G={kills:0,coins:0,xp:0,xpNext:3,level:1,paused:false,spawnT:1,fireCd:0,msg:'',msgT:0,skillLv:{},rerolls:1,lanceCd:1.2,orbitA:0,shopBuys:{reroll:0,extraPick:0},extraPick:false,bag:['basestaff','baserobe','basiccrown'],equip:{weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null},unique:{},cd:{},uniqueCd:{},beams:[],panel:null,shopTab:'all'};
+const G={kills:0,coins:0,xp:0,xpNext:3,level:1,paused:false,spawnT:1,fireCd:0,msg:'',msgT:0,skillLv:{},rerolls:1,lanceCd:1.2,orbitA:0,shopBuys:{reroll:0,extraPick:0},extraPick:false,bag:['basestaff','baserobe','basiccrown'],equip:{weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null},unique:{},cd:{},uniqueCd:{},beams:[],panel:null,shopTab:'all',potions:1,quick:['potion',null,null,null]};
 let enemies=[],coins=[],fires=[],parts=[],floaters=[],lances=[],rings=[];
 function msg(t){G.msg=t;G.msgT=2.2}
 const keys={};let joy=null;
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();tryDash()}});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();tryDash()}
+ if(e.code.startsWith('Digit')){const n=+e.code.slice(5);if(n>=1&&n<=4)useQuick(n-1)}});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy=null;hideJoy()});
 const joyBase=document.getElementById('joyBase'),joyKnob=document.getElementById('joyKnob');
@@ -883,6 +894,45 @@ function figureHTML(){
  for(const lay of wornLayers())h+='<img src="'+ASSETS['lay_'+lay+'_fig']+'">';
  return h+'</div>'}
 
+// ===== Potions + quickslot bar (keys 1-4 / tap) =====
+const POTION={price:25,heal:25,name:'RED POTION'};
+const POTION_ICON='data:image/svg+xml;utf8,'+encodeURIComponent(
+ '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+
+ '<rect x="26" y="4" width="12" height="8" rx="2" fill="#c98a4b"/>'+
+ '<path d="M27 12h10v8c8 4 13 11 13 20a18 18 0 1 1-36 0c0-9 5-16 13-20z" fill="#7a1020" stroke="#ffd54a" stroke-width="2.5"/>'+
+ '<path d="M18 38c4-3 8 2 12 0s8 3 12 0a14 14 0 0 1-24 10z" fill="#e53935"/>'+
+ '<circle cx="26" cy="34" r="3" fill="#ffb3ab"/><circle cx="36" cy="42" r="2.2" fill="#ffb3ab"/>'+
+ '<ellipse cx="25" cy="26" rx="4" ry="7" fill="rgba(255,255,255,.35)"/></svg>');
+function updateQuick(){
+ const bar=document.getElementById('quickbar');let h='';
+ for(let i=0;i<4;i++){const a=G.quick[i];
+   h+='<button class="qslot'+(a?'':' empty')+'" data-q="'+i+'"><span class="key">'+(i+1)+'</span>'+
+     (a==='potion'?'<img src="'+POTION_ICON+'"><span class="cnt">'+G.potions+'</span>':'')+'</button>'}
+ bar.innerHTML=h;
+ bar.querySelectorAll('.qslot').forEach(el=>el.onclick=()=>useQuick(+el.dataset.q));
+}
+function useQuick(i){
+ if(G.quick[i]!=='potion')return;
+ if(G.potions<=0){msg('NO POTION! Buy in SHOP');return}
+ const max=stats().maxHp;
+ if(P.hp>=max){msg('HP FULL');return}
+ G.potions--;P.hp=Math.min(max,P.hp+POTION.heal);
+ msg('🧪 +'+POTION.heal+' HP ('+G.potions+' left)');updateQuick();
+}
+function assignHTML(){
+ let h='<div class="assignRow"><b>🧪 RED POTION x'+G.potions+'</b><span>quickslot:</span>';
+ for(let i=0;i<4;i++)h+='<button class="assignBtn'+(G.quick[i]==='potion'?' on':'')+
+   '" data-assign="'+i+'">'+(i+1)+'</button>';
+ return h+'</div>';
+}
+function bindAssign(box,reopen){
+ box.querySelectorAll('[data-assign]').forEach(el=>el.onclick=()=>{
+   const i=+el.dataset.assign;
+   G.quick=G.quick.map(q=>q==='potion'?null:q);G.quick[i]='potion';
+   updateQuick();msg('POTION → SLOT '+(i+1));openPanel(reopen)});
+}
+updateQuick();
+
 // ===== Item shop + inventory (left buttons, game pauses) =====
 function itemCardHTML(id,actionLabel,disabled,equipped){
  const d=ITEM_DEFS[id],r=RARITY[d.rarity];
@@ -922,7 +972,13 @@ function openPanel(kind){
      G.coins+' SOM · bought items go to your BAG</div><div class="tabs">';
    for(const [t,label] of tabs)
      h+='<button class="tabBtn'+(G.shopTab===t?' on':'')+'" data-tab="'+t+'">'+label+'</button>';
-   h+='</div><div class="shopGrid">';
+   h+='</div>'+assignHTML()+'<div class="shopGrid">';
+   if(G.shopTab==='all')
+     h+='<button class="itemCard" id="buyPotion" '+(G.coins<POTION.price?'disabled':'')+
+       ' style="border-color:#e53935"><img src="'+POTION_ICON+'"><span><b>RED POTION</b>'+
+       '<span class="meta" style="color:#ff8a80">CONSUMABLE · stack x'+G.potions+'</span><br>'+
+       '<span class="meta">Drink: +'+POTION.heal+' HP (key 1-4 / tap slot)</span><br>'+
+       '<span class="price">'+POTION.price+' SOM</span></span></button>';
    for(const id in ITEM_DEFS){const d=ITEM_DEFS[id];
      if(d.starter)continue;
      if(G.shopTab!=='all'&&d.slot!==G.shopTab)continue;
@@ -931,6 +987,11 @@ function openPanel(kind){
    h+='</div><div id="statLine">'+statLine()+'</div>';
    box.innerHTML=h;
    box.querySelectorAll('.tabBtn').forEach(el=>el.onclick=()=>{G.shopTab=el.dataset.tab;openPanel('shop')});
+   bindAssign(box,'shop');
+   const bp=box.querySelector('#buyPotion');
+   if(bp)bp.onclick=()=>{if(G.coins<POTION.price)return;
+     G.coins-=POTION.price;G.potions++;updateQuick();
+     msg('RED POTION x'+G.potions+'!');openPanel('shop')};
    box.querySelectorAll('.itemCard').forEach(el=>el.onclick=()=>{
      const id=el.dataset.item,d=ITEM_DEFS[id];
      if(G.bag.includes(id)||G.coins<d.price)return;
@@ -955,6 +1016,7 @@ function openPanel(kind){
        (id?'<img src="'+ASSETS[ITEM_DEFS[id].icon]+'">':'<span class="ghost">'+sd.ghost+'</span>')+
        '</div>'+sd.label+(id?'<span class="nm">'+ITEM_DEFS[id].name+'</span>':'')+'</div>'}
    h+='</div>';
+   h+=assignHTML();
    if(!G.bag.length)h+='<div class="sub">Bag is empty. Buy items in the SHOP (left button).</div>';
    else{h+='<div class="shopGrid">';
      for(const id of G.bag){const d=ITEM_DEFS[id],eq=G.equip[d.slot]===id;
@@ -962,6 +1024,7 @@ function openPanel(kind){
      h+='</div>'}
    h+='<div id="statLine">'+statLine()+'</div>';
    box.innerHTML=h;
+   bindAssign(box,'bag');
    box.querySelectorAll('.itemCard').forEach(el=>el.onclick=()=>{
      toggleEquip(el.dataset.item);openPanel('bag')});
  }
