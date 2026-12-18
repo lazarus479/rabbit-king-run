@@ -669,8 +669,10 @@ function drawFace(dir){
  const row=side?1:0;
  ctx.save();
  if(side>0){ctx.translate(P.x*2,0);ctx.scale(-1,1)} // mirror left profile
- if(side)ctx.drawImage(im,col*120,row*96,120,96,P.x-39.9,P.y-95.5,49.2,43.4);
- else ctx.drawImage(im,col*120,row*96,120,96,P.x-29.7,P.y-95.5,61,43.4);
+ // Fixed patch scale matched to the sprite's own face (Jun 2026-12-18):
+ // face stays put, only the expression moves — no face-size change.
+ if(side)ctx.drawImage(im,col*120,row*96,120,96,P.x-34,P.y-108,36,28.8);
+ else ctx.drawImage(im,col*120,row*96,120,96,P.x-24,P.y-110,48,38.4);
  ctx.restore();
 }
 function wandTip(){
