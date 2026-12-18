@@ -45,7 +45,7 @@ const PROPS=[
  {img:'crystal',x:1200,y:2050,w:190,r:80},
 ];
 const P={x:1200,y:1050,vx:0,vy:0,dir:0,frame:0,animT:0,hp:5,maxHp:5,speed:265,dashCd:0,dashT:0,invuln:0,castT:0,castDir:0,castDx:1,castDy:0,pendingFire:null};
-const G={kills:0,coins:0,xp:0,xpNext:3,level:1,paused:false,spawnT:1,fireCd:0,msg:'',msgT:0,skillLv:{},rerolls:1,lanceCd:1.2,orbitA:0};
+const G={kills:0,coins:0,xp:0,xpNext:3,level:1,paused:false,spawnT:1,fireCd:0,msg:'',msgT:0,skillLv:{},rerolls:1,lanceCd:1.2,orbitA:0,shopBuys:{reroll:0,extraPick:0},extraPick:false};
 let enemies=[],coins=[],shards=[],fires=[],parts=[],floaters=[],lances=[];
 function msg(t){G.msg=t;G.msgT=2.2}
 const keys={};let joy=null;
@@ -79,6 +79,9 @@ function spawnEnemy(){
 function dropCoins(x,y,n){for(let i=0;i<n;i++)coins.push({x:x+(Math.random()-.5)*50,y:y+(Math.random()-.5)*50,t:Math.random()*6})}
 // ===== Skill data table: all numbers live here, not in logic (balance sheet sync) =====
 const BALANCE={baseDmg:23,fireInterval:.95,blast:95,maxSkills:5};
+// SOM shop prices (data table). Run income ~350 SOM/8min; prices keep total
+// shop spend within ~30% of run income per plan economy rule.
+const SHOP={reroll:10,rerollStep:5,heal:15,healAmt:2,extraPick:40,extraPickStep:30};
 const SKILL_DEFS={
  fire:{name:'FIREBALL',family:'flame',cat:'attack',icon:'iconFire',maxLv:5,pair:'multi',
    perLv:{dmgPct:.20},desc:lv=>'Fireball damage +20% (Lv '+lv+')'},
@@ -98,7 +101,7 @@ const SKILL_DEFS={
 const FALLBACK_CARDS=[
  {id:'heart',name:'MOON HEART',family:'moon',icon:'iconHeart',desc:()=>'Heal 2 hearts',
   apply:()=>P.hp=Math.min(P.maxHp,P.hp+2)},
- {id:'coin',name:'SOL COIN',family:'moon',icon:'iconCoin',desc:()=>'Gain 15 coins',
+ {id:'coin',name:'SOM',family:'moon',icon:'iconCoin',desc:()=>'Gain 15 SOM',
   apply:()=>G.coins+=15},
 ];
 // stat recalculation in one place (equipment options will add here later)
@@ -140,6 +143,11 @@ function renderSkillBar(){
   d.innerHTML='<img src="'+ASSETS[SKILL_DEFS[id].icon]+'"><span class="n">'+G.skillLv[id]+'</span>';
   bar.appendChild(d)}
 }
+function finishPick(box){
+ if(G.extraPick){G.extraPick=false;showCards();return}
+ box.style.display='none';G.paused=false;
+ if(G.xp>=G.xpNext)levelUp();
+}
 function showCards(){
  const box=document.getElementById('cards');box.innerHTML='';box.style.display='flex';
  const head=document.createElement('div');head.style.cssText='width:100%;text-align:center;font-size:30px;font-weight:900;color:#ffd54a;text-shadow:0 2px 10px #000';
@@ -149,19 +157,28 @@ function showCards(){
   if(c.skill){const def=SKILL_DEFS[c.skill],lv=(G.skillLv[c.skill]||0)+1;
    d.innerHTML='<img src="'+ASSETS[def.icon]+'"><div class="tag">'+def.family+'</div><b>'+def.name+
      '</b><div class="lv">'+(lv>1?'Lv '+(lv-1)+' \u2192 '+lv:'NEW')+'</div><p>'+def.desc(lv)+'</p>';
-   d.onclick=()=>{G.skillLv[c.skill]=lv;box.style.display='none';G.paused=false;
-     renderSkillBar();msg(def.name+' Lv '+lv+'!')};
+   d.onclick=()=>{G.skillLv[c.skill]=lv;renderSkillBar();msg(def.name+' Lv '+lv+'!');finishPick(box)};
   }else{const f=c.fallback;
    d.innerHTML='<img src="'+ASSETS[f.icon]+'"><div class="tag">'+f.family+'</div><b>'+f.name+
      '</b><p>'+f.desc()+'</p>';
-   d.onclick=()=>{f.apply();box.style.display='none';G.paused=false;msg(f.name+'!')};
+   d.onclick=()=>{f.apply();msg(f.name+'!');finishPick(box)};
   }
   box.appendChild(d);
  }
- if(G.rerolls>0){const r=document.createElement('div');r.id='reroll';
-  r.innerHTML='<button>\u21bb REROLL ('+G.rerolls+')</button>';
-  r.querySelector('button').onclick=()=>{G.rerolls--;showCards()};
-  box.appendChild(r)}
+ // SOM shop: spend Solomon coins on reroll / heal / extra skill pick
+ const shop=document.createElement('div');shop.id='reroll';
+ const rerollPrice=G.rerolls>0?0:SHOP.reroll+SHOP.rerollStep*G.shopBuys.reroll;
+ const extraPrice=SHOP.extraPick+SHOP.extraPickStep*G.shopBuys.extraPick;
+ const btn=(label,price,ok)=>'<button data-p="'+price+'" '+(ok?'':'disabled style="opacity:.35"')+'>'+label+(price>0?' \u00b7 '+price+' SOM':' FREE')+'</button>';
+ shop.innerHTML='<div style="color:#ffd54a;font-weight:900;margin-bottom:8px"><img src="'+ASSETS.coin+'" style="width:22px;height:22px;vertical-align:-5px"> '+G.coins+' SOM</div>'+
+  btn('\u21bb REROLL',rerollPrice,G.coins>=rerollPrice)+' '+
+  btn('\u2665 HEAL +'+SHOP.healAmt,SHOP.heal,G.coins>=SHOP.heal&&P.hp<P.maxHp)+' '+
+  btn('\u2605 EXTRA PICK',extraPrice,G.coins>=extraPrice&&!G.extraPick);
+ const btns=shop.querySelectorAll('button');
+ btns[0].onclick=()=>{if(G.rerolls>0)G.rerolls--;else{G.coins-=rerollPrice;G.shopBuys.reroll++}showCards()};
+ btns[1].onclick=()=>{G.coins-=SHOP.heal;P.hp=Math.min(P.maxHp,P.hp+SHOP.healAmt);msg('HEALED!');showCards()};
+ btns[2].onclick=()=>{G.coins-=extraPrice;G.shopBuys.extraPick++;G.extraPick=true;msg('EXTRA PICK! Pick 2 cards');showCards()};
+ box.appendChild(shop);
 }
 function levelUp(){
  G.paused=true;G.level++;G.xp-=G.xpNext;G.xpNext=xpNeed(G.level);
@@ -288,11 +305,11 @@ function step(dt){
  for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.t+=dt*4;
    const dx=P.x-c.x,dy=(P.y-24)-c.y,d=Math.hypot(dx,dy);
    if(d<210){const pull=d<70?620:300;c.x+=dx/d*pull*dt;c.y+=dy/d*pull*dt}
-   if(d<40){coins.splice(i,1);G.coins++;floater(P.x,P.y-110,'+1 SOL','#ffd54a');burst(P.x,P.y-50,0xffd54a,5,120)}}
+   if(d<40){coins.splice(i,1);G.coins++;floater(P.x,P.y-110,'+1 SOM','#ffd54a');burst(P.x,P.y-50,0xffd54a,5,120)}}
  for(let i=shards.length-1;i>=0;i--){const c=shards[i];c.t+=dt*3;
    const dx=P.x-c.x,dy=(P.y-24)-c.y,d=Math.hypot(dx,dy);
    if(d<190){const pull=d<70?600:290;c.x+=dx/d*pull*dt;c.y+=dy/d*pull*dt}
-   if(d<40){shards.splice(i,1);gainXp(1);burst(P.x,P.y-60,0xb39ddb,6,130)}}
+   if(d<40){shards.splice(i,1);gainXp(1);floater(P.x,P.y-96,'+XP','#a8d4ff');burst(P.x,P.y-60,0x8fc3ff,6,130)}}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;if(p.t<=0)parts.splice(i,1)}
  for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.t-=dt;f.y-=46*dt;if(f.t<=0)floaters.splice(i,1)}
  G.msgT-=dt;
@@ -339,18 +356,15 @@ function render(){
      ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y-150,190,0,6.29);ctx.fill()}
  }});
  for(const c of shards)draw.push({y:c.y,f:()=>{
-   const bob=Math.sin(c.t)*4;
-   ctx.save();ctx.translate(c.x,c.y-16+bob);
-   const g=ctx.createRadialGradient(0,0,2,0,0,30);
-   g.addColorStop(0,'rgba(200,180,255,.55)');g.addColorStop(1,'rgba(200,180,255,0)');
-   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,30,0,6.29);ctx.fill();
-   ctx.shadowColor='#b39ddb';ctx.shadowBlur=14;
-   const grad=ctx.createLinearGradient(0,-18,0,18);
-   grad.addColorStop(0,'#efe6ff');grad.addColorStop(.5,'#b39ddb');grad.addColorStop(1,'#7e57c2');
-   ctx.fillStyle=grad;ctx.beginPath();
-   ctx.moveTo(0,-19);ctx.lineTo(9,0);ctx.lineTo(0,19);ctx.lineTo(-9,0);ctx.closePath();ctx.fill();
-   ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();
-   ctx.moveTo(0,-19);ctx.lineTo(4.5,0);ctx.lineTo(0,6);ctx.lineTo(-4.5,0);ctx.closePath();ctx.fill();
+   const bob=Math.sin(c.t)*3;
+   ctx.save();ctx.translate(c.x,c.y-14+bob);
+   const g=ctx.createRadialGradient(0,0,1,0,0,20);
+   g.addColorStop(0,'rgba(190,220,255,.6)');g.addColorStop(1,'rgba(190,220,255,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,20,0,6.29);ctx.fill();
+   ctx.fillStyle='#cfe6ff';ctx.shadowColor='#8fc3ff';ctx.shadowBlur=10;
+   ctx.beginPath();ctx.arc(0,0,5.5,0,6.29);ctx.fill();
+   ctx.strokeStyle='rgba(207,230,255,.9)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(0,11);ctx.moveTo(-11,0);ctx.lineTo(11,0);ctx.stroke();
    ctx.restore()}});
  for(const c of coins)draw.push({y:c.y,f:()=>{
    const bob=Math.sin(c.t)*4,s=40;
@@ -425,7 +439,7 @@ function render(){
  ctx.restore();
  // HUD
  document.getElementById('hud').innerHTML=
-  '<span>🪙 '+G.coins+'</span><span>✦ Lv '+G.level+'</span><span>☠ '+G.kills+'</span><span>'+
+  '<span><img src="'+ASSETS.coin+'" style="width:24px;height:24px;vertical-align:-6px"> '+G.coins+' SOM</span><span>Lv '+G.level+'</span><span>☠ '+G.kills+'</span><span>'+
   '♥'.repeat(Math.max(0,P.hp))+'</span>'+(P.dashCd<=0?'<span style="color:#ffd54a">⚡ READY</span>':'');
  document.getElementById('xpbar').style.width=Math.min(100,G.xp/G.xpNext*100)+'%';
  document.getElementById('msg').textContent=G.msgT>0?G.msg:'';
