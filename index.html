@@ -378,10 +378,10 @@ function sfx(kind){if(!AC||muted)return;const now=performance.now();
  else if(kind==='dash')noiseHit(.16,.07,1800);
  else if(kind==='potion'){tone(500,900,.18,'sine',.07);tone(750,1200,.15,'sine',.05,.08)}
  else if(kind==='meteor'){noiseHit(.4,.2,500);tone(120,40,.38,'sine',.18)}}
-// ===== Permanent save: wallet/bag/equip/potions/deathDrop/best (Detail P0) =====
+// ===== Permanent save: wallet/bag/potions/deathDrop/best (equip NOT restored: every run starts in base set) =====
 const SAVE_KEY='moonrabbit-save-v1';let best={time:0,kills:0,level:1,wins:0};
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,
- coins:G.coins,bag:G.bag,equip:G.equip,potions:G.potions,quick:G.quick,
+ coins:G.coins,bag:G.bag,potions:G.potions,quick:G.quick,
  deathDrop:G.deathDrop?{x:G.deathDrop.x,y:G.deathDrop.y,amt:G.deathDrop.amt}:null,
  muted,best}))}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
@@ -390,8 +390,8 @@ function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null
  if(Array.isArray(d.bag))G.bag=d.bag.filter(id=>ITEM_DEFS[id]);
  for(const id of['basestaff','baserobe','basiccrown'])
    if(!G.bag.includes(id))G.bag.push(id);
- if(d.equip)for(const slot in G.equip){const id=d.equip[slot];
-   G.equip[slot]=(id&&ITEM_DEFS[id]&&ITEM_DEFS[id].slot===slot&&G.bag.includes(id))?id:null}
+ // equip intentionally not restored: new game starts with base set
+ G.equip={weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null};
  if(typeof d.potions==='number')G.potions=Math.max(0,Math.floor(d.potions));
  if(Array.isArray(d.quick)&&d.quick.length===4)
    G.quick=d.quick.map(q=>q==='potion'?'potion':null);
@@ -830,19 +830,21 @@ function showResult(won,penalty){
   (penalty?'<br><span style="color:#ff8a80">Dropped '+penalty+
     ' SOM where you fell — step on it to recover</span>':'')+
   (won?'<br><span style="color:#ffe082">Victory bonus +'+RUN.victoryBonus+' SOM</span>':'')+
-  '<br><span style="opacity:.75;font-size:13px">BEST '+fmtTime(best.time)+' · '+best.kills+' kills · Lv '+best.level+' · '+best.wins+' wins</span>'+'<br><span style="opacity:.75;font-size:13px">Gear, potions & wallet kept · skills reset</span></div><button id="restartBtn">↻ PLAY AGAIN</button>';
+  '<br><span style="opacity:.75;font-size:13px">BEST '+fmtTime(best.time)+' · '+best.kills+' kills · Lv '+best.level+' · '+best.wins+' wins</span>'+'<br><span style="opacity:.75;font-size:13px">Wallet, bag & potions kept · gear & skills reset</span></div><button id="restartBtn">↻ PLAY AGAIN</button>';
  document.getElementById('result').style.display='flex';
  document.getElementById('restartBtn').onclick=restartRun;
 }
 function restartRun(){
- // new run: skills/level/timer reset; bag, equipment, potions, wallet and
- // the dropped-SOM pile carry over (meta), penalty already deducted on death
+ // new run: skills/level/timer reset and equipment back to base set
+ // (robe+crown+basic staff); bag, potions, wallet and dropped-SOM carry over
  enemies=[];fires=[];lances=[];slashes=[];zones=[];coins=[];
  falls=[];decals=[];telegraphs=[];ghosts=[];fxQ=[];groundFx=[];trauma=0;hitstop=0;flashA=0;
  G.kills=0;G.xp=0;G.xpNext=xpNeed(1);G.level=1;G.skillLv={};G.unique={};
  G.cd={};G.uniqueCd={};G.beams=[];G.shopBuys={reroll:0,extraPick:0};
  G.extraPick=false;G.spawnT=1;G.fireCd=0;G.lanceCd=1.2;G.time=0;G.ev={};
  G.boss=null;G.over=false;G.paused=false;G.panel=null;G.runCoins=0;G.seen={};
+ G.equip={weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null};
+ lookCache.key=null;
  P.hp=stats().maxHp;P.x=1200;P.y=1050;P.castT=0;P.pendingFire=null;P.invuln=1;
  camX=P.x;camY=P.y;
  document.getElementById('result').style.display='none';
