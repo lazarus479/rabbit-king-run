@@ -172,7 +172,7 @@ function step(dt){
    if(d>44){e.x+=dx/d*e.speed*dt;e.y+=dy/d*e.speed*dt;collide(e,22)}
    else if(e.touchCd<=0&&P.invuln<=0){P.hp--;P.invuln=1;e.touchCd=1;burst(P.x,P.y-40,0xff5252,12,190);
      msg('OUCH! '+'♥'.repeat(Math.max(0,P.hp)));
-     if(P.hp<=0){P.hp=P.maxHp;P.x=1200;P.y=1050;G.kills=0;enemies=[];msg('THE MOON REVIVES YOU')}}
+     if(P.hp<=0){P.hp=P.maxHp;P.x=1200;P.y=1050;G.kills=0;enemies=[];msg('THE MOON REVIVES YOU');break}}
    if(e.hp<=0){enemies.splice(i,1);G.kills++;
      burst(e.x,e.y-40,0xb39ddb,14,200);
      dropCoins(e.x,e.y,1+Math.floor(Math.random()*(2+(G.luck||0))));
