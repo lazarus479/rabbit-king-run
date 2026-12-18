@@ -117,10 +117,37 @@ canvas{display:block}
 .tabBtn{min-height:44px}.assignBtn{min-height:44px}.itemCard{min-height:56px}
 #panelBox{max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 #cards{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+
+/* ===== HUD dedupe + no-overlap layout (2026-12-18, Jun) =====
+   Benchmarks: VS live HUD = few infos only, XP full-width top, HP where
+   eyes already are; Diablo = orbs bottom corners, belt between them.
+   One flex bottom bar guarantees orbs/quickslots can never overlap;
+   sizes are vw-clamped so 320-430px portrait always fits one row. */
+:root{--orb:clamp(56px,17vw,80px);--qslot:44px;--safeB:env(safe-area-inset-bottom);--safeT:env(safe-area-inset-top);--safeL:env(safe-area-inset-left);--safeR:env(safe-area-inset-right)}
+#hud{top:calc(10px + var(--safeT));left:calc(12px + var(--safeL));right:auto;padding:5px 12px 5px 7px;gap:6px;align-items:center;background:rgba(16,23,54,.72);border:2px solid rgba(212,175,55,.75);border-radius:999px;font-size:clamp(14px,4vw,17px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;max-width:calc(100vw - 96px - var(--safeL) - var(--safeR));overflow:hidden}
+#hud img{width:22px;height:22px;flex:none}
+#skillbar{left:calc(12px + var(--safeL));top:calc(56px + var(--safeT));gap:6px;flex-wrap:wrap;max-width:calc(100vw - 92px - var(--safeL) - var(--safeR))}
+#skillbar .sk{width:36px;height:36px;flex:none}#skillbar img{width:36px;height:36px}
+#menuWrap{right:calc(12px + var(--safeR));top:calc(10px + var(--safeT))}
+#menuBtn{width:52px;height:52px}
+.sideBtn{width:52px;height:52px}
+#msg{top:19%;padding:0 16px;font-size:clamp(15px,4.4vw,20px);line-height:1.25;box-sizing:border-box}
+#bottomHud{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding:0 calc(10px + var(--safeR)) calc(10px + var(--safeB)) calc(10px + var(--safeL));box-sizing:border-box;pointer-events:none}
+.orb{position:relative;left:auto;right:auto;bottom:auto;width:var(--orb);height:var(--orb);flex:none}
+.orb .num b{font-size:clamp(13px,3.8vw,17px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.orb .num span{font-size:9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#quickbar{position:relative;left:auto;transform:none;bottom:auto;gap:5px;flex:none;pointer-events:auto;padding-bottom:2px}
+.qslot{width:var(--qslot);height:var(--qslot);flex:none}
+.qslot img{width:calc(var(--qslot) - 14px);height:calc(var(--qslot) - 14px)}
+.qslot .cnt{font-variant-numeric:tabular-nums}
+#dashBtn{width:clamp(60px,16vw,72px);height:clamp(60px,16vw,72px);right:calc(12px + var(--safeR));bottom:calc(22px + var(--orb) + var(--safeB));transition:opacity .15s,filter .15s}
+#dashBtn.cd{opacity:.38;filter:grayscale(1)}
+@media (min-width:560px){:root{--qslot:50px}}
+@media (max-width:340px){:root{--orb:54px;--qslot:40px}#skillbar .sk,#skillbar img{width:32px;height:32px}}
 </style></head><body>
 <div id="xpbar"></div><div id="hud"></div><div id="msg"></div><div id="vig"></div>
-<div id="hpOrb" class="orb"><div class="fill" id="hpFill"></div><div class="num"><b id="hpNum">50/50</b><span>HP</span></div></div><div id="xpOrb" class="orb"><div class="fill" id="xpFill"></div><div class="num"><b id="xpNum">Lv 1</b><span id="xpSub">XP 0/3</span></div></div><div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
-<div id="quickbar"></div>
+<div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
+<div id="bottomHud"><div id="hpOrb" class="orb"><div class="fill" id="hpFill"></div><div class="num"><b id="hpNum">50/50</b><span>HP</span></div></div><div id="quickbar"></div><div id="xpOrb" class="orb"><div class="fill" id="xpFill"></div><div class="num"><b id="xpNum">Lv 1</b><span id="xpSub">XP 0/3</span></div></div></div>
 <div id="menuWrap"><button id="menuBtn">☰<br>MENU</button><div id="sideBtns"><button class="sideBtn" id="shopBtn">🛒<br>SHOP</button><button class="sideBtn" id="bagBtn">🎒<br>BAG</button><button class="sideBtn" id="guideBtn">★<br>GUIDE</button></div></div>
 <button id="dashBtn">⚡</button>
 <div id="panel"><div id="panelBox"></div></div>
@@ -968,8 +995,9 @@ function render(){
    ctx.strokeText(f.text,f.x,f.y);ctx.fillText(f.text,f.x,f.y)}
  ctx.restore();
  ctx.restore();
- const hudHtml='<span><img src="'+ASSETS.coin+'" style="width:24px;height:24px;vertical-align:-6px"> '+G.coins+' SOM</span><span>Lv '+G.level+'</span><span>☠ '+G.kills+'</span><span>'+
-  'HP '+Math.max(0,Math.ceil(P.hp))+'/'+stats().maxHp+'</span>'+(P.dashCd<=0?'<span style="color:#ffd54a">⚡ READY</span>':'');
+ const hudHtml='<img src="'+ASSETS.coin+'"><span>'+G.coins+' SOM</span>';
+ const dashReady=P.dashCd<=0;
+ if(dashReady!==render._dashReady){render._dashReady=dashReady;const db=document.getElementById('dashBtn');if(dashReady)db.classList.remove('cd');else db.classList.add('cd')}
  if(hudHtml!==render._hud){render._hud=hudHtml;document.getElementById('hud').innerHTML=hudHtml}
  const xpw=Math.round(Math.min(100,G.xp/G.xpNext*100));
  if(xpw!==render._xp){render._xp=xpw;document.getElementById('xpbar').style.width=xpw+'%';
