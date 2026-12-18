@@ -737,7 +737,7 @@ function loadSave(){let d=null;
   kingdom.paid=nx?Math.max(0,Math.min(nx.cost-1,Math.floor(d.kingdom.paid)||0)):0}
  }catch(e){}}
 addEventListener('beforeunload',saveGame);
-if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(!G.title&&!G.over&&!G.panel&&document.getElementById('cards').style.display!=='flex')togglePause(true)}});
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(!document.hidden){lookCache.key=null;lookRetryAt=0}if(document.hidden){saveGame();if(!G.title&&!G.over&&!G.panel&&document.getElementById('cards').style.display!=='flex')togglePause(true)}});
 const keys={};let joy=null;
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();tryDash()}
  if(e.code.startsWith('Digit')){const n=+e.code.slice(5);
@@ -2365,7 +2365,11 @@ function render(){
        const ph2=1-P.castT/P.castDur;
        const cf=ph2<.43?0:(ph2<.8?1:2);
        const sheet=(P.atkKind==='sword'||P.atkKind==='bow')&&look.atk?look.atk:castIm;
-       ctx.drawImage(sheet,cf*cell,cdir*cell,cell,cell,P.x-87.5,P.y+8-157,175,175);
+       const castBase=IMG.kingBaseCast;
+       if(castBase&&castBase.complete&&castBase.naturalWidth)
+         ctx.drawImage(castBase,cf*cell,cdir*cell,cell,cell,P.x-87.5,P.y+8-157,175,175);
+       if(sheet!==castBase)
+         ctx.drawImage(sheet,cf*cell,cdir*cell,cell,cell,P.x-87.5,P.y+8-157,175,175);
      }else{const fr=((P.frame|0)%4+4)%4;
        // idle breathing: feet anchored, body rises/falls a breath
        const idle=P.frame===0&&!keys.KeyA&&!keys.KeyD&&!keys.KeyW&&!keys.KeyS&&
@@ -2374,7 +2378,11 @@ function render(){
        const br=(idle?Math.sin(performance.now()/(lowHp?300:620))*(lowHp?.025:.013):0)+(P.hurtT>0?-.06:0);
        ctx.save();ctx.translate(P.x,P.y+8);ctx.scale(1-br*.6,1+br);
        ctx.translate(-P.x,-(P.y+8));
-       ctx.drawImage(walkIm,fr*cell,dir*cell,cell,cell,P.x-87.5,P.y+8-157,175,175);
+       const walkBase=IMG.kingBase;
+       if(walkBase&&walkBase.complete&&walkBase.naturalWidth)
+         ctx.drawImage(walkBase,fr*cell,dir*cell,cell,cell,P.x-87.5,P.y+8-157,175,175);
+       if(walkIm!==walkBase)
+         ctx.drawImage(walkIm,fr*cell,dir*cell,cell,cell,P.x-87.5,P.y+8-157,175,175);
        ctx.restore()}
      if(P.castT>0&&(P.atkKind==='staff'||P.atkKind==='wand')){
        const ph=1-P.castT/P.castDur; // 0..1
@@ -2394,7 +2402,11 @@ function render(){
  for(const gh of ghosts){ctx.save();ctx.globalAlpha=gh.t*1.15;
    ctx.globalCompositeOperation='lighter';
    const lookG=buildLook(),sheetG=lookG.walk||IMG.kingBase;
-   if(sheetG&&(sheetG.complete===undefined||sheetG.complete))
+   const ghostBase=IMG.kingBase;
+   if(ghostBase&&ghostBase.complete&&ghostBase.naturalWidth)
+     ctx.drawImage(ghostBase,((gh.frame|0)%4)*192,Math.max(0,Math.min(3,gh.dir|0))*192,
+       192,192,gh.x-87.5,gh.y+8-157,175,175);
+   if(sheetG&&sheetG!==ghostBase&&(sheetG.complete===undefined||sheetG.complete))
      ctx.drawImage(sheetG,((gh.frame|0)%4)*192,Math.max(0,Math.min(3,gh.dir|0))*192,
        192,192,gh.x-87.5,gh.y+8-157,175,175);
    ctx.restore()}
@@ -2634,10 +2646,10 @@ function slotLayers(){const out={};
  for(const slot of LAYER_ORDER){const id=G.equip[slot];
    if(id&&ITEM_LAYER[id])out[slot]=ITEM_LAYER[id]}
  return out}
-let lookCache={key:null,walk:null,cast:null};
+let lookCache={key:null,walk:null,cast:null};let lookRetryAt=0;
 function buildLook(){
  const key=wornLayers().join('+');
- if(lookCache.key===key&&lookCache.walk)return lookCache;
+ if(lookCache.key===key&&(lookCache.walk||Date.now()<lookRetryAt))return lookCache;
  const layers=wornLayers(),slots=slotLayers();
  const CELL=192;
  const mk=(cols,baseKey,kind,weaponSheet)=>{
@@ -2655,6 +2667,16 @@ function buildLook(){
        const im=IMG['lay_'+lay+'_'+kind];
        if(im&&im.complete&&im.naturalWidth)g.drawImage(im,0,0,w,h)}
      g.restore()}
+   // Jun 2026-12-19: character visible only while casting. The walk sheet
+   // is a cached composite canvas; if its backing store comes back blank
+   // (iOS canvas eviction / image decode race) the walk/idle/dash states
+   // drew nothing while the cast canvas still worked. Validate pixels:
+   // a blank composite is rejected so rendering falls back to the base
+   // sheet image directly, and the player draw also paints the base
+   // sheet underneath the composite as a second guarantee.
+   try{const px=g.getImageData(CELL*.25,CELL*.25,CELL*.5,CELL*.5).data;
+     let alpha=0;for(let i=3;i<px.length;i+=16)alpha+=px[i];
+     if(!alpha)return null}catch(e){}
    return c};
  const walk=mk(4,'kingBase','walk'),cast=mk(3,'kingBaseCast','cast');
  let atk=null;
@@ -2668,6 +2690,7 @@ function buildLook(){
  const allLoaded=layers.every(lay=>['walk','cast'].every(kd=>{const im=IMG['lay_'+lay+'_'+kd];return !ASSETS['lay_'+lay+'_'+kd]||(im&&im.complete&&im.naturalWidth)}));
  if(walk&&cast&&allLoaded)lookCache={key,walk,cast,atk};
  else if(walk&&cast)return{key,walk,cast,atk};
+ else{lookCache={key,walk,cast,atk};lookRetryAt=Date.now()+2000}
  return lookCache;
 }
 function figureHTML(){
@@ -2897,7 +2920,7 @@ function loop(now){
  PERF.renderMs=PERF.renderMs*.9+(nowMs()-_r0)*.1;
  perfFrame(now,nowMs()-_w0);
 }
-function startGame(){if(!G.title||!assetsReady)return;teleStart('play');portalGameplay(true);P.invuln=Math.max(P.invuln,5);G.title=false;G.paused=false;
+function startGame(){if(!G.title||!assetsReady)return;lookCache.key=null;lookRetryAt=0;teleStart('play');portalGameplay(true);P.invuln=Math.max(P.invuln,5);G.title=false;G.paused=false;
  document.getElementById('title').style.display='none';
  audioInit();bgmStart();sfx('levelup');
  for(let i=0;i<6;i++){const a=i/6*6.283+.4;
