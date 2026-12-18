@@ -937,6 +937,32 @@ function step(dt){
    }
    if(before>strikeAt&&P.castT<=strikeAt&&P.pendingFire){
      const f=P.pendingFire;P.pendingFire=null;
+     // re-aim on the strike frame: aim was locked at cast start and the
+     // projectile spawns at the wand tip (offset from the player center),
+     // so vertical/diagonal shots flew parallel past the target and missed.
+     // Aim from the actual spawn point at the target's led position instead.
+     if(f.kind==='bow'||f.kind==='wand'||f.kind==='staff'){
+       let tgt=(f.target&&f.target.hp>0&&enemies.includes(f.target))?f.target:null;
+       if(!tgt){let bd=1e9;for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);
+         if(d<bd){bd=d;tgt=e}}}
+       if(tgt){f.target=tgt;
+         const spd=f.kind==='bow'?980:f.kind==='wand'?560:720;
+         const src=f.kind==='bow'?{x:P.x,y:P.y-70}:wandTip();
+         let evx=tgt.vx||0,evy=tgt.vy||0;const ev=Math.hypot(evx,evy);
+         if(ev>700){evx*=700/ev;evy*=700/ev}
+         const dist=Math.hypot(tgt.x-src.x,(tgt.y-46)-src.y);
+         const tLead=Math.min(.6,dist/spd);
+         const dx=(tgt.x+evx*tLead)-src.x,dy=((tgt.y-46)+evy*tLead)-src.y;
+         const d=Math.hypot(dx,dy)||1;f.dx=dx/d;f.dy=dy/d}
+     }else{
+       // melee: re-aim at the densest direction on the strike frame too,
+       // the crowd may have shifted during the windup
+       const reach2=f.kind==='hammer'?245:f.kind==='fangs'?175:215;
+       let sx=0,sy=0,near2=0;
+       for(const e of enemies){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);
+         if(d<reach2){const w=1/Math.max(40,d);sx+=dx*w;sy+=dy*w;near2++}}
+       if(near2&&(sx||sy)){const d=Math.hypot(sx,sy);f.dx=sx/d;f.dy=sy/d}
+     }
      const stA=stats(),baseA=Math.atan2(f.dy,f.dx);
      sfx(f.kind==='bow'?'bow':(f.kind==='sword'||f.kind==='fangs'||f.kind==='hammer'||f.kind==='none')?'slash':'shoot');
      if(f.kind==='bow'){
@@ -1047,7 +1073,7 @@ function step(dt){
    for(let q=0;q<2;q++)parts.push({x:b.x+(Math.random()-.5)*20*b.size,y:b.y+(Math.random()-.5)*20*b.size,
      vx:-b.vx*.1+(Math.random()-.5)*70,vy:-b.vy*.1-70,t:.4,color:Math.random()<.5?0xff8a3d:0xffd54a,shape:'ember'});
    let hit=null;
-   for(const e of enemies){if(Math.hypot(e.x-b.x,(e.y-46)-b.y)<42){hit=e;break}}
+   for(const e of enemies){if(Math.hypot(e.x-b.x,(e.y-46)-b.y)<40+14*b.size){hit=e;break}}
    if(hit){const crit=Math.random()<st.crit,dmg=b.dmg*(crit?2:1);
      for(const e of enemies){const dd=Math.hypot(e.x-b.x,(e.y-46)-b.y);
        if(dd<b.blast){e.hp-=dmg;e.flash=.14;applyStatus(e,'burn',dmg*.10);
@@ -1249,6 +1275,8 @@ function step(dt){
  for(let i=slashes.length-1;i>=0;i--){slashes[i].t-=dt;if(slashes[i].t<=0)slashes.splice(i,1)}
  // enemies: behavior per type
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],def=ENEMY_DEFS[e.type]||ENEMY_DEFS.grey;
+   if(e.px!==undefined){e.vx=(e.x-e.px)/dt;e.vy=(e.y-e.py)/dt}
+   e.px=e.x;e.py=e.y;
    e.flash=Math.max(0,e.flash-dt);e.touchCd-=dt;e.cd-=dt;
    const stopped=tickStatus(e,dt);
    const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;
