@@ -744,7 +744,12 @@ function collide(o,r){
 // effort (cast strike) / focus (windup) / hurt / worried (low HP) /
 // happy (level-up, unique) / dead. Back view (dir 1) shows no face.
 function setFace(kind,dur){P.face=kind;P.faceT=dur}
-function drawFace(dir){
+// Cast-sheet head position shifts per frame (lunge): measured ear-center
+// per dir/frame in cell px. Without this offset the expression patch lands
+// beside the real face = double face (Jun 2026-12-18, root cause).
+const CAST_HEAD_CX=[[89,137,110],[106,84,137],[78,138,109],[104,80,110]];
+const CAST_HEAD_TOP=[[20,24,21],[21,20,20],[21,21,21],[20,20,21]];
+function drawFace(dir,kind,frame){
  if(dir===1)return; // back of head
  let expr=null;
  if(G.over&&P.hp<=0)expr='dead';
@@ -754,19 +759,28 @@ function drawFace(dir){
  else if(P.dashT>0)expr='effort';
  else if(P.hp>0&&P.hp<=stats().maxHp*.3)expr='worried';
  if(!expr)return;
- // Painted expression patch (generated face sheet, feathered ellipse):
- // real brow/eyelid/mouth-corner movement baked into the fur, no stick lines.
  const col={effort:0,focus:1,hurt:2,worried:3,happy:4,dead:5}[expr];
  const im=IMG.faceExpr;
  if(col===undefined||!im||!im.complete||!im.naturalWidth)return;
  const side=dir===2?-1:dir===3?1:0;
  const row=side?1:0;
+ let dx=0,dy=0;
+ if(kind==='cast'){const f=Math.max(0,Math.min(2,frame|0));
+   dx=(CAST_HEAD_CX[dir][f]-112)*175/224;
+   dy=(CAST_HEAD_TOP[dir][f]-20)*175/224}
  ctx.save();
- if(side>0){ctx.translate(P.x*2,0);ctx.scale(-1,1)} // mirror left profile
- // Fixed patch scale matched to the sprite's own face (Jun 2026-12-18):
- // face stays put, only the expression moves — no face-size change.
- if(side)ctx.drawImage(im,col*120,row*96,120,96,P.x-34,P.y-108,36,28.8);
- else ctx.drawImage(im,col*120,row*96,120,96,P.x-24,P.y-110,48,38.4);
+ // Erase the original facial features first (fur ellipse), then place the
+ // expression exactly over the erased area: no original eyes/mouth can
+ // show through beside the patch.
+ ctx.fillStyle='rgb(232,196,140)';
+ ctx.beginPath();
+ if(side<0)ctx.ellipse(P.x-10+dx,P.y-78.5+dy,18,16.5,0,0,6.29);
+ else if(side>0)ctx.ellipse(P.x+10+dx,P.y-78.5+dy,18,16.5,0,0,6.29);
+ else ctx.ellipse(P.x+dx,P.y-78.5+dy,21,16.5,0,0,6.29);
+ ctx.fill();
+ if(side>0){ctx.translate(P.x*2+dx*2,0);ctx.scale(-1,1)} // mirror left profile
+ if(side)ctx.drawImage(im,col*120,row*96,120,96,P.x-30+dx,P.y-96+dy,40,32);
+ else ctx.drawImage(im,col*120,row*96,120,96,P.x-23+dx,P.y-98+dy,46,36.8);
  ctx.restore();
 }
 function wandTip(){
@@ -1748,7 +1762,11 @@ function render(){
        ctx.restore();
      }
    }}
-   drawFace(P.castT>0?Math.max(0,Math.min(3,P.castDir|0)):Math.max(0,Math.min(3,P.dir|0)));
+   {const fd=P.castT>0?Math.max(0,Math.min(3,P.castDir|0)):Math.max(0,Math.min(3,P.dir|0));
+    const fph=P.castT>0?1-P.castT/P.castDur:0;
+    const fcf=fph<.43?0:(fph<.8?1:2);
+    const fkind=P.castT>0&&!(P.atkKind==='sword'||P.atkKind==='bow')?'cast':'walk';
+    drawFace(fd,fkind,fcf)}
    ctx.globalAlpha=1}});
  draw.sort((a,b)=>a.y-b.y);for(const d of draw)d.f();
  for(const gh of ghosts){ctx.save();ctx.globalAlpha=gh.t*1.15;
