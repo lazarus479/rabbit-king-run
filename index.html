@@ -252,13 +252,21 @@ button:active{transform:scale(.95);filter:brightness(1.25)}
  .titleBox .sub{margin-bottom:9px}.bigBtn{position:sticky;bottom:0}}
 @media (prefers-reduced-motion:reduce){.card.spinning,.orb .fill::before,
  .paperdoll .figure{animation:none}}
+/* ===== ROADMAP456: kingdom meta + perf overlay ===== */
+.kingdomBox{margin:10px 0;padding:10px 12px;border:1px solid #d4af37;border-radius:12px;background:rgba(10,16,40,.55);text-align:left;font-size:13px;line-height:1.5}
+.kingdomBox b{color:#ffe082}.kingdomBox .kTitle{font-weight:900;letter-spacing:1px;color:#ffd54a}
+.kBar{height:12px;border-radius:7px;background:#141b3d;border:1px solid #4a5796;overflow:hidden;margin:6px 0}
+.kBar i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#ffd54a)}
+.kBtns{display:flex;gap:8px;margin-top:8px}.kBtns button{flex:1;padding:9px 6px;border-radius:10px;border:1px solid #d4af37;background:#263069;color:#ffe082;font-weight:900;cursor:pointer}
+.kBtns button:disabled{opacity:.35;cursor:default}
+#perfHud{position:fixed;left:8px;bottom:8px;z-index:60;display:none;background:rgba(5,8,25,.82);color:#b9f6ca;font:12px/1.5 monospace;padding:8px 10px;border-radius:8px;white-space:pre;pointer-events:none}
 </style></head><body>
 <div id="xpbar"></div><div id="hud"></div><div id="msg"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
 <div id="bottomHud"><div id="hpOrb" class="orb"><div class="fill" id="hpFill"></div><div class="num"><b id="hpNum">50/50</b><span>HP</span></div></div><div id="quickbar"></div><div id="xpOrb" class="orb"><div class="fill" id="xpFill"></div><div class="num"><b id="xpNum">1</b><span>LEVEL</span></div></div></div>
 <div id="menuWrap"><button id="pauseBtn" aria-label="Pause">❚❚</button><button id="menuBtn">☰<br>MENU</button><div id="sideBtns"><button class="sideBtn" id="shopBtn">SHOP</button><button class="sideBtn" id="bagBtn">BAG</button><button class="sideBtn" id="guideBtn">GUIDE</button><button class="sideBtn" id="muteBtn">🔊<br>SOUND</button></div></div>
 <button id="dashBtn">⚡</button>
-<div id="runHud"><div id="runTimer">0:00</div><div id="runNext"></div></div><div id="bossBar"><div id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div></div><div id="result"><div id="resultBox"></div></div><div id="panel"><div id="panelBox"></div></div>
+<div id="perfHud"></div><div id="runHud"><div id="runTimer">0:00</div><div id="runNext"></div></div><div id="bossBar"><div id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div></div><div id="result"><div id="resultBox"></div></div><div id="panel"><div id="panelBox"></div></div>
 <div id="cards"></div>
 <div id="title"><div class="titleBox">
 <h1>LEGEND OF<br>THE MOON RABBIT</h1>
@@ -270,7 +278,9 @@ button:active{transform:scale(.95);filter:brightness(1.25)}
 <div><b>LEVEL UP</b><span>Pick 1 of 3 skills · collect 5 for a UNIQUE</span></div>
 <div><b>SOM</b><span>Collect coins, buy gear in the SHOP</span></div>
 <div><b>POTION</b><span>Quickslot tap / keys 1-4</span></div>
+<div><b>KINGDOM</b><span>Invest SOM between runs to restore it (+2 MAX HP / stage)</span></div>
 </div>
+<div class="kingdomBox" id="titleKingdom"></div>
 <button class="bigBtn" id="playBtn" disabled style="opacity:.55">LOADING…</button>
 <div id="titleBest"></div>
 </div></div>
@@ -300,11 +310,101 @@ const GLOW_STAR=glowSprite([[0,'#ffffff'],[.4,'rgba(201,167,255,.9)'],[1,'rgba(1
 const GLOW_TIP=glowSprite([[0,'rgba(255,246,210,.95)'],[.4,'rgba(255,160,60,.75)'],[1,'rgba(255,80,30,0)']]);
 const GLOW_ICE=glowSprite([[0,'rgba(235,248,255,.9)'],[.4,'rgba(140,200,255,.55)'],[1,'rgba(90,160,255,0)']]);
 const GLOW_MOON=glowSprite([[0,'rgba(255,248,220,.95)'],[.4,'rgba(255,220,140,.6)'],[1,'rgba(255,200,90,0)']]);
+// ===== ROADMAP456: portal bridge (CrazyGames SDK prep) =====
+// Harmless when absent: the SDK script is only loaded on a CrazyGames host
+// or with ?portal=crazygames; every call is queued, guarded and try/caught.
+// No ads are requested by this build (prep only, see PORTAL-CHECKLIST).
+const QS=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams('')}})();
+const PORTAL={sdk:null,ready:false,queue:[],playing:false,
+ wanted:QS.get('portal')==='crazygames'||/crazygames/.test((typeof location!=='undefined'&&location.hostname)||'')};
+function portalCall(path){ // path e.g. 'game.gameplayStart'
+ if(PORTAL.ready&&PORTAL.sdk){try{let o=PORTAL.sdk;const ks=path.split('.');
+   for(let i=0;i<ks.length-1;i++)o=o[ks[i]];
+   const fn=o[ks[ks.length-1]]||o['sdkGame'+ks[ks.length-1][0].toUpperCase()+ks[ks.length-1].slice(1)];
+   if(fn)fn.call(o)}catch(e){}}
+ else if(PORTAL.wanted&&PORTAL.queue.length<20)PORTAL.queue.push(path)}
+function portalInit(){
+ const use=()=>{try{const sdk=typeof window!=='undefined'&&window.CrazyGames&&window.CrazyGames.SDK;
+   if(!sdk)return;const p=sdk.init&&sdk.init();
+   const done=()=>{if(sdk.environment==='disabled')return;
+     PORTAL.sdk=sdk;PORTAL.ready=true;
+     try{if(sdk.game&&sdk.game.settings&&sdk.game.settings.muteAudio){muted=true;paintMute()}}catch(e){}
+     const q=PORTAL.queue.splice(0);for(const path of q)portalCall(path)};
+   if(p&&p.then)p.then(done).catch(()=>{});else done()}catch(e){}};
+ if(typeof window!=='undefined'&&window.CrazyGames&&window.CrazyGames.SDK)use();
+ else if(PORTAL.wanted&&document.createElement){try{
+   const sc=document.createElement('script');
+   sc.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';
+   sc.onload=use;sc.onerror=()=>{};document.head.appendChild(sc)}catch(e){}}}
+portalCall('game.loadingStart'); // queued first: Start precedes Stop
+function portalGameplay(on){if(PORTAL.playing===on)return;PORTAL.playing=on;
+ portalCall(on?'game.gameplayStart':'game.gameplayStop')}
+function portalHappy(){portalCall('game.happytime')}
+function portalSaveMirror(str){if(PORTAL.ready&&PORTAL.sdk&&PORTAL.sdk.data){
+ try{PORTAL.sdk.data.setItem(SAVE_KEY,str)}catch(e){}}}
+// ===== ROADMAP456: performance meter (?perf=1 or ` key) =====
+const PERF={on:QS.get('perf')==='1',frames:0,frameMs:[],stepMs:0,renderMs:0,
+ longFrames:0,lastT:0,worst:0,shownAt:0};
+function nowMs(){return (typeof performance!=='undefined'&&performance.now)?performance.now():Date.now()}
+function perfFrame(now,workMs){
+ if(PERF.lastT){const dt=now-PERF.lastT;
+   if(dt>0&&dt<1000){PERF.frameMs.push(dt);if(PERF.frameMs.length>180)PERF.frameMs.shift();
+     if(dt>50)PERF.longFrames++;PERF.worst=Math.max(PERF.worst,dt)}}
+ PERF.lastT=now;PERF.frames++;
+ if(PERF.on&&now-PERF.shownAt>500){PERF.shownAt=now;
+   const a=[...PERF.frameMs].sort((x,y)=>x-y);
+   const avg=a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+   const p95=a.length?a[Math.min(a.length-1,Math.floor(a.length*.95))]:0;
+   const el=document.getElementById('perfHud');
+   if(el){el.style.display='block';
+     el.textContent='FPS '+(avg?(1000/avg).toFixed(0):'-')+' frame avg '+avg.toFixed(1)+
+      'ms p95 '+p95.toFixed(1)+'ms worst '+PERF.worst.toFixed(0)+'ms\n'+
+      'work step '+PERF.stepMs.toFixed(2)+'ms render '+PERF.renderMs.toFixed(2)+
+      'ms long(>50ms) '+PERF.longFrames+'\n'+
+      'enemies '+enemies.length+' parts '+parts.length+' '+W+'x'+H+' DPR '+DPR+
+      ' t='+G.time.toFixed(0)+'s kills '+G.kills+' Lv '+G.level}}}
+function perfSummary(){const a=[...PERF.frameMs].sort((x,y)=>x-y);
+ const avg=a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+ return{frames:PERF.frames,fps:avg?+(1000/avg).toFixed(1):0,
+  frameAvgMs:+avg.toFixed(2),frameP95Ms:a.length?+a[Math.floor(a.length*.95)].toFixed(2):0,
+  worstMs:+PERF.worst.toFixed(1),longFrames:PERF.longFrames,
+  stepMs:+PERF.stepMs.toFixed(3),renderMs:+PERF.renderMs.toFixed(3)}}
+// ===== ROADMAP456: local play telemetry (never sent anywhere) =====
+// Records first-run death point, level-up times, kills, hits taken.
+// Stored only in this browser (localStorage, last 20 runs).
+const TELE_KEY='moonrabbit-telemetry-v1';
+let TELE_RUNS=[];try{TELE_RUNS=JSON.parse(localStorage.getItem(TELE_KEY)||'[]')||[]}catch(e){}
+let TELE_CUR=null;
+function teleStart(source){
+ if(TELE_CUR&&G.time>1)teleFinish('abandoned');
+ TELE_CUR={id:Date.now(),first:TELE_RUNS.length===0,source:source||'play',
+  levelTimes:[],hits:[],hitCount:0,hitDmg:0,killMarks:{},peakEnemies:0,
+  dashes:0,potions:0,coinsStart:G.coins,viewport:W+'x'+H}}
+function teleHit(dmg,src){if(!TELE_CUR)return;TELE_CUR.hitCount++;
+ TELE_CUR.hitDmg+=dmg;
+ if(TELE_CUR.hits.length<200)TELE_CUR.hits.push(
+  {t:+G.time.toFixed(1),dmg,src,hp:Math.max(0,Math.ceil(P.hp))})}
+function teleLevel(){if(TELE_CUR)TELE_CUR.levelTimes.push(
+ {level:G.level,t:+G.time.toFixed(1)})}
+function teleKill(){if(!TELE_CUR)return;
+ for(const m of[10,25,50,100,200,300])
+   if(G.kills===m)TELE_CUR.killMarks[m]=+G.time.toFixed(1)}
+function teleFinish(outcome){if(!TELE_CUR)return null;
+ const r=Object.assign(TELE_CUR,{outcome,time:+G.time.toFixed(1),
+  kills:G.kills,level:G.level,runCoins:G.runCoins,wallet:G.coins,
+  hpLeft:Math.max(0,Math.ceil(P.hp)),
+  deathPoint:outcome==='death'?{x:Math.round(P.x),y:Math.round(P.y)}:null,
+  kingdomStage:typeof kingdom!=='undefined'?kingdom.stage:0});
+ TELE_CUR=null;TELE_RUNS.push(r);if(TELE_RUNS.length>20)TELE_RUNS=TELE_RUNS.slice(-20);
+ try{localStorage.setItem(TELE_KEY,JSON.stringify(TELE_RUNS))}catch(e){}
+ return r}
+if(typeof window!=='undefined')window.__MR_TELEMETRY__=
+ {get runs(){return TELE_RUNS},get current(){return TELE_CUR},perf:perfSummary};
 let assetsReady=false; // ROADMAP12 loading gate: PLAY waits for sprites
 function refreshLoadGate(){const ks=Object.keys(ASSETS);
  const done=ks.filter(k=>IMG[k]&&(IMG[k].complete)).length;
  const btn=document.getElementById('playBtn');
- if(done>=ks.length){assetsReady=true;
+ if(done>=ks.length){if(!assetsReady)portalCall('game.loadingStop');assetsReady=true;
    if(btn){btn.disabled=false;btn.style.opacity='';btn.textContent='▶ PLAY'}}
  else if(btn)btn.textContent='LOADING '+Math.floor(done/ks.length*100)+'%'}
 for(const k in ASSETS){const im=new Image();
@@ -495,12 +595,67 @@ function bgmStart(){
  bgmTimer=setInterval(bgmSchedule,240);bgmSchedule();
  if(bgmTimer&&bgmTimer.unref)bgmTimer.unref();
 }
+// ===== ROADMAP456: kingdom restoration meta (long-term SOM sink) =====
+// 10 stages, deterministic: every SOM invested counts 1:1 (100%, no chance).
+// Each completed stage: +2 MAX HP permanently (max +20). Gear still resets
+// to the base set every run; only the kingdom (and wallet/bag) persists.
+const KINGDOM_STAGES=[
+ {name:'Clear the Plaza',cost:100},{name:'Repair the Lamps',cost:250},
+ {name:'Reopen the Market',cost:500},{name:'Restore the Fountain',cost:900},
+ {name:'Rebuild the Stalls',cost:1500},{name:'Polish the Crystals',cost:2400},
+ {name:'Raise the Banners',cost:3600},{name:'Repair the Palace Wall',cost:5200},
+ {name:'Light the Moon Gate',cost:7500},{name:'The Crown Restored',cost:11000}];
+const KINGDOM_TOTAL=KINGDOM_STAGES.reduce((a,s)=>a+s.cost,0);
+let kingdom={stage:0,paid:0};
+function kingdomNext(){return kingdom.stage<KINGDOM_STAGES.length?
+ KINGDOM_STAGES[kingdom.stage]:null}
+function kingdomBonusHp(){return kingdom.stage*2}
+function kingdomInvested(){let t=kingdom.paid;
+ for(let i=0;i<kingdom.stage;i++)t+=KINGDOM_STAGES[i].cost;return t}
+function kingdomHTML(){
+ const nx=kingdomNext(),bonus=kingdomBonusHp();
+ let h='<div class="kTitle">♛ KINGDOM RESTORATION '+kingdom.stage+'/'+
+  KINGDOM_STAGES.length+'</div>';
+ if(!nx){h+='<div><b>Kingdom fully restored!</b> Bonus: +'+bonus+
+   ' MAX HP · Invested '+kingdomInvested()+' / '+KINGDOM_TOTAL+' SOM</div>'+
+   '<div class="kBar"><i style="width:100%"></i></div>';return h}
+ const pct=Math.floor(kingdom.paid/nx.cost*100),left=nx.cost-kingdom.paid;
+ h+='<div>Next goal: <b>'+nx.name+'</b> — '+kingdom.paid+' / '+nx.cost+
+  ' SOM ('+pct+'%, '+left+' to go)</div>'+
+  '<div class="kBar"><i style="width:'+pct+'%"></i></div>'+
+  '<div>Bonus now: <b>+'+bonus+' MAX HP</b> (+2 per stage, max +20) · '+
+  'Wallet: <b>'+G.coins+' SOM</b> · No chance — 1 SOM invested = 1 SOM of progress (100%)</div>'+
+  '<div class="kBtns"><button data-invest="50"'+(G.coins>0?'':' disabled')+
+  '>INVEST '+Math.min(50,G.coins,left)+' SOM</button>'+
+  '<button data-invest="all"'+(G.coins>0?'':' disabled')+
+  '>INVEST ALL ('+Math.min(G.coins,left)+' SOM)</button></div>';
+ return h}
+function bindKingdom(box){if(!box||!box.querySelectorAll)return;
+ box.querySelectorAll('button[data-invest]').forEach(b=>{
+  b.onclick=()=>investKingdom(b.dataset.invest==='all'?G.coins:50)})}
+function renderKingdom(){const el=document.getElementById('titleKingdom');
+ if(el){el.innerHTML=kingdomHTML();bindKingdom(el)}}
+function investKingdom(amt){
+ let budget=Math.min(Math.floor(amt)||0,G.coins),spent=0,completed=[];
+ while(budget>0){const nx=kingdomNext();if(!nx)break;
+   const pay=Math.min(budget,nx.cost-kingdom.paid);
+   kingdom.paid+=pay;G.coins-=pay;budget-=pay;spent+=pay;
+   if(kingdom.paid>=nx.cost){kingdom.stage++;kingdom.paid=0;
+     completed.push(nx.name)}}
+ if(!spent)return{spent:0,completed};
+ if(G.title)P.hp=stats().maxHp;
+ saveGame();renderKingdom();
+ if(completed.length){msg('♛ RESTORED: '+completed.join(', ')+'! +'+
+   kingdomBonusHp()+' MAX HP');portalHappy();sfx('rare')}
+ else msg('♛ Invested '+spent+' SOM in the kingdom');
+ if(G.over&&typeof renderResult==='function')renderResult();
+ return{spent,completed}}
 // ===== Permanent save: wallet/bag/potions/deathDrop/best (equip NOT restored: every run starts in base set) =====
 const SAVE_KEY='moonrabbit-save-v1';let best={time:0,kills:0,level:1,wins:0};
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,
  coins:G.coins,bag:G.bag,potions:G.potions,quick:G.quick,
  deathDrop:G.deathDrop?{x:G.deathDrop.x,y:G.deathDrop.y,amt:G.deathDrop.amt}:null,
- muted,best}))}catch(e){}}
+ muted,best,kingdom}));portalSaveMirror(localStorage.getItem(SAVE_KEY))}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
  if(!d||d.v!==1)return;
  if(typeof d.coins==='number')G.coins=Math.max(0,Math.floor(d.coins));
@@ -515,6 +670,10 @@ function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null
  if(d.deathDrop&&d.deathDrop.amt>0)
    G.deathDrop={x:d.deathDrop.x,y:d.deathDrop.y,amt:d.deathDrop.amt,t:3};
  muted=!!d.muted;if(d.best)best=Object.assign(best,d.best);
+ if(d.kingdom){kingdom.stage=Math.max(0,Math.min(KINGDOM_STAGES.length,
+   Math.floor(d.kingdom.stage)||0));
+  const nx=kingdomNext();
+  kingdom.paid=nx?Math.max(0,Math.min(nx.cost-1,Math.floor(d.kingdom.paid)||0)):0}
  }catch(e){}}
 addEventListener('beforeunload',saveGame);
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(!G.title&&!G.over&&!G.panel&&document.getElementById('cards').style.display!=='flex')togglePause(true)}});
@@ -537,7 +696,7 @@ function endJoy(e){if(joy&&e.pointerId===joy.id){joy=null;hideJoy()}}
 cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
 document.getElementById('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();tryDash()});
 addEventListener('contextmenu',e=>e.preventDefault());
-function tryDash(){if(G.paused||P.dashCd>0)return;sfx('dash');P.dashT=.18;P.dashCd=3*(1-.09*(skillActive('swift')?(G.skillLv.swift||0):0));P.invuln=Math.max(P.invuln,.3);burst(P.x,P.y-30,0xffd54a,10,160)}
+function tryDash(){if(G.paused||P.dashCd>0)return;if(TELE_CUR)TELE_CUR.dashes++;sfx('dash');P.dashT=.18;P.dashCd=3*(1-.09*(skillActive('swift')?(G.skillLv.swift||0):0));P.invuln=Math.max(P.invuln,.3);burst(P.x,P.y-30,0xffd54a,10,160)}
 const PART_CAP=260,RING_CAP=24,FLOAT_CAP=40;
 function burst(x,y,color,n,sp){n=Math.min(n,Math.max(0,PART_CAP-parts.length));for(let i=0;i<n;i++){const a=Math.random()*6.28,s=sp*(.3+Math.random());
  parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,t:.5+Math.random()*.3,color})}}
@@ -682,7 +841,7 @@ function uniqueActive(id){return UNIQUE_DEFS[id].need.every(k=>skillActive(k))} 
 function checkUniques(){
  for(const id in UNIQUE_DEFS){
    if(G.unique[id]||uniqueProgress(id)<5)continue;
-   G.unique[id]=true;G.uniqueCd[id]=1.2;sfx('unique');
+   G.unique[id]=true;G.uniqueCd[id]=1.2;sfx('unique');portalHappy();
    msg('★ UNIQUE! '+UNIQUE_DEFS[id].name);
    floater(P.x,P.y-170,'★ '+UNIQUE_DEFS[id].name+' ★','#ffd54a',2);
    ring(P.x,P.y-50,UNIQUE_DEFS[id].color,20,320,14);
@@ -777,7 +936,7 @@ function stats(){
    skillDmg:BALANCE.baseDmg*(1+fx.dmgPct), // FIREBALL boosts basic only, not every skill
    interval:BALANCE.fireInterval*(1+fx.intervalPct),
    proj:1,projMult:1,lance:null,orbit:null,crit:fx.crit,blast:BALANCE.blast*(1+fx.blastPct),
-   speed:P.speed*(1+fx.speedPct+(lv.swift&&skillActive('swift')?SKILL_DEFS.swift.perLv.speedPct*lv.swift:0)),maxHp:P.maxHp+fx.maxHp,coinMult:1+fx.coinPct,
+   speed:P.speed*(1+fx.speedPct+(lv.swift&&skillActive('swift')?SKILL_DEFS.swift.perLv.speedPct*lv.swift:0)),maxHp:P.maxHp+fx.maxHp+kingdomBonusHp(),coinMult:1+fx.coinPct,
    fireLv:lv.fire||0,multiLv:lv.multi||0,orbitLv:lv.orbit||0};
  if(lv.fire&&skillActive('fire'))st.dmg*=1+SKILL_DEFS.fire.perLv.dmgPct*lv.fire;
  if(lv.multi&&skillActive('multi')){const L=SKILL_DEFS.multi.levels[lv.multi-1];st.proj=L.proj;st.projMult=L.mult}
@@ -911,7 +1070,7 @@ function showCards(){
  box.appendChild(up);
 }
 function levelUp(){
- G.paused=true;G.level++;G.xp-=G.xpNext;G.xpNext=xpNeed(G.level);sfx('levelup');
+ G.paused=true;G.level++;G.xp-=G.xpNext;G.xpNext=xpNeed(G.level);teleLevel();sfx('levelup');
  showCards();
 }
 function gainXp(n){G.xp+=n;const bar=document.getElementById('xpbar');
@@ -970,12 +1129,17 @@ function runEvents(){
  once('boss',RUN.bossAt,()=>{
    G.boss=spawnEnemy('boss');msg('⚠ FINAL BOSS: MOTHERSHIP CORE!')});
 }
+let lastResult=null;
 function showResult(won,penalty){
- G.over=true;G.paused=true;
+ G.over=true;G.paused=true;lastResult={won,penalty};
  best.time=Math.max(best.time,Math.floor(G.time));
  best.kills=Math.max(best.kills,G.kills);
  best.level=Math.max(best.level,G.level);
  if(won)best.wins++;saveGame();
+ teleFinish(won?'win':'death');portalGameplay(false);if(won)portalHappy();
+ renderResult()}
+function renderResult(){
+ const won=lastResult.won,penalty=lastResult.penalty;
  const box=document.getElementById('resultBox');
  box.innerHTML='<h2>'+(won?'★ MOON SAVED! ★':'☠ YOU DIED')+'</h2>'+
   '<div class="rows">TIME <b>'+fmtTime(G.time)+'</b> / 8:00<br>'+
@@ -984,11 +1148,15 @@ function showResult(won,penalty){
   (penalty?'<br><span style="color:#ff8a80">Dropped '+penalty+
     ' SOM where you fell — step on it to recover</span>':'')+
   (won?'<br><span style="color:#ffe082">Victory bonus +'+RUN.victoryBonus+' SOM</span>':'')+
-  '<br><span style="opacity:.75;font-size:13px">BEST '+fmtTime(best.time)+' · '+best.kills+' kills · Lv '+best.level+' · '+best.wins+' wins</span>'+'<br><span style="opacity:.75;font-size:13px">Wallet, bag & potions kept · gear & skills reset</span></div><button id="restartBtn">↻ PLAY AGAIN</button>';
+  '<br><span style="opacity:.75;font-size:13px">BEST '+fmtTime(best.time)+' · '+best.kills+' kills · Lv '+best.level+' · '+best.wins+' wins</span>'+'<br><span style="opacity:.75;font-size:13px">Wallet, bag, potions & kingdom kept · gear & skills reset to base set</span></div>'+
+  '<div class="kingdomBox" id="resultKingdom">'+kingdomHTML()+'</div>'+
+  '<button id="restartBtn">↻ PLAY AGAIN</button>';
  document.getElementById('result').style.display='flex';
  document.getElementById('restartBtn').onclick=()=>restartRun(true);
+ bindKingdom(document.getElementById('resultKingdom'));
 }
 function restartRun(opening){
+ teleStart('restart');portalGameplay(true);
  // new run: skills/level/timer reset and equipment back to base set
  // (robe+crown+basic staff); bag, potions, wallet and dropped-SOM carry over
  enemies=[];fires=[];lances=[];slashes=[];zones=[];coins=[];
@@ -1013,6 +1181,7 @@ function restartRun(opening){
 function step(dt){
  if(G.paused||G.over)return;
  G.time+=dt;runEvents();
+ if(TELE_CUR&&enemies.length>TELE_CUR.peakEnemies)TELE_CUR.peakEnemies=enemies.length;
  for(let i=fxQ.length-1;i>=0;i--){fxQ[i].t-=dt;
    if(fxQ[i].t<=0){const f=fxQ[i].fn;fxQ.splice(i,1);f()}}
  for(let i=telegraphs.length-1;i>=0;i--){telegraphs[i].t+=dt;
@@ -1477,7 +1646,7 @@ function step(dt){
      e.x+=dx/d*esp*dt;e.y+=dy/d*esp*dt;collide(e,22*def.scale)}
    if(e.hp>0&&!stopped&&d<46*def.scale&&e.touchCd<=0&&P.invuln<=0&&!G.over){
      const edmg=Math.round((6+Math.min(6,G.time/70))*def.dmg);
-     P.hp-=edmg;P.invuln=1.2;e.touchCd=1;sfx('hurt');
+     P.hp-=edmg;teleHit(edmg,e.type);P.invuln=1.2;e.touchCd=1;sfx('hurt');
      burst(P.x,P.y-40,0xff5252,12,190);
      floater(P.x,P.y-120,'-'+edmg+' HP','#ff8a80',1);
      msg('OUCH! HP '+Math.max(0,Math.ceil(P.hp))+'/'+stats().maxHp);
@@ -1487,7 +1656,7 @@ function step(dt){
          G.deathDrop={x:P.x,y:P.y,amt:(G.deathDrop?G.deathDrop.amt:0)+drop,t:0}}
        burst(P.x,P.y-50,0xff5252,40,380);ring(P.x,P.y-46,'229,57,53',16,220,12);
        showResult(false,drop);break}}
-   if(e.hp<=0){enemies.splice(i,1);G.kills++;
+   if(e.hp<=0){enemies.splice(i,1);G.kills++;teleKill();
      if(e.st&&(e.st.freeze||e.st.chill)){ // D2R: frozen corpse shatters
        sparks(e.x,e.y-46,0xa8d8ff,26,420,'ice');
        burst(e.x,e.y-46,0x7ec8f7,16,300);
@@ -1517,7 +1686,7 @@ function step(dt){
      ring(z.x,z.y,'229,57,53',14,z.r,11);burst(z.x,z.y,0x66bb6a,22,340);
      sparks(z.x,z.y,0xff5252,14,360,'shard');
      if(!G.over&&P.invuln<=0&&((P.x-z.x)/z.r)**2+((P.y-z.y)/(z.r*.62))**2<1){ // ellipse = drawn telegraph
-       P.hp-=z.dmg;P.invuln=.8;sfx('hurt');
+       P.hp-=z.dmg;teleHit(z.dmg,'lobber-zone');P.invuln=.8;sfx('hurt');
        floater(P.x,P.y-120,'-'+z.dmg+' HP','#ff8a80',1);
        if(P.hp<=0){P.hp=0;
          const drop=Math.floor(G.coins*RUN.deathPenalty);
@@ -2238,7 +2407,7 @@ function useQuick(i){
  if(G.potions<=0){msg('NO POTION! Buy in SHOP');return}
  const max=stats().maxHp;
  if(P.hp>=max){msg('HP FULL');return}
- G.potions--;P.hp=Math.min(max,P.hp+POTION.heal);sfx('potion');saveGame();
+ G.potions--;if(TELE_CUR)TELE_CUR.potions++;P.hp=Math.min(max,P.hp+POTION.heal);sfx('potion');saveGame();
  msg('🧪 +'+POTION.heal+' HP ('+G.potions+' left)');updateQuick();
 }
 function assignHTML(){
@@ -2306,7 +2475,7 @@ function toggleEquip(id){
  msg((G.equip[d.slot]?'EQUIPPED ':'UNEQUIPPED ')+d.name);
 }
 function openPanel(kind){
- G.panel=kind;G.paused=true;
+ G.panel=kind;G.paused=true;portalGameplay(false);
  const box=document.getElementById('panelBox');
  if(kind==='shop'){
    const tabs=[['all','ALL'],['weapon','WEAPON'],['shield','SHIELD'],['helmet','HELMET'],
@@ -2388,7 +2557,7 @@ function openPanel(kind){
 }
 function closePanel(){
  G.panel=null;document.getElementById('panel').style.display='none';
- if(document.getElementById('cards').style.display!=='flex'&&!G.title&&!G.userPause&&!G.menuPause)G.paused=false;
+ if(document.getElementById('cards').style.display!=='flex'&&!G.title&&!G.userPause&&!G.menuPause){G.paused=false;portalGameplay(true)}
 }
 const muteBtn=document.getElementById('muteBtn');
 function paintMute(){muteBtn.innerHTML=muted?'🔇<br>MUTED':'🔊<br>SOUND'}
@@ -2407,17 +2576,21 @@ for(const [bid,kind] of [['shopBtn','shop'],['bagBtn','bag'],['guideBtn','guide'
 let last=performance.now(),acc=0;const STEP=1/60;
 function loop(now){
  requestAnimationFrame(loop);
+ const _w0=nowMs();
  let dt=(now-last)/1000;last=now;if(dt>.25)dt=.25;
  G.swapCd=Math.max(0,(G.swapCd||0)-dt); // ticks even while panel paused (equip bug fix)
  trauma=Math.max(0,trauma-dt*1.7);
  flashA=Math.max(0,flashA-dt*1.9);
- if(hitstop>0){hitstop-=dt;render();return}
+ if(hitstop>0){hitstop-=dt;render();perfFrame(now,nowMs()-_w0);return}
  acc+=dt;
+ const _s0=nowMs();
  let n=0;while(acc>=STEP&&n<5){step(STEP);acc-=STEP;n++}
  if(n===5)acc=0; // drop borrowed time: no 5x catch-up after a hitch
- render();
+ PERF.stepMs=PERF.stepMs*.9+(nowMs()-_s0)*.1;
+ const _r0=nowMs();render();PERF.renderMs=PERF.renderMs*.9+(nowMs()-_r0)*.1;
+ perfFrame(now,nowMs()-_w0);
 }
-function startGame(){if(!G.title||!assetsReady)return;P.invuln=Math.max(P.invuln,3);G.title=false;G.paused=false;
+function startGame(){if(!G.title||!assetsReady)return;teleStart('play');portalGameplay(true);P.invuln=Math.max(P.invuln,3);G.title=false;G.paused=false;
  document.getElementById('title').style.display='none';
  audioInit();bgmStart();sfx('levelup');
  for(let i=0;i<6;i++){const a=i/6*6.283+.4;
@@ -2427,7 +2600,7 @@ function togglePause(force){
  if(G.title||G.over||G.panel)return;
  if(document.getElementById('cards').style.display==='flex')return;
  G.userPause=force!==undefined?force:!G.userPause;
- G.paused=G.userPause||G.menuPause;
+ G.paused=G.userPause||G.menuPause;portalGameplay(!G.paused);
  document.getElementById('pauseOv').style.display=G.userPause?'flex':'none';
  if(G.userPause)saveGame()}
 document.getElementById('playBtn').addEventListener('click',startGame);
@@ -2436,9 +2609,12 @@ document.getElementById('resumeBtn').addEventListener('click',()=>togglePause(fa
 document.getElementById('pauseRestartBtn').addEventListener('click',()=>restartRun(true));
 document.getElementById('pauseSoundBtn').addEventListener('click',()=>muteBtn.click());
 addEventListener('keydown',e=>{
- if(G.title&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();startGame()}
+ if(e.code==='Backquote'){PERF.on=!PERF.on;
+   document.getElementById('perfHud').style.display=PERF.on?'block':'none'}
+ else if(G.title&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();startGame()}
  else if(e.code==='Escape'||e.code==='KeyP')togglePause()});
-loadSave();paintMute();P.hp=stats().maxHp;updateQuick();renderSkillBar();
+portalInit();
+loadSave();paintMute();P.hp=stats().maxHp;updateQuick();renderSkillBar();renderKingdom();
 G.paused=true; // title screen: timer/enemies wait for PLAY
 document.getElementById('titleBest').textContent=best.time?
  'BEST '+fmtTime(best.time)+' · '+best.kills+' kills · Lv '+best.level+' · '+best.wins+' wins · '+G.coins+' SOM':'';
