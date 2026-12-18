@@ -7,9 +7,9 @@ canvas{display:block}
 #hud{position:fixed;top:0;left:0;right:0;padding:10px 14px;display:flex;gap:16px;font-weight:800;text-shadow:0 2px 6px #000;pointer-events:none;z-index:10;font-size:17px}
 #xpbar{position:fixed;top:0;left:0;height:6px;background:linear-gradient(90deg,#ffd54a,#ff9d2e);z-index:11;width:0%}
 #msg{position:fixed;left:0;right:0;bottom:110px;text-align:center;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none;z-index:10}
-#cards{position:fixed;inset:0;display:none;flex-direction:row;gap:14px;align-items:center;justify-content:center;background:rgba(5,8,25,.55);z-index:20;flex-wrap:wrap}
-.card{width:150px;padding:22px 10px;background:linear-gradient(180deg,#1b2450,#101736);border:2px solid #d4af37;border-radius:16px;text-align:center;cursor:pointer;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.6)}
-.card b{font-size:19px;color:#ffd54a}.card p{margin:8px 0 0;font-size:14px;opacity:.9}.card img{width:88px;height:88px;border-radius:50%;display:block;margin:0 auto 10px;border:2px solid #d4af37}.card .tag{font-size:11px;letter-spacing:2px;opacity:.75;text-transform:uppercase}.card .lv{font-size:13px;color:#ffe082;font-weight:800;margin-top:4px}#skillbar{position:fixed;left:14px;bottom:132px;display:flex;gap:8px;z-index:10;pointer-events:none}#skillbar .sk{position:relative;width:46px;height:46px}#skillbar img{width:46px;height:46px;border-radius:50%;border:2px solid #d4af37;display:block}#skillbar .n{position:absolute;right:-3px;bottom:-3px;background:#101736;border:1px solid #ffd54a;color:#ffd54a;border-radius:50%;width:18px;height:18px;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}#reroll{width:100%;text-align:center}#reroll button{background:#101736;color:#ffd54a;border:2px solid #d4af37;border-radius:999px;padding:9px 22px;font-size:15px;font-weight:900;cursor:pointer}
+#cards{position:fixed;inset:0;display:none;flex-direction:row;gap:12px;align-items:stretch;align-content:center;justify-content:center;background:rgba(5,8,25,.42);z-index:20;flex-wrap:wrap;padding:20px 16px;box-sizing:border-box}
+.card{box-sizing:border-box;width:min(150px,calc((100vw - 56px)/3));padding:18px 9px;background:linear-gradient(180deg,#1b2450,#101736);border:2px solid #d4af37;border-radius:16px;text-align:center;cursor:pointer;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.card b{font-size:19px;color:#ffd54a}.card p{margin:8px 0 0;font-size:14px;opacity:.9}.card img{width:clamp(52px,16vw,88px);height:clamp(52px,16vw,88px);border-radius:50%;display:block;margin:0 auto 10px;border:2px solid #d4af37}.card .tag{font-size:11px;letter-spacing:2px;opacity:.75;text-transform:uppercase}.card .lv{font-size:13px;color:#ffe082;font-weight:800;margin-top:4px}#skillbar{position:fixed;left:14px;bottom:132px;display:flex;gap:8px;z-index:10;pointer-events:none}#skillbar .sk{position:relative;width:46px;height:46px}#skillbar img{width:46px;height:46px;border-radius:50%;border:2px solid #d4af37;display:block}#skillbar .n{position:absolute;right:-3px;bottom:-3px;background:#101736;border:1px solid #ffd54a;color:#ffd54a;border-radius:50%;width:18px;height:18px;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}#reroll{width:100%;text-align:center;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center}#reroll>div{flex:0 0 100%}#reroll button{background:#101736;color:#ffd54a;border:2px solid #d4af37;border-radius:999px;padding:9px 16px;min-height:44px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit}
 #joyBase{position:fixed;width:124px;height:124px;border:2px solid rgba(255,213,74,.55);border-radius:50%;background:rgba(10,18,54,.28);display:none;z-index:15;pointer-events:none;transform:translate(-50%,-50%)}
 #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,213,74,.85);transform:translate(-50%,-50%)}
 #dashBtn{position:fixed;right:26px;bottom:138px;width:82px;height:82px;border-radius:50%;border:2px solid #ffd54a;background:rgba(16,23,54,.72);color:#ffd54a;font-size:30px;font-weight:900;z-index:16}
@@ -78,6 +78,27 @@ canvas{display:block}
 .assignBtn{padding:9px 14px;border-radius:999px;border:2px solid #8a7a3a;background:#101736;color:#ffe082;font-weight:900;cursor:pointer;font-family:inherit}
 .assignBtn.on{background:#ffd54a;color:#101736}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(2,4,18,.5) 100%);z-index:5}
+
+@media (max-width:640px){
+ #cards{gap:8px;padding:18px 12px;background:rgba(5,8,25,.38)}
+ #cards>div:first-child{font-size:23px!important;line-height:1.1}
+ .card{width:calc((100vw - 40px)/3);min-height:166px;padding:12px 6px 10px;border-radius:14px}
+ .card img{width:54px;height:54px;margin-bottom:6px}
+ .card b{font-size:13px;line-height:1.15;display:block;overflow-wrap:anywhere}
+ .card p{font-size:11px;line-height:1.32;margin-top:5px}
+ .card .tag{font-size:9px;letter-spacing:1px}
+ .card .lv{font-size:11px;margin-top:3px}
+ #reroll{gap:6px}
+ #reroll button{flex:1 1 30%;padding:8px 5px;font-size:12px;min-height:44px}
+}
+@media (max-height:520px){
+ #cards{gap:8px;padding:10px 14px}
+ #cards>div:first-child{font-size:20px!important}
+ .card{min-height:0;padding:9px 7px}
+ .card img{width:44px;height:44px;margin-bottom:4px}
+ .card b{font-size:14px}.card p{font-size:11px;line-height:1.25}
+ #reroll button{min-height:40px;padding:6px 12px;font-size:13px}
+}
 </style></head><body>
 <div id="xpbar"></div><div id="hud"></div><div id="msg"></div><div id="vig"></div>
 <div id="hpOrb" class="orb"><div class="fill" id="hpFill"></div><div class="num"><b id="hpNum">50/50</b><span>HP</span></div></div><div id="xpOrb" class="orb"><div class="fill" id="xpFill"></div><div class="num"><b id="xpNum">Lv 1</b><span id="xpSub">XP 0/3</span></div></div><div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
