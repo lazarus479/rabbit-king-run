@@ -33,9 +33,9 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x070d2b);
-scene.fog=new THREE.Fog(0x0d173f,48,145);
+scene.fog=new THREE.Fog(0x0d173f,55,190);
 const camera=new THREE.PerspectiveCamera(50,1,.1,400);
-function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?64:58;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 // lights: cool moon ambient + warm kingdom practicals
 scene.add(new THREE.HemisphereLight(0x8fb4ff,0x2a2140,.85));
@@ -69,8 +69,8 @@ function groundTexture(base,speck,tile){
  const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
 }
-const groundTex=groundTexture('#6f6a86',['#8d87a5','#57536e','#a49dc0','#45415c'],false);groundTex.repeat.set(14,14);
-const ground=new THREE.Mesh(new THREE.CircleGeometry(95,56),
+const groundTex=groundTexture('#6f6a86',['#8d87a5','#57536e','#a49dc0','#45415c'],false);groundTex.repeat.set(22,22);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(150,56),
  new THREE.MeshStandardMaterial({map:groundTex,roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const plazaTex=groundTexture('#a98f62',['#c7ab76','#8a7148','#e0c48c'],true);plazaTex.repeat.set(7,7);
@@ -144,19 +144,19 @@ function building(x,z,w,h,d,spire){
 {
  const tex=new THREE.TextureLoader().load(ASSETS.palace);
  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
- const palace=new THREE.Mesh(new THREE.PlaneGeometry(64,57),
+ const palace=new THREE.Mesh(new THREE.PlaneGeometry(58,51.7),
   new THREE.MeshBasicMaterial({map:tex,transparent:true,fog:false,toneMapped:false}));
- palace.position.set(0,26.5,-64);scene.add(palace);
+ palace.position.set(0,24,-98);scene.add(palace);
  // warm halo behind the palace + light shaft from the gate
  const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
  const gr=g.createRadialGradient(128,128,8,128,128,128);
  gr.addColorStop(0,'rgba(255,205,110,.75)');gr.addColorStop(.55,'rgba(255,170,70,.25)');gr.addColorStop(1,'rgba(255,170,70,0)');
  g.fillStyle=gr;g.fillRect(0,0,256,256);
  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,fog:false}));
- halo.scale.set(105,80,1);halo.position.set(0,27,-67);scene.add(halo);
+ halo.scale.set(96,70,1);halo.position.set(0,25,-102);scene.add(halo);
  const shaft=new THREE.Mesh(new THREE.ConeGeometry(9,46,24,1,true),
   new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.10,side:THREE.DoubleSide,depthWrite:false,fog:false}));
- shaft.rotation.x=Math.PI/2.25;shaft.position.set(0,7,-42);scene.add(shaft);
+ shaft.rotation.x=Math.PI/2.25;shaft.position.set(0,8,-70);scene.add(shaft);
 }
 // painted set pieces (GPT placement review: edges + north axis, combat center stays clear)
 function billboard(url,w,h,x,y,z){
@@ -165,21 +165,32 @@ function billboard(url,w,h,x,y,z){
   new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}));
  m.position.set(x,y,z);scene.add(m);return m;
 }
-billboard(ASSETS.fountain,13,15.9,0,7.6,-41);
-billboard(ASSETS.tower,10.5,27.5,-40,13.4,-50);
-billboard(ASSETS.tower,10.5,27.5,40,13.4,-50);
-billboard(ASSETS.stall,17,16.3,-31,7.9,-16);
-billboard(ASSETS.stall,17,16.3,31,7.9,-16);
-billboard(ASSETS.stall,14,13.5,-36,6.5,10);
-billboard(ASSETS.stall,14,13.5,36,6.5,10);
-billboard(ASSETS.gate,21,14.5,-42,7,26);
-billboard(ASSETS.gate,21,14.5,42,7,26);
+billboard(ASSETS.fountain,13,15.9,0,7.6,-52);
+billboard(ASSETS.tower,11,28.8,-38,14,-72);
+billboard(ASSETS.tower,11,28.8,38,14,-72);
+billboard(ASSETS.stall,15,14.4,-42,6.9,-28);
+billboard(ASSETS.stall,15,14.4,42,6.9,-28);
+billboard(ASSETS.stall,14,13.4,-52,6.5,4);
+billboard(ASSETS.stall,14,13.4,52,6.5,4);
+billboard(ASSETS.stall,13,12.5,-44,6,36);
+billboard(ASSETS.stall,13,12.5,44,6,36);
+billboard(ASSETS.gate,20,13.8,0,6.6,74);
+billboard(ASSETS.gate,16,11,-64,5.3,52);
+billboard(ASSETS.gate,16,11,64,5.3,52);
+// soft colliders so the king cannot walk through the set pieces
+const COLLIDERS=[[0,-52,6.5],[-38,-72,4],[38,-72,4],[-42,-28,5.5],[42,-28,5.5],[-52,4,5],[52,4,5],[-44,36,5],[44,36,5],[0,74,7],[-64,52,5],[64,52,5]];
+// G0 roaming map boundary: visible moon-rock cliff ring at r=82 (no invisible walls)
+const cliffMat=new THREE.MeshStandardMaterial({color:0x5d5878,roughness:1,flatShading:true});
+for(let i=0;i<72;i++){const a=i/72*Math.PI*2;if(Math.abs(a-Math.PI*1.5)<.16)continue;
+ const h=6+((i*13)%10),rock=new THREE.Mesh(new THREE.DodecahedronGeometry(3.4+((i*7)%5),0),cliffMat);
+ rock.position.set(Math.cos(a)*84,h*.32,Math.sin(a)*84);rock.scale.y=h/4.2;
+ rock.rotation.set(i*.7,i*1.3,i*.4);rock.castShadow=true;scene.add(rock);}
 // golden moon trees around the plaza (Zelda-like living environment on the moon)
 const trunkMat=new THREE.MeshStandardMaterial({color:0x5a4020,roughness:.9});
 const leafGold=new THREE.MeshStandardMaterial({color:0xd9a83c,roughness:.75,flatShading:true,emissive:0x6b4a08,emissiveIntensity:.35});
 const leafTeal=new THREE.MeshStandardMaterial({color:0x2e7f86,roughness:.8,flatShading:true,emissive:0x0d3d44,emissiveIntensity:.4});
 for(let i=0;i<22;i++){const a=i/22*Math.PI*2+.15;if(Math.abs(a-Math.PI*1.5)<.42)continue;
- const r=36+((i*11)%9),x=Math.cos(a)*r,z=Math.sin(a)*r,h=3.4+((i*7)%10)/4;
+ const r=40+((i*17)%34),x=Math.cos(a)*r,z=Math.sin(a)*r,h=3.4+((i*7)%10)/4;
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,h,7),trunkMat);
  trunk.position.set(x,h/2,z);trunk.castShadow=true;scene.add(trunk);
  for(let j=0;j<3;j++){const blob=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5-j*.32,1),j%2?leafTeal:leafGold);
@@ -237,7 +248,7 @@ let dust;
 // billboards (sponsor slots) along plaza edge
 const ADS=[['YOUR','AD HERE'],['ARTEMIS','TOURS'],['MOON LAND','NO REFUNDS'],['1000%?','STAY SHARP']];
 ADS.forEach((ad,i)=>{
- const a=i/ADS.length*Math.PI*2+.4,r=34;
+ const a=i/ADS.length*Math.PI*2+.4,r=29;
  const x=Math.cos(a)*r,z=Math.sin(a)*r;
  const cv=document.createElement('canvas');cv.width=512;cv.height=288;
  const g=cv.getContext('2d');
@@ -287,11 +298,13 @@ const ALIENS=[
  {key:'robot',hp:75,speed:2.3,h:3.9},
 ];
 function spawnEnemy(){
- let a=Math.random()*Math.PI*2;const r=42;
- for(let t=0;t<8&&Math.hypot(Math.cos(a)*r-P.pos.x,Math.sin(a)*r-P.pos.z)<16;t++)a=Math.random()*Math.PI*2;
+ let a=Math.random()*Math.PI*2;if(Math.random()<.45)a=Math.PI/2+(Math.random()-.5)*1.6;
+ const r=30+Math.random()*8;
+ let sx=P.pos.x+Math.cos(a)*r,sz=P.pos.z+Math.sin(a)*r;
+ const rr=Math.hypot(sx,sz);if(rr>78){sx*=78/rr;sz*=78/rr}
  const type=ALIENS[0];
  const sp=stripSprite(ASSETS[type.key],8,type.h);
- sp.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
+ sp.position.set(sx,0,sz);
  scene.add(sp);
  enemies.push({sp,hp:type.hp,speed:type.speed,dist:0,flash:0});
 }
@@ -360,7 +373,9 @@ function step(dt,t){
    const wx=mx*cos+mz*sin,wz=-mx*sin+mz*cos;
    P.pos.x+=wx*speed*dt;P.pos.z+=wz*speed*dt;
    const rr=Math.hypot(P.pos.x,P.pos.z);
-   if(rr>44){P.pos.x*=44/rr;P.pos.z*=44/rr}
+   if(rr>78){P.pos.x*=78/rr;P.pos.z*=78/rr}
+   for(const c of COLLIDERS){const dx=P.pos.x-c[0],dz=P.pos.z-c[1],d=Math.hypot(dx,dz);
+    if(d>0&&d<c[2]){P.pos.x=c[0]+dx/d*c[2];P.pos.z=c[1]+dz/d*c[2]}}
    P.dist+=speed*dt;
    P.angle=Math.atan2(wx,wz);
  }
@@ -375,13 +390,13 @@ function step(dt,t){
  kingShadow.position.x=P.pos.x;kingShadow.position.z=P.pos.z;
  // fixed quarter-view camera (QA fix: auto-rotate made screen spin)
  const portrait=camera.aspect<1;
- const camDist=portrait?23:17,camH=portrait?15:10.5;
+ const camDist=portrait?23:19,camH=portrait?13:11;
  dust.rotation.y=t*.008;
  camera.position.set(
    P.pos.x+Math.sin(camYaw)*camDist,
    camH,
    P.pos.z+Math.cos(camYaw)*camDist);
- camera.lookAt(P.pos.x,2.6,P.pos.z);
+ camera.lookAt(P.pos.x,3.4,P.pos.z);
  moon.position.set(P.pos.x-30,48,P.pos.z-20);
  moon.target.position.copy(P.pos);
  // enemies hunt the king
@@ -424,7 +439,7 @@ function step(dt,t){
  }
  for(let i=coinDrops.length-1;i>=0;i--){const c=coinDrops[i];c.t+=dt*5;
   const dx=P.pos.x-c.sp.position.x,dz=P.pos.z-c.sp.position.z,d=Math.hypot(dx,dz);
-  if(d<7){const pull=d<2.2?26:9;c.sp.position.x+=dx/d*pull*dt;c.sp.position.z+=dz/d*pull*dt}
+  if(d>0&&d<7){const pull=d<2.2?26:9;c.sp.position.x+=dx/d*pull*dt;c.sp.position.z+=dz/d*pull*dt}
   else{c.sp.position.x+=c.vx*dt;c.sp.position.z+=c.vz*dt;c.vx*=.92;c.vz*=.92}
   c.sp.position.y=1.1+Math.abs(Math.sin(c.t))*.35;
   c.sp.scale.x=1.25*Math.abs(Math.cos(c.t*.9))+.12;
