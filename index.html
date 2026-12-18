@@ -235,7 +235,7 @@ button:active{transform:scale(.95);filter:brightness(1.25)}
 </style></head><body>
 <div id="xpbar"></div><div id="hud"></div><div id="msg"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
-<div id="bottomHud"><div id="hpOrb" class="orb"><div class="fill" id="hpFill"></div><div class="num"><b id="hpNum">50/50</b><span>HP</span></div></div><div id="quickbar"></div><div id="xpOrb" class="orb"><div class="fill" id="xpFill"></div><div class="num"><b id="xpNum">Lv 1</b><span id="xpSub">XP 0/3</span></div></div></div>
+<div id="bottomHud"><div id="hpOrb" class="orb"><div class="fill" id="hpFill"></div><div class="num"><b id="hpNum">50/50</b><span>HP</span></div></div><div id="quickbar"></div><div id="xpOrb" class="orb"><div class="fill" id="xpFill"></div><div class="num"><b id="xpNum">Lv 1</b><span id="xpSub">XP 0/2</span></div></div></div>
 <div id="menuWrap"><button id="pauseBtn" aria-label="Pause">⏸</button><button id="menuBtn">☰<br>MENU</button><div id="sideBtns"><button class="sideBtn" id="shopBtn">🛒<br>SHOP</button><button class="sideBtn" id="bagBtn">🎒<br>BAG</button><button class="sideBtn" id="guideBtn">★<br>GUIDE</button><button class="sideBtn" id="muteBtn">🔊<br>SOUND</button></div></div>
 <button id="dashBtn">⚡</button>
 <div id="runHud"><div id="runTimer">0:00</div><div id="runNext"></div></div><div id="bossBar"><div id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div></div><div id="result"><div id="resultBox"></div></div><div id="panel"><div id="panelBox"></div></div>
@@ -252,7 +252,7 @@ button:active{transform:scale(.95);filter:brightness(1.25)}
 <div><b>🪙 SOM</b><span>Collect coins, buy gear in the SHOP</span></div>
 <div><b>🧪 POTION</b><span>Quickslot tap / keys 1-4</span></div>
 </div>
-<button class="bigBtn" id="playBtn">▶ PLAY</button>
+<button class="bigBtn" id="playBtn" disabled style="opacity:.55">LOADING…</button>
 <div id="titleBest"></div>
 </div></div>
 <div id="pauseOv"><div class="titleBox">
@@ -281,7 +281,19 @@ const GLOW_STAR=glowSprite([[0,'#ffffff'],[.4,'rgba(201,167,255,.9)'],[1,'rgba(1
 const GLOW_TIP=glowSprite([[0,'rgba(255,246,210,.95)'],[.4,'rgba(255,160,60,.75)'],[1,'rgba(255,80,30,0)']]);
 const GLOW_ICE=glowSprite([[0,'rgba(235,248,255,.9)'],[.4,'rgba(140,200,255,.55)'],[1,'rgba(90,160,255,0)']]);
 const GLOW_MOON=glowSprite([[0,'rgba(255,248,220,.95)'],[.4,'rgba(255,220,140,.6)'],[1,'rgba(255,200,90,0)']]);
-for(const k in ASSETS){const im=new Image();im.src=ASSETS[k];IMG[k]=im}
+let assetsReady=false; // ROADMAP12 loading gate: PLAY waits for sprites
+function refreshLoadGate(){const ks=Object.keys(ASSETS);
+ const done=ks.filter(k=>IMG[k]&&(IMG[k].complete)).length;
+ const btn=document.getElementById('playBtn');
+ if(done>=ks.length){assetsReady=true;
+   if(btn){btn.disabled=false;btn.style.opacity='';btn.textContent='▶ PLAY'}}
+ else if(btn)btn.textContent='LOADING '+Math.floor(done/ks.length*100)+'%'}
+for(const k in ASSETS){const im=new Image();
+ im.onload=im.onerror=()=>{refreshLoadGate();lookCache.key=null};
+ im.src=ASSETS[k];IMG[k]=im}
+refreshLoadGate(); // cached/data-URI sprites may already be complete
+setTimeout(()=>{if(!assetsReady){assetsReady=true;const b=document.getElementById('playBtn');
+ if(b){b.disabled=false;b.style.opacity='';b.textContent='▶ PLAY'}}},8000);
 // world: plaza zone 2400x2400
 const WORLD=2400;
 const PROPS=[
@@ -302,8 +314,8 @@ const PROPS=[
  {img:'posterSom',x:520,y:2030,w:208,r:44,sign:'ONLY SOM.',rot:.038},
  {img:'posterEarth',x:1930,y:1980,w:168,r:36,sign:'EARTH VIEW',rot:-.046},
 ];
-const P={x:1200,y:1050,dir:0,frame:0,animT:0,hp:50,maxHp:50,speed:265,dashCd:0,dashT:0,invuln:0,castT:0,castDur:.42,castDir:0,castDx:1,castDy:0,pendingFire:null,atkKind:'staff'};
-const G={kills:0,coins:0,xp:0,xpNext:3,level:1,paused:false,spawnT:.2,fireCd:0,msg:'',msgT:0,skillLv:{},lanceCd:1.2,orbitA:0,shopBuys:{reroll:0,extraPick:0},extraPick:false,bag:['basestaff','baserobe','basiccrown'],equip:{weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null},unique:{},cd:{},uniqueCd:{},beams:[],panel:null,shopTab:'all',title:true,userPause:false,menuPause:false,potions:1,quick:['potion',null,null,null],swapCd:0,time:0,over:false,runCoins:0,ev:{},boss:null,deathDrop:null,seen:{}};
+const P={x:1200,y:1050,dir:0,frame:0,animT:0,hp:50,maxHp:50,speed:265,dashCd:0,dashT:0,invuln:0,castT:0,castDur:.42,castDir:0,pendingFire:null,atkKind:'staff'};
+const G={kills:0,coins:0,xp:0,xpNext:2,level:1,paused:false,spawnT:1.1,fireCd:0,msg:'',msgT:0,skillLv:{},lanceCd:1.2,orbitA:0,shopBuys:{reroll:0,extraPick:0},extraPick:false,bag:['basestaff','baserobe','basiccrown'],equip:{weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null},unique:{},cd:{},uniqueCd:{},beams:[],panel:null,shopTab:'all',title:true,userPause:false,menuPause:false,potions:1,quick:['potion',null,null,null],swapCd:0,time:0,over:false,runCoins:0,ev:{},boss:null,deathDrop:null,seen:{}};
 let enemies=[],coins=[],fires=[],parts=[],floaters=[],lances=[],rings=[],slashes=[],zones=[];
 // ===== FX system: trauma shake / hitstop / flash / telegraph / falls / decals / ghosts =====
 // Juice layering (Vlambeer): anticipation -> impact -> reaction. Strong fx are
@@ -479,12 +491,12 @@ function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null
  muted=!!d.muted;if(d.best)best=Object.assign(best,d.best);
  }catch(e){}}
 addEventListener('beforeunload',saveGame);
-if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame()});
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(!G.title&&!G.over&&!G.panel&&document.getElementById('cards').style.display!=='flex')togglePause(true)}});
 const keys={};let joy=null;
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();tryDash()}
  if(e.code.startsWith('Digit')){const n=+e.code.slice(5);if(n>=1&&n<=4)useQuick(n-1)}});
 addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy=null;hideJoy()});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy=null;hideJoy();if(!G.title&&!G.over&&!G.panel&&document.getElementById('cards').style.display!=='flex')togglePause(true)});
 const joyBase=document.getElementById('joyBase'),joyKnob=document.getElementById('joyKnob');
 function hideJoy(){joyBase.style.display='none'}
 cv.addEventListener('pointerdown',e=>{if(joy)return;joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,dx:0,dy:0};
@@ -516,7 +528,7 @@ function spawnFall(x,y,kind,dmg,r,delay){
  // telegraph lives exactly until impact and matches the ellipse judgement
  telegraphs.push({x,y,r,t:0,dur:(delay||0)+fallT,kind})}
 function aoeHit(x,y,r,amt,color,big){let n=0;
- for(const e of enemies){if(Math.hypot(e.x-x,(e.y-46)-y)<r){e.hp-=amt;e.flash=.16;
+ for(const e of enemies){if(e.hp>0&&Math.hypot(e.x-x,(e.y-46)-y)<r){e.hp-=amt;e.flash=.16;
    floater(e.x,e.y-95,Math.round(amt),color,big||(amt>=45?1:0));n++}}return n}
 function impactFx(x,y,r,tier,kind){
  const fire=kind==='meteor'||kind==='fire';
@@ -545,75 +557,84 @@ function enemyHpScale(){return 1+G.time/140} // wave HP growth over the run
 function spawnEnemy(type,px,py){
  type=type||'grey';const d=ENEMY_DEFS[type];
  let x=px,y=py;
- if(x===undefined){const a=Math.random()*6.28,r=G.time<30?620:Math.max(W,H)*.72+80;
-   x=Math.max(60,Math.min(WORLD-60,P.x+Math.cos(a)*r));
-   y=Math.max(60,Math.min(WORLD-60,P.y+Math.sin(a)*r))}
+ if(x===undefined){ // spawn just outside the view, in WORLD units (was CSS px:
+   // phone got pop-in pressure, desktop got ~8s of empty walk). Band-clamped
+   // so arrival time is similar on every device.
+   const sc=(H>W)?Math.max(.62,W/760):Math.max(.72,Math.min(1.05,H/820));
+   const viewR=Math.hypot(W/sc,H/sc)/2;
+   const r=G.time<30?700:Math.max(720,Math.min(940,viewR+90));
+   for(let tries=0;tries<8;tries++){const a=Math.random()*6.28;
+     x=Math.max(60,Math.min(WORLD-60,P.x+Math.cos(a)*r));
+     y=Math.max(60,Math.min(WORLD-60,P.y+Math.sin(a)*r));
+     if(Math.hypot(x-P.x,y-P.y)>=620||tries===7)break}}
  const bossy=type==='miniboss'||type==='boss';
- const hp=Math.round(d.hp*(bossy?1:enemyHpScale()));
- const e={type,x,y,hp,maxHp:hp,speed:d.speed*(0.9+Math.random()*.2),dir:0,frame:0,
+ const hp=Math.round(d.hp*(bossy?1:type==='brute'?Math.min(2.6,enemyHpScale()):enemyHpScale())); // elite never out-tanks miniboss
+ const e={type,x,y,hp,maxHp:hp,speed:d.speed*(0.9+Math.random()*.2)*(G.time<15?.75:1),dir:0,frame:0,
    animT:Math.random(),flash:0,touchCd:0,state:'chase',stateT:0,cd:1+Math.random(),
    dx:0,dy:0,strafe:Math.random()<.5?1:-1,kbRes:d.kb};
  enemies.push(e);return e;
 }
 function pickEnemyType(){
  const t=G.time,r=Math.random();
- if(t>=105&&r<.16)return 'lobber';
- if(t>=45&&r<.40)return 'dasher';
+ const lob=t>=360?.24:t>=240?.20:t>=105?.16:0;
+ const dash=t>=360?.34:t>=180?.30:t>=45?.24:0;
+ if(r<lob)return 'lobber';
+ if(r<lob+dash)return 'dasher';
  return 'grey';
 }
 let pillars=[]; // rarity light pillars (elite/boss drops)
 function dropCoins(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,sp=60+Math.random()*150;
  coins.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7,t:Math.random()*6})}}
 // ===== Skill data table: all numbers live here, not in logic (balance sheet sync) =====
-const BALANCE={baseDmg:23,fireInterval:.95,blast:95,maxSkills:5};
+const BALANCE={baseDmg:23,fireInterval:.95,blast:115,maxSkills:5};
 // SOM shop prices (data table). Run income ~350 SOM/8min; prices keep total
 // shop spend within ~30% of run income per plan economy rule.
 const SHOP={reroll:10,rerollStep:5,heal:15,healAmt:20,extraPick:40,extraPickStep:30};
 const SKILL_DEFS={
  fire:{name:'FIREBALL',family:'flame',icon:'iconFire',maxLv:5,pair:'multi',
-   perLv:{dmgPct:.20},desc:lv=>'Fireball +20% dmg, sets aliens BURNING (Lv '+lv+')'},
+   perLv:{dmgPct:.20},desc:lv=>'Basic attack +'+(lv*20)+'% dmg total, sets aliens BURNING'},
  multi:{name:'TWIN FLAME',family:'flame',icon:'iconTwin',maxLv:5,pair:'fire',
    levels:[{proj:2,mult:.62},{proj:2,mult:.68},{proj:3,mult:.55},{proj:3,mult:.60},{proj:3,mult:.66}],
    desc:lv=>{const L=SKILL_DEFS.multi.levels[lv-1];
-     return L.proj+' fireballs, each '+Math.round(L.mult*100)+'% damage'}},
+     return L.proj+' basic shots, each '+Math.round(L.mult*100)+'% damage'}},
  lance:{name:'STAR LANCE',family:'star',icon:'iconLance',maxLv:5,pair:'orbit',
-   levels:[{dmgPct:.45,interval:1.9},{dmgPct:.60,interval:1.8},{dmgPct:.78,interval:1.7},
-           {dmgPct:.98,interval:1.6},{dmgPct:1.20,interval:1.5}],
-   desc:lv=>'Piercing star lance, MARKS aliens (+12% dmg taken)'},
+   levels:[{dmgPct:.55,interval:1.9},{dmgPct:.70,interval:1.8},{dmgPct:.88,interval:1.7},
+           {dmgPct:1.08,interval:1.6},{dmgPct:1.35,interval:1.5}],
+   desc:lv=>'Piercing lance ('+Math.round(SKILL_DEFS.lance.levels[lv-1].dmgPct*100)+'%), MARKS aliens (+12% dmg taken)'},
  orbit:{name:'STAR ORBIT',family:'star',icon:'iconOrbit',maxLv:5,pair:'lance',
    levels:[{orbs:2,dmgPct:.18},{orbs:2,dmgPct:.24},{orbs:3,dmgPct:.30},
            {orbs:3,dmgPct:.37},{orbs:4,dmgPct:.45}],hitCd:.55,radius:92,
-   desc:lv=>SKILL_DEFS.orbit.levels[lv-1].orbs+' star shards orbit, MARKING aliens'},
+   desc:lv=>{const L=SKILL_DEFS.orbit.levels[lv-1];return L.orbs+' star shards orbit ('+Math.round(L.dmgPct*100)+'% per touch), MARKING aliens'}},
  meteor:{name:'METEOR',family:'flame',icon:'iconMeteor',maxLv:5,pair:'nova',
-   levels:[{dmgPct:1.6,interval:3.4,r:120},{dmgPct:1.9,interval:3.2,r:130},{dmgPct:2.3,interval:3.0,r:142},
-           {dmgPct:2.8,interval:2.8,r:154},{dmgPct:3.4,interval:2.6,r:170}],
+   levels:[{dmgPct:1.25,interval:3.4,r:120},{dmgPct:1.5,interval:3.2,r:130},{dmgPct:1.8,interval:3.0,r:142},
+           {dmgPct:2.2,interval:2.8,r:154},{dmgPct:2.7,interval:2.6,r:170}],
    desc:lv=>'Meteor crashes ('+Math.round(SKILL_DEFS.meteor.levels[lv-1].dmgPct*100)+'%), leaves BURNING GROUND'},
  nova:{name:'FLAME NOVA',family:'flame',icon:'iconNova',maxLv:5,pair:'meteor',
-   levels:[{dmgPct:.8,interval:2.6,r:150},{dmgPct:.95,interval:2.5,r:160},{dmgPct:1.15,interval:2.4,r:172},
-           {dmgPct:1.4,interval:2.3,r:185},{dmgPct:1.7,interval:2.1,r:200}],
+   levels:[{dmgPct:.7,interval:2.6,r:150},{dmgPct:.85,interval:2.5,r:160},{dmgPct:1.0,interval:2.4,r:172},
+           {dmgPct:1.25,interval:2.3,r:185},{dmgPct:1.5,interval:2.1,r:200}],
    desc:lv=>'Fire ring ('+Math.round(SKILL_DEFS.nova.levels[lv-1].dmgPct*100)+'%) sets aliens BURNING'},
  comet:{name:'COMET',family:'star',icon:'iconComet',maxLv:5,pair:'starfall',
-   levels:[{dmgPct:1.1,interval:2.2},{dmgPct:1.3,interval:2.1},{dmgPct:1.55,interval:2.0},
-           {dmgPct:1.85,interval:1.9},{dmgPct:2.2,interval:1.8}],
+   levels:[{dmgPct:.9,interval:2.2},{dmgPct:1.05,interval:2.1},{dmgPct:1.25,interval:2.0},
+           {dmgPct:1.5,interval:1.9},{dmgPct:1.8,interval:1.8}],
    desc:lv=>'Homing comet ('+Math.round(SKILL_DEFS.comet.levels[lv-1].dmgPct*100)+'%) STUNS + MARKS'},
  starfall:{name:'STARFALL',family:'star',icon:'iconStarfall',maxLv:5,pair:'comet',
-   levels:[{dmgPct:.7,interval:3.2,n:3},{dmgPct:.85,interval:3.1,n:4},{dmgPct:1.0,interval:3.0,n:5},
-           {dmgPct:1.2,interval:2.9,n:6},{dmgPct:1.45,interval:2.8,n:8}],
-   desc:lv=>'Stars fall on '+SKILL_DEFS.starfall.levels[lv-1].n+' aliens, MARKING them'},
+   levels:[{dmgPct:.55,interval:3.2,n:3},{dmgPct:.68,interval:3.1,n:4},{dmgPct:.82,interval:3.0,n:5},
+           {dmgPct:.98,interval:2.9,n:6},{dmgPct:1.15,interval:2.8,n:8}],
+   desc:lv=>{const L=SKILL_DEFS.starfall.levels[lv-1];return 'Stars ('+Math.round(L.dmgPct*100)+'%) fall on '+L.n+' aliens, MARKING them'}},
  moonblade:{name:'MOON BLADE',family:'moon',icon:'iconMoonblade',maxLv:5,pair:'eclipse',
-   levels:[{dmgPct:.75,interval:2.4,n:4},{dmgPct:.9,interval:2.3,n:4},{dmgPct:1.05,interval:2.2,n:6},
-           {dmgPct:1.25,interval:2.1,n:6},{dmgPct:1.5,interval:2.0,n:8}],
-   desc:lv=>SKILL_DEFS.moonblade.levels[lv-1].n+' crescent blades, BLEEDING cuts'},
+   levels:[{dmgPct:.55,interval:2.4,n:4},{dmgPct:.66,interval:2.3,n:4},{dmgPct:.78,interval:2.2,n:6},
+           {dmgPct:.92,interval:2.1,n:6},{dmgPct:1.1,interval:2.0,n:8}],
+   desc:lv=>{const L=SKILL_DEFS.moonblade.levels[lv-1];return L.n+' crescent blades ('+Math.round(L.dmgPct*100)+'% each), BLEEDING cuts'}},
  eclipse:{name:'ECLIPSE BEAM',family:'moon',icon:'iconEclipse',maxLv:5,pair:'moonblade',
-   levels:[{dmgPct:1.3,interval:2.8},{dmgPct:1.55,interval:2.7},{dmgPct:1.85,interval:2.6},
-           {dmgPct:2.2,interval:2.5},{dmgPct:2.6,interval:2.4}],
+   levels:[{dmgPct:1.05,interval:2.8},{dmgPct:1.25,interval:2.7},{dmgPct:1.5,interval:2.6},
+           {dmgPct:1.8,interval:2.5},{dmgPct:2.15,interval:2.4}],
    desc:lv=>'Eclipse beam ('+Math.round(SKILL_DEFS.eclipse.levels[lv-1].dmgPct*100)+'%) STUNS in a line'},
  frost:{name:'MOON FROST',family:'moon',icon:'iconFrost',maxLv:5,pair:'swift',
    levels:[{slow:.25,r:190,dpsPct:.10},{slow:.32,r:200,dpsPct:.14},{slow:.40,r:212,dpsPct:.18},
            {slow:.48,r:225,dpsPct:.23},{slow:.56,r:240,dpsPct:.30}],
-   desc:lv=>'Frost aura CHILLS -'+Math.round(SKILL_DEFS.frost.levels[lv-1].slow*100)+'%, ice shards rain'},
+   desc:lv=>{const L=SKILL_DEFS.frost.levels[lv-1];return 'Frost aura CHILLS -'+Math.round(L.slow*100)+'%, '+Math.round(L.dpsPct*100)+'% dps + ice shards (30%)'}},
  swift:{name:'WIND STEP',family:'moon',icon:'iconSwift',maxLv:5,pair:'frost',
-   perLv:{speedPct:.07},desc:lv=>'Move speed +7% (Lv '+lv+'), dash recharges faster'},
+   perLv:{speedPct:.07},desc:lv=>'Move speed +'+(lv*7)+'% total, dash recharges faster'},
 };
 // ===== Unique combos: own all 5 skills -> unique auto-unlocks (deterministic) =====
 const UNIQUE_DEFS={
@@ -629,6 +650,7 @@ const UNIQUE_DEFS={
    color:'255,190,120',cd:6,dmgMult:7,r:370,rec:'⚔ SWORD / 🪄 STAFF',desc:'Moonfire ring of blades and flame'},
 };
 function uniqueProgress(id){return UNIQUE_DEFS[id].need.filter(k=>G.skillLv[k]).length}
+function uniqueActive(id){return UNIQUE_DEFS[id].need.every(k=>skillActive(k))} // weapon swap turns it OFF
 function checkUniques(){
  for(const id in UNIQUE_DEFS){
    if(G.unique[id]||uniqueProgress(id)<5)continue;
@@ -651,32 +673,49 @@ const FALLBACK_CARDS=[
 const RARITY={common:{label:'COMMON',mult:1,color:'#9aa3ad'},rare:{label:'RARE',mult:1.15,color:'#4da3ff'},
  epic:{label:'EPIC',mult:1.3,color:'#b06bff'},legendary:{label:'LEGENDARY',mult:1.5,color:'#ffd54a'}};
 const ITEM_DEFS={
- basestaff:{name:'MOON STAFF',slot:'weapon',icon:'itemEmber',rarity:'common',price:0,starter:1,fx:{},desc:'Default staff of Solomon'},
- baserobe:{name:'BLUE ROBE',slot:'armor',icon:'itemRobe',rarity:'common',price:0,starter:1,fx:{},desc:'Default blue robe'},
- basiccrown:{name:'SOLOMON CROWN',slot:'helmet',icon:'itemCrownhelm',rarity:'common',price:0,starter:1,fx:{},desc:'Default crown of Solomon'},
- ember:{name:'EMBER STAFF',slot:'weapon',icon:'itemEmber',rarity:'common',price:40,fx:{dmgPct:.10},desc:'Fireball damage +10%'},
- starwand:{name:'STAR WAND',slot:'weapon',icon:'itemStarwand',rarity:'rare',price:90,fx:{dmgPct:.12,intervalPct:-.08},desc:'Damage +12%, cast 8% faster'},
- crescent:{name:'CRESCENT SWORD',slot:'weapon',icon:'itemCrescent',rarity:'rare',price:90,fx:{dmgPct:.18,speedPct:-.03},desc:'Sword slash arc, damage +18%, speed -3%'},
- bow:{name:'MOON BOW',slot:'weapon',icon:'itemBow',rarity:'epic',price:160,fx:{intervalPct:-.16,crit:.10},desc:'Fast piercing arrows, crit +10%'},
- hammer:{name:'MOON HAMMER',slot:'weapon',icon:'itemHammer',rarity:'epic',price:160,fx:{dmgPct:.30,blastPct:.35,speedPct:-.06},desc:'Damage +30%, blast +35%, speed -6%'},
- fangs:{name:'TWIN FANGS',slot:'weapon',icon:'itemFangs',rarity:'legendary',price:260,fx:{dmgPct:.22,intervalPct:-.14,crit:.08},desc:'Damage +22%, cast 14% faster, crit +8%'},
- inferno:{name:'INFERNO STAFF',slot:'weapon',icon:'itemInferno',rarity:'legendary',price:320,fx:{dmgPct:.35,blastPct:.60},desc:'Damage +35%, blast +60%'},
- robe:{name:'ROYAL ROBE',slot:'armor',icon:'itemRobe',rarity:'common',price:40,fx:{maxHp:10},desc:'Max HP +10'},
- plate:{name:'GOLD PLATE',slot:'armor',icon:'itemPlate',rarity:'rare',price:100,fx:{maxHp:20,speedPct:-.04},desc:'Max HP +20, speed -4%'},
- silk:{name:'MOON SILK',slot:'armor',icon:'itemSilk',rarity:'epic',price:150,fx:{maxHp:10,speedPct:.10},desc:'Max HP +10, speed +10%'},
- moonamulet:{name:'MOON AMULET',slot:'amulet',icon:'itemMoonAmulet',rarity:'rare',price:85,fx:{intervalPct:-.10},desc:'Cast 10% faster'},
- staramulet:{name:'STAR AMULET',slot:'amulet',icon:'itemStarAmulet',rarity:'epic',price:145,fx:{crit:.15},desc:'Crit chance +15% (crit x2)'},
- moonshield:{name:'MOON SHIELD',slot:'shield',icon:'itemMoonshield',rarity:'common',price:45,fx:{maxHp:10},desc:'Max HP +10'},
- sapphireshield:{name:'SAPPHIRE SHIELD',slot:'shield',icon:'itemSapphireshield',rarity:'rare',price:105,fx:{maxHp:10,crit:.05},desc:'Max HP +10, crit +5%'},
- aegis:{name:'MOON AEGIS',slot:'shield',icon:'itemAegis',rarity:'epic',price:185,fx:{maxHp:20,intervalPct:-.06},desc:'Max HP +20, cast 6% faster'},
- moonhood:{name:'MOON HOOD',slot:'helmet',icon:'itemMoonhood',rarity:'common',price:40,fx:{intervalPct:-.05},desc:'Cast 5% faster'},
- earhelm:{name:'RABBIT HELM',slot:'helmet',icon:'itemEarhelm',rarity:'rare',price:100,fx:{crit:.06,dmgPct:.06},desc:'Crit +6%, damage +6%'},
- crownhelm:{name:'CROWN OF SOLOMON',slot:'helmet',icon:'itemCrownhelm',rarity:'legendary',price:280,fx:{dmgPct:.15,crit:.08},desc:'Damage +15%, crit +8%'},
- stoneboots:{name:'MOONSTONE BOOTS',slot:'boots',icon:'itemStoneboots',rarity:'common',price:40,fx:{speedPct:.06},desc:'Speed +6%'},
- windboots:{name:'WIND BOOTS',slot:'boots',icon:'itemWindboots',rarity:'rare',price:100,fx:{speedPct:.12},desc:'Speed +12%'},
- wingboots:{name:'WINGED BOOTS',slot:'boots',icon:'itemWingboots',rarity:'legendary',price:250,fx:{speedPct:.18,intervalPct:-.06},desc:'Speed +18%, cast 6% faster'},
- coinamulet:{name:'COIN AMULET',slot:'amulet',icon:'itemCoinAmulet',rarity:'rare',price:85,fx:{coinPct:.50},desc:'SOM drops +50%'},
+ basestaff:{name:'MOON STAFF',slot:'weapon',icon:'itemEmber',rarity:'common',price:0,starter:1,fx:{}},
+ baserobe:{name:'BLUE ROBE',slot:'armor',icon:'itemRobe',rarity:'common',price:0,starter:1,fx:{}},
+ basiccrown:{name:'SOLOMON CROWN',slot:'helmet',icon:'itemCrownhelm',rarity:'common',price:0,starter:1,fx:{}},
+ ember:{name:'EMBER STAFF',slot:'weapon',icon:'itemEmber',rarity:'common',price:40,fx:{dmgPct:.10}},
+ starwand:{name:'STAR WAND',slot:'weapon',icon:'itemStarwand',rarity:'rare',price:90,fx:{dmgPct:.12,intervalPct:-.08}},
+ crescent:{name:'CRESCENT SWORD',slot:'weapon',icon:'itemCrescent',rarity:'rare',price:90,fx:{dmgPct:.18,speedPct:-.03}},
+ bow:{name:'MOON BOW',slot:'weapon',icon:'itemBow',rarity:'epic',price:160,fx:{intervalPct:-.16,crit:.10}},
+ hammer:{name:'MOON HAMMER',slot:'weapon',icon:'itemHammer',rarity:'epic',price:160,fx:{dmgPct:.30,blastPct:.35,speedPct:-.06}},
+ fangs:{name:'TWIN FANGS',slot:'weapon',icon:'itemFangs',rarity:'legendary',price:260,fx:{dmgPct:.22,intervalPct:-.14,crit:.08}},
+ inferno:{name:'INFERNO STAFF',slot:'weapon',icon:'itemInferno',rarity:'legendary',price:320,fx:{dmgPct:.35,blastPct:.60}},
+ robe:{name:'ROYAL ROBE',slot:'armor',icon:'itemRobe',rarity:'common',price:40,fx:{maxHp:10}},
+ plate:{name:'GOLD PLATE',slot:'armor',icon:'itemPlate',rarity:'rare',price:100,fx:{maxHp:20,speedPct:-.04}},
+ silk:{name:'MOON SILK',slot:'armor',icon:'itemSilk',rarity:'epic',price:150,fx:{maxHp:10,speedPct:.10}},
+ moonamulet:{name:'MOON AMULET',slot:'amulet',icon:'itemMoonAmulet',rarity:'rare',price:85,fx:{intervalPct:-.10}},
+ staramulet:{name:'STAR AMULET',slot:'amulet',icon:'itemStarAmulet',rarity:'epic',price:145,fx:{crit:.15}},
+ moonshield:{name:'MOON SHIELD',slot:'shield',icon:'itemMoonshield',rarity:'common',price:45,fx:{maxHp:10}},
+ sapphireshield:{name:'SAPPHIRE SHIELD',slot:'shield',icon:'itemSapphireshield',rarity:'rare',price:105,fx:{maxHp:10,crit:.05}},
+ aegis:{name:'MOON AEGIS',slot:'shield',icon:'itemAegis',rarity:'epic',price:185,fx:{maxHp:20,intervalPct:-.06}},
+ moonhood:{name:'MOON HOOD',slot:'helmet',icon:'itemMoonhood',rarity:'common',price:40,fx:{intervalPct:-.05}},
+ earhelm:{name:'RABBIT HELM',slot:'helmet',icon:'itemEarhelm',rarity:'rare',price:100,fx:{crit:.06,dmgPct:.06}},
+ crownhelm:{name:'CROWN OF SOLOMON',slot:'helmet',icon:'itemCrownhelm',rarity:'legendary',price:280,fx:{dmgPct:.15,crit:.08}},
+ stoneboots:{name:'MOONSTONE BOOTS',slot:'boots',icon:'itemStoneboots',rarity:'common',price:40,fx:{speedPct:.06}},
+ windboots:{name:'WIND BOOTS',slot:'boots',icon:'itemWindboots',rarity:'rare',price:100,fx:{speedPct:.12}},
+ wingboots:{name:'WINGED BOOTS',slot:'boots',icon:'itemWingboots',rarity:'legendary',price:250,fx:{speedPct:.18,intervalPct:-.06}},
+ coinamulet:{name:'COIN AMULET',slot:'amulet',icon:'itemCoinAmulet',rarity:'rare',price:85,fx:{coinPct:.50}},
 };
+function itemDesc(id){ // generated from the SAME numbers equipFx applies
+ const d=ITEM_DEFS[id],m=RARITY[d.rarity].mult,parts=[];
+ const pct=v=>{const n=Math.round(Math.abs(v)*1000)/10;return (n%1?n.toFixed(1):n)+'%'};
+ if(d.starter)return 'Starter gear of Solomon';
+ if(id==='bow')parts.push('Piercing arrows');
+ if(id==='crescent')parts.push('Sword slash arc');
+ if(id==='hammer')parts.push('Quake ring');
+ if(id==='fangs')parts.push('Fast twin stabs');
+ for(const k in d.fx){const v=d.fx[k]*(k==='maxHp'?1:m);
+   if(k==='dmgPct')parts.push('Damage +'+pct(v));
+   else if(k==='intervalPct')parts.push('Attack interval -'+pct(v));
+   else if(k==='maxHp')parts.push('Max HP +'+v);
+   else if(k==='speedPct')parts.push('Speed '+(v<0?'-':'+')+pct(v));
+   else if(k==='crit')parts.push('Crit +'+pct(v)+' (x2)');
+   else if(k==='coinPct')parts.push('SOM drops +'+pct(v));
+   else if(k==='blastPct')parts.push('Blast radius +'+pct(v))}
+ return parts.join(', ')}
 function equipFx(){
  const fx={dmgPct:0,intervalPct:0,maxHp:0,speedPct:0,crit:0,coinPct:0,blastPct:0};
  for(const slot in G.equip){const id=G.equip[slot];if(!id)continue;
@@ -706,20 +745,22 @@ const WEAPON_LABEL={staff:'STAFF · FIREBALL',wand:'WAND · STAR BOLT',bow:'BOW 
 
 function stats(){
  const lv=G.skillLv,fx=equipFx();
- const st={dmg:BALANCE.baseDmg*(1+fx.dmgPct),interval:BALANCE.fireInterval*(1+fx.intervalPct),
+ const st={dmg:BALANCE.baseDmg*(1+fx.dmgPct),
+   skillDmg:BALANCE.baseDmg*(1+fx.dmgPct), // FIREBALL boosts basic only, not every skill
+   interval:BALANCE.fireInterval*(1+fx.intervalPct),
    proj:1,projMult:1,lance:null,orbit:null,crit:fx.crit,blast:BALANCE.blast*(1+fx.blastPct),
    speed:P.speed*(1+fx.speedPct+(lv.swift&&skillActive('swift')?SKILL_DEFS.swift.perLv.speedPct*lv.swift:0)),maxHp:P.maxHp+fx.maxHp,coinMult:1+fx.coinPct,
    fireLv:lv.fire||0,multiLv:lv.multi||0,orbitLv:lv.orbit||0};
  if(lv.fire&&skillActive('fire'))st.dmg*=1+SKILL_DEFS.fire.perLv.dmgPct*lv.fire;
  if(lv.multi&&skillActive('multi')){const L=SKILL_DEFS.multi.levels[lv.multi-1];st.proj=L.proj;st.projMult=L.mult}
  if(lv.lance&&skillActive('lance')){const L=SKILL_DEFS.lance.levels[lv.lance-1];
-   st.lance={dmg:st.dmg*L.dmgPct,interval:L.interval}}
+   st.lance={dmg:st.skillDmg*L.dmgPct,interval:L.interval*(1+fx.intervalPct)}}
  if(lv.orbit&&skillActive('orbit')){const L=SKILL_DEFS.orbit.levels[lv.orbit-1];
-   st.orbit={orbs:L.orbs,dmg:st.dmg*L.dmgPct,hitCd:SKILL_DEFS.orbit.hitCd,radius:SKILL_DEFS.orbit.radius}}
+   st.orbit={orbs:L.orbs,dmg:st.skillDmg*L.dmgPct,hitCd:SKILL_DEFS.orbit.hitCd,radius:SKILL_DEFS.orbit.radius}}
  return st;
 }
 function xpNeed(level){return level<=1?2:Math.round(3+2.2*Math.pow(level-1,1.35))} // first level-up in ~10s
-function ownedCount(){return Object.keys(G.skillLv).filter(id=>skillActive(id)).length}
+function ownedCount(){return Object.keys(G.skillLv).length} // cap is TOTAL owned: weapon swap cannot bypass
 function drawPool(){
  // Monte-Carlo checked (4000 runs x 10 picks): old weights made FROST appear
  // 6.1% of cards vs ORBIT/ECLIPSE 10.1% (uniform=8.3%). New weights cap the
@@ -769,6 +810,7 @@ function renderSkillBar(){
   if(skillInterval(id))skillCdEls.push({id,el:d.querySelector('.cdov'),iv:skillInterval(id)})}
  for(const id in G.unique){const d=document.createElement('div');d.className='sk';
   d.style.boxShadow='0 0 0 2px #ffd54a,0 0 14px #ffd54a';
+  if(!uniqueActive(id)){d.style.opacity='.35';d.style.filter='grayscale(1)'}
   d.innerHTML='<img src="'+ASSETS[UNIQUE_DEFS[id].icon]+'"><div class="cdov"></div><span class="n">★</span>';
   bar.appendChild(d);
   skillCdEls.push({uid:id,el:d.querySelector('.cdov'),iv:UNIQUE_DEFS[id].cd})}
@@ -814,8 +856,9 @@ function showCards(){
   btn('\u2665 HEAL +'+SHOP.healAmt,SHOP.heal,G.coins>=SHOP.heal&&P.hp<stats().maxHp)+' '+
   btn('\u2605 EXTRA PICK',extraPrice,G.coins>=extraPrice&&!G.extraPick);
  const btns=shop.querySelectorAll('button');
- btns[0].onclick=()=>{if(G.coins<rerollPrice)return;
-   G.coins-=rerollPrice;G.shopBuys.reroll++;
+ btns[0].onclick=()=>{if(G.coins<rerollPrice||G._rerolling)return;
+   G._rerolling=true;btns.forEach(b=>b.disabled=true);
+   G.coins-=rerollPrice;G.shopBuys.reroll++;saveGame();
    msg('↻ REROLL -'+rerollPrice+' SOM');
    // slot-machine spin: cards flip wildly, then new cards land
    box.querySelectorAll('.card').forEach((el,i)=>{
@@ -824,16 +867,16 @@ function showCards(){
      if(img){const keys=Object.keys(SKILL_DEFS);let n=0;
        const iv=setInterval(()=>{img.src=ASSETS[SKILL_DEFS[keys[Math.floor(Math.random()*keys.length)]].icon];
          if(++n>7)clearInterval(iv)},80)}});
-   setTimeout(showCards,780)};
- btns[1].onclick=()=>{G.coins-=SHOP.heal;P.hp=Math.min(stats().maxHp,P.hp+SHOP.healAmt);msg('HEALED!');showCards()};
- btns[2].onclick=()=>{G.coins-=extraPrice;G.shopBuys.extraPick++;G.extraPick=true;msg('EXTRA PICK! Pick 2 cards');showCards()};
+   setTimeout(()=>{G._rerolling=false;showCards()},780)};
+ btns[1].onclick=()=>{if(G._rerolling||G.coins<SHOP.heal||P.hp>=stats().maxHp)return;G.coins-=SHOP.heal;saveGame();P.hp=Math.min(stats().maxHp,P.hp+SHOP.healAmt);msg('HEALED!');showCards()};
+ btns[2].onclick=()=>{if(G._rerolling||G.coins<extraPrice||G.extraPick)return;G.coins-=extraPrice;saveGame();G.shopBuys.extraPick++;G.extraPick=true;msg('EXTRA PICK! Pick 2 cards');showCards()};
  box.appendChild(shop);
  // unique combo progress (codex hint): best-progress sets
  const up=document.createElement('div');
  up.style.cssText='width:100%;text-align:center;font-size:13px;color:#cfd8ff;text-shadow:0 1px 6px #000';
  let uh='';
  for(const uid in UNIQUE_DEFS){const pr=uniqueProgress(uid);
-   if(G.unique[uid])uh+='★ '+UNIQUE_DEFS[uid].name+' ACTIVE &nbsp; ';
+   if(G.unique[uid])uh+=(uniqueActive(uid)?'★ ':'☆ ')+UNIQUE_DEFS[uid].name+(uniqueActive(uid)?' ACTIVE':' OFF (weapon)')+' &nbsp; ';
    else if(pr>=2)uh+='☆ '+UNIQUE_DEFS[uid].name+' '+pr+'/5 ('+
      UNIQUE_DEFS[uid].need.map(k=>(G.skillLv[k]?'✓':'·')+SKILL_DEFS[k].name).join(' ')+') &nbsp; '}
  up.innerHTML=uh||'☆ Collect 5 matching skills to unlock a UNIQUE skill';
@@ -920,19 +963,19 @@ function restartRun(opening){
  falls=[];decals=[];telegraphs=[];ghosts=[];fxQ=[];groundFx=[];trauma=0;hitstop=0;flashA=0;
  G.kills=0;G.xp=0;G.xpNext=xpNeed(1);G.level=1;G.skillLv={};G.unique={};
  G.cd={};G.uniqueCd={};G.beams=[];G.shopBuys={reroll:0,extraPick:0};
- G.extraPick=false;G.spawnT=.2;G.fireCd=0;G.lanceCd=1.2;G.time=0;G.ev={};
+ G.extraPick=false;G.spawnT=1.1;G.fireCd=0;G.lanceCd=1.2;G.time=0;G.ev={};
  G.boss=null;G.over=false;G.paused=false;G.panel=null;G.runCoins=0;G.seen={};G.title=false;G.userPause=false;G.menuPause=false;
  document.getElementById('pauseOv').style.display='none';document.getElementById('title').style.display='none';
  G.equip={weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null};
  lookCache.key=null;
- P.hp=stats().maxHp;P.x=1200;P.y=1050;P.castT=0;P.pendingFire=null;P.invuln=1;
+ P.hp=stats().maxHp;P.x=1200;P.y=1050;P.castT=0;P.pendingFire=null;P.invuln=3;
  camX=P.x;camY=P.y;
  document.getElementById('result').style.display='none';
  document.getElementById('cards').style.display='none';
  document.getElementById('panel').style.display='none';
  renderSkillBar();updateQuick();bgmStart();
  if(opening)for(let i=0;i<6;i++){const a=i/6*6.283+.4;
-   spawnEnemy('grey',P.x+Math.cos(a)*560,P.y+Math.sin(a)*560)}
+   spawnEnemy('grey',P.x+Math.cos(a)*700,P.y+Math.sin(a)*700)}
  msg('DEFEND THE MOON KINGDOM! 8:00');
 }
 function step(dt){
@@ -994,7 +1037,7 @@ function step(dt){
      vy:-170-Math.random()*120,t:.5,
      color:Math.random()<.5?0xff8a3d:0xffd54a,shape:'flame'});
    for(const e of enemies)
-     if(Math.hypot(e.x-g.x,(e.y-20)-g.y)<g.r){
+     if(e.hp>0&&((e.x-g.x)/g.r)**2+(((e.y-20)-g.y)/(g.r*.55))**2<1){ // ellipse = drawn scorch
        e._dotTick=true;e.hp-=g.dps*dt;e._dotTick=false;
        applyStatus(e,'burn',g.dps*.8,1.6)}}
  if(parts.length>PART_CAP)parts.splice(0,parts.length-PART_CAP);
@@ -1002,7 +1045,7 @@ function step(dt){
  // spawn
  G.spawnT-=dt;
  const cap=Math.min(62,42+Math.floor(G.time/24));
- if(G.spawnT<=0&&enemies.length<cap){
+ if(G.spawnT<=0&&enemies.length<cap&&G.time<RUN.bossAt+90){
    const batch=G.time>=360?3:G.time>=240?2:1;
    for(let i=0;i<batch&&enemies.length<cap;i++)spawnEnemy(pickEnemyType());
    G.spawnT=G.time<30?.95:Math.max(.5,2.2-G.time*.0032)}
@@ -1030,7 +1073,7 @@ function step(dt){
        if(!tgt){let bd=1e9;for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);
          if(d<bd){bd=d;tgt=e}}}
        if(tgt){f.target=tgt;
-         const spd=f.kind==='bow'?980:f.kind==='wand'?560:720;
+         const spd=f.kind==='bow'?980:f.kind==='wand'?560:860;
          const src=f.kind==='bow'?{x:P.x,y:P.y-70}:wandTip();
          let evx=tgt.vx||0,evy=tgt.vy||0;const ev=Math.hypot(evx,evy);
          if(ev>700){evx*=700/ev;evy*=700/ev}
@@ -1054,7 +1097,7 @@ function step(dt){
        for(let k=0;k<stA.proj;k++){const a=baseA+(k-(stA.proj-1)/2)*.13;
          lances.push({kind:'arrow',x:P.x+Math.cos(a)*30,y:P.y-70+Math.sin(a)*30,
            vx:Math.cos(a)*980,vy:Math.sin(a)*980,t:0,
-           dmg:stA.dmg*.62*stA.projMult,hit:[]})}
+           dmg:stA.dmg*.52*stA.projMult,hit:[]})}
        sparks(P.x+Math.cos(baseA)*44,P.y-70+Math.sin(baseA)*44,0xffd54a,7,240,'spark');
      }else if(f.kind==='wand'){
        // homing star bolts: guaranteed hit, lower damage, TWIN adds bolts
@@ -1067,7 +1110,7 @@ function step(dt){
        ring(tip.x,tip.y,'179,157,219',6,46,5);
      }else if(f.kind==='hammer'){
        // circular quake: full ring, strong knockback, slow heavy hit
-       const R=175,crit=Math.random()<stA.crit;
+       const R=175*stA.blast/BALANCE.blast,crit=Math.random()<stA.crit;
        const dmg=stA.dmg*1.32*(crit?2:1);
        ring(P.x,P.y-40,'255,190,90',20,R,15);
        ring(P.x,P.y-40,'255,240,200',10,R*.62,8);
@@ -1077,7 +1120,7 @@ function step(dt){
          if(d>R+36)continue;
          e.hp-=dmg;e.flash=.16;applyStatus(e,'stun',0,.5);
          const ka=Math.atan2(dy,dx),kb=150*(e.kbRes??1);
-         e.x+=Math.cos(ka)*kb;e.y+=Math.sin(ka)*kb;
+         e.x+=Math.cos(ka)*kb;e.y+=Math.sin(ka)*kb;collide(e,22);
          floater(e.x,e.y-95,(crit?'CRIT ':'')+Math.round(dmg),
            crit?'#ffe082':'#ffd9a0',crit?2:1)}
      }else if(f.kind==='sword'||f.kind==='fangs'||f.kind==='none'){
@@ -1097,7 +1140,7 @@ function step(dt){
          e.hp-=dmg;e.flash=.14;
          if(f.kind==='sword'||f.kind==='fangs')applyStatus(e,'bleed',dmg*.16);
          const ka=Math.atan2(e.y-P.y,e.x-P.x);
-         const kb2=(f.kind==='fangs'?18:54)*(e.kbRes??1);e.x+=Math.cos(ka)*kb2;e.y+=Math.sin(ka)*kb2;
+         const kb2=(f.kind==='fangs'?18:54)*(e.kbRes??1);e.x+=Math.cos(ka)*kb2;e.y+=Math.sin(ka)*kb2;collide(e,22);
          floater(e.x,e.y-95,(crit?'CRIT ':'')+Math.round(dmg),crit?'#ffe082':'#e8f2ff',crit?2:(dmg>=40?1:0));
          sparks(e.x,e.y-46,0xdfeaff,8,300,'shard')}
        ring(P.x+Math.cos(baseA)*R*.55,P.y-46+Math.sin(baseA)*R*.55,'220,235,255',10,R*.62,7);
@@ -1106,7 +1149,7 @@ function step(dt){
        const fsize=1+stA.fireLv*.14+(stA.multiLv?.1:0);
        for(let k=0;k<stA.proj;k++){const a=baseA+(k-(stA.proj-1)/2)*.17;
          fires.push({x:tip.x+Math.cos(a)*16,y:tip.y+Math.sin(a)*16,
-           vx:Math.cos(a)*720,vy:Math.sin(a)*720,t:0,dmg:stA.dmg*stA.projMult,size:fsize,blast:stA.blast})}
+           vx:Math.cos(a)*860,vy:Math.sin(a)*860,t:0,dmg:stA.dmg*1.08*stA.projMult,size:fsize,blast:stA.blast})}
        burst(tip.x,tip.y,0xff8a3d,12,200);sparks(tip.x,tip.y,0xffd54a,8,240,'spark');
        ring(tip.x,tip.y,'255,160,60',8,54*fsize,5);
        if(stA.proj>1){ring(tip.x-14,tip.y,'255,213,74',4,40,4);
@@ -1133,7 +1176,6 @@ function step(dt){
        P.atkKind=wgroup;
        P.castDur=wgroup==='hammer'?.52:wgroup==='fangs'?.26:wgroup==='sword'?.38:.34;
        P.castT=P.castDur;
-       P.castDx=Math.cos(a);P.castDy=Math.sin(a);
        P.castDir=Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)<0?2:3):(Math.sin(a)<0?1:0);
        P.pendingFire={kind:wgroup,dx:Math.cos(a),dy:Math.sin(a)};
        G.fireCd=(wgroup==='hammer'?1.4:wgroup==='fangs'?.35:.7)*ratio;
@@ -1141,14 +1183,13 @@ function step(dt){
    }else{
      let best=null,bd=1e9;
      for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
-     const range=wgroup==='bow'?780:wgroup==='wand'?690:620;
+     const range=wgroup==='wand'?690:720;
      if(best&&bd<range){const dx=best.x-P.x,dy=(best.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
        P.atkKind=wgroup;
        P.castDur=wgroup==='bow'?.34:wgroup==='wand'?.36:.42;P.castT=P.castDur;
-       P.castDx=dx/d;P.castDy=dy/d;
        P.castDir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);
        P.pendingFire={kind:wgroup,dx:dx/d,dy:dy/d,target:best};
-       G.fireCd=(wgroup==='bow'?.55:wgroup==='wand'?.7:BALANCE.fireInterval)*ratio}
+       G.fireCd=(wgroup==='bow'?.68:wgroup==='wand'?.7:BALANCE.fireInterval)*ratio}
    }
  }
  const st=stats();
@@ -1205,14 +1246,16 @@ function step(dt){
    else if(l.kind!=='arrow')addPart({x:l.x,y:l.y,vx:-l.vx*.05,vy:-l.vy*.05-20,t:.34,color:0xb39ddb,shape:'star'});
    else if(Math.random()<.7)addPart({x:l.x,y:l.y,vx:0,vy:0,t:.18,color:0xffd54a,shape:'spark'});
    addPart({x:l.x+(Math.random()-.5)*16,y:l.y+(Math.random()-.5)*16,vx:0,vy:-40,t:.35,color:0xd1c4e9,shape:'spark'});
-   for(const e of enemies){if(l.hit.includes(e))continue;
+   for(const e of enemies){if(l.hit.includes(e)||e.hp<=0)continue;
      if(Math.hypot(e.x-l.x,(e.y-46)-l.y)<44){l.hit.push(e);
-       e.hp-=l.dmg;e.flash=.14;floater(e.x,e.y-95,Math.round(l.dmg),'#d1c4e9',l.dmg>=35?1:0);
+       const crit=Math.random()<stNow.crit;
+       const ld=l.dmg*(crit?2:1)*(l.kind==='arrow'&&l.hit.length>1?.5:1); // pierce falloff; crit works for bow/wand/lance/blade/comet
+       e.hp-=ld;e.flash=.14;floater(e.x,e.y-95,(crit?'CRIT ':'')+Math.round(ld),'#d1c4e9',crit?2:(ld>=35?1:0));
        if(l.kind==='arrow'||l.kind==='blade')applyStatus(e,'bleed',l.dmg*.16);
        else{applyStatus(e,'mark');
          if(l.kind==='comet')applyStatus(e,'stun',0,.3)}
        if(l.kind==='comet'&&l.hit.length===1){impactFx(l.x,l.y,96,1,'star');
-         aoeHit(l.x,l.y,96,l.dmg*.5,'#e6d9ff',1)}
+         aoeHit(l.x,l.y,96,ld*.5,'#e6d9ff',1)}
        else{ring(l.x,l.y,'179,157,219',6,52,5);sparks(l.x,l.y,0xb39ddb,10,300,'star');
          burst(l.x,l.y,0xefe6ff,6,190)}}}
    if(l.kind==='arrow'&&l.hit.length>=2){lances.splice(i,1);continue}
@@ -1225,10 +1268,11 @@ function step(dt){
      addPart({x:P.x+Math.cos(a0)*stNow.orbit.radius,
        y:P.y-40+Math.sin(a0)*stNow.orbit.radius*.62,vx:0,vy:-26,t:.4,
        color:0xb39ddb,shape:'star'})}
+   for(const e of enemies)e.orbitCd=Math.max(0,(e.orbitCd||0)-dt); // once, not per orb
    for(let k=0;k<stNow.orbit.orbs;k++){
      const a=G.orbitA+k*6.283/stNow.orbit.orbs;
      const ox=P.x+Math.cos(a)*stNow.orbit.radius,oy=P.y-40+Math.sin(a)*stNow.orbit.radius*.62;
-     for(const e of enemies){e.orbitCd=Math.max(0,(e.orbitCd||0)-dt);
+     for(const e of enemies){if(e.hp<=0)continue;
        if(e.orbitCd<=0&&Math.hypot(e.x-ox,(e.y-46)-oy)<48){
          e.orbitCd=stNow.orbit.hitCd;e.hp-=stNow.orbit.dmg;e.flash=.12;
          applyStatus(e,'mark');
@@ -1236,24 +1280,24 @@ function step(dt){
          ring(ox,oy,'179,157,219',4,44,4);sparks(ox,oy,0xb39ddb,8,240,'star')}}}}
 
  // ===== expanded skills (12 pool) + unique combos =====
- const dmgE=(e,amt,color,big)=>{e.hp-=amt;e.flash=.14;
+ const dmgE=(e,amt,color,big)=>{if(e.hp<=0)return;e.hp-=amt;e.flash=.14;
    floater(e.x,e.y-95,Math.round(amt),color,big||(amt>=45?1:0))};
  const nearest=(maxD)=>{let best=null,bd=maxD;
    for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}return best};
  const aoe=(x,y,r,amt,color,ringColor)=>{let n=0;
-   for(const e of enemies){if(Math.hypot(e.x-x,(e.y-46)-y)<r){dmgE(e,amt,color);n++}}
+   for(const e of enemies){if(e.hp>0&&Math.hypot(e.x-x,(e.y-46)-y)<r){dmgE(e,amt,color);n++}}
    ring(x,y,ringColor,16,r,10);ring(x,y,'255,240,200',8,r*.6,6);
    burst(x,y,0xff8a3d,26,380);sparks(x,y,0xffd54a,20,440,'shard');return n};
- const cdReady=(k,iv)=>{G.cd[k]=(G.cd[k]||0)-dt;if(G.cd[k]<=0){G.cd[k]=iv;return true}return false};
+ const cdReady=(k,iv)=>{G.cd[k]=(G.cd[k]||0)-dt;if(G.cd[k]<=0){G.cd[k]=iv*(stNow.interval/BALANCE.fireInterval);return true}return false};
  if(G.skillLv.meteor&&skillActive('meteor')&&enemies.length){const L=SKILL_DEFS.meteor.levels[G.skillLv.meteor-1];
    if(cdReady('meteor',L.interval)){const t=nearest(760);
-     if(t)spawnFall(t.x,t.y-46,'meteor',stNow.dmg*L.dmgPct,L.r,0)}}
+     if(t)spawnFall(t.x,t.y-46,'meteor',stNow.skillDmg*L.dmgPct,L.r,0)}}
  if(G.skillLv.nova&&skillActive('nova')){const L=SKILL_DEFS.nova.levels[G.skillLv.nova-1];
    if(cdReady('nova',L.interval)){
      for(const e of enemies){const d=Math.hypot(e.x-P.x,(e.y-46)-(P.y-46));
-       if(d<L.r){dmgE(e,stNow.dmg*L.dmgPct,'#ffb74d');
-         applyStatus(e,'burn',stNow.dmg*L.dmgPct*.10);
-         const ka=Math.atan2(e.y-P.y,e.x-P.x);e.x+=Math.cos(ka)*46*(e.kbRes??1);e.y+=Math.sin(ka)*46*(e.kbRes??1)}}
+       if(d<L.r){dmgE(e,stNow.skillDmg*L.dmgPct,'#ffb74d');
+         applyStatus(e,'burn',stNow.skillDmg*L.dmgPct*.10);
+         const ka=Math.atan2(e.y-P.y,e.x-P.x);e.x+=Math.cos(ka)*46*(e.kbRes??1);e.y+=Math.sin(ka)*46*(e.kbRes??1);collide(e,22)}}
      ring(P.x,P.y-46,'255,120,40',20,L.r,15);ring(P.x,P.y-46,'255,213,74',10,L.r*.66,9);
      ring(P.x,P.y-46,'255,240,200',6,L.r*.38,6);
      for(let k=0;k<26;k++){const a=k*6.283/26;
@@ -1263,16 +1307,16 @@ function step(dt){
      scorch(P.x,P.y-30,L.r*.8);addTrauma(.3)}}
  if(G.skillLv.comet&&skillActive('comet')&&enemies.length){const L=SKILL_DEFS.comet.levels[G.skillLv.comet-1];
    if(cdReady('comet',L.interval)){const t=nearest(820);
-     if(t)lances.push({kind:'comet',x:P.x,y:P.y-90,vx:0,vy:-420,t:0,dmg:stNow.dmg*L.dmgPct,target:t,hit:[]})}}
+     if(t)lances.push({kind:'comet',x:P.x,y:P.y-90,vx:0,vy:-420,t:0,dmg:stNow.skillDmg*L.dmgPct,target:t,hit:[]})}}
  if(G.skillLv.starfall&&skillActive('starfall')&&enemies.length){const L=SKILL_DEFS.starfall.levels[G.skillLv.starfall-1];
    if(cdReady('starfall',L.interval)){
      const sorted=[...enemies].sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,L.n);
-     sorted.forEach((t,k)=>spawnFall(t.x,t.y-46,'star',stNow.dmg*L.dmgPct,86,k*.09))}}
+     sorted.forEach((t,k)=>spawnFall(t.x,t.y-46,'star',stNow.skillDmg*L.dmgPct,86,k*.09))}}
  if(G.skillLv.moonblade&&skillActive('moonblade')){const L=SKILL_DEFS.moonblade.levels[G.skillLv.moonblade-1];
    if(cdReady('moonblade',L.interval)){
      for(let k=0;k<L.n;k++){const a=k*6.283/L.n+G.orbitA;
        lances.push({kind:'blade',x:P.x,y:P.y-60,vx:Math.cos(a)*640,vy:Math.sin(a)*640,t:0,
-         dmg:stNow.dmg*L.dmgPct,hit:[]})}
+         dmg:stNow.skillDmg*L.dmgPct,hit:[]})}
      ring(P.x,P.y-60,'220,230,255',12,132,7);
      ring(P.x,P.y-60,'255,213,74',6,84,4);
      sparks(P.x,P.y-60,0xdfeaff,18,320,'star')}}
@@ -1286,15 +1330,15 @@ function step(dt){
        ring(P.x,P.y-70,'255,213,74',8,74,7);addTrauma(.22);
        for(const e of enemies){const px=e.x-P.x,py=(e.y-46)-(P.y-70);
          const proj=(px*dx+py*dy)/d,perp=Math.abs(px*dy-py*dx)/d;
-         if(proj>0&&proj<760&&perp<52){dmgE(e,stNow.dmg*L.dmgPct,'#ffe082',1);
+         if(proj>0&&proj<760&&perp<52){dmgE(e,stNow.skillDmg*L.dmgPct,'#ffe082',1);
            applyStatus(e,'stun',0,.25)}}
        sparks(t.x,t.y-46,0xffd54a,22,380,'star')}}}
  if(G.skillLv.frost&&skillActive('frost')){const L=SKILL_DEFS.frost.levels[G.skillLv.frost-1];
    if(Math.random()<.85){const a=Math.random()*6.28,rr=Math.sqrt(Math.random())*L.r;
      addPart({x:P.x+Math.cos(a)*rr,y:P.y-70+Math.sin(a)*rr*.62,
        vx:(Math.random()-.5)*36,vy:26+Math.random()*36,t:.8,color:0xa8d8ff,shape:'ice'})}
-   for(const e of enemies)if(Math.hypot(e.x-P.x,e.y-P.y)<L.r){
-     e._dotTick=true;e.hp-=stNow.dmg*L.dpsPct*dt;e._dotTick=false;
+   for(const e of enemies)if(e.hp>0&&((e.x-P.x)/L.r)**2+((e.y-P.y)/(L.r*.62))**2<1){
+     e._dotTick=true;e.hp-=stNow.skillDmg*L.dpsPct*dt;e._dotTick=false;
      applyStatus(e,'chill',L.slow,1.2)}
    // blizzard: ice shards rain on aliens inside the aura (D2-style)
    G.cd.frostRain=(G.cd.frostRain||0)-dt;
@@ -1302,9 +1346,10 @@ function step(dt){
      const inside=enemies.filter(e=>Math.hypot(e.x-P.x,e.y-P.y)<L.r+120);
      inside.sort(()=>Math.random()-.5);
      inside.slice(0,2+Math.ceil(G.skillLv.frost/2)).forEach((t,k)=>
-       spawnFall(t.x,t.y-46,'ice',stNow.dmg*.5,74,k*.12))}}
+       spawnFall(t.x,t.y-46,'ice',stNow.skillDmg*.3,74,k*.12))}}
  // unique combo engines: huge periodic spectacle + damage
  for(const uid in G.unique){const U=UNIQUE_DEFS[uid];
+   if(!uniqueActive(uid))continue; // gated by current weapon, cd preserved
    G.uniqueCd[uid]=(G.uniqueCd[uid]||U.cd)-dt;
    if(G.uniqueCd[uid]>0||!enemies.length)continue;
    G.uniqueCd[uid]=U.cd;
@@ -1313,7 +1358,7 @@ function step(dt){
    ring(P.x,P.y-50,U.color,8,U.r*.45,7);
    sparks(P.x,P.y-60,0xffd54a,56,560,'star');burst(P.x,P.y-60,0xff8a3d,36,520);
    screenFlash(U.color,.34);addTrauma(.62);doHitstop(.07);
-   const amt=stNow.dmg*U.dmgMult;
+   const amt=stNow.skillDmg*U.dmgMult; // total per target stays ~dmgMult
    if(uid==='tempest'){for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);
        if(d<U.r+160){e.x+=(P.x-e.x)*.45;e.y+=(P.y-e.y)*.45}}
      for(let k=0;k<44;k++){const a=k*6.283/44*3,rr=40+k*8;
@@ -1326,25 +1371,25 @@ function step(dt){
        impactFx(P.x,P.y-46,U.r*.8,3,'star')})}
    else if(uid==='infernoKing'){
      for(let k=0;k<7;k++){const a=Math.random()*6.28,r=60+Math.random()*300;
-       spawnFall(P.x+Math.cos(a)*r,P.y-46+Math.sin(a)*r*.7,'meteor',amt*.55,140,k*.11)}
-     schedule(.3,()=>{aoe(P.x,P.y-46,U.r,amt,'#ffb74d',U.color);
+       spawnFall(P.x+Math.cos(a)*r,P.y-46+Math.sin(a)*r*.7,'meteor',amt*.18,140,k*.11)}
+     schedule(.3,()=>{aoe(P.x,P.y-46,U.r,amt*.55,'#ffb74d',U.color);
        for(const e of enemies)if(Math.hypot(e.x-P.x,e.y-P.y)<U.r)
          applyStatus(e,'burn',amt*.06,3);
        impactFx(P.x,P.y-46,U.r*.85,3,'meteor')})}
    else if(uid==='starfallSov'){let k=0;
-     for(const e of [...enemies])
-       if(Math.hypot(e.x-P.x,e.y-P.y)<U.r+120)
-         spawnFall(e.x,e.y-46,'star',amt,104,(k++)*.05)}
+     const near=[...enemies].filter(e=>Math.hypot(e.x-P.x,e.y-P.y)<U.r+120)
+       .sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,12);
+     for(const e of near)spawnFall(e.x,e.y-46,'star',amt*.8,70,(k++)*.05)}
    else if(uid==='eclipseMon'){const sorted=[...enemies]
        .sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,5);
      for(const t of sorted){G.beams.push({x1:P.x,y1:P.y-70,x2:t.x,y2:t.y-46,t:.42,color:'#ffe082',w:34});
-       dmgE(t,amt,'#ffe082',2);
+       dmgE(t,amt*.7,'#ffe082',2);
        impactFx(t.x,t.y-46,110,2,'star')}
-     schedule(.2,()=>{aoe(P.x,P.y-46,U.r*.8,amt*.6,'#ffe082',U.color);
+     schedule(.2,()=>{aoe(P.x,P.y-46,U.r*.8,amt*.35,'#ffe082',U.color);
        for(const e of enemies)if(Math.hypot(e.x-P.x,e.y-P.y)<U.r*.8){
          applyStatus(e,'freeze');applyStatus(e,'chill')}
        scorch(P.x,P.y-30,U.r*.6,'50,60,110')})}
-   else{aoe(P.x,P.y-46,U.r,amt,'#ffd9a0',U.color);
+   else{aoe(P.x,P.y-46,U.r,amt*.6,'#ffd9a0',U.color);
      for(const e of enemies)if(Math.hypot(e.x-P.x,e.y-P.y)<U.r){
        applyStatus(e,'burn',amt*.05,3);applyStatus(e,'bleed',amt*.05,3)}
      ring(P.x,P.y-46,'255,150,70',20,U.r*.92,15);
@@ -1353,22 +1398,29 @@ function step(dt){
          vx:Math.cos(a)*360,vy:Math.sin(a)*240-80,t:.6,color:0xffb74d,shape:'flame'})}
      for(let k=0;k<10;k++){const a=k*6.283/10;
        lances.push({kind:'blade',x:P.x,y:P.y-60,vx:Math.cos(a)*720,vy:Math.sin(a)*720,t:0,
-         dmg:amt*.4,hit:[]})}}
+         dmg:amt*.15,hit:[]})}}
  }
  for(let i=G.beams.length-1;i>=0;i--){G.beams[i].t-=dt;if(G.beams[i].t<=0)G.beams.splice(i,1)}
  for(let i=slashes.length-1;i>=0;i--){slashes[i].t-=dt;if(slashes[i].t<=0)slashes.splice(i,1)}
+ // separation: weak push so crowds don't stack on one point (A-12)
+ for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
+   const a=enemies[i],b=enemies[j];if(a.hp<=0||b.hp<=0)continue;
+   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+   if(d>0&&d<40){const push=(40-d)*.25,ux=dx/d,uy=dy/d;
+     if(a.type!=='boss'&&a.type!=='miniboss'){a.x-=ux*push;a.y-=uy*push}
+     if(b.type!=='boss'&&b.type!=='miniboss'){b.x+=ux*push;b.y+=uy*push}}}
  // enemies: behavior per type
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],def=ENEMY_DEFS[e.type]||ENEMY_DEFS.grey;
    if(e.px!==undefined){e.vx=(e.x-e.px)/dt;e.vy=(e.y-e.py)/dt}
    e.px=e.x;e.py=e.y;
    e.flash=Math.max(0,e.flash-dt);e.touchCd-=dt;e.cd-=dt;
-   const stopped=tickStatus(e,dt);
+   const stopped=e.hp<=0||tickStatus(e,dt); // dead: no move, no contact damage
    const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;
    if(e.state!=='dash'){if(Math.abs(dx)>Math.abs(dy))e.dir=dx<0?2:3;else e.dir=dy<0?1:0}
    if(!stopped){e.animT+=dt*7*(1-chillSlow(e));e.frame=Math.floor(e.animT)%4}
    let esp=e.speed*(1-chillSlow(e));
    if(G.skillLv.frost&&skillActive('frost')){const FL=SKILL_DEFS.frost.levels[G.skillLv.frost-1];
-     if(d<FL.r)esp=Math.min(esp,e.speed*(1-FL.slow))}
+     if(((e.x-P.x)/FL.r)**2+((e.y-P.y)/(FL.r*.62))**2<1)esp=Math.min(esp,e.speed*(1-FL.slow))}
    if(stopped){/* frozen/stunned: no move, no attack */}
    else if(e.type==='dasher'){
      if(e.state==='tele'){e.stateT-=dt;
@@ -1391,7 +1443,7 @@ function step(dt){
        floater(e.x,e.y-110,'!','#a5d6a7',1)}
    }else if(d>44*def.scale*.8){
      e.x+=dx/d*esp*dt;e.y+=dy/d*esp*dt;collide(e,22*def.scale)}
-   if(!stopped&&d<46*def.scale&&e.touchCd<=0&&P.invuln<=0&&!G.over){
+   if(e.hp>0&&!stopped&&d<46*def.scale&&e.touchCd<=0&&P.invuln<=0&&!G.over){
      const edmg=Math.round((6+Math.min(6,G.time/70))*def.dmg);
      P.hp-=edmg;P.invuln=1.2;e.touchCd=1;sfx('hurt');
      burst(P.x,P.y-40,0xff5252,12,190);
@@ -1418,8 +1470,8 @@ function step(dt){
        pillars.push({x:e.x,y:e.y,t:1.4,col:e.type==='boss'?'255,90,80':'255,200,60'});
        sfx('rare')}
      if(def.xp)gainXp(def.xp);
-     if(e.type==='miniboss'){G.boss=null;msg('★ COMMANDER DOWN! +40 SOM around you')}
-     else if(e.type==='boss'){G.boss=null;G.coins+=RUN.victoryBonus;
+     if(e.type==='miniboss'){if(G.boss===e)G.boss=null;msg('★ COMMANDER DOWN! +40 SOM around you')}
+     else if(e.type==='boss'){if(G.boss===e)G.boss=null;G.coins+=RUN.victoryBonus;
        G.runCoins+=RUN.victoryBonus;
        ring(P.x,P.y-50,'255,213,74',20,420,16);
        sparks(P.x,P.y-60,0xffd54a,70,560,'star');
@@ -1432,7 +1484,7 @@ function step(dt){
    if(z.t<=0){zones.splice(i,1);
      ring(z.x,z.y,'229,57,53',14,z.r,11);burst(z.x,z.y,0x66bb6a,22,340);
      sparks(z.x,z.y,0xff5252,14,360,'shard');
-     if(!G.over&&P.invuln<=0&&Math.hypot(P.x-z.x,P.y-z.y)<z.r){
+     if(!G.over&&P.invuln<=0&&((P.x-z.x)/z.r)**2+((P.y-z.y)/(z.r*.62))**2<1){ // ellipse = drawn telegraph
        P.hp-=z.dmg;P.invuln=.8;sfx('hurt');
        floater(P.x,P.y-120,'-'+z.dmg+' HP','#ff8a80',1);
        if(P.hp<=0){P.hp=0;
@@ -1457,7 +1509,7 @@ function step(dt){
      G.coins+=G.deathDrop.amt;
      floater(P.x,P.y-130,'+'+G.deathDrop.amt+' SOM RECOVERED','#ffd54a',1);
      burst(P.x,P.y-50,0xffd54a,24,300);msg('SOM RECOVERED!');
-     G.deathDrop=null}}
+     G.deathDrop=null;saveGame()}} // no duplicate recovery on tab close
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
    p.vy+=(p.shape==='ember'||p.shape==='flame'?-190:p.shape==='drop'?520:260)*dt;
    if(p.shape==='flame')p.x+=Math.sin((p.t*14)+(p.sz||1)*9)*26*dt;
@@ -2130,6 +2182,41 @@ function wornLayers(){const out=[];
    if(id&&ITEM_LAYER[id])out.push(ITEM_LAYER[id])}
  return out}
 let lookCache={key:null,walk:null,cast:null};
+const layerCache={};
+function repairedLayer(key,w,h,cols,rows){ // empty-cell fallback: copy a live
+ // frame (same row, else mirrored opposite side row, else front row) so a
+ // weapon/shield never blinks out mid-animation. No overdrawing on the body.
+ if(layerCache[key])return layerCache[key];
+ const im=IMG[key];
+ if(!im||!im.complete||!im.naturalWidth)return null;
+ const c=document.createElement('canvas');c.width=w;c.height=h;
+ const g=c.getContext('2d');g.drawImage(im,0,0,w,h);
+ try{const cell=w/cols,cellH=h/rows,alpha=[];
+   for(let r=0;r<rows;r++){alpha.push([]);
+     for(let col=0;col<cols;col++){
+       const d=g.getImageData(col*cell,r*cellH,cell,cellH).data;let n=0;
+       for(let i=3;i<d.length;i+=16)if(d[i]>10)n++;
+       alpha[r].push(n)}}
+   const live=(r,col)=>r>=0&&r<rows&&col>=0&&col<cols&&alpha[r][col]>=8;
+   for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
+     if(live(r,col))continue;
+     let src=null,flip=false;
+     for(const dc of[-1,1,-2,2])if(live(r,col+dc)){src=[r,col+dc];break}
+     if((r===2||r===3)&&live(r===2?3:2,col)&&
+        (!src||alpha[r===2?3:2][col]>alpha[src[0]][src[1]]*2)){
+       src=[r===2?3:2,col];flip=true} // mirrored side beats a weak frame
+     if(!src&&live(0,col))src=[0,col];
+     if(!src)for(let rr=0;rr<rows&&!src;rr++)for(let cc=0;cc<cols;cc++)
+       if(live(rr,cc)){src=[rr,cc];break}
+     if(!src)continue;
+     g.save();g.clearRect(col*cell,r*cellH,cell,cellH);
+     if(flip){g.translate((col+1)*cell,r*cellH);g.scale(-1,1);
+       g.drawImage(c,src[1]*cell,src[0]*cellH,cell,cellH,0,0,cell,cellH)}
+     else g.drawImage(c,src[1]*cell,src[0]*cellH,cell,cellH,
+       col*cell,r*cellH,cell,cellH);
+     g.restore()}
+ }catch(e){/* stub canvas in sims: unrepaired copy is fine */}
+ layerCache[key]=c;return c}
 function buildLook(){
  const key=wornLayers().join('+');
  if(lookCache.key===key&&lookCache.walk)return lookCache;
@@ -2140,8 +2227,9 @@ function buildLook(){
    const base=IMG[baseKey];
    if(!base||!base.complete||!base.naturalWidth)return null;
    g.drawImage(base,0,0,w,h);
-   for(const lay of layers){const im=IMG['lay_'+lay+'_'+kind];
-     if(im&&im.complete&&im.naturalWidth)g.drawImage(im,0,0,w,h)}
+   for(const lay of layers){const im=repairedLayer('lay_'+lay+'_'+kind,w,h,
+       kind==='walk'?4:3,4);
+     if(im)g.drawImage(im,0,0,w,h)}
    return c};
  const walk=mk(896,896,'kingBase','walk'),cast=mk(672,896,'kingBaseCast','cast');
  let atk=null;
@@ -2154,16 +2242,17 @@ function buildLook(){
      for(let r=0;r<4;r++)for(let col=0;col<3;col++){
        g.drawImage(base,16,r*cell+16,192,192,col*cell+16,r*cell+16,192,192);
        for(const lay of layers){if(lay===wlay)continue;
-         const im=IMG['lay_'+lay+'_walk'];
-         if(im&&im.complete&&im.naturalWidth)
-           g.drawImage(im,16,r*cell+16,192,192,col*cell+16,r*cell+16,192,192)}
+         const im=repairedLayer('lay_'+lay+'_walk',896,896,4,4);
+         if(im)g.drawImage(im,16,r*cell+16,192,192,col*cell+16,r*cell+16,192,192)}
      }
-     const aim=IMG['lay_'+wlay+'_atk'];
-     if(aim&&aim.complete&&aim.naturalWidth)g.drawImage(aim,0,0,672,896);
+     const aim=repairedLayer('lay_'+wlay+'_atk',672,896,3,4);
+     if(aim)g.drawImage(aim,0,0,672,896);
      atk=c;
    }
  }
- if(walk&&cast)lookCache={key,walk,cast,atk};
+ const allLoaded=layers.every(lay=>['walk','cast'].every(kd=>{const im=IMG['lay_'+lay+'_'+kd];return !ASSETS['lay_'+lay+'_'+kd]||(im&&im.complete&&im.naturalWidth)}));
+ if(walk&&cast&&allLoaded)lookCache={key,walk,cast,atk};
+ else if(walk&&cast)return{key,walk,cast,atk};
  return lookCache;
 }
 function figureHTML(){
@@ -2189,6 +2278,8 @@ function updateQuick(){
  bar.querySelectorAll('.qslot').forEach(el=>el.onclick=()=>useQuick(+el.dataset.q));
 }
 function useQuick(i){
+ if(G.title||G.over||G.userPause)return;
+ if(document.getElementById('cards').style.display==='flex')return;
  if(G.quick[i]!=='potion')return;
  if(G.potions<=0){msg('NO POTION! Buy in SHOP');return}
  const max=stats().maxHp;
@@ -2231,7 +2322,7 @@ function itemCardHTML(id,actionLabel,disabled,equipped){
   ' style="border-color:'+r.color+'"><img src="'+ASSETS[d.icon]+'">'+
   '<span class="mid"><b>'+d.name+'</b>'+
   '<span class="meta" style="color:'+r.color+'">'+r.label+' · '+d.slot.toUpperCase()+'</span>'+
-  '<span class="desc">'+d.desc+'</span>'+compareHTML(id)+'</span>'+
+  '<span class="desc">'+itemDesc(id)+'</span>'+compareHTML(id)+'</span>'+
   '<span class="act">'+actionLabel+'</span></button>';
 }
 function statLine(){
@@ -2304,10 +2395,10 @@ function openPanel(kind){
    for(const uid in UNIQUE_DEFS){const U=UNIQUE_DEFS[uid],pr=uniqueProgress(uid);
      h+='<div class="uniqRow'+(G.unique[uid]?' active':'')+'"><img src="'+ASSETS[U.icon]+'">'+
        '<div class="mid"><b>'+U.name+'</b><div class="desc">'+U.desc+
-       ' · every '+U.cd+'s · '+U.dmgMult+'x damage · best with '+U.rec+'</div><div class="uniqNeed">';
+       ' · every '+U.cd+'s · up to '+U.dmgMult+'x damage · best with '+U.rec+'</div><div class="uniqNeed">';
      for(const k of U.need)h+='<div class="nd'+(G.skillLv[k]?' owned':'')+'"><img src="'+
        ASSETS[SKILL_DEFS[k].icon]+'">'+SKILL_DEFS[k].name+(G.skillLv[k]?' ✓':'')+'</div>';
-     h+='</div></div><div class="prog">'+(G.unique[uid]?'★<br>ACTIVE':pr+' / 5')+'</div></div>'}
+     h+='</div></div><div class="prog">'+(G.unique[uid]?(uniqueActive(uid)?'★<br>ACTIVE':'☆<br>OFF: WEAPON'):pr+' / 5')+'</div></div>'}
    box.innerHTML=h;
  }else{
    // Diablo-style paper doll: Solomon figure center, pink body-part slots around
@@ -2369,13 +2460,14 @@ function loop(now){
  if(hitstop>0){hitstop-=dt;render();return}
  acc+=dt;
  let n=0;while(acc>=STEP&&n<5){step(STEP);acc-=STEP;n++}
+ if(n===5)acc=0; // drop borrowed time: no 5x catch-up after a hitch
  render();
 }
-function startGame(){if(!G.title)return;G.title=false;G.paused=false;
+function startGame(){if(!G.title||!assetsReady)return;P.invuln=Math.max(P.invuln,3);G.title=false;G.paused=false;
  document.getElementById('title').style.display='none';
  audioInit();bgmStart();sfx('levelup');
  for(let i=0;i<6;i++){const a=i/6*6.283+.4;
-   spawnEnemy('grey',P.x+Math.cos(a)*560,P.y+Math.sin(a)*560)}
+   spawnEnemy('grey',P.x+Math.cos(a)*700,P.y+Math.sin(a)*700)}
  msg('DEFEND THE MOON KINGDOM! Survive 8:00')}
 function togglePause(force){
  if(G.title||G.over||G.panel)return;
