@@ -135,7 +135,9 @@ canvas{display:block}
 #hud img{width:22px;height:22px;flex:none}
 #skillbar{left:calc(12px + var(--safeL));top:calc(56px + var(--safeT));gap:6px;flex-wrap:wrap;max-width:calc(100vw - 92px - var(--safeL) - var(--safeR))}
 #skillbar .sk{width:36px;height:36px;flex:none}#skillbar img{width:36px;height:36px}
-#menuWrap{right:calc(12px + var(--safeR));top:calc(10px + var(--safeT))}
+#menuWrap{right:calc(12px + var(--safeR));top:calc(10px + var(--safeT));pointer-events:none}
+#menuWrap button{pointer-events:auto}
+#xpbar,#skillbar{pointer-events:none}
 #menuBtn{width:52px;height:52px}
 .sideBtn{width:52px;height:52px}
 #msg{top:19%;padding:0 16px;font-size:clamp(15px,4.4vw,20px);line-height:1.25;box-sizing:border-box}
@@ -682,7 +684,7 @@ const keys={};let joy=null;
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();tryDash()}
  if(e.code.startsWith('Digit')){const n=+e.code.slice(5);if(n>=1&&n<=4)useQuick(n-1)}});
 addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy=null;hideJoy();if(!G.title&&!G.over&&!G.panel&&document.getElementById('cards').style.display!=='flex')togglePause(true)});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy=null;hideJoy()}); // no auto-pause on blur: mobile taps can blur and popped pause screen (Jun); visibilitychange still auto-pauses
 const joyBase=document.getElementById('joyBase'),joyKnob=document.getElementById('joyKnob');
 function hideJoy(){joyBase.style.display='none'}
 cv.addEventListener('pointerdown',e=>{if(joy)return;joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,dx:0,dy:0};
@@ -693,7 +695,18 @@ cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;
  if(d>max){dx*=max/d;dy*=max/d}
  joy.dx=dx/max;joy.dy=dy/max;
  joyKnob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`});
-function endJoy(e){if(joy&&e.pointerId===joy.id){joy=null;hideJoy()}}
+let joyEndedAt=0;
+function endJoy(e){if(joy&&e.pointerId===joy.id){joy=null;hideJoy();joyEndedAt=performance.now()}}
+// Deliberate tap only for pause/menu: down+up on button, small movement,
+// never while/just after joystick drag (ghost clicks popped pause, Jun).
+function deliberateTap(id,fn){const el=document.getElementById(id);let down=null;
+ el.addEventListener('pointerdown',e=>{down={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}});
+ el.addEventListener('pointerup',e=>{if(!down||e.pointerId!==down.id)return;
+  const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;
+  if(moved>14||dt>600)return;
+  if(joy||performance.now()-joyEndedAt<350)return;
+  fn()});
+ el.addEventListener('pointercancel',()=>down=null)}
 cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
 document.getElementById('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();tryDash()});
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -2764,7 +2777,7 @@ function paintMute(){muteBtn.innerHTML=muted?'🔇<br>MUTED':'🔊<br>SOUND'}
 muteBtn.addEventListener('click',()=>{muted=!muted;paintMute();saveGame();
  if(bgmGain)bgmGain.gain.value=muted?0:.9;
  if(!muted){audioInit();if(!G.title)bgmStart();sfx('buy')}});
-document.getElementById('menuBtn').addEventListener('click',()=>{
+deliberateTap('menuBtn',()=>{
  const sb=document.getElementById('sideBtns');sb.classList.toggle('open');
  G.menuPause=sb.classList.contains('open');
  if(G.menuPause)G.paused=true;
@@ -2804,7 +2817,7 @@ function togglePause(force){
  document.getElementById('pauseOv').style.display=G.userPause?'flex':'none';
  if(G.userPause)saveGame()}
 document.getElementById('playBtn').addEventListener('click',startGame);
-document.getElementById('pauseBtn').addEventListener('click',()=>togglePause());
+deliberateTap('pauseBtn',()=>togglePause());
 document.getElementById('resumeBtn').addEventListener('click',()=>togglePause(false));
 document.getElementById('pauseRestartBtn').addEventListener('click',()=>restartRun(true));
 document.getElementById('pauseSoundBtn').addEventListener('click',()=>muteBtn.click());
