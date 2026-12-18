@@ -44,7 +44,7 @@ const PROPS=[
  {img:'crystal',x:300,y:1150,w:170,r:70},{img:'crystal',x:2100,y:1150,w:170,r:70},
  {img:'crystal',x:1200,y:2050,w:190,r:80},
 ];
-const P={x:1200,y:1050,vx:0,vy:0,dir:0,frame:0,animT:0,hp:5,maxHp:5,speed:265,dashCd:0,dashT:0,invuln:0};
+const P={x:1200,y:1050,vx:0,vy:0,dir:0,frame:0,animT:0,hp:5,maxHp:5,speed:265,dashCd:0,dashT:0,invuln:0,castT:0,castDir:0,castDx:1,castDy:0,pendingFire:null};
 const G={kills:0,coins:0,xp:0,xpNext:3,level:1,paused:false,spawnT:1,fireCd:0,fireLv:1,rapidLv:0,msg:'',msgT:0};
 let enemies=[],coins=[],shards=[],fires=[],parts=[],floaters=[];
 function msg(t){G.msg=t;G.msgT=2.2}
@@ -102,6 +102,10 @@ function collide(o,r){
  for(const p of PROPS){const dx=o.x-p.x,dy=o.y-p.y,d=Math.hypot(dx,dy),min=p.r+r;
   if(d>0&&d<min){o.x=p.x+dx/d*min;o.y=p.y+dy/d*min}}
 }
+function wandTip(){
+ const off=[[36,-58],[30,-102],[-48,-72],[48,-72]][P.castT>0?P.castDir:P.dir];
+ return{x:P.x+off[0],y:P.y+off[1]};
+}
 function step(dt){
  if(G.paused)return;
  // input
@@ -112,24 +116,39 @@ function step(dt){
  const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
  const moving=il>.1;
  if(moving){
-   if(Math.abs(ix)>Math.abs(iy))P.dir=ix<0?2:3;else P.dir=iy<0?1:0;
+   if(P.castT<=0){if(Math.abs(ix)>Math.abs(iy))P.dir=ix<0?2:3;else P.dir=iy<0?1:0}
    P.animT+=dt*9;P.frame=Math.floor(P.animT)%4;
- }else P.frame=0;
+ }else if(P.castT<=0)P.frame=0;
+ if(P.castT>0){P.dir=P.castDir;P.frame=1}
  const sp=P.speed*(P.dashT>0?3.1:1);
  P.x+=ix*sp*dt;P.y+=iy*sp*dt;collide(P,26);
  P.dashCd=Math.max(0,P.dashCd-dt);P.dashT=Math.max(0,P.dashT-dt);P.invuln=Math.max(0,P.invuln-dt);
  // spawn
  G.spawnT-=dt;
  if(G.spawnT<=0&&enemies.length<42){spawnEnemy();G.spawnT=Math.max(.55,1.9-G.kills*.02)}
- // auto fireball from the wand
+ // auto fireball from the wand: cast motion first, projectile on the swing
  G.fireCd-=dt;
- if(G.fireCd<=0&&enemies.length){
+ if(P.castT>0){
+   const before=P.castT;P.castT-=dt;
+   const tip=wandTip();
+   // charging sparks gather at the wand tip during windup
+   if(before>.24){for(let i=0;i<2;i++){const a=Math.random()*6.28,r=34+Math.random()*26;
+     parts.push({x:tip.x+Math.cos(a)*r,y:tip.y+Math.sin(a)*r,
+       vx:-Math.cos(a)*190,vy:-Math.sin(a)*190,t:.22,color:Math.random()<.5?0xff8a3d:0xffd54a})}}
+   if(before>.24&&P.castT<=.24&&P.pendingFire){
+     const f=P.pendingFire;P.pendingFire=null;
+     fires.push({x:tip.x+f.dx*16,y:tip.y+f.dy*16,vx:f.dx*720,vy:f.dy*720,t:0});
+     burst(tip.x,tip.y,0xff8a3d,9,170);burst(tip.x,tip.y,0xffd54a,6,120);
+   }
+ }
+ if(G.fireCd<=0&&P.castT<=0&&enemies.length){
    let best=null,bd=1e9;
    for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
    if(best&&bd<620){const dx=best.x-P.x,dy=(best.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
-     fires.push({x:P.x+dx/d*36,y:P.y-70+dy/d*36,vx:dx/d*720,vy:dy/d*720,t:0});
-     burst(P.x+dx/d*40,P.y-70+dy/d*40,0xff8a3d,5,120);
-     G.fireCd=Math.max(.34,.9-G.rapidLv*.11)}
+     P.castT=.42;P.castDx=dx/d;P.castDy=dy/d;
+     P.castDir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);
+     P.pendingFire={dx:dx/d,dy:dy/d};
+     G.fireCd=Math.max(.5,.95-G.rapidLv*.11)}
  }
  for(let i=fires.length-1;i>=0;i--){const b=fires[i];b.t+=dt;
    b.x+=b.vx*dt;b.y+=b.vy*dt;
@@ -237,7 +256,29 @@ function render(){
  draw.push({y:P.y,f:()=>{
    shadow(P.x,P.y,36);
    if(P.invuln>0&&Math.floor(performance.now()/90)%2===0)ctx.globalAlpha=.55;
-   if(IMG.king.complete)drawSheet(IMG.king,P.dir,P.frame,P.x,P.y+8,150,0);
+   if(IMG.king.complete){
+     if(P.castT>0){
+       // cast motion: crouch+lean back (windup) -> thrust forward (swing) -> settle
+       const ph=1-P.castT/.42; // 0..1
+       const wind=ph<.43?Math.sin(ph/.43*Math.PI*.5):0;
+       const swing=ph>=.43?Math.sin((ph-.43)/.57*Math.PI):0;
+       const lunge=-7*wind+13*swing;
+       const tilt=(P.castDx*.16)*(wind*.7-swing)+P.castDy*.05*swing;
+       ctx.save();ctx.translate(P.x+P.castDx*lunge,P.y+P.castDy*lunge*.5);
+       ctx.rotate(tilt);
+       ctx.scale(1+.05*wind-.03*swing,1-.07*wind+.06*swing);
+       drawSheet(IMG.king,P.dir,1,0,8,150,0);
+       ctx.restore();
+       // wand tip glow: grows while charging, flashes on release
+       const tip=wandTip();
+       const gr=ph<.43?14+ph/.43*30:44-(ph-.43)/.57*30;
+       const g=ctx.createRadialGradient(tip.x,tip.y,2,tip.x,tip.y,gr);
+       g.addColorStop(0,'rgba(255,246,210,.95)');g.addColorStop(.4,'rgba(255,160,60,.75)');
+       g.addColorStop(1,'rgba(255,80,30,0)');
+       ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;
+       ctx.beginPath();ctx.arc(tip.x,tip.y,gr,0,6.29);ctx.fill();ctx.restore();
+     }else drawSheet(IMG.king,P.dir,P.frame,P.x,P.y+8,150,0);
+   }
    ctx.globalAlpha=1}});
  draw.sort((a,b)=>a.y-b.y);for(const d of draw)d.f();
  // fireballs
