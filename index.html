@@ -623,6 +623,7 @@ function kingdomHTML(){
  h+='<div>Next goal: <b>'+nx.name+'</b> — '+kingdom.paid+' / '+nx.cost+
   ' SOM ('+pct+'%, '+left+' to go)</div>'+
   '<div class="kBar"><i style="width:'+pct+'%"></i></div>'+
+  '<div>Restoring it changes the kingdom you see in the plaza.</div>'+
   '<div>Bonus now: <b>+'+bonus+' MAX HP</b> (+2 per stage, max +20) · '+
   'Wallet: <b>'+G.coins+' SOM</b> · No chance — 1 SOM invested = 1 SOM of progress (100%)</div>'+
   '<div class="kBtns"><button data-invest="50"'+(G.coins>0?'':' disabled')+
@@ -758,7 +759,7 @@ function spawnEnemy(type,px,py){
  const hp=Math.round(d.hp*(bossy?1:type==='brute'?Math.min(2.6,enemyHpScale()):enemyHpScale())); // elite never out-tanks miniboss
  const e={type,x,y,hp,maxHp:hp,speed:d.speed*(0.9+Math.random()*.2)*(G.time<15?.75:1),dir:0,frame:0,
    animT:Math.random(),flash:0,touchCd:0,state:'chase',stateT:0,cd:1+Math.random(),
-   dx:0,dy:0,strafe:Math.random()<.5?1:-1,kbRes:d.kb,age:0};
+   dx:0,dy:0,strafe:Math.random()<.5?1:-1,kbRes:d.kb,age:0,pat:null,patT:bossy?2.6:0,patIdx:0,patCount:0};
  enemies.push(e);return e;
 }
 function pickEnemyType(){
@@ -769,6 +770,80 @@ function pickEnemyType(){
  if(r<lob+dash)return 'dasher';
  return 'grey';
 }
+
+// ===== Boss patterns: charge / barrage / slam (telegraph == hitbox) =====
+// Miniboss cycles charge->barrage; final boss adds slam. Below 30% HP the
+// boss enrages: shorter rests, faster windups. Every warning shape drawn on
+// the floor is exactly the shape tested for damage -- no hidden reach.
+const BOSS_PATTERNS=['charge','barrage','slam'];
+function bossPatDmg(e,mult){return Math.round(
+ (6+Math.min(6,G.time/70))*ENEMY_DEFS[e.type].dmg*mult)}
+function hurtPlayer(dmg,src){ // shared by boss patterns (invuln-gated)
+ if(G.over||P.invuln>0||P.hp<=0)return false;
+ P.hp-=dmg;teleHit(dmg,src);P.invuln=1;sfx('hurt');
+ burst(P.x,P.y-40,0xff5252,14,210);
+ floater(P.x,P.y-120,'-'+dmg+' HP','#ff8a80',1);
+ msg('OUCH! HP '+Math.max(0,Math.ceil(P.hp))+'/'+stats().maxHp);
+ if(P.hp<=0){P.hp=0;
+  const drop=Math.floor(G.coins*RUN.deathPenalty);
+  if(drop>0){G.coins-=drop;
+   G.deathDrop={x:P.x,y:P.y,amt:(G.deathDrop?G.deathDrop.amt:0)+drop,t:0}}
+  burst(P.x,P.y-50,0xff5252,40,380);ring(P.x,P.y-46,'229,57,53',16,220,12);
+  showResult(false,drop)}
+ return true}
+function bossStartPattern(e,dx,dy,d){
+ const boss=e.type==='boss',enraged=boss&&e.hp<e.maxHp*.3;
+ const kinds=boss?BOSS_PATTERNS:['charge','barrage'];
+ const kind=kinds[e.patIdx%kinds.length];e.patIdx++;e.patCount++;
+ const wu=(enraged?.72:1); // windup scale
+ if(kind==='charge'){const len=boss?660:560,wid=boss?168:140;
+  e.pat={kind,phase:'windup',t:.95*wu,x:e.x,y:e.y,dx:dx/d,dy:dy/d,
+   len,wid,hit:false};
+  floater(e.x,e.y-190,'⚠ CHARGE!','#ff8a80',1);sfx('dash')}
+ else if(kind==='barrage'){const n=boss?8:5;
+  e.pat={kind,phase:'cast',t:.8*wu,n};
+  floater(e.x,e.y-190,'⚠ BARRAGE!','#ff8a80',1)}
+ else{e.pat={kind,phase:'windup',t:1.05*wu,x:e.x,y:e.y,r:boss?330:270};
+  floater(e.x,e.y-190,'⚠ SLAM!','#ff8a80',1)}
+ return e.pat}
+function bossAct(e,def,dt,dx,dy,d,esp){ // true = pattern owns movement
+ const boss=e.type==='boss',enraged=boss&&e.hp<e.maxHp*.3;
+ if(!e.pat){e.patT-=dt;
+  if(e.patT<=0&&d<900){bossStartPattern(e,dx,dy,d);return true}
+  return false} // rest: normal chase
+ const p=e.pat;p.t-=dt;
+ if(p.kind==='charge'){
+  if(p.phase==='windup'){ // locked corridor, boss shakes in place
+   if(p.t<=0){p.phase='dash';p.t=p.len/(boss?760:680);sfx('dash');
+    addTrauma(.18)}
+   return true}
+  // dash along the telegraphed corridor; hit test == drawn rect
+  e.x+=p.dx*(boss?760:680)*dt;e.y+=p.dy*(boss?760:680)*dt;collide(e,30*def.scale);
+  if(!p.hit){const px=P.x-p.x,py=P.y-p.y;
+   const proj=px*p.dx+py*p.dy,perp=Math.abs(px*p.dy-py*p.dx);
+   if(proj>0&&proj<p.len&&perp<p.wid/2)
+    if(hurtPlayer(bossPatDmg(e,.9),'boss-charge'))p.hit=true}
+  if(p.t<=0){e.pat=null;e.patT=enraged?1.5:2.4;
+   ring(e.x,e.y,'255,120,90',10,120*def.scale,8)}
+  return true}
+ if(p.kind==='barrage'){
+  if(p.t<=0){ // zones: drawn ellipse == hit ellipse (lobber system)
+   for(let k=0;k<p.n;k++){const a=k*6.283/p.n+G.time;
+    const zx=k===0?P.x:P.x+Math.cos(a)*(150+((k*67)%130));
+    const zy=k===0?P.y:P.y+Math.sin(a)*(105+((k*53)%90));
+    zones.push({x:zx,y:zy,r:boss?104:92,t:1.05,
+     dmg:bossPatDmg(e,.75),src:'boss-barrage'})}
+   sfx('meteor');e.pat=null;e.patT=enraged?1.7:2.7}
+  return true}
+ // slam: big ellipse around the boss, detonates once
+ if(p.t<=0){ring(p.x,p.y,'229,57,53',20,p.r,16);
+  ring(p.x,p.y,'255,213,74',12,p.r*.7,10);
+  burst(p.x,p.y-30,0xff7043,34,460);sparks(p.x,p.y-30,0xffd54a,24,520,'shard');
+  scorch(p.x,p.y,p.r*.8);addTrauma(.42);sfx('meteor');
+  if(((P.x-p.x)/p.r)**2+((P.y-p.y)/(p.r*.62))**2<1)
+   hurtPlayer(bossPatDmg(e,1),'boss-slam');
+  e.pat=null;e.patT=enraged?1.6:2.6}
+ return true}
 let pillars=[]; // rarity light pillars (elite/boss drops)
 function dropCoins(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,sp=60+Math.random()*150;
  coins.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7,t:Math.random()*6})}}
@@ -1623,6 +1698,8 @@ function step(dt){
    if(G.skillLv.frost&&skillActive('frost')){const FL=SKILL_DEFS.frost.levels[G.skillLv.frost-1];
      if(((e.x-P.x)/FL.r)**2+((e.y-P.y)/(FL.r*.62))**2<1)esp=Math.min(esp,e.speed*(1-FL.slow))}
    if(stopped){/* frozen/stunned: no move, no attack */}
+   else if((e.type==='boss'||e.type==='miniboss')&&
+     bossAct(e,def,dt,dx,dy,d,esp)){/* pattern owns movement */}
    else if(e.type==='dasher'){
      if(e.state==='tele'){e.stateT-=dt;
        if(e.stateT<=0){e.state='dash';e.stateT=.38}}
@@ -1686,7 +1763,7 @@ function step(dt){
      ring(z.x,z.y,'229,57,53',14,z.r,11);burst(z.x,z.y,0x66bb6a,22,340);
      sparks(z.x,z.y,0xff5252,14,360,'shard');
      if(!G.over&&P.invuln<=0&&((P.x-z.x)/z.r)**2+((P.y-z.y)/(z.r*.62))**2<1){ // ellipse = drawn telegraph
-       P.hp-=z.dmg;teleHit(z.dmg,'lobber-zone');P.invuln=.8;sfx('hurt');
+       P.hp-=z.dmg;teleHit(z.dmg,z.src||'lobber-zone');P.invuln=.8;sfx('hurt');
        floater(P.x,P.y-120,'-'+z.dmg+' HP','#ff8a80',1);
        if(P.hp<=0){P.hp=0;
          const drop=Math.floor(G.coins*RUN.deathPenalty);
@@ -1881,10 +1958,58 @@ function render(){
  ctx.setLineDash([26,18]);ctx.strokeRect(50,90,WORLD-100,WORLD-140);
  ctx.setLineDash([]);ctx.restore();
  // plaza medallion
- ctx.save();ctx.strokeStyle='rgba(255,213,74,.35)';ctx.lineWidth=5;
+ const KS=kingdom.stage; // restoration stage drives the world picture
+ ctx.save();ctx.strokeStyle='rgba(255,213,74,'+(KS>=1?.6:.22)+')';ctx.lineWidth=5;
  ctx.beginPath();ctx.ellipse(1200,1050,300,190,0,0,6.29);ctx.stroke();
- ctx.strokeStyle='rgba(255,213,74,.18)';
+ ctx.strokeStyle='rgba(255,213,74,'+(KS>=1?.4:.12)+')';
  ctx.beginPath();ctx.ellipse(1200,1050,225,140,0,0,6.29);ctx.stroke();ctx.restore();
+ if(KS<1){ // un-cleared plaza: rubble piles (stage 1 clears them)
+   const rub=[[760,880],[1640,900],[980,1420],[1480,1380],[1200,760],[700,1180],[1720,1200]];
+   for(const [rx,ry] of rub){ctx.save();ctx.translate(rx,ry);
+     ctx.fillStyle='rgba(0,0,10,.4)';ctx.beginPath();
+     ctx.ellipse(0,10,74,22,0,0,6.29);ctx.fill();
+     const stones=[[-40,0,34],[-8,-16,42],[30,-4,36],[6,8,30],[-28,10,26]];
+     for(const [sx,sy,sr] of stones){
+       ctx.fillStyle='#5a5f74';ctx.beginPath();
+       ctx.ellipse(sx,sy,sr,sr*.62,0,0,6.29);ctx.fill();
+       ctx.fillStyle='#767c96';ctx.beginPath();
+       ctx.ellipse(sx-sr*.25,sy-sr*.3,sr*.55,sr*.34,0,0,6.29);ctx.fill()}
+     ctx.restore()}}
+ if(KS>=10){ // crown restored: golden light over the plaza medallion
+   ctx.save();ctx.globalCompositeOperation='lighter';
+   const pu=.5+.5*Math.sin(performance.now()/700);
+   ctx.strokeStyle='rgba(255,213,74,'+(.35+.3*pu)+')';ctx.lineWidth=7;
+   ctx.beginPath();ctx.ellipse(1200,1050,340,216,0,0,6.29);ctx.stroke();
+   ctx.restore()}
+ // boss pattern telegraphs: drawn shape == hit shape
+ for(const e of enemies){const p=e.pat;if(!p)continue;
+   ctx.save();
+   if(p.kind==='charge'&&p.phase==='windup'){
+     const pulse=.22+.14*Math.sin(performance.now()/70);
+     ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.dy,p.dx));
+     ctx.fillStyle='rgba(229,57,53,'+pulse+')';
+     ctx.fillRect(0,-p.wid/2,p.len,p.wid);
+     ctx.strokeStyle='rgba(255,82,82,.95)';ctx.lineWidth=4;
+     ctx.strokeRect(0,-p.wid/2,p.len,p.wid);
+     ctx.fillStyle='rgba(255,243,214,.85)';
+     for(let k=1;k<=4;k++){const ax=p.len*k/5;
+       ctx.beginPath();ctx.moveTo(ax-16,-26);ctx.lineTo(ax+20,0);
+       ctx.lineTo(ax-16,26);ctx.lineTo(ax-4,0);ctx.closePath();ctx.fill()}}
+   else if(p.kind==='slam'){
+     const prog=1-Math.max(0,p.t)/1.05;
+     ctx.fillStyle='rgba(229,57,53,.20)';
+     ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.62,0,0,6.29);ctx.fill();
+     ctx.strokeStyle='rgba(255,82,82,.95)';ctx.lineWidth=4;
+     ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.62,0,0,6.29);ctx.stroke();
+     ctx.fillStyle='rgba(255,82,82,.45)';
+     ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*prog,p.r*.62*prog,0,0,6.29);
+     ctx.fill()}
+   else if(p.kind==='barrage'){ // cast ring gathering over the boss
+     ctx.globalCompositeOperation='lighter';
+     ctx.strokeStyle='rgba(255,138,128,.9)';ctx.lineWidth=5;
+     ctx.beginPath();ctx.ellipse(e.x,e.y+4,90,34,0,0,6.29);ctx.stroke();
+     ctx.drawImage(GLOW_TIP,e.x-80,e.y-230,160,160)}
+   ctx.restore()}
  // lobber zones: red telegraph circles on the floor
  for(const z of zones){const p=1-z.t/1.0;
    ctx.save();ctx.fillStyle='rgba(229,57,53,.20)';
@@ -1956,14 +2081,74 @@ function render(){
    const im=IMG[p.img];if(!im||!im.complete)return;
    const h=p.w*im.height/im.width*(p.pitch||1),nowS=performance.now()/1000;
    shadow(p.x,p.y+(p.cy||0),p.rx||p.r*.92);
+   // kingdom stage gating: unrestored props look broken/dim, restored glow
+   const north=p.y<1000;
+   let dim=0; // 0 = restored look, 1 = ruined look
+   if(p.img==='lamp')dim=KS>=2?0:1;                    // Repair the Lamps
+   else if(p.img==='stall')dim=(north?KS>=3:KS>=5)?0:1; // Market / Stalls
+   else if(p.img==='fountain')dim=KS>=4?0:1;           // Restore the Fountain
+   else if(p.img==='crystal')dim=KS>=6?0:1;            // Polish the Crystals
+   else if(p.img==='palaceWall')dim=KS>=8?0:1;         // Repair the Palace Wall
    ctx.save();if(p.flip){ctx.translate(p.x*2,0);ctx.scale(-1,1)}
-   if(p.hue)ctx.filter='hue-rotate('+p.hue+'deg)';
+   const filt=[p.hue?'hue-rotate('+p.hue+'deg)':'',
+     dim?'saturate(.35) brightness(.62)':''].filter(Boolean).join(' ');
+   if(filt)ctx.filter=filt;
+   if(dim&&p.img==='stall'){ // shuttered stall: slight sag
+     ctx.translate(p.x,p.y);ctx.rotate(p.flip?-.03:.03);ctx.translate(-p.x,-p.y)}
    ctx.drawImage(im,p.x-p.w/2,p.y-h+18,p.w,h);ctx.restore();
-   if(p.img==='lamp'){ // warm flicker, each lamp its own phase
+   if(p.img==='palaceWall'){
+     if(KS<8){ // cracks across the unrepaired wall
+       ctx.save();ctx.strokeStyle='rgba(10,10,24,.75)';ctx.lineWidth=5;
+       ctx.lineCap='round';
+       const cracks=[[-240,-h*.78,-190,-h*.45,-225,-h*.2],
+         [60,-h*.85,105,-h*.5,70,-h*.25],[260,-h*.7,215,-h*.4,250,-h*.18]];
+       for(const c of cracks){ctx.beginPath();
+         ctx.moveTo(p.x+c[0],p.y+18+c[1]);ctx.lineTo(p.x+c[2],p.y+18+c[3]);
+         ctx.lineTo(p.x+c[4],p.y+18+c[5]);ctx.stroke()}
+       ctx.restore()}
+     if(KS>=7){ // Raise the Banners: navy/gold banners with crescents
+       for(const bx of[-280,-95,95,280]){const sway=Math.sin(nowS*1.6+bx)*5;
+         ctx.save();ctx.translate(p.x+bx,p.y-h+34);
+         ctx.fillStyle='#1b2a6b';ctx.strokeStyle='#d4af37';ctx.lineWidth=3;
+         ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(34,0);
+         ctx.lineTo(34,118);ctx.lineTo(sway,92);ctx.lineTo(-34,118);
+         ctx.closePath();ctx.fill();ctx.stroke();
+         ctx.fillStyle='#ffd54a';ctx.beginPath();
+         ctx.arc(sway*.4,44,17,0,6.29);ctx.fill();
+         ctx.fillStyle='#1b2a6b';ctx.beginPath();
+         ctx.arc(sway*.4+8,38,14,0,6.29);ctx.fill();ctx.restore()}}
+     if(KS>=9){ // Light the Moon Gate: glowing gate at the palace centre
+       ctx.save();ctx.globalCompositeOperation='lighter';
+       const pu=.6+.4*Math.sin(nowS*2.4);
+       ctx.globalAlpha=.5*pu;
+       ctx.drawImage(GLOW_TIP,p.x-150,p.y-h*.72,300,300);
+       ctx.globalAlpha=.85;ctx.strokeStyle='#ffe082';ctx.lineWidth=6;
+       ctx.beginPath();ctx.ellipse(p.x,p.y-40,86,120,0,Math.PI,0);ctx.stroke();
+       ctx.beginPath();ctx.moveTo(p.x-86,p.y-40);ctx.lineTo(p.x-86,p.y+16);
+       ctx.moveTo(p.x+86,p.y-40);ctx.lineTo(p.x+86,p.y+16);ctx.stroke();
+       ctx.restore()}
+     if(KS>=10){ // The Crown Restored: crown of light above the palace
+       ctx.save();ctx.globalCompositeOperation='lighter';
+       const bobY=Math.sin(nowS*1.8)*7,cy2=p.y-h-46+bobY;
+       ctx.globalAlpha=.55;ctx.drawImage(GLOW_TIP,p.x-170,cy2-120,340,340);
+       ctx.globalAlpha=.95;ctx.fillStyle='#ffd54a';
+       ctx.strokeStyle='#b8860b';ctx.lineWidth=3;
+       ctx.beginPath();
+       ctx.moveTo(p.x-74,cy2+30);ctx.lineTo(p.x-74,cy2-26);
+       ctx.lineTo(p.x-37,cy2+4);ctx.lineTo(p.x,cy2-44);
+       ctx.lineTo(p.x+37,cy2+4);ctx.lineTo(p.x+74,cy2-26);
+       ctx.lineTo(p.x+74,cy2+30);ctx.closePath();ctx.fill();ctx.stroke();
+       ctx.fillStyle='#4fc3f7';ctx.beginPath();
+       ctx.arc(p.x,cy2+12,11,0,6.29);ctx.fill();
+       for(let k=0;k<10;k++){const ph=(nowS*.5+k/10)%1;
+         ctx.globalAlpha=(1-ph)*.9;ctx.fillStyle='#ffe082';ctx.beginPath();
+         ctx.arc(p.x+Math.sin(k*7.3)*130,cy2+40-ph*90,3,0,6.29);ctx.fill()}
+       ctx.restore()}}
+   if(p.img==='lamp'&&KS>=2){ // warm flicker, each lamp its own phase
      ctx.save();ctx.globalCompositeOperation='lighter';
      ctx.globalAlpha=.82+.18*Math.sin(nowS*7+p.x*.05)+.06*Math.sin(nowS*23+p.y);
      ctx.drawImage(GLOW_LAMP,p.x-190,p.y-340,380,380);ctx.restore()}
-   else if(p.img==='fountain'){ // arcing droplets + expanding ripples
+   else if(p.img==='fountain'&&KS>=4){ // arcing droplets + expanding ripples
      ctx.save();ctx.globalCompositeOperation='lighter';
      const topY=p.y-h*.78;
      ctx.fillStyle='rgba(190,230,255,.85)';
@@ -1977,7 +2162,7 @@ function render(){
        ctx.ellipse(p.x,p.y-24,p.w*.12+ph*p.w*.3,(p.w*.12+ph*p.w*.3)*.34,0,0,6.29);
        ctx.stroke()}
      ctx.restore()}
-   else if(p.img==='crystal'){ // slow pulse + rising sparkles
+   else if(p.img==='crystal'&&KS>=6){ // slow pulse + rising sparkles
      ctx.save();ctx.globalCompositeOperation='lighter';
      ctx.globalAlpha=.35+.3*Math.sin(nowS*2.2+p.x*.03);
      ctx.drawImage(GLOW_STAR,p.x-120,p.y-h*.95,240,240);
