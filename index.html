@@ -1424,18 +1424,38 @@ function drawEnemyGear(e,size,now){ // silhouette gear: read the role at a glanc
    ctx.stroke();ctx.fillStyle='#a5d6a7';
    ctx.beginPath();ctx.arc(x+27*s,y-size*1.12,7*s,0,6.29);ctx.fill()}
  else if(e.type==='brute'||e.type==='miniboss'||e.type==='boss'){
-   // gold shoulder pads + crown spikes; boss gets a rotating halo ring
-   ctx.fillStyle=e.type==='boss'?'#b71c1c':'#c98a1b';
-   for(const m of[-1,1]){ctx.beginPath();
+   // shoulder pads + crown band with gem (no flat triangles);
+   // boss gets a rotating halo ring and a pulsing aura at the feet
+   const padCol=e.type==='boss'?'#b71c1c':'#c98a1b';
+   for(const m of[-1,1]){ctx.fillStyle=padCol;ctx.beginPath();
      ctx.ellipse(x+m*40*s,y-size*.66,20*s,14*s,m*.5,0,6.29);ctx.fill();
-     ctx.fillStyle='#ffd54a';ctx.beginPath();
-     ctx.moveTo(x+m*40*s-6*s,y-size*.74);ctx.lineTo(x+m*40*s,y-size*.92);
-     ctx.lineTo(x+m*40*s+6*s,y-size*.74);ctx.closePath();ctx.fill();
-     ctx.fillStyle=e.type==='boss'?'#b71c1c':'#c98a1b'}
-   ctx.fillStyle='#ffd54a';
-   for(let k=-1;k<=1;k++){ctx.beginPath();
-     ctx.moveTo(x+k*18*s-7*s,y-size*.94);ctx.lineTo(x+k*18*s,y-size*1.12);
-     ctx.lineTo(x+k*18*s+7*s,y-size*.94);ctx.closePath();ctx.fill()}
+     ctx.fillStyle='rgba(255,213,74,.9)';ctx.beginPath();
+     ctx.ellipse(x+m*40*s,y-size*.70,13*s,7*s,m*.5,0,6.29);ctx.fill()}
+   // crown: curved band hugging the head, three rounded points, center gem
+   const cy=y-size*.96,cw=30*s;
+   ctx.fillStyle='#e8a91c';ctx.beginPath();
+   ctx.moveTo(x-cw,cy);
+   ctx.quadraticCurveTo(x-cw,cy-16*s,x-cw*.62,cy-13*s);
+   ctx.quadraticCurveTo(x-cw*.55,cy-26*s,x-cw*.34,cy-15*s);
+   ctx.quadraticCurveTo(x-cw*.2,cy-30*s,x,cy-17*s);
+   ctx.quadraticCurveTo(x+cw*.2,cy-30*s,x+cw*.34,cy-15*s);
+   ctx.quadraticCurveTo(x+cw*.55,cy-26*s,x+cw*.62,cy-13*s);
+   ctx.quadraticCurveTo(x+cw,cy-16*s,x+cw,cy);
+   ctx.quadraticCurveTo(x,cy+9*s,x-cw,cy);ctx.closePath();ctx.fill();
+   ctx.fillStyle='rgba(255,233,160,.95)';ctx.beginPath();
+   ctx.ellipse(x,cy-7*s,cw*.82,4.5*s,0,0,6.29);ctx.fill();
+   ctx.fillStyle=e.type==='boss'?'#e53935':'#7e57c2';ctx.beginPath();
+   ctx.arc(x,cy-8*s,5.5*s,0,6.29);ctx.fill();
+   for(const m of[-1,1]){ctx.fillStyle='#ffd54a';ctx.beginPath();
+     ctx.arc(x+m*cw*.55,cy-6*s,3.2*s,0,6.29);ctx.fill()}
+   if(e.type==='miniboss'||e.type==='boss'){ // pulsing aura ring at feet
+     ctx.save();ctx.globalCompositeOperation='lighter';
+     const pu=.5+.5*Math.sin(now/420);
+     ctx.strokeStyle=e.type==='boss'
+       ?`rgba(255,90,80,${.35+.3*pu})`:`rgba(255,200,60,${.3+.25*pu})`;
+     ctx.lineWidth=4*s;ctx.beginPath();
+     ctx.ellipse(x,y+4*s,size*(.42+.05*pu),size*.15,0,0,6.29);ctx.stroke();
+     ctx.restore()}
    if(e.type==='boss'){ctx.save();ctx.globalCompositeOperation='lighter';
      ctx.strokeStyle='rgba(255,90,80,.85)';ctx.lineWidth=5*s;
      ctx.beginPath();ctx.ellipse(x,y-size*1.16,44*s,13*s,
