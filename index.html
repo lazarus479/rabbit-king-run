@@ -108,6 +108,11 @@ const PROPS=[
  {img:'lamp',x:640,y:1900,w:90,r:34},{img:'lamp',x:1760,y:1900,w:90,r:34},
  {img:'crystal',x:300,y:1150,w:170,r:70},{img:'crystal',x:2100,y:1150,w:170,r:70},
  {img:'crystal',x:1200,y:2050,w:190,r:80},
+ // billboard ad slots: sign text is data, swap lines for real sponsors later
+ {img:'billboard',x:730,y:940,w:300,r:56,sign:['SOLOMON SAYS:','BUY LOW, MOON HIGH','(not financial advice)']},
+ {img:'billboard',x:1670,y:940,w:300,r:56,sign:['YOUR AD HERE','reach 1 rabbit king','& 10,000 aliens']},
+ {img:'billboard',x:730,y:1660,w:300,r:56,sign:['NO CARROTS.','ONLY SOM.','- the management']},
+ {img:'billboard',x:1670,y:1660,w:300,r:56,sign:['THE MOON IS','NOT A SCAM','trust the rabbit']},
 ];
 const P={x:1200,y:1050,vx:0,vy:0,dir:0,frame:0,animT:0,hp:50,maxHp:50,speed:265,dashCd:0,dashT:0,invuln:0,castT:0,castDir:0,castDx:1,castDy:0,pendingFire:null};
 const G={kills:0,coins:0,xp:0,xpNext:3,level:1,paused:false,spawnT:1,fireCd:0,msg:'',msgT:0,skillLv:{},rerolls:1,lanceCd:1.2,orbitA:0,shopBuys:{reroll:0,extraPick:0},extraPick:false,bag:['basestaff','baserobe','basiccrown'],equip:{weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null},unique:{},cd:{},uniqueCd:{},beams:[],panel:null,shopTab:'all'};
@@ -609,7 +614,11 @@ function step(dt){
      P.hp-=edmg;P.invuln=1;e.touchCd=1;burst(P.x,P.y-40,0xff5252,12,190);
      floater(P.x,P.y-120,'-'+edmg+' HP','#ff8a80',1);
      msg('OUCH! HP '+Math.max(0,Math.ceil(P.hp))+'/'+stats().maxHp);
-     if(P.hp<=0){P.hp=stats().maxHp;P.x=1200;P.y=1050;G.kills=0;enemies=[];msg('THE MOON REVIVES YOU');break}}
+     if(P.hp<=0){const drop=Math.floor(G.coins*.3);
+     if(drop>0){G.coins-=drop;
+       G.deathDrop={x:P.x,y:P.y,amt:(G.deathDrop?G.deathDrop.amt:0)+drop,t:0}}
+     P.hp=stats().maxHp;P.x=1200;P.y=1050;G.kills=0;enemies=[];
+     msg(drop>0?'YOU DIED! -'+drop+' SOM DROPPED':'THE MOON REVIVES YOU');break}}
    if(e.hp<=0){enemies.splice(i,1);G.kills++;
      burst(e.x,e.y-40,0xb39ddb,18,260);sparks(e.x,e.y-40,0xd1c4e9,10,300,'star');ring(e.x,e.y-40,'179,157,219',8,64,5);
      dropCoins(e.x,e.y,Math.max(1,Math.round((1+Math.floor(Math.random()*2))*stats().coinMult)));
@@ -621,6 +630,12 @@ function step(dt){
    const dx=P.x-c.x,dy=(P.y-24)-c.y,d=Math.hypot(dx,dy);
    if(d<210){const pull=d<70?620:300;c.x+=dx/d*pull*dt;c.y+=dy/d*pull*dt}
    if(d<40){coins.splice(i,1);G.coins++;floater(P.x,P.y-110,'+1 SOM','#ffd54a');burst(P.x,P.y-50,0xffd54a,5,120)}}
+ if(G.deathDrop){G.deathDrop.t+=dt;
+   if(G.deathDrop.t>2.5&&Math.hypot(P.x-G.deathDrop.x,P.y-G.deathDrop.y)<64){
+     G.coins+=G.deathDrop.amt;
+     floater(P.x,P.y-130,'+'+G.deathDrop.amt+' SOM RECOVERED','#ffd54a',1);
+     burst(P.x,P.y-50,0xffd54a,24,300);msg('SOM RECOVERED!');
+     G.deathDrop=null}}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
    p.vy+=(p.shape==='ember'?-160:260)*dt;if(p.t<=0)parts.splice(i,1)}
  for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.t+=dt;
@@ -660,7 +675,23 @@ function render(){
  const draw=[];
  const vx0=cx-vw/2-420,vx1=cx+vw/2+420,vy0=cy-vh/2-520,vy1=cy+vh/2+240;
  for(const p of PROPS){if(p.x<vx0||p.x>vx1||p.y<vy0||p.y>vy1)continue;draw.push({y:p.y,f:()=>{
-   const im=IMG[p.img];if(!im.complete)return;
+   if(p.sign){ // billboard: gold-framed navy board on posts, witty Solomon copy
+     shadow(p.x,p.y,120);
+     ctx.save();
+     ctx.fillStyle='#4a3220';
+     ctx.fillRect(p.x-104,p.y-118,16,118);ctx.fillRect(p.x+88,p.y-118,16,118);
+     const bw=300,bh=150,bx=p.x-bw/2,by=p.y-268;
+     ctx.fillStyle='#101736';ctx.strokeStyle='#d4af37';ctx.lineWidth=6;
+     ctx.beginPath();ctx.roundRect(bx,by,bw,bh,14);ctx.fill();ctx.stroke();
+     ctx.strokeStyle='rgba(255,213,74,.45)';ctx.lineWidth=2;
+     ctx.beginPath();ctx.roundRect(bx+9,by+9,bw-18,bh-18,10);ctx.stroke();
+     ctx.textAlign='center';
+     p.sign.forEach((line,i)=>{
+       ctx.font='900 '+(i===2?19:27)+'px system-ui';
+       ctx.fillStyle=i===2?'#9fd0ff':'#ffd54a';
+       ctx.fillText(line,p.x,by+48+i*40)});
+     ctx.restore();return}
+   const im=IMG[p.img];if(!im||!im.complete)return;
    const h=p.w*im.height/im.width;
    shadow(p.x,p.y,p.r*.92);
    ctx.save();if(p.flip){ctx.translate(p.x*2,0);ctx.scale(-1,1)}
@@ -673,6 +704,18 @@ function render(){
  for(const e of enemies){if(e.x<vx0||e.x>vx1||e.y<vy0||e.y>vy1)continue;draw.push({y:e.y,f:()=>{
    shadow(e.x,e.y,30);
    if(IMG.grey.complete)drawSheet(IMG.grey,e.dir,e.frame,e.x,e.y+6,118,e.flash)}})}
+ if(G.deathDrop){const dd=G.deathDrop;draw.push({y:dd.y,f:()=>{
+   shadow(dd.x,dd.y,54);
+   const bob=Math.sin(performance.now()/280)*4;
+   ctx.save();ctx.globalCompositeOperation='lighter';
+   ctx.drawImage(GLOW_TIP,dd.x-70,dd.y-110+bob,140,140);ctx.restore();
+   if(IMG.coin.complete){ctx.drawImage(IMG.coin,dd.x-34,dd.y-64+bob,68,68);
+     ctx.drawImage(IMG.coin,dd.x-52,dd.y-34,44,44);
+     ctx.drawImage(IMG.coin,dd.x+10,dd.y-30,44,44)}
+   ctx.textAlign='center';ctx.font='900 21px system-ui';
+   ctx.fillStyle='#ffd54a';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=4;
+   ctx.strokeText(dd.amt+' SOM',dd.x,dd.y-78+bob);
+   ctx.fillText(dd.amt+' SOM',dd.x,dd.y-78+bob)}})}
  draw.push({y:P.y,f:()=>{
    shadow(P.x,P.y,36);
    if(P.invuln>0&&Math.floor(performance.now()/90)%2===0)ctx.globalAlpha=.55;
