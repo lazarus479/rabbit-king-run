@@ -83,41 +83,168 @@ input{padding:12px;border-radius:12px;border:1px solid #8a6d2f;background:#0d241
 }
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #f3c94c88}50%{box-shadow:0 0 0 9px #f3c94c00}}
 #newhand.ready{animation:pulse 1.2s infinite}
+
+/* v5-glance */
+#app{max-width:1240px;padding:8px 12px}
+.top h1{font-size:17px;margin:2px 0}
+.layout{grid-template-columns:1fr 290px;gap:12px}
+.table{min-height:clamp(430px,calc(100dvh - 265px),620px);
+ background:radial-gradient(ellipse at 50% 42%,#22804f,#0e5633 58%,#07331e);
+ border:12px solid #4a2a12;box-shadow:inset 0 0 0 3px #c9a227,inset 0 0 90px #000a,0 18px 50px #000}
+.table::after{content:"♠ SOL-O-MOON ♠";position:absolute;left:50%;top:63%;transform:translate(-50%,-50%);
+ color:#ffffff14;font-weight:900;letter-spacing:.35em;font-size:15px;pointer-events:none;white-space:nowrap}
+.center{top:44%;width:min(88vw,380px);z-index:4}
+#pot{display:inline-block;background:rgba(0,0,0,.62);border:1.5px solid #ffe08a;border-radius:99px;
+ padding:3px 18px;font-size:21px}
+#street{display:block;font-size:11px;color:#bfe3cf;letter-spacing:.18em;font-weight:800;margin-top:3px;text-shadow:0 1px 3px #000}
+.board{margin:8px 0 6px;min-height:78px}
+#msg{font-size:14px;max-width:92%}
+#msg.banner{font-size:19px;font-weight:900;color:#ffe08a;background:rgba(0,0,0,.72);
+ border:1.5px solid #f3c94c;padding:6px 20px;border-radius:14px}
+/* nameplates */
+.seat{width:158px;z-index:3}
+.seat .box{display:flex;align-items:center;gap:8px;text-align:left;padding:5px 10px 5px 5px;border-radius:14px}
+.avatar{width:40px;height:40px;margin:0;flex:none}
+.seat .info{min-width:0;flex:1}
+.name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{font-size:14px;font-weight:900;cursor:pointer}
+.bet{min-height:0}
+.actbadge{margin-top:2px}
+.hole{margin-bottom:-14px;position:relative;z-index:2}
+.hole .card{width:38px;height:52px}
+#seat0{top:82%;width:190px}
+#seat0 .hole{margin-bottom:-20px}
+#seat0 .hole .card{width:62px;height:86px;font-size:24px;border-radius:10px}
+#seat0 .box{padding:7px 12px 7px 7px}
+#seat2{top:15%}
+#seat1{left:13%;top:55%}#seat3{left:87%;top:55%}
+/* bet chips float toward center */
+.betfloat{position:absolute;z-index:5;background:rgba(0,0,0,.68);border:1.5px solid #ffe08a;color:#ffe08a;
+ border-radius:99px;padding:2px 11px;font-weight:900;font-size:14px;white-space:nowrap;
+ transform:translate(-50%,-50%);animation:chipin .25s ease-out}
+#seat0 .betfloat{left:50%;top:-58px}
+#seat2 .betfloat{left:50%;top:calc(100% + 34px)}
+#seat1 .betfloat{left:calc(100% + 44px);top:38%}
+#seat3 .betfloat{left:-44px;top:38%}
+@keyframes chipin{from{scale:.4;opacity:0}to{scale:1;opacity:1}}
+/* turn timer */
+#timerwrap{height:5px;background:#ffffff22;border-radius:99px;overflow:hidden;width:100%;visibility:hidden}
+#timerbar{height:100%;width:100%;background:linear-gradient(90deg,#2e9e5b,#f3c94c,#c62828);border-radius:99px}
+/* controls compact, one screen */
+.controls{margin:8px 0 0;padding:8px;gap:6px}
+.controls .main button{padding:15px 6px;font-size:16px;border-radius:14px}
+#turnhint{font-size:16px;min-height:20px}
+#herohand{font-size:13px;min-height:17px}
+#log{max-height:74px;margin-top:8px}
+.note{margin-top:6px}
+.chat{min-height:0}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.quick button{background:#123528;color:#eafff2;border:1px solid #315c46;padding:7px 11px;font-size:13px;border-radius:99px}
+/* card animations */
+.board .card{animation:flipin .35s ease-out}
+.hole .card{animation:dealin .3s ease-out}
+@keyframes flipin{from{transform:rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes dealin{from{transform:translateY(-16px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.seat.folded .hole .card{filter:grayscale(.8) brightness(.65)}
+@media(max-width:820px){.layout{grid-template-columns:1fr}}
+@media(max-width:600px){
+ #app{padding:6px 6px 0}
+ .top h1{font-size:15px}.badge{font-size:10px;padding:4px 8px}
+ .table{min-height:clamp(400px,calc(100dvh - 248px),560px);border-width:7px;border-radius:34px}
+ .seat{width:112px}.avatar{width:30px;height:30px}
+ .name{font-size:11px}.chips{font-size:12px}
+ .hole .card{width:30px;height:42px;font-size:12px}
+ .hole{margin-bottom:-10px}
+ #seat0{width:150px;top:83%}
+ #seat0 .hole .card{width:54px;height:76px;font-size:21px}
+ #seat0 .hole{margin-bottom:-16px}
+ #seat2{top:14%}
+ #seat1{left:15%;top:58%}#seat3{left:85%;top:58%}
+ .center{top:42%;width:96vw}
+ #pot{font-size:18px;padding:2px 14px}
+ .board{min-height:60px;gap:4px;margin:6px 0 4px}
+ .board .card,.board .slot{width:42px;height:58px;font-size:16px}
+ #msg{font-size:12.5px}#msg.banner{font-size:16px}
+ .betfloat{font-size:12px;padding:1px 8px}
+ #seat1 .betfloat{left:calc(100% + 30px)}#seat3 .betfloat{left:-30px}
+ #seat0 .betfloat{top:-46px}#seat2 .betfloat{top:calc(100% + 26px)}
+ .controls .main button{font-size:14.5px;padding:14px 2px}
+ .controls .sub button{padding:8px 10px}
+ #log,.note{display:none}
+ #chattoggle{bottom:auto;top:52px;right:10px;padding:9px 14px;font-size:13px}
+ .table::after{font-size:11px;top:64%}
+}
+
+/* v5b */
+.slot{border:0;background:transparent}
+.seat.folded{opacity:.78}
+.seat.turn .avatar{animation:turnpulse 1s infinite}
+@keyframes turnpulse{0%,100%{box-shadow:0 0 0 2px #f3c94c}50%{box-shadow:0 0 0 7px #f3c94c66}}
+#herohand{display:inline-block;width:auto;margin:0 auto;background:rgba(0,0,0,.5);
+ border:1px solid #315c46;border-radius:99px;padding:2px 14px}
+body.fourcolor .c-d{color:#1565c0}body.fourcolor .c-c{color:#1b7a43}
+.chips{font-variant-numeric:tabular-nums}
+#allin.armed{background:#c62828;color:#fff}
+@media(max-width:600px){.controls .sub .keys{display:none}}
+
+/* v5c */
+.hole{margin-bottom:3px}
+#seat0 .hole{margin-bottom:3px}
+.seat .box{position:relative}
+.actbadge{position:absolute;top:-11px;right:-8px;z-index:6;box-shadow:0 2px 6px #0009}
+#seat2 .betfloat{left:calc(50% + 78px)}
+#seat0{width:196px}
+@media(max-width:600px){
+ .top h1{font-size:14px;white-space:nowrap}
+ .badge{font-size:9.5px}
+ .table{min-height:clamp(380px,calc(100dvh - 292px),540px)}
+ #seat0{width:164px;top:84%}
+ .hole{margin-bottom:2px}#seat0 .hole{margin-bottom:2px}
+ .controls .sub{flex-wrap:nowrap;gap:5px}
+ .controls .sub button{padding:8px 7px;font-size:12px;white-space:nowrap}
+ #msg.banner{font-size:14.5px;max-width:90vw}
+ .center{top:41%}
+}
+/* v5d */ .seat{width:174px} @media(max-width:600px){.seat{width:118px}.name{font-size:10.5px}}
+/* v5e */ #seat3 .actbadge{right:auto;left:-8px} @media(max-width:600px){.posbadge{display:none}.name{font-size:11px}}
+/* v5f */ @media(max-width:600px){.seat{width:128px}.avatar{width:26px;height:26px}.name{font-size:10.5px;letter-spacing:-.02em}}
+/* v5g */ @media(max-width:600px){.center{top:39%}} .table{min-height:clamp(420px,calc(100dvh - 288px),600px)} @media(max-width:600px){.table{min-height:clamp(380px,calc(100dvh - 292px),540px)}}
+/* v5h */ @media(max-width:600px){.controls .sub{gap:4px}.controls .sub button{font-size:11px;padding:8px 5px}}
 </style></head><body>
 <div id="gate"><div class="gatecard"><div style="font-size:44px">♠️</div><h1>PRIVATE TABLE</h1>
 <p>Stakeholders only · Chips only · No real-money play</p>
 <input id="nick" placeholder="Nickname" maxlength="16" autocomplete="off"><div style="height:9px"></div>
 <div style="display:flex;gap:8px"><input id="pw" type="password" placeholder="Password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="flex:1;width:auto;min-width:0"><button id="pwShow" type="button" aria-label="Show password" style="background:#0d241b;border:1px solid #8a6d2f;color:#f5ead2;padding:0 14px;flex:none;width:auto;margin-top:0;align-self:stretch">👁</button></div>
-<button id="enter">ENTER</button><p id="err" style="color:#ff9a9a"></p><p style="color:#5f7a68;font-size:11px;margin:4px 0 0">Table v4</p></div></div>
+<button id="enter">ENTER</button><p id="err" style="color:#ff9a9a"></p><p style="color:#5f7a68;font-size:11px;margin:4px 0 0">Table v5</p></div></div>
 
 <div id="app"><div class="top"><h1>♠️ Sol-O-Moon Private Hold'em</h1><span class="badge">PRIVATE · CHIPS ONLY</span></div>
 <div class="layout"><main>
 <div class="table" id="table">
-<div class="center"><div id="pot">POT 0</div><div class="board" id="board"></div><div id="msg">Start a new hand</div></div>
+<div class="center"><div id="pot">POT 0</div><span id="street"></span><div class="board" id="board"></div><div id="msg">Start a new hand</div></div>
 <div class="seat" id="seat0"></div><div class="seat" id="seat1"></div><div class="seat" id="seat2"></div><div class="seat" id="seat3"></div>
 </div>
 <div class="controls">
-<div id="turnhint">Waiting…</div><div id="herohand"></div>
-<div class="row main">
+<div id="timerwrap"><div id="timerbar"></div></div><div id="turnhint">Waiting…</div><div id="herohand"></div>
+<div class="row main" id="mainrow">
 <button id="fold">FOLD</button><button id="check">CHECK</button><button id="call">CALL</button>
 <button id="raise"><span id="raiseLbl">RAISE</span> TO <span id="raiseVal">60</span></button>
 <button id="allin">ALL-IN</button>
 </div>
-<div class="row sub">
+<div class="row sub" id="betrow">
 <span style="font-size:12px;color:#9fc7b0">Bet size</span>
-<button id="presetMin">MIN</button><button id="presetHalf">½ POT</button><button id="presetPot">POT</button><button id="presetMax">MAX</button>
+<button id="presetMin">33%</button><button id="presetHalf">50%</button><button id="preset75">75%</button><button id="presetPot">POT</button>
 <input id="raiseAmt" type="range" min="40" max="1000" step="10" value="60">
 </div>
 <div class="row sub">
 <button id="newhand" class="primary">NEW HAND</button>
-<button id="rebuy">TOP-UP TO 1,000</button><button id="sound">🔊 SOUND</button>
-<span style="font-size:12px;color:#9fc7b0">Keys: F fold · C check/call · R raise · A all-in</span>
+<button id="rebuy">TOP-UP TO 1,000</button><button id="sound">🔊 SOUND</button><button id="deck4">🎨 4-COLOR</button>
+<span class="keys" style="font-size:12px;color:#9fc7b0">Keys: F fold · C check/call · R raise · A all-in</span>
 </div>
 </div><div id="log"></div><button id="chattoggle">💬 CHAT</button><div class="note">Your table vs 3 AI lords · Chat is shared with stakeholders · Blinds 10/20 · Stacks carry over · No real money or tokens</div>
 </main>
 <aside class="chat"><h2>💬 Stakeholder Chat</h2><div class="sub" id="chatstatus">Connecting… messages are encrypted with the password key</div>
 <div id="chatlog"></div>
-<div class="chatrow"><input id="chatinput" placeholder="Type a message" maxlength="300"><button id="chatsend">SEND</button></div>
+<div class="quick"><button data-q="GG!">GG!</button><button data-q="Nice hand 👏">Nice hand 👏</button><button data-q="😀">😀</button><button data-q="🌙 To the moon!">🌙 To the moon!</button></div><div class="chatrow"><input id="chatinput" placeholder="Type a message" maxlength="300"><button id="chatsend">SEND</button></div>
 </aside></div></div>
 
 <script>
@@ -131,6 +258,7 @@ input{padding:12px;border-radius:12px;border:1px solid #8a6d2f;background:#0d241
 @jspm/core/nodelibs/browser/buffer.js:
   (*! ieee754. BSD-3-Clause License. Feross Aboukhadijeh <https://feross.org/opensource> *)
 */
+
 
 </script>
 <script>
@@ -166,7 +294,7 @@ const rankLabel=r=>({11:"J",12:"Q",13:"K",14:"A"}[r]||r);
 let players=[
  {name:"SOLOMOON",chips:1000,ai:false},{name:"SIR BRAMBLE",chips:1000,ai:true,agg:.45},
  {name:"LADY WREN",chips:1000,ai:true,agg:.6},{name:"NYX",chips:1000,ai:true,agg:.35}];
-let deck=[],board=[],pot=0,currentBet=0,turn=-1,dealer=3,stage="idle",lastRaiser=-1,handNo=0,busy=false,streetRaises=0,lastRaiseSize=20,soundOn=true,winCards=new Set(),muck=false;
+let bbMode=false,timerInt=null,timerEnd=0,lastPot=0,deck=[],board=[],pot=0,currentBet=0,turn=-1,dealer=3,stage="idle",lastRaiser=-1,handNo=0,busy=false,streetRaises=0,lastRaiseSize=20,soundOn=true,winCards=new Set(),muck=false;
 try{const sv=JSON.parse(localStorage.getItem("som-poker")||"null");if(sv&&sv.chips>0){players[0].chips=sv.chips;handNo=sv.handNo||0}}catch(e){}
 function saveStack(){try{localStorage.setItem("som-poker",JSON.stringify({chips:players[0].chips,handNo}))}catch(e){}}
 let AC=null;function beep(f,d){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12))}catch(e){}}
@@ -176,9 +304,9 @@ function newDeck(){deck=[];for(const s of SUITS)for(const r of RANKS)deck.push({
 function cardHTML(c,hidden){
  if(hidden)return `<div class="card back">♠</div>`;
  if(!c)return `<div class="slot"></div>`;
- const red=(c.s==="♥"||c.s==="♦")?" red":"";
+ const red=(c.s==="♥"||c.s==="♦")?" red":"";const suitCls=" c-"+({"♠":"s","♥":"h","♦":"d","♣":"c"}[c.s]);
  const win=winCards.has(c.r+c.s)?" win":"";
- return `<div class="card${red}${win}"><span class="corner">${rankLabel(c.r)}<br>${c.s}</span><span>${rankLabel(c.r)}</span><small>${c.s}</small><span class="corner b">${rankLabel(c.r)}<br>${c.s}</span></div>`}
+ return `<div class="card${red}${suitCls}${win}"><span class="corner">${rankLabel(c.r)}<br>${c.s}</span><span>${rankLabel(c.r)}</span><small>${c.s}</small><span class="corner b">${rankLabel(c.r)}<br>${c.s}</span></div>`}
 function active(){return players.filter(p=>!p.folded)}
 function heroHandText(){
  const me=players[0];if(!me.hand||stage==="idle")return "";
@@ -188,7 +316,7 @@ function heroHandText(){
  return "Your hand: "+CATNAMES[best[0]]+(best[0]===8&&best[1]===14?" (Royal)":"");
 }
 function render(){
- $("pot").textContent="POT "+pot+(stage!=="idle"?" · "+stage.toUpperCase()+(handNo?" · Hand #"+handNo:""):"");
+ if(pot>0)lastPot=pot;$("pot").textContent="🪙 POT "+(stage==="showdown"&&pot===0?lastPot:pot);$("street").textContent=stage!=="idle"?stage.toUpperCase()+(handNo?" · HAND #"+handNo:"")+" · BLINDS 10/20":"";
  $("board").innerHTML=[0,1,2,3,4].map(i=>cardHTML(board[i])).join("");
  players.forEach((p,i)=>{
   const el=$("seat"+i);el.className="seat"+(turn===i?" turn":"")+(p.folded?" folded":"")+(p.winner?" winner":"");
@@ -196,9 +324,11 @@ function render(){
   const pos=stage==="idle"?"":dealer===i?' <span class="dealerbtn">D</span>':(dealer+1)%4===i?' <span class="posbadge">SB</span>':(dealer+2)%4===i?' <span class="posbadge">BB</span>':"";
   const act=p.lastAction?`<div><span class="actbadge ${p.lastActionCls||""}">${p.lastAction}</span></div>`:"";
   el.innerHTML=`<div class="hole">${p.hand?p.hand.map(c=>cardHTML(c,!show)).join(""):""}</div>
-  <div class="box"><img class="avatar" src="${AVATARS[i===0?myAvatar:i]}" alt=""><div class="name">${i===0?myTitle+" · "+myNick:p.name}${pos}</div>
-  <div class="chips">🪙 ${p.chips}${p.chips===0&&stage!=="idle"&&stage!=="showdown"?" · ALL-IN":""}</div>
-  <div class="bet">${p.bet?`<span class="betchip">🪙 ${p.bet}</span>`:""} ${p.result||""}</div>${act}</div>`});
+   ${p.bet?`<div class="betfloat">🪙 ${p.bet}</div>`:""}
+  <div class="box"><img class="avatar" src="${AVATARS[i===0?myAvatar:i]}" alt=""><div class="info">
+   <div class="name">${i===0?myNick+(myTitle==="SOLOMOON"?" 👑":""):p.name}${pos}</div>
+   <div class="chips" title="Tap: chips / BB">🪙 ${bbMode?(p.chips/20).toFixed(p.chips%20?1:0)+" BB":p.chips.toLocaleString()}${p.chips===0&&stage!=="idle"&&stage!=="showdown"?" · ALL-IN":""}</div>
+   ${p.result?`<div class="bet">${p.result}</div>`:""}${act}</div></div>`});
  const me=players[0],myTurn=turn===0&&stage!=="idle"&&stage!=="showdown"&&!me.folded;
  const toCall=Math.max(0,currentBet-(me.bet||0));
  const canRaise=myTurn&&me.chips>toCall&&me.canRaiseFlag!==false;
@@ -212,23 +342,23 @@ function render(){
  const nh=$("newhand"),canStart=(stage==="idle"||stage==="showdown");
  nh.disabled=!canStart;nh.textContent=stage==="showdown"?"NEXT HAND ▶":"NEW HAND";
  nh.classList.toggle("ready",canStart);$("rebuy").disabled=!canStart||me.chips>=1000;
- $("turnhint").textContent=myTurn?("👉 YOUR TURN"+(toCall>0?" — call "+Math.min(toCall,me.chips)+", raise, or fold":" — check or bet"))
+ $("turnhint").textContent=myTurn?("👉 YOUR TURN"+(toCall>0?" — call "+Math.min(toCall,me.chips)+" to win "+(pot+Math.min(toCall,me.chips))+" ("+Math.round(100*Math.min(toCall,me.chips)/(pot+Math.min(toCall,me.chips)))+"%)":" — check or bet"))
    :(stage==="showdown"?"Hand over — NEXT HAND when ready":turn>0?players[turn].name+" is thinking…":"");
- $("herohand").textContent=heroHandText();
+ $("herohand").textContent=heroHandText();$("msg").classList.toggle("banner",stage==="showdown");turnTimer(myTurn);$("betrow").style.display=canRaise?"flex":"none";$("mainrow").style.display=stage==="showdown"?"none":"flex";document.querySelector(".badge").textContent="PRIVATE · CHIPS ONLY · "+(me.chips>=1000?"+":"")+(me.chips-1000).toLocaleString();
  const r=$("raiseAmt"),minTo=currentBet+lastRaiseSize,maxTo=me.bet+me.chips;
  r.min=minTo;r.max=Math.max(minTo,maxTo);r.disabled=!canRaise;
  if(+r.value<minTo)r.value=minTo;if(+r.value>maxTo)r.value=Math.max(minTo,maxTo);
  $("raiseVal").textContent=myTurn?Math.min(+r.value,maxTo):"—";
  $("raiseLbl").textContent=currentBet===0?"BET":"RAISE";
- ["presetMin","presetHalf","presetPot","presetMax"].forEach(id=>$(id).disabled=!canRaise);
+ ["presetMin","presetHalf","preset75","presetPot"].forEach(id=>$(id).disabled=!canRaise);
 }
 $("raiseAmt").oninput=render;
 function preset(kind){const me=players[0],r=$("raiseAmt"),toCall=Math.max(0,currentBet-me.bet);
  const potRaise=currentBet+(pot+toCall); // call first, then raise the pot
- const target=kind==="min"?+r.min:kind==="max"?me.bet+me.chips:kind==="half"?currentBet+Math.round((pot+toCall)/2/10)*10:potRaise;
+ const frac=kind==="min"?.33:kind==="half"?.5:kind==="75"?.75:1;const target=currentBet+Math.round((pot+toCall)*frac/10)*10;
  r.value=Math.min(Math.max(target,+r.min),+r.max);render()}
 $("presetMin").onclick=()=>preset("min");$("presetHalf").onclick=()=>preset("half");
-$("presetPot").onclick=()=>preset("pot");$("presetMax").onclick=()=>preset("max");
+$("presetPot").onclick=()=>preset("pot");$("preset75").onclick=()=>preset("75");
 $("sound").onclick=()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"🔊 SOUND":"🔇 MUTED"};
 $("chattoggle").onclick=()=>document.querySelector(".chat").classList.toggle("open");
 document.addEventListener("keydown",e=>{
@@ -290,7 +420,7 @@ $("fold").onclick=()=>turn===0&&act(players[0],"fold");
 $("call").onclick=()=>turn===0&&act(players[0],"call");
 $("check").onclick=()=>turn===0&&currentBet===players[0].bet&&act(players[0],"call");
 $("raise").onclick=()=>turn===0&&act(players[0],"raise",+$("raiseAmt").value);
-$("allin").onclick=()=>turn===0&&act(players[0],"raise",players[0].bet+players[0].chips);
+let allinArm=0;$("allin").onclick=()=>{if(turn!==0)return;if(Date.now()-allinArm<2500){allinArm=0;$("allin").classList.remove("armed");act(players[0],"raise",players[0].bet+players[0].chips)}else{allinArm=Date.now();$("allin").classList.add("armed");$("allin").textContent="ALL-IN — SURE?";setTimeout(()=>{if(Date.now()-allinArm>=2400){$("allin").classList.remove("armed");render()}},2600)}};
 function nextStage(){
  players.forEach(p=>{p.bet=0;p.acted=false;p.canRaiseFlag=true;if(!p.folded){p.lastAction="";p.lastActionCls=""}});currentBet=0;streetRaises=0;lastRaiseSize=20;
  if(stage==="preflop"){stage="flop";board.push(deck.pop(),deck.pop(),deck.pop())}
@@ -473,4 +603,20 @@ async function sendChat(text,sys){
 $("chatsend").onclick=()=>{sendChat($("chatinput").value);$("chatinput").value=""};
 $("chatinput").addEventListener("keydown",e=>{if(e.key==="Enter")$("chatsend").click()});
 render();
+/* v5 helpers */
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".chips")){bbMode=!bbMode;render()}});
+function turnTimer(myTurn){
+ const wrap=$("timerwrap");if(!wrap)return;
+ if(myTurn&&!timerInt){timerEnd=Date.now()+45000;wrap.style.visibility="visible";
+  timerInt=setInterval(()=>{const left=timerEnd-Date.now();
+   $("timerbar").style.width=Math.max(0,left/450)+"%";
+   if(left<=0){clearInterval(timerInt);timerInt=null;wrap.style.visibility="hidden";
+    if(turn===0){if(currentBet===players[0].bet)act(players[0],"call");else act(players[0],"fold")}}},200)}
+ else if(!myTurn&&timerInt){clearInterval(timerInt);timerInt=null;wrap.style.visibility="hidden"}}
+document.querySelectorAll(".quick button").forEach(b=>b.onclick=()=>{const inp=$("chatinput");inp.value=b.dataset.q;$("chatsend").click()});
+
+/* v5b helpers */
+$("deck4").onclick=()=>{document.body.classList.toggle("fourcolor");
+ $("deck4").textContent=document.body.classList.contains("fourcolor")?"🎨 2-COLOR":"🎨 4-COLOR"};
+
 </script></body></html>
