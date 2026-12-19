@@ -363,7 +363,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 .statCell2 .up,.sumCell .up{color:#7ee787;font-size:12px;font-weight:700}
 .statCell2 .dn,.sumCell .dn{color:#ff9d94;font-size:12px;font-weight:700}
 #statTip{min-height:18px;font-size:12px;opacity:.85;text-align:center;margin-top:8px}
-.prevBar{position:sticky;bottom:6px;z-index:5;background:rgba(24,20,8,.96);border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13px;line-height:1.6}
+.prevBar{position:static; /*52 shopbuy: inline under selected card*/background:rgba(24,20,8,.96);border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13px;line-height:1.6}
 .prevBar .up{color:#7ee787;font-weight:700}.prevBar .dn{color:#ff9d94;font-weight:700}
 .prevBar button{background:#d4af37;color:#1a1405;border:0;border-radius:999px;padding:8px 18px;font-weight:900;min-height:44px;cursor:pointer}
 .prevBar button:disabled{opacity:.45}
@@ -3755,13 +3755,14 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
        '<span class="desc">♥ +'+POTION.heal+' · no bag · ×'+G.potions+' owned</span></span>'+
        '<span class="act">'+SOM_IMG+' '+POTION.price+'</span></button>'+assignHTML();
    const selId=G._shopSel&&ITEM_DEFS[G._shopSel]&&!G.bag.includes(G._shopSel)?G._shopSel:null;
+   let prevHTML=''; /*52 shopbuy: BUY bar under selected card, not grid top*/
    if(selId){const d=ITEM_DEFS[selId];
      const hypo=Object.assign({},G.equip);hypo[d.slot]=selId;
      if(isTwoHanded(selId))hypo.shield=null;
      const cs=stats(),hs=stats(hypo);
      const chips=[];
      const chip=(ic,a,b,f)=>{const dd=b-a;if(Math.abs(dd)<1e-9)return;
-       const ft=f(dd);if(parseFloat(ft)===0)return;
+       const ft=String(f(dd));if(parseFloat(ft)===0)return; /*52 shopbuy: HP chip formatter returns number*/
        chips.push('<span class="'+(dd>0?'up':'dn')+'">'+ic+' '+(dd>0?'▲ +':'▼ ')+ft.replace('-','')+'</span>')};
      chip('⚔DPS',atkDps(cs),atkDps(hs,hypo),x=>x.toFixed(1));
      chip('♥HP',cs.maxHp,hs.maxHp,x=>Math.round(x));
@@ -3774,7 +3775,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      chip('⚡︎',cs.elem.light,hs.elem.light,x=>Math.round(x*100)+'%');
      chip(SOM_IMG,cs.coinMult,hs.coinMult,x=>x.toFixed(2));
      const fits=bagFits(selId),afford=G.coins>=d.price;
-     h+='<div class="prevBar"><b>'+d.name+'</b> <span style="opacity:.75">if equipped</span> '+(chips.length?chips.join(' '):'—')
+     prevHTML='<div class="prevBar"><b>'+d.name+'</b> <span style="opacity:.75">if equipped</span> '+(chips.length?chips.join(' '):'—')
        +' <button id="shopBuy"'+(fits&&afford?'':' disabled')+'>'
        +(!fits?'🎒 FULL':!afford?'NEED '+SOM_IMG+' '+d.price:'BUY '+SOM_IMG+' '+d.price)
        +'</button></div>';
@@ -3786,12 +3787,13 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      if(G.shopTab!=='all'&&d.slot!==G.shopTab)continue;
      const owned=G.bag.includes(id),fits=owned||bagFits(id);
      h+=itemCardHTML(id,owned?'✓':!fits?'🎒 FULL · '+d.price:SOM_IMG+' '+d.price,owned,false)
-       .replace('class="itemCard','class="itemCard'+(selId===id?' sel':''))}
+       .replace('class="itemCard','class="itemCard'+(selId===id?' sel':''))+(selId===id?prevHTML:'')}
+   if(prevHTML&&!h.includes('prevBar'))h+=prevHTML; /*52: selected item filtered out by tab*/
    h+='</div><div id="statLine">'+statLine()+'</div>';
    box.innerHTML=h;
    box.querySelectorAll('.modeBtn').forEach(el=>el.onclick=()=>{
      G.shopMode=el.dataset.mode;G._sellArm=null;G._panelScrollReset=true;openPanel('shop')});
-    box.querySelectorAll('.tabBtn').forEach(el=>el.onclick=()=>{G.shopTab=el.dataset.tab;G._panelScrollReset=true;openPanel('shop')});
+    box.querySelectorAll('.tabBtn').forEach(el=>el.onclick=()=>{G.shopTab=el.dataset.tab;G._shopSel=null;G._panelScrollReset=true;openPanel('shop')}); /*52 QA*/
    bindAssign(box,'shop');
    const bc=box.querySelector('#buyChest');
    if(bc)bc.onclick=()=>{if(drawChest())openPanel('shop')};
@@ -3803,7 +3805,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      msg('🧪 ×'+G.potions);openPanel('shop')};
    box.querySelectorAll('.itemCard[data-item]').forEach(el=>el.onclick=()=>{
      const id=el.dataset.item;if(!ITEM_DEFS[id]||G.bag.includes(id))return;
-     G._shopSel=G._shopSel===id?null:id;openPanel('shop')});
+     G._shopSel=G._shopSel===id?null:id;openPanel('shop');const pv=box.querySelector('.prevBar');if(pv&&pv.scrollIntoView)pv.scrollIntoView({block:'nearest',behavior:'smooth'})}); /*52 QA*/
    const sb2=box.querySelector('#shopBuy');
    if(sb2)sb2.onclick=()=>{
      const id=G._shopSel,d=ITEM_DEFS[id];if(!d)return;
