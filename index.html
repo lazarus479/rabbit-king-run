@@ -640,7 +640,7 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 #quickbar{position:fixed;left:calc(10px + var(--safeL));right:auto;bottom:calc(16px + var(--orb) + var(--safeB));margin:0;padding:0;z-index:16}
 #quickbar .qslot{width:clamp(56px,15vw,64px);height:clamp(56px,15vw,64px)}
 
-/* 53회전 hidden stakeholder door (Jun): logo moon/guide-title x3 taps.
+/* 53회전 hidden stakeholder door (Jun): logo moon/guide-title x5 taps (57회전 3->5).
    Nothing visible until the ritual completes; overlay is outside #title
    so title text/layout are untouched. */
 #title .titleBox h1.logo{cursor:default;-webkit-tap-highlight-color:transparent;transition:transform .15s;-webkit-touch-callout:none;touch-action:manipulation}
@@ -4033,7 +4033,7 @@ addEventListener('keydown',e=>{
  else if(e.code==='KeyP')togglePause()}); // Escape handled above: panel XOR pause
 
 // ===== 53회전 hidden stakeholder door (Jun) =====
-// Ritual: tap the title logo moon 3x (or the GUIDE panel title 3x in-game).
+// Ritual: tap the title logo moon 5x (or the GUIDE panel title 5x in-game).
 // No visible hint anywhere; the table address is encoded and the table
 // keeps its own password gate, so finding this code alone opens nothing.
 (function(){
@@ -4051,14 +4051,14 @@ addEventListener('keydown',e=>{
     lastTap=now;taps++;
     if(el&&el.classList){el.classList.add('doorTap');
       setTimeout(()=>el.classList.remove('doorTap'),160)}
-    if(taps>=3)openDoor();
+    if(taps>=5)openDoor();
   }
   const logo=document.querySelector('#title .titleBox h1.logo');
-  if(logo){logo.addEventListener('pointerdown',e=>{e.preventDefault();ritual(logo)});const li=logo.querySelector&&logo.querySelector('img');if(li)li.draggable=false}
+  if(logo){logo.addEventListener('pointerdown',e=>{if(e.button&&e.button!==0)return;e.preventDefault();ritual(logo)});const li=logo.querySelector&&logo.querySelector('img');if(li)li.draggable=false}
   // in-game menu path: GUIDE panel title (delegated; panel re-renders)
   document.addEventListener('pointerdown',e=>{
     const h=e.target&&e.target.closest?e.target.closest('#panelBox h2'):null;
-    if(h&&h.textContent.indexOf('UNIQUE')>=0)ritual(h);
+    if(h&&(!e.button||e.button===0)&&h.textContent.indexOf('UNIQUE')>=0)ritual(h);
   });
   // desktop shortcut: type the king's name on the title screen
   let typed='';
@@ -4068,9 +4068,9 @@ addEventListener('keydown',e=>{
     if(typed==='moonking'){typed='';openDoor()}
   });
   document.getElementById('doorClose').addEventListener('click',closeDoor);
-  door.addEventListener('pointerdown',e=>{if(e.target===door&&performance.now()-openedAt>600)closeDoor()}); // overshoot-tap grace
+  door.addEventListener('pointerdown',e=>{if(e.target===door&&performance.now()-openedAt>1200)closeDoor()}); // overshoot-tap grace
   document.addEventListener('keydown',e=>{if(!door.classList.contains('open'))return;
-    e.stopPropagation();e.preventDefault();if(e.key==='Escape')closeDoor()},true); // door owns keys while open
+    e.stopPropagation();if(e.key==='Escape'){e.preventDefault();closeDoor()}else if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Tab')e.preventDefault()},true); // door owns keys while open
   document.getElementById('doorEnter').addEventListener('click',()=>{
     if(typeof saveGame==='function')try{saveGame()}catch(e){}
     const base=location.pathname.endsWith('/')?location.href
