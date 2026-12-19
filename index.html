@@ -27,7 +27,7 @@ canvas{display:block}
 #panelBox h2{margin:0 0 4px;color:#ffd54a;font-size:24px}
 #panelBox .sub{opacity:.85;font-size:14px;margin-bottom:12px}
 .shopGrid{display:flex;flex-direction:column;gap:8px}
-.itemCard{display:grid;grid-template-columns:52px 1fr 92px;gap:10px;align-items:center;width:100%;min-height:68px;box-sizing:border-box;background:rgba(255,255,255,.05);border:2px solid #555;border-radius:14px;padding:8px 10px;cursor:pointer;text-align:left;color:#fff;font-family:inherit}
+.itemCard{display:grid;grid-template-columns:48px 1fr auto;gap:9px;align-items:center;width:100%;min-height:60px;box-sizing:border-box;background:rgba(255,255,255,.05);border:2px solid #555;border-radius:14px;padding:7px 9px;cursor:pointer;text-align:left;color:#fff;font-family:inherit}.itemCard .desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmpMore{opacity:.65;font-weight:700}.invItem .onBadge{font-size:9px;padding:0 3px}.itemCard span.desc{font-size:11.5px}.itemCard .act{background:rgba(255,213,74,.13);border:1px solid rgba(212,175,55,.65);border-radius:999px;padding:7px 11px;min-width:58px;box-sizing:border-box}.modeBtn{min-height:44px}.tabs{margin-bottom:8px}.tabBtn{min-width:0;padding:8px 2px}.assignRow{margin:2px 0}.assignBtn{padding:7px 13px;min-height:40px}.volBar{height:5px;margin-bottom:7px}.shopGrid{gap:6px}.sub{font-size:13px;margin-bottom:8px}
 .itemCard img{width:52px;height:52px;border-radius:10px;flex:none}
 .itemCard .mid{min-width:0}
 .itemCard b{font-size:14px;display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
@@ -350,6 +350,23 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 .kingdomBox{font-size:var(--fs-m);line-height:1.45}
 .kingdomBox .kTitle{font-size:var(--fs-m)}
 .kBtns button{font-size:var(--fs-m);min-height:44px}
+.sumStrip{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin:10px 0 4px}
+.sumCell{background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.55);border-radius:12px;padding:8px 6px;text-align:center;min-height:44px}
+.sumCell .k{font-size:11px;letter-spacing:1px;opacity:.85}
+.sumCell .v{font-size:21px;white-space:nowrap;font-weight:900;color:#ffd54a;line-height:1.2;font-variant-numeric:tabular-nums}
+.statGrp{font-size:11px;letter-spacing:2px;opacity:.75;margin:10px 0 4px;text-align:left}
+.statGrid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.statCell2{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.3);border-radius:10px;padding:6px 10px;min-height:44px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.statCell2 .ic{font-size:19px}
+.statCell2 .v{margin-left:auto;font-size:17px;font-weight:800;color:#ffe082;font-variant-numeric:tabular-nums;white-space:nowrap}
+.statCell2 .up,.sumCell .up{color:#7ee787;font-size:12px;font-weight:700}
+.statCell2 .dn,.sumCell .dn{color:#ff9d94;font-size:12px;font-weight:700}
+#statTip{min-height:18px;font-size:12px;opacity:.85;text-align:center;margin-top:8px}
+.prevBar{background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13px;line-height:1.6}
+.prevBar .up{color:#7ee787;font-weight:700}.prevBar .dn{color:#ff9d94;font-weight:700}
+.prevBar button{background:#d4af37;color:#1a1405;border:0;border-radius:999px;padding:8px 18px;font-weight:900;min-height:44px;cursor:pointer}
+.prevBar button:disabled{opacity:.45}
+.itemCard.sel{outline:2px solid #ffd54a}
 .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px;
  font-size:var(--fs-m);font-variant-numeric:tabular-nums}
 .statGrid>div{background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.4);
@@ -1558,7 +1575,7 @@ const ITEM_DEFS={
 // player sells down under the cap.
 const INV_COLS=12,INV_ROWS=12,INV_CAP=INV_COLS*INV_ROWS;
 function itemSize(id){const d=ITEM_DEFS[id];
- if(d.slot==='weapon')return d.hands===2?[3,3]:[2,3];
+ if(d.slot==='weapon')return d.hands===2?[2,2]:[2,1];
  if(d.slot==='armor'||d.slot==='helmet')return[3,3];
  if(d.slot==='boots')return[3,2];
  if(d.slot==='shield')return[2,3];
@@ -1595,35 +1612,38 @@ function sellItem(id){const d=ITEM_DEFS[id];
  if(G._bagSel===id)G._bagSel=null;G._sellArm=null;
  sfx('buy');msg(d.name+' → '+SOM_IMG+' +'+gain);saveGame();
  return gain}
-function itemDesc(id){ // generated from the SAME numbers equipFx applies
+function itemDesc(id,short){ // generated from the SAME numbers equipFx applies
  const d=ITEM_DEFS[id],m=RARITY[d.rarity].mult,parts=[];
  const[sw,sh]=itemSize(id);parts.push('▦ '+sw+'×'+sh);
  const pct=v=>{const n=Math.round(Math.abs(v)*1000)/10;return (n%1?n.toFixed(1):n)+'%'};
- if(d.slot==='weapon')parts.push(d.hands===2?'2H · no shield':'1H · shield OK');
- if(d.starter&&!Object.keys(d.fx).length){parts.push('Starter · no bonus');return parts.join(' · ')}
+ if(d.slot==='weapon')parts.push(short?(d.hands===2?'2H':'1H'):(d.hands===2?'2H · no shield':'1H · shield OK'));
+ if(d.starter&&!Object.keys(d.fx).length){parts.push(short?'Starter':'Starter · no bonus');return parts.join(' · ')}
  if(d.starter)parts.push('Starter');
- if(id==='bow')parts.push('pierce');
- if(id==='crescent')parts.push('slash arc');
- if(id==='hammer')parts.push('quake');
- if(id==='fangs')parts.push('twin stab');
- if(d.slot==='shield')parts.push('Shield · 1H weapons only');
- if(d.slot==='weapon')parts.push('🎯 '+Math.round(Math.min(1,(d.accBase||.92)+(d.fx.acc||0)*m)*100)+'%');
+ if(id==='bow')if(!short)parts.push('pierce');
+ if(id==='crescent')if(!short)parts.push('slash arc');
+ if(id==='hammer')if(!short)parts.push('quake');
+ if(id==='fangs')if(!short)parts.push('twin stab');
+ if(d.slot==='shield'&&!short)parts.push('Shield · 1H weapons only');
+ if(d.slot==='weapon'&&!short)parts.push('🎯 '+Math.round(Math.min(1,(d.accBase||.92)+(d.fx.acc||0)*m)*100)+'%');
+ const fxParts=[];
  for(const k in d.fx){const v=d.fx[k]*(k==='maxHp'?1:m);
-   if(k==='dmgPct')parts.push('⚔ +'+pct(v));
-   else if(k==='intervalPct')parts.push('⏩ '+(v<0?'+'+pct(-v/(1+v)):'-'+pct(v/(1+v))));
-   else if(k==='maxHp')parts.push('♥ +'+v);
-   else if(k==='speedPct')parts.push('👟 '+(v<0?'-':'+')+pct(v));
-   else if(k==='crit')parts.push('★ +'+pct(v));
-   else if(k==='acc'&&d.slot!=='weapon')parts.push('🎯 +'+pct(v));
-   else if(k==='firePct')parts.push('🔥 +'+pct(v));
-   else if(k==='icePct')parts.push('❄ +'+pct(v));
-   else if(k==='lightPct')parts.push('⚡︎ +'+pct(v));
-   else if(k==='coinPct')parts.push(SOM_IMG+' +'+pct(v));
-   else if(k==='blastPct')parts.push('💥 +'+pct(v))}
+   if(k==='dmgPct')fxParts.push('⚔ +'+pct(v));
+   else if(k==='intervalPct')fxParts.push('⏩ '+(v<0?'+'+pct(-v/(1+v)):'-'+pct(v/(1+v))));
+   else if(k==='maxHp')fxParts.push('♥ +'+v);
+   else if(k==='speedPct')fxParts.push('👟 '+(v<0?'-':'+')+pct(v));
+   else if(k==='crit')fxParts.push('★ +'+pct(v));
+   else if(k==='acc'&&d.slot!=='weapon')fxParts.push('🎯 +'+pct(v));
+   else if(k==='firePct')fxParts.push('🔥 +'+pct(v));
+   else if(k==='icePct')fxParts.push('❄ +'+pct(v));
+   else if(k==='lightPct')fxParts.push('⚡︎ +'+pct(v));
+   else if(k==='coinPct')fxParts.push(SOM_IMG+' +'+pct(v));
+   else if(k==='blastPct')fxParts.push('💥 +'+pct(v))}
+ if(short){parts.push(...fxParts.slice(0,2));const extra=fxParts.length-2+(d.slot==='weapon'&&d.fx.acc?1:0);if(extra>0)parts.push('+'+extra+' more')}else parts.push(...fxParts);
  return parts.join(' · ')}
-function equipFx(){
+function equipFx(eq){
+ eq=eq||G.equip;
  const fx={dmgPct:0,intervalPct:0,maxHp:0,speedPct:0,crit:0,coinPct:0,blastPct:0,acc:0,firePct:0,icePct:0,lightPct:0};
- for(const slot in G.equip){const id=G.equip[slot];if(!id)continue;
+ for(const slot in eq){const id=eq[slot];if(!id)continue;
    const d=ITEM_DEFS[id],m=RARITY[d.rarity].mult;
    for(const k in d.fx)fx[k]+=d.fx[k]*(k==='maxHp'?1:m)}
  return fx;
@@ -1682,13 +1702,13 @@ function elemHit(e,baseDmg,st){
 }
 // stat recalculation in one place: skills + equipped items
 
-function stats(){
- const lv=G.skillLv,fx=equipFx();
+function stats(eq){
+ const lv=G.skillLv,fx=equipFx(eq);
  const st={dmg:BALANCE.baseDmg*(1+fx.dmgPct),
    skillDmg:BALANCE.baseDmg*(1+fx.dmgPct), // FIREBALL boosts basic only, not every skill
    interval:BALANCE.fireInterval*(1+fx.intervalPct),
    proj:1,projMult:1,lance:null,orbit:null,crit:Math.min(.6,fx.crit),blast:BALANCE.blast*(1+fx.blastPct),
-   acc:Math.min(1,((ITEM_DEFS[G.equip.weapon]||{}).accBase||.92)+fx.acc),
+   acc:Math.min(1,((ITEM_DEFS[(eq||G.equip).weapon]||{}).accBase||.92)+fx.acc),
    elem:{fire:fx.firePct,ice:fx.icePct,light:fx.lightPct},
    speed:P.speed*(1+fx.speedPct+(lv.swift&&skillActive('swift')?SKILL_DEFS.swift.perLv.speedPct*lv.swift:0)),maxHp:P.maxHp+fx.maxHp+kingdomBonusHp(),coinMult:1+fx.coinPct,
    fireLv:lv.fire||0,multiLv:lv.multi||0,orbitLv:lv.orbit||0};
@@ -1699,6 +1719,26 @@ function stats(){
  if(lv.orbit&&skillActive('orbit')){const L=SKILL_DEFS.orbit.levels[lv.orbit-1];
    st.orbit={orbs:L.orbs,dmg:st.skillDmg*L.dmgPct,hitCd:SKILL_DEFS.orbit.hitCd,radius:SKILL_DEFS.orbit.radius}}
  return st;
+}
+// ATK DPS: basic attack vs 1 target, skills/element excluded (expert review
+// 2026-12-19). GRAZE-corrected expectation: hit=100%, miss=40% (crit x2
+// applies to graze too, matching combat code). Weapon kind mult/cd from the
+// real basic-attack code so DPS tracks actual per-weapon output.
+const WPN_DPS={staff:[1.08,.95],wand:[.62,.7],bow:[.57,.68],hammer:[1.32,1.4],
+ sword:[.85,.7],fangs:[.32,.35],none:[.6,.7]};
+function atkDps(st,eq){
+ const wid=(eq||G.equip).weapon,grp=wid?(WEAPON_GROUP[wid]||'staff'):'none';
+ const[mult,cd]=WPN_DPS[grp]||WPN_DPS.staff;
+ const ratio=st.interval/BALANCE.fireInterval;
+ const graze=st.acc+(1-st.acc)*.4;
+ const projN=MELEE_GROUPS.includes(grp)?st.proj:1;
+ return st.dmg*mult*st.projMult*projN/(cd*ratio)*graze*(1+st.crit);
+}
+function statDeltaHTML(cur,base,fmt){
+ const d=cur-base;if(Math.abs(d)<1e-9)return '';
+ const t=fmt?fmt(d):(Math.round(d*10)/10);
+ if(parseFloat(t)===0)return '';
+ return ' <span class="'+(d>0?'up':'dn')+'">'+(d>0?'▲ +':'▼ ')+t+'</span>';
 }
 function xpNeed(level){return level<=1?2:Math.round(3+2.2*Math.pow(level-1,1.35))} // first level-up in ~10s
 function ownedCount(){return Object.keys(G.skillLv).length} // cap is TOTAL owned: weapon swap cannot bypass
@@ -2785,9 +2825,7 @@ function render(){
    ctx.save();ctx.globalCompositeOperation='lighter';
    ctx.fillStyle=tg.kind==='meteor'?'rgba(255,90,30,.16)':tg.kind==='ice'?'rgba(120,200,255,.18)':'rgba(150,120,255,.16)';
    ctx.beginPath();ctx.ellipse(tg.x,tg.y,tg.r,tg.r*.62,0,0,6.29);ctx.fill();
-   ctx.strokeStyle=tg.kind==='meteor'?'rgba(255,150,60,.95)':tg.kind==='ice'?'rgba(168,216,255,.95)':'rgba(200,180,255,.95)';
-   ctx.lineWidth=3.5;ctx.beginPath();
-   ctx.ellipse(tg.x,tg.y,tg.r*(1.25-p*.25),tg.r*.62*(1.25-p*.25),0,0,6.29);ctx.stroke();
+   // Jun: no drawn circle line — fall marker is fill + shrink cue only
    ctx.fillStyle='rgba(0,0,0,.35)';
    ctx.beginPath();ctx.ellipse(tg.x,tg.y,tg.r*p*.55,tg.r*p*.34,0,0,6.29);ctx.fill();
    ctx.restore()}
@@ -3134,8 +3172,7 @@ function render(){
    fxDraw(FXS.flareMoon,bm.x1,bm.y1,150,performance.now()/900,ba*.95);
    ctx.globalAlpha=ba;ctx.fillStyle='#141a38';
    ctx.beginPath();ctx.arc(bm.x1,bm.y1,17,0,6.29);ctx.fill();
-   ctx.strokeStyle='rgba(255,213,74,.95)';ctx.lineWidth=4;ctx.lineCap='round';
-   ctx.beginPath();ctx.arc(bm.x1,bm.y1,19,0,6.29);ctx.stroke();
+   // Jun: no drawn circle line — corona is disc + flare only
    fxDraw(FXS.flareMoon,bm.x2,bm.y2,168,0,ba*.95);
    ctx.restore()}
  if(G.skillLv.frost&&skillActive('frost')){const FL=SKILL_DEFS.frost.levels[G.skillLv.frost-1];
@@ -3143,11 +3180,7 @@ function render(){
    const fpulse=.46+Math.sin(performance.now()/620)*.08;
    ctx.globalAlpha=fpulse;ctx.drawImage(GLOW_ICE,P.x-FL.r,P.y-40-FL.r*.62,FL.r*2,FL.r*1.24);
    ctx.globalAlpha=.30;ctx.drawImage(GLOW_ICE,P.x-FL.r*.72,P.y-40-FL.r*.45,FL.r*1.44,FL.r*.9);
-   // soft rim: 3 ellipse passes instead of one hard stroke
-   for(const [wm,al] of [[3.2,.10],[1.8,.22],[1,.5]]){
-     ctx.globalAlpha=al;ctx.strokeStyle='rgba(190,230,255,1)';
-     ctx.lineWidth=3*wm;ctx.beginPath();
-     ctx.ellipse(P.x,P.y-40,FL.r,FL.r*.62,0,0,6.29);ctx.stroke()}
+   // Jun: no drawn circle line around the king — glow + ice shards only
    const ra=performance.now()/900;
    for(let k=0;k<12;k++){const a=ra+k*6.283/12;
      fxDraw(FXS.ice,P.x+Math.cos(a)*FL.r*.95,P.y-40+Math.sin(a)*FL.r*.59,
@@ -3209,12 +3242,9 @@ function render(){
    if(r.flash){ // expanding white-hot core
      fxDraw(r.flash==='fire'?FXS.flareFire:FXS.flareStar,r.x,r.y,
        r.r*2.1,r.t*2.2,Math.max(0,fade)*.95);continue}
-   // shockwave: soft 3-pass ellipse + sparkle motes on the rim
-   for(const [wm,al] of [[3,.10],[1.8,.24],[1,.72]]){
-     ctx.globalAlpha=Math.max(0,fade)*al*1.25;
-     ctx.strokeStyle='rgba('+r.color+',1)';
-     ctx.lineWidth=Math.max(1,(r.w*(1-rp)+1)*wm);ctx.beginPath();
-     ctx.ellipse(r.x,r.y,r.r,r.r*.62,0,0,6.29);ctx.stroke()}
+   // Jun: no drawn circle line — shockwave is a soft glow + rim motes
+   ctx.globalAlpha=Math.max(0,fade)*.30;
+   ctx.drawImage(GLOW_MOON,r.x-r.r,r.y-r.r*.62,r.r*2,r.r*1.24);
    if(r.r>60){const n=Math.min(14,Math.floor(r.r/16));
      for(let k=0;k<n;k++){const a=k/n*6.283+r.x*.01;
        fxDraw(FXS.flareMoon,r.x+Math.cos(a)*r.r,r.y+Math.sin(a)*r.r*.62,
@@ -3425,7 +3455,7 @@ function bindAssign(box,reopen){
 }
 updateQuick();
 
-function compareHTML(id){ // vs currently equipped in the same slot
+function compareHTML(id,summary){ // vs currently equipped in the same slot
  const d=ITEM_DEFS[id],cur=G.equip[d.slot];
  if(cur===id)return '';
  const fxOf=x=>{const o={};if(!x)return o;const dd=ITEM_DEFS[x],
@@ -3438,18 +3468,24 @@ function compareHTML(id){ // vs currently equipped in the same slot
    speedPct:['👟',100,'%'],crit:['★',100,'%'],coinPct:[SOM_IMG,100,'%'],
    blastPct:['💥',100,'%'],acc:['🎯',100,'%'],firePct:['🔥',100,'%'],
    icePct:['❄',100,'%'],lightPct:['⚡︎',100,'%']};
+ const rows=[];
  for(const k in LBL){const dv=((a[k]||0)-(b[k]||0))*LBL[k][1];
    if(Math.abs(dv)<.5)continue;
-   parts.push('<span class="'+(dv>0?'up':'dn')+'">'+(dv>0?'▲':'▼')+
-     LBL[k][0]+' '+(dv>0?'+':'')+Math.round(dv)+LBL[k][2]+'</span>')}
- return parts.length?'<span class="cmp">'+parts.join(' ')+'</span>':''}
+   rows.push({dv,html:'<span class="'+(dv>0?'up':'dn')+'">'+(dv>0?'▲':'▼')+
+     LBL[k][0]+' '+(dv>0?'+':'')+Math.round(dv)+LBL[k][2]+'</span>'})}
+ if(summary&&rows.length>2){const up=rows.filter(r=>r.dv>0).sort((x,y)=>y.dv-x.dv)[0],
+     dn=rows.filter(r=>r.dv<0).sort((x,y)=>x.dv-y.dv)[0];
+   const keep=[up,dn].filter(Boolean);
+   return '<span class="cmp">'+keep.map(r=>r.html).join(' ')+
+     ' <span class="cmpMore">+'+(rows.length-keep.length)+' more</span></span>'}
+ return rows.length?'<span class="cmp">'+rows.map(r=>r.html).join(' ')+'</span>':''}
 function itemCardHTML(id,actionLabel,disabled,equipped){
  const d=ITEM_DEFS[id],r=RARITY[d.rarity];
  return '<button class="itemCard rar-'+d.rarity+(equipped?' equipped':'')+'" data-item="'+id+'" '+(disabled?'disabled':'')+
   ' aria-label="'+d.name+', '+r.label+' '+d.slot+(equipped?', equipped, tap to select':'')+'" title="'+r.label+' · '+d.slot+'" style="border-color:'+r.color+'"><img alt="" src="'+ASSETS[d.icon]+'">'+
   '<span class="mid"><b>'+d.name+' <span class="rar" style="color:'+r.color+'">'+
    '◆'.repeat({common:1,rare:2,epic:3,legendary:4}[d.rarity])+'</span></b>'+
-  '<span class="desc">'+itemDesc(id)+'</span>'+compareHTML(id)+'</span>'+
+  '<span class="desc">'+itemDesc(id,1)+'</span>'+compareHTML(id,1)+'</span>'+
   '<span class="act">'+actionLabel+'</span></button>';
 }
 function statLine(){
@@ -3502,11 +3538,11 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      '">▦ '+vol+'/'+INV_CAP+'</span></div><div class="volBar'+(full?' full':'')+
      '"><i style="width:'+Math.min(100,Math.round(vol/INV_CAP*100))+'%"></i></div>';
    if(G.shopMode==='sell'){
-     h+='<div class="sub">Sell price = 1/3 of buy price · equipped gear: unequip in 🎒 BAG first</div><div class="shopGrid">';
+     h+='<div class="sub">Sell = 1/3 buy · unequip first</div><div class="shopGrid">';
      h+='<button class="itemCard" id="sellPotion" '+(G.potions>0?'':'disabled')+
        ' style="border-color:#e53935"><img src="'+POTION_ICON+'">'+
        '<span class="mid"><b>RED POTION</b>'+
-       '<span class="desc">♥ +'+POTION.heal+' · owned ×'+G.potions+' · sells 1 at a time</span></span>'+
+       '<span class="desc">♥ +'+POTION.heal+' · ×'+G.potions+' owned</span></span>'+
        '<span class="act sellAct'+(G._sellArm==='potion'?' armed':'')+'">'+(G._sellArm==='potion'?'SURE? +'+POTION.sell:'SELL +'+POTION.sell)+'</span></button>';
      const order={weapon:0,shield:1,helmet:2,armor:3,boots:4,amulet:5};
      const rar={common:0,rare:1,epic:2,legendary:3};
@@ -3534,19 +3570,44 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
    h+='<div class="tabs">';
    for(const [t,label] of tabs)
      h+='<button class="tabBtn'+(G.shopTab===t?' on':'')+'" data-tab="'+t+'" title="'+t+'" aria-label="'+t+'">'+label+'</button>';
-   h+='</div>'+assignHTML()+'<div class="shopGrid">';
+   h+='</div><div class="shopGrid">';
    if(G.shopTab==='all')
      h+='<button class="itemCard" id="buyPotion" '+(G.coins<POTION.price||G.potions>=99?'disabled':'')+
        ' style="border-color:#e53935"><img src="'+POTION_ICON+'">'+
        '<span class="mid"><b>RED POTION</b>'+
-       '<span class="desc">♥ +'+POTION.heal+' · belt, no bag space · owned ×'+G.potions+'</span></span>'+
-       '<span class="act">'+SOM_IMG+' '+POTION.price+'</span></button>';
+       '<span class="desc">♥ +'+POTION.heal+' · no bag · ×'+G.potions+' owned</span></span>'+
+       '<span class="act">'+SOM_IMG+' '+POTION.price+'</span></button>'+assignHTML();
+   const selId=G._shopSel&&ITEM_DEFS[G._shopSel]&&!G.bag.includes(G._shopSel)?G._shopSel:null;
+   if(selId){const d=ITEM_DEFS[selId];
+     const hypo=Object.assign({},G.equip);hypo[d.slot]=selId;
+     if(isTwoHanded(selId))hypo.shield=null;
+     const cs=stats(),hs=stats(hypo);
+     const chips=[];
+     const chip=(ic,a,b,f)=>{const dd=b-a;if(Math.abs(dd)<1e-9)return;
+       const ft=f(dd);if(parseFloat(ft)===0)return;
+       chips.push('<span class="'+(dd>0?'up':'dn')+'">'+ic+' '+(dd>0?'▲ +':'▼ ')+ft.replace('-','')+'</span>')};
+     chip('⚔DPS',atkDps(cs),atkDps(hs,hypo),x=>x.toFixed(1));
+     chip('♥HP',cs.maxHp,hs.maxHp,x=>Math.round(x));
+     chip('🎯',cs.acc,hs.acc,x=>Math.round(x*100)+'%');
+     chip('★',cs.crit,hs.crit,x=>Math.round(x*100)+'%');
+     chip('👟',cs.speed,hs.speed,x=>x.toFixed(0));
+     chip('💥',cs.blast,hs.blast,x=>x.toFixed(0));
+     chip('🔥',cs.elem.fire,hs.elem.fire,x=>Math.round(x*100)+'%');
+     chip('❄',cs.elem.ice,hs.elem.ice,x=>Math.round(x*100)+'%');
+     chip('⚡︎',cs.elem.light,hs.elem.light,x=>Math.round(x*100)+'%');
+     chip(SOM_IMG,cs.coinMult,hs.coinMult,x=>x.toFixed(2));
+     const fits=bagFits(selId),afford=G.coins>=d.price;
+     h+='<div class="prevBar"><b>'+d.name+'</b> <span style="opacity:.75">if equipped</span> '+(chips.length?chips.join(' '):'—')
+       +' <button id="shopBuy"'+(fits&&afford?'':' disabled')+'>'
+       +(!fits?'🎒 FULL':!afford?'NEED '+SOM_IMG+' '+d.price:'BUY '+SOM_IMG+' '+d.price)
+       +'</button></div>';
+   }
    for(const id in ITEM_DEFS){const d=ITEM_DEFS[id];
      if(d.starter)continue;
      if(G.shopTab!=='all'&&d.slot!==G.shopTab)continue;
      const owned=G.bag.includes(id),fits=owned||bagFits(id);
-     h+=itemCardHTML(id,owned?'✓':!fits?'🎒 FULL · '+d.price:SOM_IMG+' '+d.price,
-       owned||G.coins<d.price||!fits,false)}
+     h+=itemCardHTML(id,owned?'✓':!fits?'🎒 FULL · '+d.price:SOM_IMG+' '+d.price,owned,false)
+       .replace('class="itemCard','class="itemCard'+(selId===id?' sel':''))}
    h+='</div><div id="statLine">'+statLine()+'</div>';
    box.innerHTML=h;
    box.querySelectorAll('.modeBtn').forEach(el=>el.onclick=()=>{
@@ -3558,7 +3619,11 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      G.coins-=POTION.price;G.potions++;updateQuick();sfx('buy');saveGame();
      msg('🧪 ×'+G.potions);openPanel('shop')};
    box.querySelectorAll('.itemCard[data-item]').forEach(el=>el.onclick=()=>{
-     const id=el.dataset.item,d=ITEM_DEFS[id];if(!d)return;
+     const id=el.dataset.item;if(!ITEM_DEFS[id]||G.bag.includes(id))return;
+     G._shopSel=G._shopSel===id?null:id;openPanel('shop')});
+   const sb2=box.querySelector('#shopBuy');
+   if(sb2)sb2.onclick=()=>{
+     const id=G._shopSel,d=ITEM_DEFS[id];if(!d)return;
      if(G.bag.includes(id)||G.coins<d.price)return;
      if(!bagFits(id)){msg('🎒 FULL — sell gear first');sfx('buy');return}
      G.coins-=d.price;G.bag.push(id);
@@ -3568,29 +3633,43 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      const _cur=G.equip[d.slot];
      if(!_cur||ITEM_DEFS[_cur].starter){toggleEquip(id);msg('✓ '+d.name)}
      else msg(d.name+' → 🎒');
-     saveGame();openPanel('shop')});
+     G._shopSel=null;saveGame();openPanel('shop')};
    }
  }else if(kind==='stats'){
    const st=stats(),fx=equipFx();
-   const cell=(k,v,sub)=>'<div class="statCell"><div class="k">'+k+'</div><div class="v">'+v+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>';
+   const baseEq={weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null};
+   const bs=stats(baseEq),bfx=equipFx(baseEq);
+   const dps=atkDps(st),bdps=atkDps(bs,baseEq);
+   const grpOf=eq=>eq.weapon?(WEAPON_GROUP[eq.weapon]||'staff'):'none';
+   const spdOf=(x,eq)=>WPN_DPS[grpOf(eq)][1]*(x.interval/BALANCE.fireInterval);
+   const hitOf=(x,eq)=>x.dmg*WPN_DPS[grpOf(eq)][0]*x.projMult;
+   const pct=v=>Math.round(v*100)+'%';
+   const dpct=d=>(Math.round(d*1000)/10)+'%';
    let h='<h2>📊 STATS <span class="coinPill">Lv '+G.level+'</span></h2>';
-   h+='<div class="sub">Current character stats — equip or unequip gear and these numbers change.</div><div class="statGrid">';
-   h+=cell('♥ HP',Math.ceil(P.hp)+' / '+st.maxHp,'max HP');
-   h+=cell('⚔ ATTACK',st.dmg.toFixed(0),'per basic hit');
-   h+=cell('♥ BONUS HP','+'+fx.maxHp+' HP','defense gear bonus');
-   h+=cell('🎯 ACCURACY',Math.round(st.acc*100)+'%','miss = graze 40% dmg');
-   h+=cell('⏩ ATK SPEED',(1/st.interval).toFixed(2)+'/s',st.interval.toFixed(2)+'s per attack');
-   h+=cell('★ CRIT',Math.round(st.crit*100)+'%','critical chance');
-   h+=cell('👟 MOVE SPEED',st.speed.toFixed(0),'base 265');
-   h+=cell('💥 BLAST',st.blast.toFixed(0),'explosion radius');
-   const el=[];
-   if(st.elem.fire>0)el.push('🔥 '+Math.round(st.elem.fire*100)+'%');
-   if(st.elem.ice>0)el.push('❄ '+Math.round(st.elem.ice*100)+'%');
-   if(st.elem.light>0)el.push('⚡︎ '+Math.round(st.elem.light*100)+'%');
-   h+='<div class="statCell"><div class="k">✦ ELEMENT</div><div class="v" style="font-size:18px;white-space:nowrap">'+(el.length?el.join(' · '):'—')+'</div><div class="s">% of attack dmg on hit</div></div>';
-   h+=cell(SOM_IMG+' SOM GAIN','×'+st.coinMult.toFixed(2),'coin multiplier');
+   h+='<div class="sumStrip">'
+     +'<div class="sumCell"><div class="k">⚔ ATK DPS</div><div class="v">'+dps.toFixed(1)+statDeltaHTML(dps,bdps,d=>d.toFixed(1))+'</div></div>'
+     +'<div class="sumCell"><div class="k">♥ MAX HP</div><div class="v">'+st.maxHp+statDeltaHTML(st.maxHp,bs.maxHp,d=>Math.round(d))+'</div></div>'
+     +'<div class="sumCell"><div class="k">🎯 ACC</div><div class="v">'+pct(st.acc)+statDeltaHTML(st.acc,bs.acc,dpct)+'</div></div></div>';
+   h+='<div class="sub" style="text-align:center">ATK DPS · basic atk · 1 target · element excluded · miss = graze 40%</div>';
+   const cell=(ic,v,delta,tip)=>'<button class="statCell2" data-tip="'+tip+'" aria-label="'+tip+'"><span class="ic">'+ic+'</span><span class="v">'+v+delta+'</span></button>';
+   h+='<div class="statGrp">COMBAT</div><div class="statGrid2">';
+   h+=cell('⚔',hitOf(st,G.equip).toFixed(0),statDeltaHTML(hitOf(st,G.equip),hitOf(bs,baseEq),d=>d.toFixed(0)),'Damage per basic hit');
+   h+=cell('⏩',(1/spdOf(st,G.equip)).toFixed(2)+'/s',statDeltaHTML(1/spdOf(st,G.equip),1/spdOf(bs,baseEq),d=>d.toFixed(2)+'/s'),'Attacks per second');
+   h+=cell('★',pct(st.crit),statDeltaHTML(st.crit,bs.crit,dpct),'Crit chance · crit damage x2');
+   h+=cell('💥',st.blast.toFixed(0),statDeltaHTML(st.blast,bs.blast,d=>d.toFixed(0)),'Blast radius');
    h+='</div>';
+   const el=[];
+   if(st.elem.fire>0)el.push(cell('🔥',pct(st.elem.fire),statDeltaHTML(st.elem.fire,bs.elem.fire,dpct),'Fire add on hit'));
+   if(st.elem.ice>0)el.push(cell('❄',pct(st.elem.ice),statDeltaHTML(st.elem.ice,bs.elem.ice,dpct),'Ice add on hit · slows'));
+   if(st.elem.light>0)el.push(cell('⚡︎',pct(st.elem.light),statDeltaHTML(st.elem.light,bs.elem.light,dpct),'Lightning add · chains'));
+   if(el.length)h+='<div class="statGrp">ELEMENTS</div><div class="statGrid2">'+el.join('')+'</div>';
+   h+='<div class="statGrp">SURVIVAL · LOOT</div><div class="statGrid2">';
+   h+=cell('👟',st.speed.toFixed(0),statDeltaHTML(st.speed,bs.speed,d=>d.toFixed(0)),'Move speed');
+   if(st.coinMult>1)h+=cell(SOM_IMG,'×'+st.coinMult.toFixed(2),statDeltaHTML(st.coinMult,bs.coinMult,d=>d.toFixed(2)),'SOM coin gain');
+   h+='</div><div id="statTip">Tap a stat · ▲▼ vs starter gear</div>';
    box.innerHTML=h;
+   box.querySelectorAll('.statCell2').forEach(el2=>el2.onclick=()=>{
+     const t=box.querySelector('#statTip');if(t)t.textContent=el2.dataset.tip});
  }else if(kind==='guide'){
    let h='<h2>★ UNIQUE</h2>';
    for(const uid in UNIQUE_DEFS){const U=UNIQUE_DEFS[uid],pr=uniqueProgress(uid);
@@ -3636,7 +3715,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
        (p.h/gridRows*100)+'%"><span class="cell" style="border-color:'+
        RARITY[d.rarity].color+'"><img alt="" src="'+ASSETS[d.icon]+'">'+
        (eq?'<span class="onBadge">✓ ON</span>':'')+
-       '<span class="szBadge">'+p.w+'×'+p.h+'</span></span></button>'}
+       (p.h>1?'<span class="szBadge">'+p.w+'×'+p.h+'</span>':'')+'</span></button>'}
    h+='</div>';
    const selId=G._bagSel&&G.bag.includes(G._bagSel)?G._bagSel:null;
    if(selId){const d=ITEM_DEFS[selId],eq=G.equip[d.slot]===selId;
