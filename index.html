@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
-<title>Legend of the Moon Rabbit</title>
+<title>Sol-O-Moon</title>
 <style>
 html,body{margin:0;height:100%;background:#060b1e;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{display:block}
@@ -464,6 +464,12 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #tutorial{font-size:13px;padding:5px 14px}
 #bossBar{top:calc(108px + var(--safeT))}
 @media (max-width:430px){#msg,#tutorial{max-width:calc(100vw - 150px)}#msg{font-size:14px}}
+/* 35회전 Sol-O-Moon 로고: 가운데 O를 달로 (Jun) */
+#title .titleBox h1.logo{display:flex;align-items:center;justify-content:center;gap:.04em;flex-wrap:nowrap;white-space:nowrap;font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,10.5vw,58px);letter-spacing:0;line-height:1}
+#title .titleBox h1.logo .lg{background:linear-gradient(180deg,#fff3c4,#ffd54a 55%,#c49428);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ffd54a;filter:drop-shadow(0 3px 10px rgba(0,0,0,.85)) drop-shadow(0 0 14px rgba(255,213,74,.35))}
+#title .titleBox h1.logo .moonO{display:inline-flex;width:.92em;height:.92em;flex:0 0 auto;filter:drop-shadow(0 0 12px rgba(255,213,74,.65)) drop-shadow(0 3px 8px rgba(0,0,0,.8))}
+#title .titleBox h1.logo .moonO svg{width:100%;height:100%;display:block}
+@media (max-height:560px){#title .titleBox h1.logo{font-size:30px}}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -473,7 +479,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 <div id="perfHud"></div><div id="runHud"><div id="runTimer">0:00</div><div id="runNext"></div></div><div id="bossBar"><div id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div></div><div id="result"><div id="resultBox"></div></div><div id="panel"><div id="panelBox"></div></div>
 <div id="cards"></div>
 <div id="title"><div class="titleBox">
-<h1>LEGEND OF<br>THE MOON RABBIT</h1>
+<h1 class="logo" aria-label="Sol-O-Moon"><span class="lg">Sol-</span><span class="moonO" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><radialGradient id="moonG" cx="35%" cy="32%" r="80%"><stop offset="0%" stop-color="#fff8dc"/><stop offset="55%" stop-color="#ffe28c"/><stop offset="100%" stop-color="#c9a24d"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#moonG)" stroke="#fff3c4" stroke-width="3"/><circle cx="36" cy="42" r="8" fill="#be9650" opacity=".45"/><circle cx="52" cy="62" r="6" fill="#be9650" opacity=".4"/><circle cx="62" cy="34" r="5" fill="#be9650" opacity=".35"/><path d="M84 8v14M77 15h14" stroke="#fffbe8" stroke-width="3" stroke-linecap="round"/></svg></span><span class="lg">-Moon</span></h1>
 <div class="titleSpacer"></div>
 <div class="sub">Survive 8:00 · defeat the Core!</div>
 <button class="bigBtn" id="playBtn" disabled style="opacity:.55">LOADING…</button>
