@@ -323,6 +323,12 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 .itemCard .act{font-size:var(--fs-m);white-space:nowrap}
 .cmp{font-size:var(--fs-s)}
 #statLine{font-size:var(--fs-m);text-align:center;letter-spacing:.5px}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.statCell{background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:10px 12px}
+.statCell .k{font-size:12px;letter-spacing:1px;opacity:.8}
+.statCell .v{font-size:22px;font-weight:900;color:#ffd54a;line-height:1.25}
+.statCell .s{font-size:12px;opacity:.75}
+@media(max-width:360px){.statGrid{grid-template-columns:1fr 1fr;gap:6px}.statCell{padding:8px}.statCell .v{font-size:19px}}
 .assignRow{font-size:var(--fs-m);margin:6px 0}
 .uniqRow{padding:8px 10px}
 .uniqRow b{font-size:var(--fs-m)}
@@ -599,7 +605,7 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
 <div id="bottomHud"><div id="hpOrb" class="orb"><div class="fill" id="hpFill"></div><div class="num" title="HP"><b id="hpNum">50/50</b></div></div><div id="quickbar"></div><div id="xpOrb" class="orb"><div class="fill" id="xpFill"></div><div class="num" title="Level"><b id="xpNum">Lv 1</b></div></div></div>
-<div id="menuWrap"><button id="pauseBtn" aria-label="Pause">❚❚</button><button id="menuBtn" aria-label="Menu" title="Menu">☰</button><div id="sideBtns"><button class="sideBtn" id="shopBtn" aria-label="Shop" title="Shop">🛒</button><button class="sideBtn" id="bagBtn" aria-label="Bag" title="Bag">🎒</button><button class="sideBtn" id="guideBtn" aria-label="Unique guide" title="Unique guide">📖</button><button class="sideBtn" id="muteBtn" aria-label="Sound on or off" title="Sound">🔊</button></div></div>
+<div id="menuWrap"><button id="pauseBtn" aria-label="Pause">❚❚</button><button id="menuBtn" aria-label="Menu" title="Menu">☰</button><div id="sideBtns"><button class="sideBtn" id="shopBtn" aria-label="Shop" title="Shop">🛒</button><button class="sideBtn" id="bagBtn" aria-label="Bag" title="Bag">🎒</button><button class="sideBtn" id="statsBtn" aria-label="Character stats" title="Stats">📊</button><button class="sideBtn" id="guideBtn" aria-label="Unique guide" title="Unique guide">📖</button><button class="sideBtn" id="muteBtn" aria-label="Sound on or off" title="Sound">🔊</button></div></div>
 <button id="dashBtn" aria-label="Dash">⚡</button>
 <div id="perfHud"></div><div id="runHud"><div id="runTimer">0:00</div><div id="runNext"></div></div><div id="bossBar"><div id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div></div><div id="result"><div id="resultBox"></div></div><div id="panel"><div id="panelBox"></div></div>
 <div id="cards"></div>
@@ -3564,6 +3570,27 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      else msg(d.name+' → 🎒');
      saveGame();openPanel('shop')});
    }
+ }else if(kind==='stats'){
+   const st=stats(),fx=equipFx();
+   const cell=(k,v,sub)=>'<div class="statCell"><div class="k">'+k+'</div><div class="v">'+v+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>';
+   let h='<h2>📊 STATS <span class="coinPill">Lv '+G.level+'</span></h2>';
+   h+='<div class="sub">Current character stats — equip or unequip gear and these numbers change.</div><div class="statGrid">';
+   h+=cell('♥ HP',Math.ceil(P.hp)+' / '+st.maxHp,'max HP');
+   h+=cell('⚔ ATTACK',st.dmg.toFixed(0),'per basic hit');
+   h+=cell('♥ BONUS HP','+'+fx.maxHp+' HP','defense gear bonus');
+   h+=cell('🎯 ACCURACY',Math.round(st.acc*100)+'%','miss = graze 40% dmg');
+   h+=cell('⏩ ATK SPEED',(1/st.interval).toFixed(2)+'/s',st.interval.toFixed(2)+'s per attack');
+   h+=cell('★ CRIT',Math.round(st.crit*100)+'%','critical chance');
+   h+=cell('👟 MOVE SPEED',st.speed.toFixed(0),'base 265');
+   h+=cell('💥 BLAST',st.blast.toFixed(0),'explosion radius');
+   const el=[];
+   if(st.elem.fire>0)el.push('🔥 '+Math.round(st.elem.fire*100)+'%');
+   if(st.elem.ice>0)el.push('❄ '+Math.round(st.elem.ice*100)+'%');
+   if(st.elem.light>0)el.push('⚡︎ '+Math.round(st.elem.light*100)+'%');
+   h+='<div class="statCell"><div class="k">✦ ELEMENT</div><div class="v" style="font-size:18px;white-space:nowrap">'+(el.length?el.join(' · '):'—')+'</div><div class="s">% of attack dmg on hit</div></div>';
+   h+=cell(SOM_IMG+' SOM GAIN','×'+st.coinMult.toFixed(2),'coin multiplier');
+   h+='</div>';
+   box.innerHTML=h;
  }else if(kind==='guide'){
    let h='<h2>★ UNIQUE</h2>';
    for(const uid in UNIQUE_DEFS){const U=UNIQUE_DEFS[uid],pr=uniqueProgress(uid);
@@ -3669,7 +3696,7 @@ deliberateTap('menuBtn',()=>{
  if(G.menuPause)G.paused=true;
  else if(!G.title&&!G.userPause&&!G.over&&!G.panel&&
    document.getElementById('cards').style.display!=='flex')G.paused=false});
-for(const [bid,kind] of [['shopBtn','shop'],['bagBtn','bag'],['guideBtn','guide']])
+for(const [bid,kind] of [['shopBtn','shop'],['bagBtn','bag'],['statsBtn','stats'],['guideBtn','guide']])
  document.getElementById(bid).addEventListener('click',()=>{
    document.getElementById('sideBtns').classList.remove('open');G.menuPause=false;openPanel(kind)});
 let last=performance.now(),acc=0;const STEP=1/60;
