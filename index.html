@@ -534,6 +534,19 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #bottomHud{justify-content:flex-start}
 #quickbar{margin-right:auto;margin-left:2px}
 @media (max-width:340px){#runHud{max-width:calc(100vw - 128px);padding:3px 9px;gap:4px}#runTimer{font-size:12px}#runNext{font-size:11px}}
+
+/* 39회전 보스바/HUD 겹침 (Jun: 스크린샷으로 확인). 헤드리스 크로미엄 실측:
+   공지 알약 bottom102 / 보스바 top108 = 간격 6px뿐이라 실기기 폰트에선
+   붙어 겹쳐 보임. 보스바가 공지 구역(top80)을 차지하고, 보스전 공지는
+   보스바 아래(top134)로 내려가 어떤 폰트에서도 겹치지 않음. 스킬 아이콘은
+   넘치면 줄어들어 메뉴 열을 침범하지 않고, 타이머 알약은 코인/메뉴에 닿지 않음. */
+#bossBar{top:calc(80px + var(--safeT));z-index:13}
+body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
+#skillbar .sk{flex:0 1 30px;min-width:0}
+#skillbar img{width:100%;height:auto;aspect-ratio:1;box-sizing:border-box}
+#runHud{max-width:calc(100vw - 196px)}
+#runNext{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:340px){#runHud{max-width:calc(100vw - 176px)}}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -1729,9 +1742,9 @@ function runEvents(){
    msg('★ ELITE!');
    spawnEnemy('brute')});
  once('mini',RUN.minibossAt,()=>{
-   G.boss=spawnEnemy('miniboss');msg('⚠ COMMANDER!')});
+   G.boss=spawnEnemy('miniboss')});
  once('boss',RUN.bossAt,()=>{
-   G.boss=spawnEnemy('boss');msg('⚠ MOTHERSHIP CORE!')});
+   G.boss=spawnEnemy('boss')});
 }
 let lastResult=null;
 function showResult(won,penalty){
@@ -3097,6 +3110,7 @@ function render(){
  if(soon!==render._soon){render._soon=soon;
    document.getElementById('runNext').classList.toggle('soon',soon)}
  const bb=document.getElementById('bossBar');
+ document.body.classList.toggle('bossOn',!!(G.boss&&G.boss.hp>0));
  if(G.boss&&G.boss.hp>0){if(bb.style.display!=='block')bb.style.display='block';
    const bn=ENEMY_DEFS[G.boss.type].name;
    if(bn!==render._bossName){render._bossName=bn;
