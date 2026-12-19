@@ -1599,31 +1599,42 @@ function tintStyle(d){return d&&d.tint?' style="filter:hue-rotate('+d.tint+'deg)
 function tintFilter(d){return d&&d.tint?'hue-rotate('+d.tint+'deg) saturate(1.15)':'none'}
 
 const _tintCache={};
-function tintedCanvas(img,tint){
+function tintedCanvas(img,tint,baseImg,slot){
  if(!tint||!img||!img.naturalWidth)return img;
- const key=(img.src||'').length+'_'+tint+'_'+img.naturalWidth+'x'+img.naturalHeight;
+ const key=(img.src||'').length+'_'+tint+'_'+(slot||'')+'_'+img.naturalWidth+'x'+img.naturalHeight;
  if(_tintCache[key])return _tintCache[key];
  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
  const g=c.getContext('2d');g.drawImage(img,0,0);
+ let basePx=null;
+ if(baseImg&&baseImg.naturalWidth===c.width&&baseImg.naturalHeight===c.height){
+   const bc=document.createElement('canvas');bc.width=c.width;bc.height=c.height;
+   const bg=bc.getContext('2d');bg.drawImage(baseImg,0,0);
+   try{basePx=bg.getImageData(0,0,c.width,c.height).data}catch(e){}}
  try{const id=g.getImageData(0,0,c.width,c.height),px=id.data;
   const a=tint*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a);
   const m=[.213+cos*.787-sin*.213,.715-cos*.715-sin*.715,.072-cos*.072+sin*.928,
            .213-cos*.213+sin*.143,.715+cos*.285+sin*.140,.072-cos*.072-sin*.283,
            .213-cos*.213-sin*.787,.715-cos*.715+sin*.715,.072+cos*.928+sin*.072];
+  const cellH=c.height>=c.width?c.height/4:c.height;
   for(let i=0;i<px.length;i+=4){if(px[i+3]<8)continue;
+   if(slot==='helmet'||slot==='armor'){
+     const pxX=(i/4)%c.width,pxY=((i/4)/c.width|0)%cellH,fx=pxX/(c.width/(c.width>cellH?4:1))%1,fy=pxY/cellH;
+     if(slot==='helmet'&&(fy>.30||fx<.30||fx>.70))continue;
+     if(slot==='armor'&&(fy<.28||fy>.82||fx<.18||fx>.82))continue}
    const r=px[i],gg=px[i+1],b=px[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
-   const sat=mx?(mx-mn)/mx:0;if(sat<.45)continue;
-   const f=Math.min(1,(sat-.45)/.3);
+   if(basePx&&Math.abs(r-basePx[i])<26&&Math.abs(gg-basePx[i+1])<26&&Math.abs(b-basePx[i+2])<26)continue;
+   const sat=mx?(mx-mn)/mx:0;if(sat<.18)continue;
+   const f=Math.min(1,(sat-.18)/.3);
    px[i]=r+(m[0]*r+m[1]*gg+m[2]*b-r)*f;
    px[i+1]=gg+(m[3]*r+m[4]*gg+m[5]*b-gg)*f;
    px[i+2]=b+(m[6]*r+m[7]*gg+m[8]*b-b)*f}
   g.putImageData(id,0,0)}catch(e){}
  _tintCache[key]=c;return c}
-function tintedFigSrc(lay,tint){
+function tintedFigSrc(lay,tint,slot){
  const im=IMG['lay_'+lay+'_fig'];
  if(!tint||!im||!im.complete||!im.naturalWidth)return ASSETS['lay_'+lay+'_fig'];
- const key='fig_'+lay+'_'+tint;
- if(!_tintCache[key])_tintCache[key]=tintedCanvas(im,tint).toDataURL('image/webp',.85);
+ const key='fig_'+lay+'_'+tint+'_'+(slot||'');
+ if(!_tintCache[key]){const tc=tintedCanvas(im,tint,IMG.baseFig,slot);_tintCache[key]=tc.toDataURL?tc.toDataURL('image/webp',.85):ASSETS['lay_'+lay+'_fig']}
  return _tintCache[key]}
 // ===== Inventory volume + buy/sell (44회전, Jun: D2R식 부피+매매) =====
 // Grid 12x12=144 cells (Jun 45회전: 6x6에서 두 배 확대). Expert QA:
@@ -3446,11 +3457,11 @@ function buildLook(){
      g.save();g.beginPath();g.rect(0,r*CELL,w,CELL);g.clip();
      for(const slot of ROW_ORDER[r]){
        if(slot==='BASE'){g.drawImage(base,0,0,w,h);continue}
-       if(slot==='weapon'&&weaponSheet){g.drawImage(tintedCanvas(weaponSheet,(ITEM_DEFS[G.equip.weapon]||{}).tint),0,0,w,h);continue}
+       if(slot==='weapon'&&weaponSheet){g.drawImage(tintedCanvas(weaponSheet,(ITEM_DEFS[G.equip.weapon]||{}).tint,base),0,0,w,h);continue}
        const lay=slots[slot];if(!lay)continue;
        const im=IMG['lay_'+lay+'_'+kind];
        if(im&&im.complete&&im.naturalWidth){
-         g.drawImage(tintedCanvas(im,(ITEM_DEFS[G.equip[slot]]||{}).tint),0,0,w,h)}}
+         g.drawImage(tintedCanvas(im,(ITEM_DEFS[G.equip[slot]]||{}).tint,base,slot),0,0,w,h)}}
      g.restore()}
    // Jun 2026-12-19: character visible only while casting. The walk sheet
    // is a cached composite canvas; if its backing store comes back blank
@@ -3482,7 +3493,7 @@ function buildLook(){
 function figureHTML(){
  let h='<div class="figure"><img src="'+ASSETS.baseFig+'">';
  for(const slot of LAYER_ORDER){const id=G.equip[slot];if(!id||!ITEM_LAYER[id])continue;
-   h+='<img src="'+tintedFigSrc(ITEM_LAYER[id],ITEM_DEFS[id].tint)+'">'}
+   h+='<img src="'+tintedFigSrc(ITEM_LAYER[id],ITEM_DEFS[id].tint,slot)+'">'}
  return h+'</div>'}
 
 // ===== Potions + quickslot bar (keys 1-4 / tap) =====
