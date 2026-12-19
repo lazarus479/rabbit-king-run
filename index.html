@@ -573,7 +573,7 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 .invItem .cell{position:relative;width:100%;height:100%;border:2px solid #555;border-radius:10px;background:rgba(255,255,255,.06);overflow:hidden;display:flex;align-items:center;justify-content:center}
 .invItem img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .invItem.sel .cell{box-shadow:0 0 0 2px #fff,0 0 14px rgba(255,213,74,.8)}
-.invItem .onBadge{position:absolute;right:2px;top:2px;background:#2e7d32;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:1px 6px;line-height:1.3}
+.invItem .onBadge{position:absolute;right:2px;top:2px;background:#2e7d32;color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:1px 4px;line-height:1.3;white-space:nowrap}
 .invItem .szBadge{position:absolute;left:2px;bottom:2px;background:rgba(8,12,34,.78);color:#ffe9a8;font-size:11px;font-weight:900;border-radius:6px;padding:0 4px;line-height:1.35}
 .invItem.rar-rare .cell{background:linear-gradient(140deg,rgba(77,163,255,.22),rgba(255,255,255,.04) 60%)}
 .invItem.rar-epic .cell{background:linear-gradient(140deg,rgba(176,107,255,.30),rgba(255,255,255,.04) 62%)}
@@ -3625,7 +3625,6 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
          armed?'SURE? SELL +'+sellPrice(selId):'SELL TO SHOP +'+sellPrice(selId))+
        '</button></div></div>'}
    else h+='<div class="invHint">Tap an item to equip or sell · full bag? Sell gear in 🛒</div>';
-   h+='<div id="statLine">'+statLine()+'</div>';
    box.innerHTML=h;
    box.querySelectorAll('.pdSlot').forEach(el=>el.onclick=()=>{
      const slot=el.dataset.slot,id=G.equip[slot];
