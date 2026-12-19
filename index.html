@@ -1,5 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060b1e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
 <title>Legend of the Moon Rabbit</title>
 <style>
 html,body{margin:0;height:100%;background:#060b1e;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -372,6 +377,25 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 .itemCard.equipped .act{border-color:#7be495;color:#7be495;background:rgba(123,228,149,.10)}
 .itemCard .rar{font-size:11px}
 #panelBox{scrollbar-width:thin;scrollbar-color:#8a7a3a transparent}
+/* ===== AZ AUDIT (2026-12-19) ===== */
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#panelBox,#cards,#resultBox,.titleBox{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#tutorial{z-index:18} /* tutorial never covers an open panel */
+#msg{z-index:55} /* transient message reads above panel/card/result overlays */
+#cards{overflow-y:auto;align-content:safe center}
+#result{overflow-y:auto}
+#resultBox{max-height:calc(100dvh - 32px);overflow-y:auto;margin:auto}
+.itemCard .desc{-webkit-line-clamp:2}
+.tabs{overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabBtn{flex:1 0 44px;min-width:44px;min-height:44px}
+.assignBtn{min-width:44px;min-height:44px}
+.assignRow .assignLbl{font-weight:900;color:#ffe082;white-space:nowrap}
+#runNext{display:inline-block;margin-top:4px;padding:3px 12px;background:rgba(16,23,54,.72);border:2px solid rgba(212,175,55,.65);border-radius:999px}
+#runNext:empty{display:none}
+#bossName{display:inline-block;padding:3px 14px;margin-bottom:4px;background:rgba(16,23,54,.72);border:2px solid rgba(255,138,128,.65);border-radius:999px}
+@media (max-height:520px){#cards{align-content:flex-start}#result{align-items:flex-start}}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -532,18 +556,20 @@ function portalCall(path){ // path e.g. 'game.gameplayStart'
    if(fn)fn.call(o)}catch(e){}}
  else if(PORTAL.wanted&&PORTAL.queue.length<20)PORTAL.queue.push(path)}
 function portalInit(){
+  if(PORTAL.wanted){saveGuardUntil=Date.now()+10000; // autosave must not overwrite portal data before it arrives
+    setTimeout(()=>{if(!portalSaveResolved){portalSaveResolved=true;saveGuardUntil=0;saveGame()}},10000)}
  const use=()=>{try{const sdk=typeof window!=='undefined'&&window.CrazyGames&&window.CrazyGames.SDK;
    if(!sdk)return;const p=sdk.init&&sdk.init();
-   const done=()=>{if(sdk.environment==='disabled')return;
+    const done=()=>{if(sdk.environment==='disabled'){portalSaveResolved=true;saveGuardUntil=0;return}
      PORTAL.sdk=sdk;PORTAL.ready=true;if(typeof portalLoadSave==='function')portalLoadSave();
      try{if(sdk.game&&sdk.game.settings&&sdk.game.settings.muteAudio){muted=true;paintMute()}}catch(e){}
      const q=PORTAL.queue.splice(0);for(const path of q)portalCall(path)};
-   if(p&&p.then)p.then(done).catch(()=>{});else done()}catch(e){}};
+    if(p&&p.then)p.then(done).catch(()=>{portalSaveResolved=true;saveGuardUntil=0;saveGame()});else done()}catch(e){portalSaveResolved=true;saveGuardUntil=0}};
  if(typeof window!=='undefined'&&window.CrazyGames&&window.CrazyGames.SDK)use();
  else if(PORTAL.wanted&&document.createElement){try{
    const sc=document.createElement('script');
    sc.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';
-   sc.onload=use;sc.onerror=()=>{};document.head.appendChild(sc)}catch(e){}}}
+    sc.onload=use;sc.onerror=()=>{portalSaveResolved=true;saveGuardUntil=0;saveGame()};document.head.appendChild(sc)}catch(e){portalSaveResolved=true;saveGuardUntil=0}}}
 portalCall('game.loadingStart'); // queued first: Start precedes Stop
 function portalGameplay(on){if(PORTAL.playing===on)return;PORTAL.playing=on;
  portalCall(on?'game.gameplayStart':'game.gameplayStop')}
@@ -552,8 +578,17 @@ let _portalMirrorT=0;
 function portalSaveMirror(str){if(PORTAL.ready&&PORTAL.sdk&&PORTAL.sdk.data){
  const now=Date.now();if(now-_portalMirrorT<5000)return;_portalMirrorT=now;
  try{PORTAL.sdk.data.setItem(SAVE_KEY,str)}catch(e){}}}
-function portalLoadSave(){try{if(PORTAL.ready&&PORTAL.sdk&&PORTAL.sdk.data){
- const v=PORTAL.sdk.data.getItem(SAVE_KEY);if(v&&!localStorage.getItem(SAVE_KEY))localStorage.setItem(SAVE_KEY,v);
+function portalLoadSave(){portalSaveResolved=true;saveGuardUntil=0;
+  try{if(PORTAL.ready&&PORTAL.sdk&&PORTAL.sdk.data){
+ const v=PORTAL.sdk.data.getItem(SAVE_KEY);
+  // async arrival: apply portal save and RE-RUN loadSave + refresh every
+  // save-driven UI, but never yank state out from under a run in progress
+  if(v&&G.title){localStorage.setItem(SAVE_KEY,v);loadSave();paintMute();syncVolumeUI();
+    P.hp=stats().maxHp;updateQuick();renderSkillBar();renderKingdom();
+    const tb=document.getElementById('titleBest');
+    if(tb)tb.textContent=best.time?'🏆 '+fmtTime(best.time)+' · ☠'+best.kills+
+      ' · Lv'+best.level+' · ★'+best.wins+' · 🪙'+G.coins:''}
+  else if(!v)saveGame(); // nothing on portal yet: persist current state there via mirror
  const m=PORTAL.sdk.game&&PORTAL.sdk.game.settings&&PORTAL.sdk.game.settings.muteAudio;
  if(m){muted=true;paintMute()}}}catch(e){}}
 function portalAd(kind,cb){try{const ad=PORTAL.sdk&&PORTAL.sdk.ad;
@@ -597,7 +632,8 @@ function perfSummary(){const a=[...PERF.frameMs].sort((x,y)=>x-y);
 // Records first-run death point, level-up times, kills, hits taken.
 // Stored only in this browser (localStorage, last 20 runs).
 const TELE_KEY='moonrabbit-telemetry-v1';
-let TELE_RUNS=[];try{TELE_RUNS=JSON.parse(localStorage.getItem(TELE_KEY)||'[]')||[]}catch(e){}
+let TELE_RUNS=[];try{const _tr=JSON.parse(localStorage.getItem(TELE_KEY)||'[]');
+  TELE_RUNS=Array.isArray(_tr)?_tr.filter(r=>r&&typeof r==='object'&&!Array.isArray(r)).slice(-20):[]}catch(e){TELE_RUNS=[]}
 let TELE_CUR=null;
 function teleStart(source){
  if(TELE_CUR&&G.time>1)teleFinish('abandoned');
@@ -614,6 +650,9 @@ function teleKill(){if(!TELE_CUR)return;
  for(const m of[10,25,50,100,200,300])
    if(G.kills===m)TELE_CUR.killMarks[m]=+G.time.toFixed(1)}
 function teleFinish(outcome){if(!TELE_CUR)return null;
+  if(!Array.isArray(TELE_RUNS))TELE_RUNS=[];
+  if(!Array.isArray(TELE_CUR.levelTimes))TELE_CUR.levelTimes=[];
+  if(!Array.isArray(TELE_CUR.hits))TELE_CUR.hits=[];
  const r=Object.assign(TELE_CUR,{outcome,time:+G.time.toFixed(1),
   kills:G.kills,level:G.level,runCoins:G.runCoins,wallet:G.coins,
   hpLeft:Math.max(0,Math.ceil(P.hp)),
@@ -884,17 +923,19 @@ function kingdomHTML(){
    '/'+KINGDOM_TOTAL+'</div>'+
    '<div class="kBar"><i style="width:100%"></i></div>';return h}
  const pct=Math.floor(kingdom.paid/nx.cost*100),left=nx.cost-kingdom.paid;
- h+='<div title="Next goal: '+nx.name+' · '+left+' SOM to go · wallet '+G.coins+' SOM">'+
-  'Next: <b>'+nx.name+'</b> ('+nx.desc+') · 🪙'+kingdom.paid+'/'+nx.cost+' ('+pct+'%)</div>'+
-  '<div class="kBar"><i style="width:'+pct+'%"></i></div>'+
-  '<div class="kBtns"><button data-invest="50" title="Invest"'+(G.coins>0?'':' disabled')+
-  '>+'+Math.min(50,G.coins,left)+' 🪙</button>'+
-  '<button data-invest="all" title="Invest all"'+(G.coins>0?'':' disabled')+
-  '>ALL 🪙'+Math.min(G.coins,left)+'</button></div>';
+  const totalLeft=KINGDOM_TOTAL-kingdomInvested(); // invest() rolls into later stages: label = actual spend
+  h+='<div title="Next goal: '+nx.name+' · '+left+' SOM to go · wallet '+G.coins+' SOM">'+
+   'Next: <b>'+nx.name+'</b> ('+nx.desc+') · 🪙'+kingdom.paid+'/'+nx.cost+' ('+pct+'%)</div>'+
+   '<div class="kBar"><i style="width:'+pct+'%"></i></div>'+
+   '<div class="kBtns"><button data-invest="50" title="Invest"'+(G.coins>0?'':' disabled')+
+   '>+'+Math.min(50,G.coins,totalLeft)+' 🪙</button>'+
+   '<button data-invest="all" title="Invest all"'+(G.coins>0?'':' disabled')+
+   '>ALL 🪙'+Math.min(G.coins,totalLeft)+'</button></div>';
  return h}
 function bindKingdom(box){if(!box||!box.querySelectorAll)return;
  box.querySelectorAll('button[data-invest]').forEach(b=>{
-  b.onclick=()=>investKingdom(b.dataset.invest==='all'?G.coins:50)})}
+   b.onclick=()=>{if(G.over&&performance.now()-(G._resultAt||0)<300)return;
+     investKingdom(b.dataset.invest==='all'?G.coins:50)}})}
 function renderKingdom(){const el=document.getElementById('titleKingdom');
  if(el){el.innerHTML=kingdomHTML();bindKingdom(el)}}
 function investKingdom(amt){
@@ -914,18 +955,24 @@ function investKingdom(amt){
  return{spent,completed}}
 // ===== Permanent save: wallet/bag/potions/deathDrop/best (equip NOT restored: every run starts in base set) =====
 const SAVE_KEY='moonrabbit-save-v1';let best={time:0,kills:0,level:1,wins:0};
-let saveFailed=false;
-function saveGame(){try{const prev=localStorage.getItem(SAVE_KEY);
- if(prev)localStorage.setItem(SAVE_KEY+'-backup',prev);
- const str=JSON.stringify({v:1,coins:Math.max(0,Math.floor(G.coins)||0),bag:[...new Set(G.bag)],
- potions:Math.max(0,Math.floor(G.potions)||0),quick:G.quick,volMusic,volSfx,
- deathDrop:G.deathDrop?{x:G.deathDrop.x,y:G.deathDrop.y,amt:G.deathDrop.amt}:null,
- muted,best,kingdom});
- localStorage.setItem(SAVE_KEY,str);saveFailed=false;portalSaveMirror(str)}
- catch(e){saveFailed=true}}
+let saveFailed=false,saveGuardUntil=0,portalSaveResolved=false;
+function validSaveStr(str){try{const d=JSON.parse(str||'null');
+  return !!(d&&typeof d==='object'&&d.v===1)}catch(e){return false}}
+function saveGame(){
+  if(!portalSaveResolved&&Date.now()<saveGuardUntil)return; // portal data still in flight
+  try{const prev=localStorage.getItem(SAVE_KEY);
+  const str=JSON.stringify({v:1,coins:Math.max(0,Math.floor(G.coins)||0),bag:[...new Set(G.bag)],
+  potions:Math.max(0,Math.floor(G.potions)||0),quick:G.quick,volMusic,volSfx,
+  deathDrop:G.deathDrop?{x:G.deathDrop.x,y:G.deathDrop.y,amt:G.deathDrop.amt}:null,
+  muted,best,kingdom});
+  localStorage.setItem(SAVE_KEY,str);saveFailed=false;portalSaveMirror(str);
+  // backup only a VALIDATED previous save: a corrupt main must never
+  // overwrite the last good backup; backup failure must not fail the save
+  if(prev&&validSaveStr(prev))try{localStorage.setItem(SAVE_KEY+'-backup',prev)}catch(e){}}
+  catch(e){saveFailed=true}}
 function loadSave(){let d=null;
  for(const k of[SAVE_KEY,SAVE_KEY+'-backup']){try{d=JSON.parse(localStorage.getItem(k)||'null');
-  if(d&&d.v===1)break;d=null}catch(e){d=null}}
+   if(d&&typeof d==='object'&&d.v===1)break;d=null}catch(e){d=null}}
  try{
  if(!d)return;
  const fin=(v,fb)=>Number.isFinite(v)?v:fb;
@@ -957,7 +1004,8 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventD
   if(document.getElementById('cards').style.display==='flex'&&cards[n-1])cards[n-1].click();
   else if(n>=1&&n<=4)useQuick(n-1)}
  if(e.code==='Escape'){const p=document.getElementById('panel');
-  if(p&&p.style.display!=='none'&&typeof closePanel==='function')closePanel()}});
+   if(p&&p.style.display!=='none'&&typeof closePanel==='function')closePanel();
+   else if(typeof togglePause==='function')togglePause()}});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy=null;hideJoy()}); // no auto-pause on blur: mobile taps can blur and popped pause screen (Jun); visibilitychange still auto-pauses
 const joyBase=document.getElementById('joyBase'),joyKnob=document.getElementById('joyKnob');
@@ -1121,12 +1169,16 @@ function bossAct(e,def,dt,dx,dy,d,esp){ // true = pattern owns movement
    if(p.t<=0){p.phase='dash';p.t=p.len/(boss?760:680);sfx('dash');
     addTrauma(.18)}
    return true}
-  // dash along the telegraphed corridor; hit test == drawn rect
-  e.x+=p.dx*(boss?760:680)*dt;e.y+=p.dy*(boss?760:680)*dt;collide(e,30*def.scale);
-  if(!p.hit){const px=P.x-p.x,py=P.y-p.y;
-   const proj=px*p.dx+py*p.dy,perp=Math.abs(px*p.dy-py*p.dx);
-   if(proj>0&&proj<p.len&&perp<p.wid/2)
-    if(hurtPlayer(bossPatDmg(e,.9),'boss-charge'))p.hit=true}
+   // dash along the telegraphed corridor; hit = capsule swept by the boss
+   // body this frame (segment prev->now, radius wid/2): stepping into the
+   // corridor BEHIND the boss, or standing ahead of it, does not hit
+   const _px=e.x,_py=e.y;
+   e.x+=p.dx*(boss?760:680)*dt;e.y+=p.dy*(boss?760:680)*dt;collide(e,30*def.scale);
+   if(!p.hit){const sx=e.x-_px,sy=e.y-_py,sl2=sx*sx+sy*sy;
+    let tt=sl2?((P.x-_px)*sx+(P.y-_py)*sy)/sl2:0;tt=Math.max(0,Math.min(1,tt));
+    const cx=_px+sx*tt,cy=_py+sy*tt;
+    if(Math.hypot(P.x-cx,P.y-cy)<=p.wid/2)
+     if(hurtPlayer(bossPatDmg(e,.9),'boss-charge'))p.hit=true}
   if(p.t<=0){e.pat=null;e.patT=enraged?1.5:2.4;
    ring(e.x,e.y,'255,120,90',10,120*def.scale,8)}
   return true}
@@ -1400,16 +1452,17 @@ function updateSkillCd(){for(const o of skillCdEls){
  const p=o.iv>0?Math.max(0,Math.min(1,left/o.iv)):0;
  const deg=Math.round(p*36)*10;if(o._deg===deg)continue;o._deg=deg;
  o.el.style.background=deg>0?'conic-gradient(rgba(5,8,25,.72) '+deg+'deg,transparent '+deg+'deg)':'none'}}
-function finishPick(box){portalGameplay(true);
- if(G.extraPick){G.extraPick=false;showCards();return}
+function finishPick(box){portalGameplay(true);G._cardPool=null;
+  if(G.extraPick){G.extraPick=false;showCards();return}
  box.style.display='none';if(!G.title&&!G.userPause&&!G.menuPause)G.paused=false;
  if(G.xp>=G.xpNext)levelUp();
 }
-function showCards(){portalGameplay(false);
- const box=document.getElementById('cards');box.innerHTML='';box.style.display='flex';
+function showCards(keepPool){portalGameplay(false);G._cardsAt=performance.now();
+  const box=document.getElementById('cards');box.innerHTML='';box.style.display='flex';
+  const pool=(keepPool&&G._cardPool)?G._cardPool:drawPool();G._cardPool=pool;
  const head=document.createElement('div');head.style.cssText='width:100%;text-align:center;font-size:30px;font-weight:900;color:#ffd54a;text-shadow:0 2px 10px #000';
  head.textContent='★ Lv '+G.level;box.appendChild(head);
- for(const c of drawPool()){
+  for(const c of pool){
   const d=document.createElement('button');d.className='card';d.type='button';
   if(c.skill){const def=SKILL_DEFS[c.skill],lv=(G.skillLv[c.skill]||0)+1;
    let hint='';
@@ -1418,11 +1471,11 @@ function showCards(){portalGameplay(false);
        hint='<div class="lv" style="color:#ffd54a">★ '+UNIQUE_DEFS[uid].name+' '+pr+'/5</div>'}
    d.innerHTML='<img src="'+ASSETS[def.icon]+'">'+(SKILL_GATE[c.skill]?'<div class="tag">'+SKILL_GATE[c.skill].label+'</div>':'')+'<b>'+def.name+
      '</b><div class="lv">'+(lv>1?'Lv '+(lv-1)+' \u2192 '+lv:'NEW')+'</div><p>'+def.desc(lv)+'</p>'+hint;
-   d.onclick=()=>{G.skillLv[c.skill]=lv;renderSkillBar();msg('★ '+def.name+' Lv '+lv);checkUniques();finishPick(box)};
+    d.onclick=()=>{if(performance.now()-(G._cardsAt||0)<300)return;G.skillLv[c.skill]=lv;renderSkillBar();msg('★ '+def.name+' Lv '+lv);checkUniques();finishPick(box)};
   }else{const f=c.fallback;
    d.innerHTML='<img src="'+ASSETS[f.icon]+'"><b>'+f.name+
      '</b><p>'+f.desc()+'</p>';
-   d.onclick=()=>{f.apply();msg(f.name+'!');finishPick(box)};
+    d.onclick=()=>{if(performance.now()-(G._cardsAt||0)<300)return;f.apply();msg(f.name+'!');finishPick(box)};
   }
   box.appendChild(d);
  }
@@ -1436,7 +1489,7 @@ function showCards(){portalGameplay(false);
   btn('\u2665+'+SHOP.healAmt,SHOP.heal,G.coins>=SHOP.heal&&P.hp<stats().maxHp,'Heal')+' '+
   btn('\u2605+1',extraPrice,G.coins>=extraPrice&&!G.extraPick,'Extra pick');
  const btns=shop.querySelectorAll('button');
- btns[0].onclick=()=>{if(G.coins<rerollPrice||G._rerolling)return;
+  btns[0].onclick=()=>{if(performance.now()-(G._cardsAt||0)<300)return;if(G.coins<rerollPrice||G._rerolling)return;
    G._rerolling=true;btns.forEach(b=>b.disabled=true);
    G.coins-=rerollPrice;G.shopBuys.reroll++;saveGame();
    msg('↻ -'+rerollPrice+' 🪙');
@@ -1448,8 +1501,8 @@ function showCards(){portalGameplay(false);
        const iv=setInterval(()=>{img.src=ASSETS[SKILL_DEFS[keys[Math.floor(Math.random()*keys.length)]].icon];
          if(++n>7)clearInterval(iv)},80)}});
    setTimeout(()=>{G._rerolling=false;showCards()},780)};
- btns[1].onclick=()=>{if(G._rerolling||G.coins<SHOP.heal||P.hp>=stats().maxHp)return;G.coins-=SHOP.heal;saveGame();P.hp=Math.min(stats().maxHp,P.hp+SHOP.healAmt);msg('♥ +'+SHOP.healAmt);showCards()};
- btns[2].onclick=()=>{if(G._rerolling||G.coins<extraPrice||G.extraPick)return;G.coins-=extraPrice;saveGame();G.shopBuys.extraPick++;G.extraPick=true;msg('★ +1 PICK');showCards()};
+  btns[1].onclick=()=>{if(performance.now()-(G._cardsAt||0)<300)return;if(G._rerolling||G.coins<SHOP.heal||P.hp>=stats().maxHp)return;G.coins-=SHOP.heal;saveGame();P.hp=Math.min(stats().maxHp,P.hp+SHOP.healAmt);msg('♥ +'+SHOP.healAmt);showCards(true)}; // heal keeps the same pool: no free reroll
+  btns[2].onclick=()=>{if(performance.now()-(G._cardsAt||0)<300)return;if(G._rerolling||G.coins<extraPrice||G.extraPick)return;G.coins-=extraPrice;saveGame();G.shopBuys.extraPick++;G.extraPick=true;msg('★ +1 PICK');showCards(true)}; // extra pick keeps the same pool
  box.appendChild(shop);
  // unique combo progress (codex hint): best-progress sets
  const up=document.createElement('div');
@@ -1523,7 +1576,8 @@ function runEvents(){
 }
 let lastResult=null;
 function showResult(won,penalty){
- G.over=true;G.paused=true;lastResult={won,penalty};
+  if(G.over&&lastResult){renderResult();return} // invest re-render never re-finishes telemetry/best
+  G.over=true;G.paused=true;G._resultAt=performance.now();lastResult={won,penalty};
  best.time=Math.max(best.time,Math.floor(G.time));
  best.kills=Math.max(best.kills,G.kills);
  best.level=Math.max(best.level,G.level);
@@ -1544,7 +1598,8 @@ function renderResult(){
   '<div class="kingdomBox" id="resultKingdom">'+kingdomHTML()+'</div>'+
   '<button id="restartBtn">↻ PLAY AGAIN</button>';
  document.getElementById('result').style.display='flex';
- document.getElementById('restartBtn').onclick=()=>restartRun(true);
+  document.getElementById('restartBtn').onclick=()=>{
+    if(performance.now()-(G._resultAt||0)<300)return;restartRun(true)};
  bindKingdom(document.getElementById('resultKingdom'));
 }
 function restartRun(opening){
@@ -1556,7 +1611,9 @@ function restartRun(opening){
  G.kills=0;G.xp=0;G.xpNext=xpNeed(1);G.level=1;G.skillLv={};G.unique={};
  G.cd={};G.uniqueCd={};G.beams=[];G.shopBuys={reroll:0,extraPick:0};
  G.extraPick=false;G.spawnT=1.1;G.fireCd=0;G.lanceCd=1.2;G.time=0;G.ev={};
- G.boss=null;G.over=false;G.paused=false;G.panel=null;G.runCoins=0;G.seen={};G.title=false;G.userPause=false;G.menuPause=false;
+  G.boss=null;G.over=false;G.paused=false;G.panel=null;G.runCoins=0;G.seen={};G.title=false;G.userPause=false;G.menuPause=false;
+  G.potionCd=0;G._cardPool=null;
+  document.getElementById('sideBtns').classList.remove('open'); // DOM menu state == G.menuPause
  document.getElementById('pauseOv').style.display='none';document.getElementById('title').style.display='none';
  G.equip={weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null};
  lookCache.key=null;
@@ -1584,13 +1641,13 @@ function step(dt){
      vx:-120,vy:-30,t:.42,color:f.kind==='meteor'?0xff8a3d:f.kind==='ice'?0xa8d8ff:0xd1c4e9,
      shape:f.kind==='meteor'?'flame':f.kind==='ice'?'ice':'star'});
    if(f.h<=0){falls.splice(i,1);
-     {let hitN=0;for(const e of enemies){
+      {let hitN=0;for(const e of enemies){if(e.hp<=0)continue;
        const ex=(e.x-f.x)/f.r,ey=((e.y-46)-f.y)/(f.r*.62);
        if(ex*ex+ey*ey<1){e.hp-=f.dmg;e.flash=.16;hitN++;
          floater(e.x,e.y-95,Math.round(f.dmg),
            f.kind==='meteor'?'#ffb74d':f.kind==='ice'?'#b3e5fc':'#e6d9ff',f.r>130?2:1)}}}
-     for(const e of enemies){const ex=(e.x-f.x)/f.r,ey=((e.y-46)-f.y)/(f.r*.62);
-       if(ex*ex+ey*ey>=1)continue;
+      for(const e of enemies){if(e.hp<=0)continue;const ex=(e.x-f.x)/f.r,ey=((e.y-46)-f.y)/(f.r*.62);
+        if(ex*ex+ey*ey>=1)continue;
        if(f.kind==='meteor')applyStatus(e,'burn',f.dmg*.09,3);
        else if(f.kind==='ice')applyStatus(e,'chill');
        else applyStatus(e,'mark')}
@@ -1634,7 +1691,8 @@ function step(dt){
        e._dotTick=true;e.hp-=g.dps*dt;e._dotTick=false;
        applyStatus(e,'burn',g.dps*.8,1.6)}}
  if(parts.length>Math.floor(PART_CAP*QUALITY.partScale))parts.splice(0,parts.length-Math.floor(PART_CAP*QUALITY.partScale));
- P.hurtT=Math.max(0,(P.hurtT||0)-dt);P.dashCd=Math.max(0,P.dashCd-dt);P.dashT=Math.max(0,P.dashT-dt);P.invuln=Math.max(0,P.invuln-dt);
+  P.hurtT=Math.max(0,(P.hurtT||0)-dt);P.dashCd=Math.max(0,P.dashCd-dt);P.dashT=Math.max(0,P.dashT-dt);P.invuln=Math.max(0,P.invuln-dt);
+  G.potionCd=Math.max(0,(G.potionCd||0)-dt);
  // spawn
  G.spawnT-=dt;
  const cap=Math.min(52,40+Math.floor(G.time/28));
@@ -1663,7 +1721,7 @@ function step(dt){
      // Aim from the actual spawn point at the target's led position instead.
      if(f.kind==='bow'||f.kind==='wand'||f.kind==='staff'){
        let tgt=(f.target&&f.target.hp>0&&enemies.includes(f.target))?f.target:null;
-       if(!tgt){let bd=1e9;for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y)*((e.type==='boss'||e.type==='miniboss')?.45:e.type==='brute'?.7:1);
+        if(!tgt){let bd=1e9;for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-P.x,e.y-P.y)*((e.type==='boss'||e.type==='miniboss')?.45:e.type==='brute'?.7:1);
          if(d<bd){bd=d;tgt=e}}}
        if(tgt){f.target=tgt;
          const spd=f.kind==='bow'?980:f.kind==='wand'?560:860;
@@ -1679,8 +1737,8 @@ function step(dt){
        // the crowd may have shifted during the windup
        const reach2=f.kind==='hammer'?245:f.kind==='fangs'?175:215;
        let sx=0,sy=0,near2=0;
-       for(const e of enemies){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);
-         if(d<reach2){const w=1/Math.max(40,d);sx+=dx*w;sy+=dy*w;near2++}}
+        for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);
+          if(d<reach2){const w=1/Math.max(40,d);sx+=dx*w;sy+=dy*w;near2++}}
        if(near2&&(sx||sy)){const d=Math.hypot(sx,sy);f.dx=sx/d;f.dy=sy/d}
      }
      const stA=stats(),baseA=Math.atan2(f.dy,f.dx);
@@ -1701,41 +1759,49 @@ function step(dt){
            dmg:stA.dmg*.62*stA.projMult,target:f.target,hit:[]})}
        sparks(tip.x,tip.y,0xb39ddb,9,260,'star');
        ring(tip.x,tip.y,'179,157,219',6,46,5);
-     }else if(f.kind==='hammer'){
-       // circular quake: full ring, strong knockback, slow heavy hit
-       const R=175*stA.blast/BALANCE.blast,crit=Math.random()<stA.crit;
-       const dmg=stA.dmg*1.32*(crit?2:1);
-       ring(P.x,P.y-40,'255,190,90',20,R,15);
-       ring(P.x,P.y-40,'255,240,200',10,R*.62,8);
-       sparks(P.x,P.y-40,0xffd54a,30,460,'shard');
-       burst(P.x,P.y-40,0xff8a3d,20,380);
-       for(const e of enemies){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);
-         if(d>R+36)continue;
-         e.hp-=dmg;e.flash=.16;applyStatus(e,'stun',0,.5);
-         const ka=Math.atan2(dy,dx),kb=150*(e.kbRes??1);
-         e.x+=Math.cos(ka)*kb;e.y+=Math.sin(ka)*kb;collide(e,22);
-         floater(e.x,e.y-95,(crit?'★':'')+Math.round(dmg),
-           crit?'#ffe082':'#ffd9a0',crit?2:1)}
-     }else if(f.kind==='sword'||f.kind==='fangs'||f.kind==='none'){
-       // front arc slash: radius 150, 120 degrees, knockback; melee DPS +25-40%
-       const R=f.kind==='sword'?150:f.kind==='fangs'?118:112;
-       const half=f.kind==='fangs'?.78:1.05;
-       const crit=Math.random()<stA.crit;
-       const dmg=stA.dmg*(f.kind==='sword'?.85:f.kind==='fangs'?.32:.6)*(crit?2:1);
-       P.stabSide=-(P.stabSide||1);
-       slashes.push({x:P.x,y:P.y-46,a:baseA+(f.kind==='fangs'?P.stabSide*.22:0),
-         r:R,t:f.kind==='fangs'?.15:.22,dur:f.kind==='fangs'?.15:.22});
-       for(const e of enemies){const dx=e.x-P.x,dy=(e.y-46)-(P.y-46),d=Math.hypot(dx,dy);
-         if(d>R+34)continue;
-         let da=Math.atan2(dy,dx)-baseA;
-         while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
-         if(Math.abs(da)>half)continue;
-         e.hp-=dmg;e.flash=.14;
-         if(f.kind==='sword'||f.kind==='fangs')applyStatus(e,'bleed',dmg*.16);
-         const ka=Math.atan2(e.y-P.y,e.x-P.x);
-         const kb2=(f.kind==='fangs'?18:54)*(e.kbRes??1);e.x+=Math.cos(ka)*kb2;e.y+=Math.sin(ka)*kb2;collide(e,22);
-         floater(e.x,e.y-95,(crit?'★':'')+Math.round(dmg),crit?'#ffe082':'#e8f2ff',crit?2:(dmg>=40?1:0));
-         sparks(e.x,e.y-46,0xdfeaff,8,300,'shard')}
+      }else if(f.kind==='hammer'){
+        // circular quake: full ring, strong knockback, slow heavy hit.
+        // TWIN FLAME: proj pulses at projMult each (was ranged-only)
+        const R=175*stA.blast/BALANCE.blast;
+        ring(P.x,P.y-40,'255,190,90',20,R,15);
+        ring(P.x,P.y-40,'255,240,200',10,R*.62,8);
+        if(stA.proj>1)ring(P.x,P.y-40,'255,120,40',8,R*.82,9);
+        sparks(P.x,P.y-40,0xffd54a,30,460,'shard');
+        burst(P.x,P.y-40,0xff8a3d,20,380);
+        for(let k=0;k<stA.proj;k++){const crit=Math.random()<stA.crit;
+          const dmg=stA.dmg*1.32*stA.projMult*(crit?2:1);
+          for(const e of enemies){if(e.hp<=0)continue;
+            const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);
+            if(d>R+36)continue;
+            e.hp-=dmg;e.flash=.16;applyStatus(e,'stun',0,.5);
+            if(k===0){const ka=Math.atan2(dy,dx),kb=150*(e.kbRes??1);
+              e.x+=Math.cos(ka)*kb;e.y+=Math.sin(ka)*kb;collide(e,22)}
+            floater(e.x,e.y-95,(crit?'★':'')+Math.round(dmg),
+              crit?'#ffe082':'#ffd9a0',crit?2:1)}}
+      }else if(f.kind==='sword'||f.kind==='fangs'||f.kind==='none'){
+        // front arc slash: radius 150, 120 degrees, knockback; melee DPS +25-40%.
+        // TWIN FLAME: proj strikes at projMult each, fanned (was ranged-only)
+        const R=f.kind==='sword'?150:f.kind==='fangs'?118:112;
+        const half=f.kind==='fangs'?.78:1.05;
+        P.stabSide=-(P.stabSide||1);
+        for(let k=0;k<stA.proj;k++){
+          const aK=baseA+(k-(stA.proj-1)/2)*.38;
+          const crit=Math.random()<stA.crit;
+          const dmg=stA.dmg*(f.kind==='sword'?.85:f.kind==='fangs'?.32:.6)*stA.projMult*(crit?2:1);
+          slashes.push({x:P.x,y:P.y-46,a:aK+(f.kind==='fangs'?P.stabSide*.22:0),
+            r:R,t:f.kind==='fangs'?.15:.22,dur:f.kind==='fangs'?.15:.22});
+          for(const e of enemies){if(e.hp<=0)continue;
+            const dx=e.x-P.x,dy=(e.y-46)-(P.y-46),d=Math.hypot(dx,dy);
+            if(d>R+34)continue;
+            let da=Math.atan2(dy,dx)-aK;
+            while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
+            if(Math.abs(da)>half)continue;
+            e.hp-=dmg;e.flash=.14;
+            if(f.kind==='sword'||f.kind==='fangs')applyStatus(e,'bleed',dmg*.16);
+            if(k===0){const ka=Math.atan2(e.y-P.y,e.x-P.x);
+              const kb2=(f.kind==='fangs'?18:54)*(e.kbRes??1);e.x+=Math.cos(ka)*kb2;e.y+=Math.sin(ka)*kb2;collide(e,22)}
+            floater(e.x,e.y-95,(crit?'★':'')+Math.round(dmg),crit?'#ffe082':'#e8f2ff',crit?2:(dmg>=40?1:0));
+            sparks(e.x,e.y-46,0xdfeaff,8,300,'shard')}}
        ring(P.x+Math.cos(baseA)*R*.55,P.y-46+Math.sin(baseA)*R*.55,'220,235,255',10,R*.62,7);
      }else{
        const tip=wandTip();
@@ -1757,13 +1823,13 @@ function step(dt){
      // and nothing is close in front, slash toward movement instead
      const reach=wgroup==='hammer'?235:wgroup==='fangs'?165:205;
      let sx=0,sy=0,near=0;
-     for(const e of enemies){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);
-       if(d<reach){const w=1/Math.max(40,d);sx+=dx*w;sy+=dy*w;if(d<reach-20)near++}}
+      for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);
+        if(d<reach){const w=1/Math.max(40,d);sx+=dx*w;sy+=dy*w;if(d<reach-20)near++}}
      if(near){
        let a=Math.atan2(sy,sx);
        if(moving){const ma=Math.atan2(iy,ix);let da=a-ma;
          while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;
-         const front=enemies.some(e=>{const dx=e.x-P.x,dy=e.y-P.y;
+          const front=enemies.some(e=>{if(e.hp<=0)return false;const dx=e.x-P.x,dy=e.y-P.y;
            return Math.hypot(dx,dy)<120&&dx*Math.cos(ma)+dy*Math.sin(ma)>0});
          if(Math.abs(da)>1.75&&!front)a=ma}
        P.atkKind=wgroup;
@@ -1775,8 +1841,8 @@ function step(dt){
      }
    }else{
      let best=null,bd=1e9;
-     for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
-     const range=wgroup==='wand'?690:720;
+      for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
+      const range=wgroup==='wand'?690:720;
      if(best&&bd<range){const dx=best.x-P.x,dy=(best.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
        P.atkKind=wgroup;
        P.castDur=wgroup==='bow'?.34:wgroup==='wand'?.36:.42;P.castT=P.castDur;
@@ -1791,10 +1857,10 @@ function step(dt){
    for(let q=0;q<2;q++)parts.push({x:b.x+(Math.random()-.5)*20*b.size,y:b.y+(Math.random()-.5)*20*b.size,
      vx:-b.vx*.1+(Math.random()-.5)*70,vy:-b.vy*.1-70,t:.4,color:Math.random()<.5?0xff8a3d:0xffd54a,shape:'ember'});
    let hit=null;
-   for(const e of enemies){if(Math.hypot(e.x-b.x,(e.y-46)-b.y)<40+14*b.size){hit=e;break}}
+    for(const e of enemies){if(e.hp>0&&Math.hypot(e.x-b.x,(e.y-46)-b.y)<40+14*b.size){hit=e;break}}
    if(hit){const crit=Math.random()<st.crit,dmg=b.dmg*(crit?2:1);
-     for(const e of enemies){const dd=Math.hypot(e.x-b.x,(e.y-46)-b.y);
-       if(dd<b.blast){e.hp-=dmg;e.flash=.14;applyStatus(e,'burn',dmg*.10);
+      for(const e of enemies){if(e.hp<=0)continue;const dd=Math.hypot(e.x-b.x,(e.y-46)-b.y);
+        if(dd<b.blast){e.hp-=dmg;e.flash=.14;applyStatus(e,'burn',dmg*.10);
          const kb=130*(1-dd/b.blast)+40,ka=Math.atan2(e.y-46-b.y,e.x-b.x);
          e.x+=Math.cos(ka)*kb*.12*(e.kbRes??1);e.y+=Math.sin(ka)*kb*.12*(e.kbRes??1);
          floater(e.x,e.y-95,(crit?'★':'')+Math.round(dmg),crit?'#ffe082':'#ffb74d',crit?2:(dmg>=40?1:0))}}
@@ -1812,21 +1878,24 @@ function step(dt){
  // star lance: periodic piercing projectile
  const stNow=stats();
  if(stNow.lance){G.lanceCd-=dt;
-   if(G.lanceCd<=0&&enemies.length){let best=null,bd=1e9;
-     for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
+    if(G.lanceCd<=0&&enemies.length){let best=null,bd=1e9;
+      for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
      if(best&&bd<700){const dx=best.x-P.x,dy=(best.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
        lances.push({x:P.x,y:P.y-70,vx:dx/d*920,vy:dy/d*920,t:0,dmg:stNow.lance.dmg,hit:[]});
        G.lanceCd=stNow.lance.interval}}}
  for(let i=lances.length-1;i>=0;i--){const l=lances[i];l.t+=dt;
    if(l.kind==='wandbolt'){
-     if(!l.target||l.target.hp<=0){let bd2=1e9;l.target=null;
-       for(const e of enemies){const d2=Math.hypot(e.x-l.x,e.y-l.y);
+      if(!l.target||l.target.hp<=0){let bd2=1e9;l.target=null;
+        for(const e of enemies){if(e.hp<=0)continue;const d2=Math.hypot(e.x-l.x,e.y-l.y);
          if(d2<bd2){bd2=d2;l.target=e}}}
      if(l.target){const dx=l.target.x-l.x,dy=(l.target.y-46)-l.y,d=Math.hypot(dx,dy)||1;
        l.vx+=dx/d*3400*dt;l.vy+=dy/d*3400*dt;
        const sp2=Math.hypot(l.vx,l.vy),cap2=700;
        if(sp2>cap2){l.vx*=cap2/sp2;l.vy*=cap2/sp2}}}
-   if(l.kind==='comet'&&l.target&&l.target.hp>0){
+    if(l.kind==='comet'&&(!l.target||l.target.hp<=0)){let bd3=1e9;l.target=null;
+      for(const e of enemies){if(e.hp<=0)continue;const d3=Math.hypot(e.x-l.x,e.y-l.y);
+        if(d3<bd3){bd3=d3;l.target=e}}}
+    if(l.kind==='comet'&&l.target&&l.target.hp>0){
      const dx=l.target.x-l.x,dy=(l.target.y-46)-l.y,d=Math.hypot(dx,dy)||1;
      l.vx+=dx/d*2600*dt;l.vy+=dy/d*2600*dt;
      const sp=Math.hypot(l.vx,l.vy),cap=780;
@@ -1849,8 +1918,10 @@ function step(dt){
          if(l.kind==='comet')applyStatus(e,'stun',0,.3)}
        if(l.kind==='comet'&&l.hit.length===1){impactFx(l.x,l.y,96,1,'star');
          aoeHit(l.x,l.y,96,ld*.5,'#e6d9ff',1)}
-       else{ring(l.x,l.y,'179,157,219',6,52,5);sparks(l.x,l.y,0xb39ddb,10,300,'star');
-         burst(l.x,l.y,0xefe6ff,6,190)}}}
+        else{ring(l.x,l.y,'179,157,219',6,52,5);sparks(l.x,l.y,0xb39ddb,10,300,'star');
+          burst(l.x,l.y,0xefe6ff,6,190)}
+        const _lim=l.kind==='arrow'?2:(l.kind==='wandbolt'||l.kind==='comet')?1:Infinity;
+        if(l.hit.length>=_lim)break}} // clustered enemies: limit applies this frame, not after
    if(l.kind==='arrow'&&l.hit.length>=2){lances.splice(i,1);continue}
    if(l.kind==='wandbolt'&&l.hit.length>=1){lances.splice(i,1);continue}
    if(l.kind==='comet'&&l.hit.length>=1){lances.splice(i,1);continue}
@@ -1876,19 +1947,21 @@ function step(dt){
  const dmgE=(e,amt,color,big)=>{if(e.hp<=0)return;e.hp-=amt;e.flash=.14;
    floater(e.x,e.y-95,Math.round(amt),color,big||(amt>=45?1:0))};
  const nearest=(maxD)=>{let best=null,bd=maxD;
-   for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}return best};
+    for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}return best};
  const aoe=(x,y,r,amt,color,ringColor)=>{let n=0;
    for(const e of enemies){if(e.hp>0&&Math.hypot(e.x-x,(e.y-46)-y)<r){dmgE(e,amt,color);n++}}
    ring(x,y,ringColor,16,r,10);ring(x,y,'255,240,200',8,r*.6,6);
    burst(x,y,0xff8a3d,26,380);sparks(x,y,0xffd54a,20,440,'shard');return n};
- const cdReady=(k,iv)=>{G.cd[k]=(G.cd[k]||0)-dt;if(G.cd[k]<=0){G.cd[k]=iv*(stNow.interval/BALANCE.fireInterval);return true}return false};
- if(G.skillLv.meteor&&skillActive('meteor')&&enemies.length){const L=SKILL_DEFS.meteor.levels[G.skillLv.meteor-1];
-   if(cdReady('meteor',L.interval)){const t=nearest(760);
-     if(t)spawnFall(t.x,t.y-46,'meteor',stNow.skillDmg*L.dmgPct,L.r,0)}}
- if(G.skillLv.nova&&skillActive('nova')){const L=SKILL_DEFS.nova.levels[G.skillLv.nova-1];
-   if(cdReady('nova',L.interval)){
-     for(const e of enemies){const d=Math.hypot(e.x-P.x,(e.y-46)-(P.y-46));
-       if(d<L.r){dmgE(e,stNow.skillDmg*L.dmgPct,'#ffb74d');
+  const cdReady=(k,iv)=>{G.cd[k]=(G.cd[k]||0)-dt;return G.cd[k]<=0}; // peek only
+  const cdStart=(k,iv)=>{G.cd[k]=iv*(stNow.interval/BALANCE.fireInterval)}; // commit on confirmed cast
+  if(G.skillLv.meteor&&skillActive('meteor')&&enemies.length){const L=SKILL_DEFS.meteor.levels[G.skillLv.meteor-1];
+    if(cdReady('meteor',L.interval)){const t=nearest(760);
+      if(t){cdStart('meteor',L.interval);spawnFall(t.x,t.y-46,'meteor',stNow.skillDmg*L.dmgPct,L.r,0)}}}
+  if(G.skillLv.nova&&skillActive('nova')){const L=SKILL_DEFS.nova.levels[G.skillLv.nova-1];
+    if(cdReady('nova',L.interval)&&enemies.some(e=>e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<L.r+30)){
+      cdStart('nova',L.interval);
+      for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-P.x,(e.y-46)-(P.y-46));
+        if(d<L.r){dmgE(e,stNow.skillDmg*L.dmgPct,'#ffb74d');
          applyStatus(e,'burn',stNow.skillDmg*L.dmgPct*.10);
          const ka=Math.atan2(e.y-P.y,e.x-P.x);e.x+=Math.cos(ka)*46*(e.kbRes??1);e.y+=Math.sin(ka)*46*(e.kbRes??1);collide(e,22)}}
      ring(P.x,P.y-46,'255,120,40',20,L.r,15);ring(P.x,P.y-46,'255,213,74',10,L.r*.66,9);
@@ -1898,30 +1971,31 @@ function step(dt){
          vx:Math.cos(a)*330,vy:Math.sin(a)*220-90,t:.55,color:k%2?0xff8a3d:0xffd54a,shape:'flame'})}
      sparks(P.x,P.y-46,0xff8a3d,26,440,'ember');
      scorch(P.x,P.y-30,L.r*.8);addTrauma(.3)}}
- if(G.skillLv.comet&&skillActive('comet')&&enemies.length){const L=SKILL_DEFS.comet.levels[G.skillLv.comet-1];
-   if(cdReady('comet',L.interval)){const t=nearest(820);
-     if(t)lances.push({kind:'comet',x:P.x,y:P.y-90,vx:0,vy:-420,t:0,dmg:stNow.skillDmg*L.dmgPct,target:t,hit:[]})}}
- if(G.skillLv.starfall&&skillActive('starfall')&&enemies.length){const L=SKILL_DEFS.starfall.levels[G.skillLv.starfall-1];
-   if(cdReady('starfall',L.interval)){
-     const sorted=[...enemies].sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,L.n);
-     sorted.forEach((t,k)=>spawnFall(t.x,t.y-46,'star',stNow.skillDmg*L.dmgPct,86,k*.09))}}
- if(G.skillLv.moonblade&&skillActive('moonblade')){const L=SKILL_DEFS.moonblade.levels[G.skillLv.moonblade-1];
-   if(cdReady('moonblade',L.interval)){
+  if(G.skillLv.comet&&skillActive('comet')&&enemies.length){const L=SKILL_DEFS.comet.levels[G.skillLv.comet-1];
+    if(cdReady('comet',L.interval)){const t=nearest(820);
+      if(t){cdStart('comet',L.interval);lances.push({kind:'comet',x:P.x,y:P.y-90,vx:0,vy:-420,t:0,dmg:stNow.skillDmg*L.dmgPct,target:t,hit:[]})}}}
+  if(G.skillLv.starfall&&skillActive('starfall')&&enemies.length){const L=SKILL_DEFS.starfall.levels[G.skillLv.starfall-1];
+    if(cdReady('starfall',L.interval)){
+      const sorted=enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,L.n);
+      if(sorted.length){cdStart('starfall',L.interval);
+        sorted.forEach((t,k)=>spawnFall(t.x,t.y-46,'star',stNow.skillDmg*L.dmgPct,86,k*.09))}}}
+  if(G.skillLv.moonblade&&skillActive('moonblade')){const L=SKILL_DEFS.moonblade.levels[G.skillLv.moonblade-1];
+    if(cdReady('moonblade',L.interval)){cdStart('moonblade',L.interval);
      for(let k=0;k<L.n;k++){const a=k*6.283/L.n+G.orbitA;
        lances.push({kind:'blade',x:P.x,y:P.y-60,vx:Math.cos(a)*640,vy:Math.sin(a)*640,t:0,
          dmg:stNow.skillDmg*L.dmgPct,hit:[]})}
      ring(P.x,P.y-60,'220,230,255',12,132,7);
      ring(P.x,P.y-60,'255,213,74',6,84,4);
      sparks(P.x,P.y-60,0xdfeaff,18,320,'star')}}
- if(G.skillLv.eclipse&&skillActive('eclipse')&&enemies.length){const L=SKILL_DEFS.eclipse.levels[G.skillLv.eclipse-1];
-   if(cdReady('eclipse',L.interval)){const t=nearest(760);
-     if(t){const dx=t.x-P.x,dy=(t.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
+  if(G.skillLv.eclipse&&skillActive('eclipse')&&enemies.length){const L=SKILL_DEFS.eclipse.levels[G.skillLv.eclipse-1];
+    if(cdReady('eclipse',L.interval)){const t=nearest(760);
+      if(t){cdStart('eclipse',L.interval);const dx=t.x-P.x,dy=(t.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
        const ex=P.x+dx/d*760,ey=(P.y-70)+dy/d*760;
        G.beams.push({x1:P.x,y1:P.y-70,x2:ex,y2:ey,t:.34,color:'#ffd54a',w:26});
        for(let k=1;k<=8;k++)addPart({x:P.x+dx/d*90*k,y:P.y-70+dy/d*90*k,
          vx:(Math.random()-.5)*120,vy:-60-Math.random()*80,t:.4,color:0xffd54a,shape:'star'});
        ring(P.x,P.y-70,'255,213,74',8,74,7);addTrauma(.22);
-       for(const e of enemies){const px=e.x-P.x,py=(e.y-46)-(P.y-70);
+        for(const e of enemies){if(e.hp<=0)continue;const px=e.x-P.x,py=(e.y-46)-(P.y-70);
          const proj=(px*dx+py*dy)/d,perp=Math.abs(px*dy-py*dx)/d;
          if(proj>0&&proj<760&&perp<52){dmgE(e,stNow.skillDmg*L.dmgPct,'#ffe082',1);
            applyStatus(e,'stun',0,.25)}}
@@ -1934,57 +2008,61 @@ function step(dt){
      e._dotTick=true;e.hp-=stNow.skillDmg*L.dpsPct*dt;e._dotTick=false;
      applyStatus(e,'chill',L.slow,1.2)}
    // blizzard: ice shards rain on aliens inside the aura (D2-style)
-   G.cd.frostRain=(G.cd.frostRain||0)-dt;
-   if(G.cd.frostRain<=0){G.cd.frostRain=1.2;
-     const inside=enemies.filter(e=>Math.hypot(e.x-P.x,e.y-P.y)<L.r+120);
-     inside.sort(()=>Math.random()-.5);
-     inside.slice(0,2+Math.ceil(G.skillLv.frost/2)).forEach((t,k)=>
-       spawnFall(t.x,t.y-46,'ice',stNow.skillDmg*.3,74,k*.12))}}
+    G.cd.frostRain=(G.cd.frostRain||0)-dt;
+    if(G.cd.frostRain<=0){
+      const inside=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<L.r+120);
+      if(inside.length){G.cd.frostRain=1.2; // commit only with a target inside
+        inside.sort(()=>Math.random()-.5);
+        inside.slice(0,2+Math.ceil(G.skillLv.frost/2)).forEach((t,k)=>
+          spawnFall(t.x,t.y-46,'ice',stNow.skillDmg*.3,74,k*.12))}
+      else G.cd.frostRain=.25}}
  // unique combo engines: huge periodic spectacle + damage
  for(const uid in G.unique){const U=UNIQUE_DEFS[uid];
    if(!uniqueActive(uid))continue; // gated by current weapon, cd preserved
-   G.uniqueCd[uid]=(G.uniqueCd[uid]||U.cd)-dt;
-   if(G.uniqueCd[uid]>0||!enemies.length)continue;
-   G.uniqueCd[uid]=U.cd;
+    G.uniqueCd[uid]=(G.uniqueCd[uid]||U.cd)-dt;
+    if(G.uniqueCd[uid]>0||!enemies.length)continue;
+    const _uRange=uid==='tempest'?U.r+160:uid==='starfallSov'?U.r+120:uid==='eclipseMon'?760:U.r;
+    if(!enemies.some(e=>e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<_uRange))continue; // hold, don't waste
+    G.uniqueCd[uid]=U.cd;
    floater(P.x,P.y-175,'★ '+U.name+' ★','#ffd54a',2);
    ring(P.x,P.y-50,U.color,24,U.r,16);ring(P.x,P.y-50,'255,240,200',12,U.r*.7,9);
    ring(P.x,P.y-50,U.color,8,U.r*.45,7);
    sparks(P.x,P.y-60,0xffd54a,56,560,'star');burst(P.x,P.y-60,0xff8a3d,36,520);
    screenFlash(U.color,.34);addTrauma(.62);doHitstop(.07);
    const amt=stNow.skillDmg*U.dmgMult; // total per target stays ~dmgMult
-   if(uid==='tempest'){for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);
+    if(uid==='tempest'){for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);
        if(d<U.r+160){e.x+=(P.x-e.x)*.45;e.y+=(P.y-e.y)*.45}}
      for(let k=0;k<44;k++){const a=k*6.283/44*3,rr=40+k*8;
        addPart({x:P.x+Math.cos(a)*rr,y:P.y-50+Math.sin(a)*rr*.62,
          vx:-Math.sin(a)*420,vy:Math.cos(a)*260-70,t:.7,
          color:k%3?0xffd54a:0xa8d8ff,shape:'wind'})}
      schedule(.28,()=>{aoe(P.x,P.y-46,U.r,amt,'#ffe082',U.color);
-       for(const e of enemies)if(Math.hypot(e.x-P.x,e.y-P.y)<U.r)
-         applyStatus(e,'stun',0,.5);
+        for(const e of enemies)if(e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<U.r)
+          applyStatus(e,'stun',0,.5);
        impactFx(P.x,P.y-46,U.r*.8,3,'star')})}
    else if(uid==='infernoKing'){
      for(let k=0;k<7;k++){const a=Math.random()*6.28,r=60+Math.random()*300;
        spawnFall(P.x+Math.cos(a)*r,P.y-46+Math.sin(a)*r*.7,'meteor',amt*.18,140,k*.11)}
      schedule(.3,()=>{aoe(P.x,P.y-46,U.r,amt*.55,'#ffb74d',U.color);
-       for(const e of enemies)if(Math.hypot(e.x-P.x,e.y-P.y)<U.r)
-         applyStatus(e,'burn',amt*.06,3);
+        for(const e of enemies)if(e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<U.r)
+          applyStatus(e,'burn',amt*.06,3);
        impactFx(P.x,P.y-46,U.r*.85,3,'meteor')})}
    else if(uid==='starfallSov'){let k=0;
-     const near=[...enemies].filter(e=>Math.hypot(e.x-P.x,e.y-P.y)<U.r+120)
+      const near=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<U.r+120)
        .sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,12);
      for(const e of near)spawnFall(e.x,e.y-46,'star',amt*.8,70,(k++)*.05)}
-   else if(uid==='eclipseMon'){const sorted=[...enemies]
+    else if(uid==='eclipseMon'){const sorted=enemies.filter(e=>e.hp>0)
        .sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,5);
      for(const t of sorted){G.beams.push({x1:P.x,y1:P.y-70,x2:t.x,y2:t.y-46,t:.42,color:'#ffe082',w:34});
        dmgE(t,amt*.7,'#ffe082',2);
        impactFx(t.x,t.y-46,110,2,'star')}
      schedule(.2,()=>{aoe(P.x,P.y-46,U.r*.8,amt*.35,'#ffe082',U.color);
-       for(const e of enemies)if(Math.hypot(e.x-P.x,e.y-P.y)<U.r*.8){
+        for(const e of enemies)if(e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<U.r*.8){
          applyStatus(e,'freeze');applyStatus(e,'chill')}
        scorch(P.x,P.y-30,U.r*.6,'50,60,110')})}
    else{aoe(P.x,P.y-46,U.r,amt*.6,'#ffd9a0',U.color);
-     for(const e of enemies)if(Math.hypot(e.x-P.x,e.y-P.y)<U.r){
-       applyStatus(e,'burn',amt*.05,3);applyStatus(e,'bleed',amt*.05,3)}
+      for(const e of enemies)if(e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<U.r){
+        applyStatus(e,'burn',amt*.05,3);applyStatus(e,'bleed',amt*.05,3)}
      ring(P.x,P.y-46,'255,150,70',20,U.r*.92,15);
      for(let k=0;k<30;k++){const a=k*6.283/30;
        addPart({x:P.x+Math.cos(a)*U.r*.5,y:P.y-46+Math.sin(a)*U.r*.33,
@@ -2056,7 +2134,7 @@ function step(dt){
        ring(e.x,e.y-40,'168,216,255',8,90*def.scale,6)}
      burst(e.x,e.y-40,0xb39ddb,18,260);sparks(e.x,e.y-40,0xd1c4e9,10,300,'star');
      ring(e.x,e.y-40,'179,157,219',8,64*def.scale,5);
-     const coinN=e.type==='boss'?0:e.type==='miniboss'?40:e.type==='brute'?16:
+      const coinN=e.type==='boss'?0:e.type==='miniboss'?Math.round(40*stats().coinMult):e.type==='brute'?Math.round(16*stats().coinMult):
        Math.random()<(e.type==='grey'?.7:.9)?
          Math.max(1,Math.round((1+Math.floor(Math.random()*2))*stats().coinMult)):0;
      dropCoins(e.x,e.y,coinN);
@@ -2095,8 +2173,9 @@ function step(dt){
      c.vx+=(dx/d*acc-dy/d*swirl)*dt;c.vy+=(dy/d*acc+dx/d*swirl)*dt}
    c.vx*=Math.max(0,1-3.2*dt);c.vy*=Math.max(0,1-3.2*dt);
    c.x+=c.vx*dt;c.y+=c.vy*dt;
-   if(d<42){coins.splice(i,1);G.coins++;G.runCoins++;
-     coinCombo++;coinComboT=1.2;sfx('coin');
+    if(d<42){coins.splice(i,1);const _amt=c.amt||1; // merged pile pays its full amt
+      G.coins+=_amt;G.runCoins+=_amt;
+      coinCombo+=_amt;coinComboT=1.2;sfx('coin');
      coinFloat();burst(P.x,P.y-50,0xffd54a,5,120)}}
  if(G.deathDrop){G.deathDrop.t+=dt;
    if(G.deathDrop.t>2.5&&Math.hypot(P.x-G.deathDrop.x,P.y-G.deathDrop.y)<64){
@@ -2116,8 +2195,7 @@ function step(dt){
    r.r+=(r.r1-r.r)*Math.min(1,dt*11);if(r.t>=r.dur)rings.splice(i,1)}
  for(let i=floaters.length-1;i>=0;i--){const f=floaters[i];f.t-=dt;f.y-=46*dt;if(f.t<=0)floaters.splice(i,1)}
  if(parts.length>Math.floor(PART_CAP*QUALITY.partScale))parts.splice(0,parts.length-Math.floor(PART_CAP*QUALITY.partScale));
- G.msgT-=dt;
-}
+ } // msgT decays in loop() so it fades over panels/pause too
 let camX=P.x,camY=P.y;
 function drawSheet(img,dir,frame,x,y,size,flash){
  const cell=img.width/4,sx=frame*cell,sy=dir*cell;
@@ -2381,8 +2459,12 @@ function render(){
      ctx.fillRect(-bw*.34,-104,15,104);ctx.fillRect(bw*.34-15,-104,15,104);
      ctx.fillStyle='#5d4028';ctx.strokeStyle='#2e1d10';ctx.lineWidth=4;
      ctx.beginPath();ctx.roundRect(-bw/2-10,by-10,bw+20,bh+20,10);ctx.fill();ctx.stroke();
-     const pim=IMG[p.img];
-     if(pim&&pim.complete)ctx.drawImage(pim,-bw/2,by,bw,bh);
+      const pim=IMG[p.img];
+      if(pim&&pim.complete&&pim.naturalWidth){ // cover-crop: never stretch the poster
+        const ia=pim.naturalWidth/pim.naturalHeight,ba=bw/bh;
+        let sw=pim.naturalWidth,sh=pim.naturalHeight;
+        if(ia>ba)sw=sh*ba;else sh=sw/ba;
+        ctx.drawImage(pim,(pim.naturalWidth-sw)/2,(pim.naturalHeight-sh)/2,sw,sh,-bw/2,by,bw,bh)}
      ctx.strokeStyle='rgba(212,175,55,.8)';ctx.lineWidth=3;
      ctx.strokeRect(-bw/2,by,bw,bh);
      // small caption plate, one short line only
@@ -2487,7 +2569,7 @@ function render(){
      ctx.restore()}
  }})}
  for(const c of coins){if(c.x<vx0||c.x>vx1||c.y<vy0||c.y>vy1)continue;draw.push({y:c.y,f:()=>{
-   const bob=Math.sin(c.t)*4,s=40,spin=Math.max(.18,Math.abs(Math.cos(c.t*2.2)));
+    const bob=Math.sin(c.t)*4,s=40+Math.min(22,((c.amt||1)-1)*3),spin=Math.max(.18,Math.abs(Math.cos(c.t*2.2)));
    if(IMG.coin.complete)ctx.drawImage(IMG.coin,c.x-s*spin/2,c.y-s/2+bob,s*spin,s)}})}
  for(const e of enemies){if(e.x<vx0||e.x>vx1||e.y<vy0||e.y>vy1)continue;draw.push({y:e.y,f:()=>{
    const def=ENEMY_DEFS[e.type]||ENEMY_DEFS.grey,size=118*def.scale;
@@ -2542,11 +2624,11 @@ function render(){
    if(e.type==='dasher'&&e.state==='tele'){ // red dash telegraph line
      ctx.save();ctx.globalAlpha=.35+.3*Math.sin(performance.now()/60);
      ctx.strokeStyle='#ff7043';ctx.lineWidth=30;ctx.lineCap='round';
-     ctx.beginPath();ctx.moveTo(e.x,e.y-30);
-     ctx.lineTo(e.x+e.dx*300,e.y-30+e.dy*300);ctx.stroke();
-     ctx.globalAlpha=.9;ctx.strokeStyle='#fff3d6';ctx.lineWidth=5;
-     ctx.beginPath();ctx.moveTo(e.x,e.y-30);
-     ctx.lineTo(e.x+e.dx*300,e.y-30+e.dy*300);ctx.stroke();ctx.restore()}
+      ctx.beginPath();ctx.moveTo(e.x,e.y-30);
+      ctx.lineTo(e.x+e.dx*640*.38,e.y-30+e.dy*640*.38);ctx.stroke(); // telegraph == dash distance
+      ctx.globalAlpha=.9;ctx.strokeStyle='#fff3d6';ctx.lineWidth=5;
+      ctx.beginPath();ctx.moveTo(e.x,e.y-30);
+      ctx.lineTo(e.x+e.dx*640*.38,e.y-30+e.dy*640*.38);ctx.stroke();ctx.restore()}
  }})}
  if(G.deathDrop){const dd=G.deathDrop;draw.push({y:dd.y,f:()=>{
    shadow(dd.x,dd.y,54);
@@ -2826,13 +2908,13 @@ function render(){
    ctx.fillStyle='rgba('+flashCol+','+flashA.toFixed(3)+')';
    ctx.fillRect(0,0,W,H);ctx.restore()}
  updateSkillCd();tutorialTick();applyVolumes();
- const hudHtml='<span>🪙 '+G.coins+'</span>';
+  const hudHtml='<span>🪙 '+G.coins+'</span>'+(saveFailed?'<span title="Save failed">⚠💾</span>':'');
  const dashReady=P.dashCd<=0;
  if(dashReady!==render._dashReady){render._dashReady=dashReady;const db=document.getElementById('dashBtn');if(dashReady)db.classList.remove('cd');else db.classList.add('cd')}
  if(hudHtml!==render._hud){render._hud=hudHtml;document.getElementById('hud').innerHTML=hudHtml}
  const xpw=Math.round(Math.min(100,G.xp/G.xpNext*100));
- if(xpw!==render._xp){render._xp=xpw;document.getElementById('xpbar').style.width=xpw+'%';
-  document.getElementById('xpFill').style.height='0%'}
+  if(xpw!==render._xp){render._xp=xpw;document.getElementById('xpbar').style.width=xpw+'%';
+   document.getElementById('xpFill').style.height=xpw+'%'} // XP orb fill restored
  const hpPct=Math.max(0,Math.min(100,P.hp/stats().maxHp*100));
  if(Math.abs(hpPct-(render._hpPct??-1))>.4){render._hpPct=hpPct;
   document.getElementById('hpFill').style.height=hpPct+'%'}
@@ -2840,8 +2922,9 @@ function render(){
  if(hpTxt!==render._hpTxt){render._hpTxt=hpTxt;document.getElementById('hpNum').textContent=hpTxt}
  const xpTxt='Lv '+G.level;
  if(xpTxt!==render._xpTxt){render._xpTxt=xpTxt;document.getElementById('xpNum').textContent=xpTxt}
- const msg=G.msgT>0?G.msg:'';
- if(msg!==render._msg){render._msg=msg;document.getElementById('msg').textContent=msg}
+  const msg=G.msgT>0?G.msg:'';
+  if(msg!==render._msg){render._msg=msg;document.getElementById('msg').textContent=msg}
+  document.getElementById('msg').style.opacity=G.msgT>0?Math.min(1,G.msgT/.6):0;
  const timerTxt=fmtTime(Math.min(G.time,RUN.dur));
  if(timerTxt!==render._timer){render._timer=timerTxt;
    document.getElementById('runTimer').textContent=timerTxt}
@@ -2891,7 +2974,7 @@ function slotLayers(){const out={};
 let lookCache={key:null,walk:null,cast:null};let lookRetryAt=0;
 function buildLook(){
  const key=wornLayers().join('+')+(G.equip.weapon==='ember'?'|ember':'');
- if(lookCache.key===key&&(lookCache.walk||Date.now()<lookRetryAt))return lookCache;
+  if(lookCache.key===key&&(lookCache.complete||Date.now()<lookRetryAt))return lookCache; // partial/failure cached too
  const layers=wornLayers(),slots=slotLayers();
  const CELL=192;
  const mk=(cols,baseKey,kind,weaponSheet)=>{
@@ -2932,11 +3015,12 @@ function buildLook(){
    const aim=IMG['lay_'+wlay+'_atk'];
    if(aim&&aim.complete&&aim.naturalWidth)atk=mk(3,'kingBaseCast','cast',aim);
  }
- const allLoaded=layers.every(lay=>['walk','cast'].every(kd=>{const im=IMG['lay_'+lay+'_'+kd];return !ASSETS['lay_'+lay+'_'+kd]||(im&&im.complete&&im.naturalWidth)}));
- if(walk&&cast&&allLoaded)lookCache={key,walk,cast,atk};
- else if(walk&&cast)return{key,walk,cast,atk};
- else{lookCache={key,walk,cast,atk};lookRetryAt=Date.now()+2000}
- return lookCache;
+  const allLoaded=layers.every(lay=>['walk','cast'].every(kd=>{const im=IMG['lay_'+lay+'_'+kd];return !ASSETS['lay_'+lay+'_'+kd]||(im&&im.complete&&im.naturalWidth)}));
+  const atkNeeded=(wlay==='sword'||wlay==='bow')&&!!ASSETS['lay_'+wlay+'_atk'];
+  const complete=!!(walk&&cast&&allLoaded&&(!atkNeeded||atk));
+  lookCache={key,walk,cast,atk,complete};
+  if(!complete)lookRetryAt=Date.now()+((walk&&cast)?600:2000); // no per-frame canvas rebuild
+  return lookCache;
 }
 function figureHTML(){
  let h='<div class="figure"><img src="'+ASSETS.baseFig+'">';
@@ -2947,7 +3031,7 @@ function figureHTML(){
  return h+'</div>'}
 
 // ===== Potions + quickslot bar (keys 1-4 / tap) =====
-const POTION={price:20,heal:25,name:'RED POTION'};
+const POTION={price:20,heal:25,cd:1,name:'RED POTION'};
 const POTION_ICON='data:image/svg+xml;utf8,'+encodeURIComponent(
  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+
  '<rect x="26" y="4" width="12" height="8" rx="2" fill="#c98a4b"/>'+
@@ -2964,19 +3048,20 @@ function updateQuick(){
  bar.querySelectorAll('.qslot').forEach(el=>el.onclick=()=>useQuick(+el.dataset.q));
 }
 function useQuick(i){
- if(G.title||G.over||G.userPause)return;
- if(document.getElementById('cards').style.display==='flex')return;
+  if(G.title||G.over||G.userPause||G.panel||G.menuPause)return; // no potion under a panel
+  if(document.getElementById('cards').style.display==='flex')return;
+  if((G.potionCd||0)>0){msg('🧪 ⏳');return}
  if(G.quick[i]!=='potion')return;
  if(G.potions<=0){msg('🧪 ✕ → 🛒');return}
  const max=stats().maxHp;
  if(P.hp>=max){msg('♥ MAX');return}
- G.potions--;if(TELE_CUR)TELE_CUR.potions++;P.hp=Math.min(max,P.hp+POTION.heal);sfx('potion');saveGame();
+  G.potions--;G.potionCd=POTION.cd;if(TELE_CUR)TELE_CUR.potions++;P.hp=Math.min(max,P.hp+POTION.heal);sfx('potion');saveGame();
  msg('🧪 ♥+'+POTION.heal);updateQuick();
 }
 function assignHTML(){
- let h='<div class="assignRow" title="Potion quickslot key"><b>🧪 ×'+G.potions+'</b>';
- for(let i=0;i<4;i++)h+='<button class="assignBtn'+(G.quick[i]==='potion'?' on':'')+
-   '" data-assign="'+i+'">'+(i+1)+'</button>';
+  let h='<div class="assignRow" title="Potion quickslot key"><span class="assignLbl">🧪 KEY</span><b>×'+G.potions+'</b>';
+  for(let i=0;i<4;i++)h+='<button class="assignBtn'+(G.quick[i]==='potion'?' on':'')+
+    '" data-assign="'+i+'" aria-label="Potion key '+(i+1)+'">'+(i+1)+'</button>';
  return h+'</div>';
 }
 function bindAssign(box,reopen){
@@ -3036,13 +3121,14 @@ function toggleEquip(id){
  if(shieldOff)G.equip.shield=null;
  if(d.slot==='weapon'){G.swapCd=3;P.castT=0;P.pendingFire=null;
    G.fireCd=Math.max(G.fireCd,.25);renderSkillBar()}
- const after=stats().maxHp;
- if(after>before)P.hp+=after-before;
- if(P.hp>after)P.hp=after;
+  const after=stats().maxHp;
+  if(before>0&&after!==before)P.hp=after*Math.max(0,Math.min(1,P.hp/before)); // ratio kept: toggling +HP gear cannot heal
+  if(P.hp>after)P.hp=after;
  sfx('buy');saveGame();
  msg(shieldOff?'🛡 SHIELD OFF · 2H':(G.equip[d.slot]?'✓ ':'✕ ')+d.name);
 }
-function openPanel(kind){const _pb=document.getElementById('panelBox');const _st=_pb?_pb.scrollTop:0;
+function openPanel(kind){const _pb=document.getElementById('panelBox');
+  const _st=(_pb&&G.panel===kind&&!G._panelScrollReset)?_pb.scrollTop:0;G._panelScrollReset=false;
  enforceHandRule();
  G.panel=kind;G.paused=true;portalGameplay(false);
  const box=document.getElementById('panelBox');
@@ -3066,7 +3152,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');const _st
      h+=itemCardHTML(id,owned?'✓':'🪙 '+d.price,owned||G.coins<d.price,false)}
    h+='</div><div id="statLine">'+statLine()+'</div>';
    box.innerHTML=h;
-   box.querySelectorAll('.tabBtn').forEach(el=>el.onclick=()=>{G.shopTab=el.dataset.tab;openPanel('shop')});
+    box.querySelectorAll('.tabBtn').forEach(el=>el.onclick=()=>{G.shopTab=el.dataset.tab;G._panelScrollReset=true;openPanel('shop')});
    bindAssign(box,'shop');
    const bp=box.querySelector('#buyPotion');
    if(bp)bp.onclick=()=>{if(G.coins<POTION.price)return;
@@ -3119,12 +3205,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');const _st
        let label=eq?'✓ ON':'EQUIP';
        if(d.slot==='shield'&&!eq&&shieldLocked())label='🔒 2H';
        if(d.slot==='weapon'&&!eq&&isTwoHanded(id)&&G.equip.shield)label+='<br>🛡✕';
-       if(d.slot==='weapon'&&!eq){
-         const g2=WEAPON_GROUP[id]||'staff';
-         const off=Object.keys(G.skillLv).filter(k=>skillActive(k)&&SKILL_GATE[k]&&!SKILL_GATE[k].groups.includes(g2));
-         const on=Object.keys(G.skillLv).filter(k=>!skillActive(k)&&(!SKILL_GATE[k]||SKILL_GATE[k].groups.includes(g2)));
-         label+=(off.length?'<br>▼ '+off.map(k=>SKILL_DEFS[k].name).join(', '):'')
-           +(on.length?'<br>▲ '+on.map(k=>SKILL_DEFS[k].name).join(', '):'')}
+        // every weapon keeps every skill active: no ▼/▲ skill-off label
        h+=itemCardHTML(id,label,false,eq);
        const next=sorted[sorted.indexOf(id)+1];
        if(!next||ITEM_DEFS[next].slot!==d.slot)h+='</div>'}
@@ -3134,7 +3215,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');const _st
      const slot=el.dataset.slot,id=G.equip[slot];
      if(slot==='shield'&&shieldLocked()&&!id){msg('🛡 NO SHIELD · 2H');return}
      if(id){toggleEquip(id);openPanel('bag')}
-     else{G.shopTab=slot;openPanel('shop')}});
+      else{G.shopTab=slot;G._panelScrollReset=true;openPanel('shop')}});
    box.querySelectorAll('.itemCard').forEach(el=>el.onclick=()=>{
      toggleEquip(el.dataset.item);openPanel('bag')});
  }
@@ -3149,7 +3230,12 @@ function closePanel(){
 document.getElementById('panel').addEventListener('pointerdown',e=>{
  if(e.target.id==='panel')closePanel()});
 const muteBtn=document.getElementById('muteBtn');
-function paintMute(){muteBtn.textContent=muted?'🔇':'🔊'}
+function paintMute(){const ic=(muted||(volMusic<=0&&volSfx<=0))?'🔇':'🔊';
+  muteBtn.textContent=ic;if(muteBtn.setAttribute)muteBtn.setAttribute('aria-pressed',muted?'true':'false');
+  const ps=document.getElementById('pauseSoundBtn');
+  if(ps){ps.textContent=ic;if(ps.setAttribute)ps.setAttribute('aria-pressed',muted?'true':'false')}}
+function syncVolumeUI(){const vm=document.getElementById('volMusic'),vs=document.getElementById('volSfx');
+  if(vm)vm.value=Math.round(volMusic*100);if(vs)vs.value=Math.round(volSfx*100);paintMute()}
 muteBtn.addEventListener('click',()=>{muted=!muted;paintMute();saveGame();
  applyVolumes();
  if(!muted){audioInit();if(!G.title)bgmStart();sfx('buy')}});
@@ -3167,7 +3253,8 @@ function loop(now){
  requestAnimationFrame(loop);
  const _w0=nowMs();
  let dt=(now-last)/1000;last=now;if(dt>.25)dt=.25;
- G.swapCd=Math.max(0,(G.swapCd||0)-dt); // ticks even while panel paused (equip bug fix)
+  G.swapCd=Math.max(0,(G.swapCd||0)-dt); // ticks even while panel paused (equip bug fix)
+  G.msgT=Math.max(0,(G.msgT||0)-dt); // real-time fade over any overlay
  trauma=Math.max(0,trauma-dt*1.7);
  flashA=Math.max(0,flashA-dt*1.9);
  if(hitstop>0){hitstop-=dt;render();perfFrame(now,nowMs()-_w0);return}
@@ -3181,7 +3268,8 @@ function loop(now){
  PERF.renderMs=PERF.renderMs*.9+(nowMs()-_r0)*.1;
  perfFrame(now,nowMs()-_w0);
 }
-function startGame(){if(!G.title||!assetsReady)return;lookCache.key=null;lookRetryAt=0;teleStart('play');portalGameplay(true);P.invuln=Math.max(P.invuln,5);G.title=false;G.paused=false;
+function startGame(){if(!G.title||!assetsReady)return;lookCache.key=null;lookRetryAt=0;teleStart('play');portalGameplay(true);P.invuln=Math.max(P.invuln,5);G.title=false;G.paused=false;G.menuPause=false;
+  document.getElementById('sideBtns').classList.remove('open');
  document.getElementById('title').style.display='none';
  audioInit();bgmStart();sfx('levelup');
  for(let i=0;i<6;i++){const a=i/6*6.283+.4;
@@ -3200,14 +3288,14 @@ document.getElementById('resumeBtn').addEventListener('click',()=>togglePause(fa
 document.getElementById('pauseRestartBtn').addEventListener('click',()=>restartRun(true));
 document.getElementById('pauseSoundBtn').addEventListener('click',()=>muteBtn.click());
 for(const [id,set] of [['volMusic',v=>volMusic=v],['volSfx',v=>volSfx=v]]){
- const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{set(el.value/100);audioInit();applyVolumes();saveGame()})}
+  const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{set(el.value/100);audioInit();applyVolumes();paintMute();saveGame()})}
 addEventListener('keydown',e=>{
  if(e.code==='Backquote'){PERF.on=!PERF.on;
    document.getElementById('perfHud').style.display=PERF.on?'block':'none'}
  else if(G.title&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();startGame()}
- else if(e.code==='Escape'||e.code==='KeyP')togglePause()});
+ else if(e.code==='KeyP')togglePause()}); // Escape handled above: panel XOR pause
 portalInit();
-loadSave();paintMute();P.hp=stats().maxHp;updateQuick();renderSkillBar();renderKingdom();
+loadSave();paintMute();syncVolumeUI();P.hp=stats().maxHp;updateQuick();renderSkillBar();renderKingdom();
 G.paused=true; // title screen: timer/enemies wait for PLAY
 document.getElementById('titleBest').textContent=best.time?
  '🏆 '+fmtTime(best.time)+' · ☠'+best.kills+' · Lv'+best.level+' · ★'+best.wins+' · 🪙'+G.coins:'';
