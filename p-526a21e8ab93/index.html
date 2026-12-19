@@ -210,6 +210,12 @@ body.fourcolor .c-d{color:#1565c0}body.fourcolor .c-c{color:#1b7a43}
 /* v5f */ @media(max-width:600px){.seat{width:128px}.avatar{width:26px;height:26px}.name{font-size:10.5px;letter-spacing:-.02em}}
 /* v5g */ @media(max-width:600px){.center{top:39%}} .table{min-height:clamp(420px,calc(100dvh - 288px),600px)} @media(max-width:600px){.table{min-height:clamp(380px,calc(100dvh - 292px),540px)}}
 /* v5h */ @media(max-width:600px){.controls .sub{gap:4px}.controls .sub button{font-size:11px;padding:8px 5px}}
+/* v5i */
+#seat2 .betfloat{left:calc(50% + 98px);top:calc(100% + 20px)}
+.chat{max-height:calc(100dvh - 64px)}#chatlog{min-height:0}
+#log{max-height:56px}
+@media(max-width:600px){#msg.banner{font-size:13.5px;max-width:86vw}}
+/* v5j */ .posbadge{display:none}
 </style></head><body>
 <div id="gate"><div class="gatecard"><div style="font-size:44px">♠️</div><h1>PRIVATE TABLE</h1>
 <p>Stakeholders only · Chips only · No real-money play</p>
@@ -490,7 +496,7 @@ function showdown(){
    const back=sorted[0].contrib-sorted[1].contrib;
    sorted[0].contrib-=back;sorted[0].chips+=back;pot-=back;
    logLine((sorted[0].ai?sorted[0].name:myNick)+" gets uncalled "+back+" back");}
- let remaining=players.map(p=>p.contrib),winnersText=[];
+ let remaining=players.map(p=>p.contrib),winnersText=[],firstSlice=true;
  while(remaining.some(x=>x>0)){
    const level=Math.min(...remaining.filter(x=>x>0));
    const inPot=players.filter((p,i)=>remaining[i]>=level);
@@ -504,7 +510,7 @@ function showdown(){
    const share=Math.floor(amount/wins.length);
    const oddWinner=wins.slice().sort((a,b)=>((players.indexOf(a)-dealer+4)%4)-((players.indexOf(b)-dealer+4)%4))[0];
    wins.forEach(p=>{p.chips+=share+(p===oddWinner?amount-share*wins.length:0);p.winner=true;
-     if(p.score.cards)p.score.cards.forEach(c=>winCards.add(c.r+c.s))});
+     if(firstSlice&&p.score.cards)p.score.cards.forEach(c=>winCards.add(c.r+c.s))});firstSlice=false;
    const wkey=wins.map(p=>p.ai?p.name:myNick).join("/")+" ("+CATNAMES[best[0]]+")";const prev=winnersText.find(w=>w.key===wkey);if(prev)prev.amt+=share;else winnersText.push({key:wkey,amt:share,each:wins.length>1});
  }
  pot=0;turn=-1;const wt=winnersText.map(w=>w.key.replace(" ("," +"+w.amt+(w.each?" each":"")+" (")).join(" · ");msg("🏆 "+wt);logLine("🏆 "+wt);beep(660,.15);saveStack();render();
@@ -573,7 +579,7 @@ async function decryptText(b64){
  return new TextDecoder().decode(pt);
 }
 function initChat(){
- addChat("","You are in. Only people with this link and password can chat here.",false,true);
+ addChat("","Private chat — only people with this link and password can join.",false,true);
  if(typeof mqtt==="undefined"){$("chatstatus").textContent="Chat connection failed (network blocked)";return}
  const brokers=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt"];
  let bi=0;
