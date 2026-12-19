@@ -88,6 +88,7 @@ canvas{display:block}
 @keyframes orbWave{from{transform:translateX(-4px) rotate(-1.2deg)}to{transform:translateX(4px) rotate(1.2deg)}}
 .orb .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;text-shadow:0 2px 6px #000,0 0 10px rgba(0,0,0,.8);z-index:2}
 .orb .num b{font-size:21px;line-height:1}.orb .num span{font-size:12px;letter-spacing:2px;opacity:.9}
+#bottomHud{justify-content:space-between}
 #quickbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:8px;z-index:15}
 .qslot{width:58px;height:58px;border-radius:14px;border:2px solid #8a7a3a;background:rgba(16,23,54,.88);color:#fff;position:relative;cursor:pointer;font-family:inherit;padding:0}
 .qslot img{width:40px;height:40px;pointer-events:none}
@@ -626,6 +627,14 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
    [HP 오브] ...... [포션][XP 오브], 간격 8px(gap6+margin2) 대칭, 하단 정렬. */
 #hpOrb{left:auto}#xpOrb{right:auto}
 #quickbar{margin-left:auto;margin-right:2px;padding-bottom:0}
+
+/* 49회전 포션 위치 재변경 (Jun: HP 오브 위로 — 대시가 XP 오브 위에 있는 것처럼 대칭).
+   대시와 같은 bottom(16px+orb+safeB), 반대쪽 같은 여백(10px+safe)으로 미러링:
+   [포션] ...... [대시]
+   [HP 오브] .... [XP 오브] */
+#bottomHud{justify-content:space-between}
+#quickbar{position:fixed;left:calc(10px + var(--safeL));right:auto;bottom:calc(16px + var(--orb) + var(--safeB));margin:0;padding:0;z-index:16}
+#quickbar .qslot{width:clamp(56px,15vw,64px);height:clamp(56px,15vw,64px)}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
