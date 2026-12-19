@@ -518,6 +518,20 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
  .itemCard .act{min-width:46px;font-size:12px}
  .pdSlot{width:50px}.pdSlot .box{width:43px;height:43px}
 }
+
+/* 38회전 HUD 요소 위치 재배치 (Jun: 포션/스킬/남은시간/엘리트 예고 위치를
+   전문가 의견으로 재배치, 시야 확보). GPT HUD-LAYOUT-GPT.md: 타이머+예고
+   한 줄 합치기, 포션은 HP 오브 옆, 스킬은 좌상단 코인 아래 한 줄. */
+#runHud{top:calc(6px + var(--safeT));display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 12px;background:rgba(16,23,54,.38);border:1px solid rgba(212,175,55,.45);border-radius:999px;backdrop-filter:blur(2px);max-width:calc(100vw - 140px);box-sizing:border-box;white-space:nowrap}
+#runTimer{display:inline;padding:0;background:none;border:none;font-size:13px;backdrop-filter:none}
+#runNext{display:inline;margin:0;padding:0;background:none;border:none;font-size:12px;opacity:.92;backdrop-filter:none}
+#runNext::before{content:'· ';opacity:.55}
+#runNext:empty{display:none}
+#runNext.soon{color:#ff9d8a;opacity:1}
+#skillbar{flex-wrap:nowrap;gap:4px;max-width:calc(100vw - 64px - var(--safeL) - var(--safeR))}
+#bottomHud{justify-content:flex-start}
+#quickbar{margin-right:auto;margin-left:2px}
+@media (max-width:340px){#runHud{max-width:calc(100vw - 128px);padding:3px 9px;gap:4px}#runTimer{font-size:12px}#runNext{font-size:11px}}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -1691,10 +1705,10 @@ const RUN_EVENTS=[ // next-event ticker targets, in order
 function fmtTime(t){t=Math.max(0,Math.ceil(t));
  return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function nextGoal(){
- if(G.boss&&G.boss.hp>0)return ''; // boss bar already names it
+ if(G.boss&&G.boss.hp>0){G.nextIn=1e9;return ''} // boss bar already names it
  for(const [at,label] of RUN_EVENTS)
-   if(G.time<at)return '⚠ '+label+' '+fmtTime(at-G.time);
- return '';
+   if(G.time<at){G.nextIn=at-G.time;return '⚠ '+label+' '+fmtTime(at-G.time)}
+ G.nextIn=1e9;return '';
 }
 function runEvents(){
  const t=G.time,ev=G.ev;
@@ -3070,6 +3084,9 @@ function render(){
  const nextTxt=G.over?'':nextGoal();
  if(nextTxt!==render._next){render._next=nextTxt;
    document.getElementById('runNext').textContent=nextTxt}
+ const soon=!G.over&&(G.nextIn||1e9)<=10;
+ if(soon!==render._soon){render._soon=soon;
+   document.getElementById('runNext').classList.toggle('soon',soon)}
  const bb=document.getElementById('bossBar');
  if(G.boss&&G.boss.hp>0){if(bb.style.display!=='block')bb.style.display='block';
    const bn=ENEMY_DEFS[G.boss.type].name;
