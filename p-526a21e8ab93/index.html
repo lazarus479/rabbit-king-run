@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <title>Private Table</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#07140f;color:#f5ead2}
@@ -43,8 +43,8 @@ input{padding:12px;border-radius:12px;border:1px solid #8a6d2f;background:#0d241
 <div id="gate"><div class="gatecard"><div style="font-size:44px">♠️</div><h1>PRIVATE TABLE</h1>
 <p>Stakeholders only · Chips only · No real-money play</p>
 <input id="nick" placeholder="Nickname" maxlength="16" autocomplete="off"><div style="height:9px"></div>
-<input id="pw" type="password" placeholder="Password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
-<button id="enter">ENTER</button><p id="err" style="color:#ff9a9a"></p></div></div>
+<div style="display:flex;gap:8px"><input id="pw" type="password" placeholder="Password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="flex:1;width:auto;min-width:0"><button id="pwShow" type="button" aria-label="Show password" style="background:#0d241b;border:1px solid #8a6d2f;color:#f5ead2;padding:0 14px;flex:none;width:auto;margin-top:0;align-self:stretch">👁</button></div>
+<button id="enter">ENTER</button><p id="err" style="color:#ff9a9a"></p><p style="color:#5f7a68;font-size:11px;margin:4px 0 0">Table v2</p></div></div>
 
 <div id="app"><div class="top"><h1>♠️ Sol-O-Moon Private Hold'em</h1><span class="badge">PRIVATE · CHIPS ONLY</span></div>
 <div class="layout"><main>
@@ -85,15 +85,20 @@ const ROOM="som-private-526a21e8ab93";
 let myNick="Guest", cryptoKey=null, myAvatar=0, myTitle="👑 SOLOMOON";
 const $=id=>document.getElementById(id);
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const PW_FNV="f5b190c9";
+function fnv(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")}
+async function pwOk(pw){try{if(window.crypto&&crypto.subtle)return await sha(pw)===PW_HASH}catch(e){}return fnv(pw)===PW_FNV}
+$("pwShow").onclick=()=>{const i=$("pw");i.type=i.type==="password"?"text":"password";$("pwShow").textContent=i.type==="password"?"👁":"🙈";i.focus()};
+["nick","pw"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("enter").click()}));
 $("enter").onclick=async()=>{
-  const pw=$("pw").value.trim().toUpperCase();
-  if(await sha(pw)!==PW_HASH){$("err").textContent="Wrong password. Please try again.";return}
+  const pw=$("pw").value.replace(/[^A-Za-z0-9]/g,"").toUpperCase();
+  if(!(await pwOk(pw))){$("err").textContent="Wrong password ("+pw.length+" characters, spaces ignored). Tap the eye button to check what you typed.";return}
   myNick=($("nick").value.trim()||"Guest").slice(0,16);
   const isJun=/^(jun|juny|전병민|솔로문|solomoon|sol-o-moon)$/i.test(myNick);
   if(isJun){myAvatar=0;myTitle="👑 SOLOMOON"}
   else{const lords=[[1,"SIR BRAMBLE"],[2,"LADY WREN"],[3,"NYX"]];let h=0;for(const c of myNick)h=(h*31+c.charCodeAt(0))>>>0;const pick=lords[h%3];myAvatar=pick[0];myTitle=pick[1]}
-  const raw=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("chat:"+pw));
-  cryptoKey=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]);
+  try{const raw=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("chat:"+pw));
+  cryptoKey=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"])}catch(e){cryptoKey=null}
   $("gate").style.display="none";$("app").style.display="block";
   render();initChat();
 };
