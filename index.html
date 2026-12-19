@@ -396,6 +396,29 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #runNext:empty{display:none}
 #bossName{display:inline-block;padding:3px 14px;margin-bottom:4px;background:rgba(16,23,54,.72);border:2px solid rgba(255,138,128,.65);border-radius:999px}
 @media (max-height:520px){#cards{align-content:flex-start}#result{align-items:flex-start}}
+
+/* 32회전 HUD 시야 확보: 작게·반투명·가장자리 (Jun 스크린샷) */
+:root{--orb:clamp(52px,15vw,68px);--qslot:44px}
+#xpbar{height:3px;opacity:.85}
+#hud{top:calc(6px + var(--safeT));left:calc(8px + var(--safeL));padding:2px 9px 2px 3px;gap:5px;background:rgba(16,23,54,.38);border:1px solid rgba(212,175,55,.45);font-size:13px;backdrop-filter:blur(2px)}
+#hud img{width:19px;height:19px;border-radius:50%}
+#runHud{top:calc(6px + var(--safeT));max-width:calc(100vw - 150px)}
+#runTimer{padding:2px 10px;background:rgba(16,23,54,.38);border:1px solid rgba(212,175,55,.45);font-size:13px;backdrop-filter:blur(2px)}
+#runNext{margin-top:2px;padding:1px 8px;background:rgba(16,23,54,.32);border:1px solid rgba(212,175,55,.4);font-size:12px;opacity:.95;backdrop-filter:blur(2px)}
+#bossBar{top:calc(58px + var(--safeT));width:min(62vw,420px)}
+#bossName{padding:1px 10px;background:rgba(16,23,54,.38);border:1px solid rgba(255,138,128,.45);font-size:12px}
+#menuWrap{right:calc(8px + var(--safeR));top:calc(6px + var(--safeT));gap:6px}
+#menuBtn,#pauseBtn,.sideBtn{width:44px;height:44px;border-radius:12px;border:1px solid rgba(212,175,55,.5);background:rgba(16,23,54,.42);font-size:19px;backdrop-filter:blur(2px)}
+#skillbar{left:calc(8px + var(--safeL));top:calc(40px + var(--safeT));gap:5px}
+#skillbar .sk,#skillbar img{width:30px;height:30px}
+#skillbar img{border-width:1px;opacity:.92}
+#skillbar .n{width:15px;height:15px;font-size:11px}
+#dashBtn{width:clamp(56px,15vw,64px);height:clamp(56px,15vw,64px);right:calc(10px + var(--safeR));bottom:calc(16px + var(--orb) + var(--safeB));border:1px solid rgba(212,175,55,.55);background:rgba(16,23,54,.42);font-size:24px;backdrop-filter:blur(2px)}
+#bottomHud{padding:0 calc(8px + var(--safeR)) calc(8px + var(--safeB)) calc(8px + var(--safeL))}
+.orb{border-width:2px;opacity:.94}
+.qslot{border:1px solid rgba(212,175,55,.5);background:rgba(16,23,54,.42);backdrop-filter:blur(2px)}
+#msg{top:15%;font-size:16px}
+#tutorial{top:13%;padding:6px 12px;background:rgba(10,16,40,.55);border-width:1px;font-size:13px}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -2908,7 +2931,7 @@ function render(){
    ctx.fillStyle='rgba('+flashCol+','+flashA.toFixed(3)+')';
    ctx.fillRect(0,0,W,H);ctx.restore()}
  updateSkillCd();tutorialTick();applyVolumes();
-  const hudHtml='<span>🪙 '+G.coins+'</span>'+(saveFailed?'<span title="Save failed">⚠💾</span>':'');
+  const hudHtml='<img src="'+ASSETS.coin+'" alt="SOM"><span>'+G.coins+'</span>'+(saveFailed?'<span title="Save failed">⚠💾</span>':'');
  const dashReady=P.dashCd<=0;
  if(dashReady!==render._dashReady){render._dashReady=dashReady;const db=document.getElementById('dashBtn');if(dashReady)db.classList.remove('cd');else db.classList.add('cd')}
  if(hudHtml!==render._hud){render._hud=hudHtml;document.getElementById('hud').innerHTML=hudHtml}
