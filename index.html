@@ -1638,7 +1638,7 @@ function itemDesc(id,short){ // generated from the SAME numbers equipFx applies
    else if(k==='lightPct')fxParts.push('⚡︎ +'+pct(v));
    else if(k==='coinPct')fxParts.push(SOM_IMG+' +'+pct(v));
    else if(k==='blastPct')fxParts.push('💥 +'+pct(v))}
- if(short){parts.push(...fxParts.slice(0,2));const extra=fxParts.length-2+(d.slot==='weapon'&&d.fx.acc?1:0);if(extra>0)parts.push('+'+extra+' more')}else parts.push(...fxParts);
+ if(short){parts.push(...fxParts.slice(0,2).map(x=>x.replace(' +','+')));const extra=fxParts.length-2+(d.slot==='weapon'&&d.fx.acc?1:0);if(extra>0)parts.push('+'+extra)}else parts.push(...fxParts);
  return parts.join(' · ')}
 function equipFx(eq){
  eq=eq||G.equip;
