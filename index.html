@@ -552,8 +552,8 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 
 /* 42회전 인벤토리 A안+부피+매매 (Jun: D2R식 한 창, 부피 차면 못 사고
    기존 아이템을 상점에 팔아야 함). 페이퍼돌+6x6 그리드+포션 벨트+골드. */
-.paperdoll{height:272px}
-.paperdoll .figure{top:26px;width:min(204px,64%)}
+.paperdoll{height:222px}
+.paperdoll .figure{top:14px;width:min(172px,54%)}
 .invHead{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font-size:12px;font-weight:900;letter-spacing:1.2px;color:#9fb0d8}
 .invHead .volPill{margin-left:auto;color:#ffe9a8;background:rgba(255,213,74,.12);border:1px solid rgba(212,175,55,.65);border-radius:999px;padding:3px 10px;letter-spacing:0}
 .invHead .volPill.full{color:#ffb3ab;border-color:#e53935;background:rgba(229,57,53,.16)}
@@ -566,7 +566,7 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 .beltSlot img{width:32px;height:32px}
 .beltSlot.filled{border-style:solid;border-color:#e53935;background:rgba(229,57,53,.12)}
 .beltRow .beltCnt{font-weight:900;color:#ffb3ab;font-size:14px}
-.invGrid{position:relative;width:100%;border:2px solid #8a7a3a;border-radius:12px;background-color:rgba(8,12,34,.72);
+.invGrid{position:relative;width:min(100%,312px);margin:0 auto;border:2px solid #8a7a3a;border-radius:12px;background-color:rgba(8,12,34,.72);
  background-image:linear-gradient(rgba(212,175,55,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.16) 1px,transparent 1px);
  background-size:calc(100%/6) calc(100%/6)}
 .invItem{position:absolute;box-sizing:border-box;padding:3px;background:none;border:0;cursor:pointer;font-family:inherit}
@@ -3339,8 +3339,6 @@ function buildLook(){
        const lay=slots[slot];if(!lay)continue;
        const im=IMG['lay_'+lay+'_'+kind];
        if(im&&im.complete&&im.naturalWidth){
-         if(slot==='weapon'&&G.equip.weapon==='ember')
-           g.filter='saturate(1.9) hue-rotate(-24deg) brightness(1.12)';
          g.drawImage(im,0,0,w,h);g.filter='none'}}
      g.restore()}
    // Jun 2026-12-19: character visible only while casting. The walk sheet
@@ -3373,9 +3371,7 @@ function buildLook(){
 function figureHTML(){
  let h='<div class="figure"><img src="'+ASSETS.baseFig+'">';
  for(const lay of wornLayers()){
-   h+='<img '+(emberFig?'style="filter:saturate(1.9) hue-rotate(-24deg) brightness(1.12)" ':
-     '')+
-     'src="'+ASSETS['lay_'+lay+'_fig']+'">'}
+   h+='<img src="'+ASSETS['lay_'+lay+'_fig']+'">'}
  return h+'</div>'}
 
 // ===== Potions + quickslot bar (keys 1-4 / tap) =====
