@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <title>Private Table</title>
@@ -16,7 +16,7 @@ input{padding:12px;border-radius:12px;border:1px solid #8a6d2f;background:#0d241
 .layout{display:grid;grid-template-columns:1fr 320px;gap:14px}@media(max-width:820px){.layout{grid-template-columns:1fr}}
 .table{position:relative;min-height:560px;border-radius:46% / 34%;background:radial-gradient(ellipse at center,#1c7a4d,#0d4d2e 62%,#08331f);border:14px solid #5b3418;box-shadow:inset 0 0 0 3px #c9a227,0 18px 50px #000;overflow:hidden}
 @media(max-width:600px){.table{min-height:600px;border-radius:28px;border-width:8px}}
-.center{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;width:92%}
+.center{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;width:min(56vw,340px);z-index:3;pointer-events:none}
 #pot{font-weight:900;font-size:20px;color:#ffe08a;text-shadow:0 2px 4px #000}#msg{min-height:24px;color:#eafff2;font-weight:700;text-shadow:0 1px 3px #000}
 .board{display:flex;gap:7px;justify-content:center;margin:12px 0;min-height:76px}
 .card{width:52px;height:72px;background:#fff;color:#111;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:20px;box-shadow:0 4px 10px #0008}
@@ -41,28 +41,28 @@ input{padding:12px;border-radius:12px;border:1px solid #8a6d2f;background:#0d241
 .note{font-size:12px;color:#9fc7b0;text-align:center}
 </style></head><body>
 <div id="gate"><div class="gatecard"><div style="font-size:44px">♠️</div><h1>PRIVATE TABLE</h1>
-<p>스테이크홀더 전용 · 칩만 사용 · 실제 돈 거래 없음</p>
-<input id="nick" placeholder="닉네임" maxlength="16" autocomplete="off"><div style="height:9px"></div>
-<input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
-<button id="enter">입장</button><p id="err" style="color:#ff9a9a"></p></div></div>
+<p>Stakeholders only · Chips only · No real-money play</p>
+<input id="nick" placeholder="Nickname" maxlength="16" autocomplete="off"><div style="height:9px"></div>
+<input id="pw" type="password" placeholder="Password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+<button id="enter">ENTER</button><p id="err" style="color:#ff9a9a"></p></div></div>
 
-<div id="app"><div class="top"><h1>♠️ Sol-O-Moon Private Hold'em</h1><span class="badge">비공개 · 칩 전용</span></div>
+<div id="app"><div class="top"><h1>♠️ Sol-O-Moon Private Hold'em</h1><span class="badge">PRIVATE · CHIPS ONLY</span></div>
 <div class="layout"><main>
 <div class="table" id="table">
-<div class="center"><div id="pot">POT 0</div><div class="board" id="board"></div><div id="msg">새 핸드를 시작하세요</div></div>
+<div class="center"><div id="pot">POT 0</div><div class="board" id="board"></div><div id="msg">Start a new hand</div></div>
 <div class="seat" id="seat0"></div><div class="seat" id="seat1"></div><div class="seat" id="seat2"></div><div class="seat" id="seat3"></div>
 </div>
 <div class="controls">
-<button id="newhand" class="primary">새 핸드</button>
-<button id="fold">폴드</button><button id="call">콜</button>
+<button id="newhand" class="primary">NEW HAND</button>
+<button id="fold">FOLD</button><button id="call">CALL</button>
 <input id="raiseAmt" type="range" min="40" max="1000" step="20" value="60">
-<button id="raise">레이즈 <span id="raiseVal">60</span></button>
-<button id="allin">올인</button><button id="rebuy">칩 충전</button>
-</div><div class="note">블라인드 10/20 · 시작 칩 1,000 · AI 3명 · 실제 돈/토큰 거래 없음</div>
+<button id="raise">RAISE <span id="raiseVal">60</span></button>
+<button id="allin">ALL-IN</button><button id="rebuy">REBUY</button>
+</div><div class="note">Blinds 10/20 · Starting chips 1,000 · 3 AI players · No real money or tokens</div>
 </main>
-<aside class="chat"><h2>💬 스테이크홀더 채팅</h2><div class="sub" id="chatstatus">연결 중… 메시지는 비밀번호 키로 암호화됩니다</div>
+<aside class="chat"><h2>💬 Stakeholder Chat</h2><div class="sub" id="chatstatus">Connecting… messages are encrypted with the password key</div>
 <div id="chatlog"></div>
-<div class="chatrow"><input id="chatinput" placeholder="메시지 입력" maxlength="300"><button id="chatsend">전송</button></div>
+<div class="chatrow"><input id="chatinput" placeholder="Type a message" maxlength="300"><button id="chatsend">SEND</button></div>
 </aside></div></div>
 
 <script>
@@ -82,15 +82,15 @@ input{padding:12px;border-radius:12px;border:1px solid #8a6d2f;background:#0d241
 "use strict";
 const PW_HASH="10612946d05faf0fe2b5d287482d79f6caf6b41fc7bd2df6cd36b93a725f0f21";
 const ROOM="som-private-526a21e8ab93";
-let myNick="Guest", cryptoKey=null, myAvatar=0, myTitle="👑 솔로문";
+let myNick="Guest", cryptoKey=null, myAvatar=0, myTitle="👑 SOLOMOON";
 const $=id=>document.getElementById(id);
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 $("enter").onclick=async()=>{
-  const pw=$("pw").value;
-  if(await sha(pw)!==PW_HASH){$("err").textContent="비밀번호가 틀렸습니다";return}
+  const pw=$("pw").value.trim().toUpperCase();
+  if(await sha(pw)!==PW_HASH){$("err").textContent="Wrong password. Please try again.";return}
   myNick=($("nick").value.trim()||"Guest").slice(0,16);
   const isJun=/^(jun|juny|전병민|솔로문|solomoon|sol-o-moon)$/i.test(myNick);
-  if(isJun){myAvatar=0;myTitle="👑 솔로문"}
+  if(isJun){myAvatar=0;myTitle="👑 SOLOMOON"}
   else{const lords=[[1,"SIR BRAMBLE"],[2,"LADY WREN"],[3,"NYX"]];let h=0;for(const c of myNick)h=(h*31+c.charCodeAt(0))>>>0;const pick=lords[h%3];myAvatar=pick[0];myTitle=pick[1]}
   const raw=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("chat:"+pw));
   cryptoKey=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]);
@@ -104,7 +104,7 @@ const AVATARS=["data:image/webp;base64,UklGRlwUAABXRUJQVlA4IFAUAADQTACdASq8AMAAP
 const SUITS=["♠","♥","♦","♣"], RANKS=[2,3,4,5,6,7,8,9,10,11,12,13,14];
 const rankLabel=r=>({11:"J",12:"Q",13:"K",14:"A"}[r]||r);
 let players=[
- {name:"솔로문",chips:1000,ai:false},{name:"SIR BRAMBLE",chips:1000,ai:true,agg:.45},
+ {name:"SOLOMOON",chips:1000,ai:false},{name:"SIR BRAMBLE",chips:1000,ai:true,agg:.45},
  {name:"LADY WREN",chips:1000,ai:true,agg:.6},{name:"NYX",chips:1000,ai:true,agg:.35}];
 let deck=[],board=[],pot=0,currentBet=0,turn=-1,dealer=3,stage="idle",lastRaiser=-1,handNo=0,busy=false;
 function newDeck(){deck=[];for(const s of SUITS)for(const r of RANKS)deck.push({r,s});
@@ -125,9 +125,9 @@ function render(){
   <div class="box"><img class="avatar" src="${AVATARS[i===0?myAvatar:i]}" alt=""><div class="name">${i===0?myTitle+" · "+myNick:p.name}${dealer===i?" Ⓓ":""}</div>
   <div class="chips">🪙 ${p.chips}</div><div class="bet">${p.folded?"FOLD":p.bet?"BET "+p.bet:""} ${p.result||""}</div></div>`});
  const me=players[0],myTurn=turn===0&&stage!=="idle"&&stage!=="showdown";
- const toCall=Math.max(0,currentBet-me.bet);
+ const toCall=Math.max(0,currentBet-(me.bet||0));
  $("fold").disabled=!myTurn;$("call").disabled=!myTurn;$("raise").disabled=!myTurn;$("allin").disabled=!myTurn;
- $("call").textContent=toCall===0?"체크":"콜 "+Math.min(toCall,me.chips);
+ $("call").textContent=toCall===0?"CHECK":"CALL "+Math.min(toCall,me.chips);
  const r=$("raiseAmt");r.min=currentBet+20;r.max=Math.max(currentBet+20,me.bet+me.chips);
  if(+r.value<+r.min)r.value=r.min;$("raiseVal").textContent=r.value;
 }
@@ -141,7 +141,7 @@ function startHand(){
  players.forEach(p=>{p.hand=[deck.pop(),deck.pop()];p.bet=0;p.contrib=0;p.folded=false;p.acted=false;p.result=""});
  put(players[(dealer+1)%4],10);put(players[(dealer+2)%4],20);
  lastRaiser=(dealer+2)%4;turn=(dealer+3)%4;
- msg("핸드 #"+handNo+" · 블라인드 10/20");render();advance();
+ msg("Hand #"+handNo+" · Blinds 10/20");render();advance();
 }
 $("newhand").onclick=startHand;
 $("rebuy").onclick=()=>{players[0].chips+=1000;render()};
@@ -152,7 +152,7 @@ function roundDone(){
 }
 function advance(){
  if(stage==="idle"||stage==="showdown")return;
- if(active().length===1)return finish([active()[0]],"전원 폴드");
+ if(active().length===1)return finish([active()[0]],"everyone folded");
  if(roundDone())return nextStage();
  // skip folded/allin
  let guard=0;
@@ -161,12 +161,12 @@ function advance(){
  if(players[turn].ai&&!busy){busy=true;setTimeout(()=>{busy=false;aiAct(players[turn])},650+Math.random()*650)}
 }
 function act(p,action,raiseTo){
- if(action==="fold"){p.folded=true;msg((p.ai?p.name:myNick)+" 폴드")}
- else if(action==="call"){const a=put(p,Math.max(0,currentBet-p.bet));msg((p.ai?p.name:myNick)+(a===0?" 체크":" 콜 "+a))}
+ if(action==="fold"){p.folded=true;msg((p.ai?p.name:myNick)+" folds")}
+ else if(action==="call"){const a=put(p,Math.max(0,currentBet-p.bet));msg((p.ai?p.name:myNick)+(a===0?" checks":" calls "+a))}
  else{const target=Math.min(raiseTo,p.bet+p.chips);put(p,target-p.bet);
    if(p.bet>currentBet){currentBet=p.bet;lastRaiser=players.indexOf(p);
      players.forEach(q=>{if(q!==p&&!q.folded&&q.chips>0)q.acted=false});}
-   msg((p.ai?p.name:myNick)+" 레이즈 "+p.bet)}
+   msg((p.ai?p.name:myNick)+" raises to "+p.bet)}
  p.acted=true;turn=nextIdx(players.indexOf(p));render();advance();
 }
 $("fold").onclick=()=>turn===0&&act(players[0],"fold");
@@ -179,7 +179,7 @@ function nextStage(){
  else if(stage==="flop"){stage="turn";board.push(deck.pop())}
  else if(stage==="turn"){stage="river";board.push(deck.pop())}
  else return showdown();
- msg(stage.toUpperCase()+" · 보드 공개");
+ msg(stage.toUpperCase());
  const a=active().filter(p=>p.chips>0);
  if(a.length<=1){ // all-in runout
    while(board.length<5)board.push(deck.pop());return showdown()}
@@ -194,15 +194,15 @@ function eval5(cs){
  const counts={};rs.forEach(r=>counts[r]=(counts[r]||0)+1);
  const groups=Object.entries(counts).map(([r,c])=>[c,+r]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
  const tb=groups.map(g=>g[1]);
- let cat=0,name="하이카드";
- if(straight&&flush){cat=8;name="스트레이트 플러시";return[cat,straight]}
- if(groups[0][0]===4){cat=7;name="포카드"}
- else if(groups[0][0]===3&&groups[1][0]===2){cat=6;name="풀하우스"}
- else if(flush){cat=5;name="플러시";return[cat,...rs]}
- else if(straight){cat=4;name="스트레이트";return[cat,straight]}
- else if(groups[0][0]===3){cat=3;name="트리플"}
- else if(groups[0][0]===2&&groups[1][0]===2){cat=2;name="투페어"}
- else if(groups[0][0]===2){cat=1;name="원페어"}
+ let cat=0,name="High Card";
+ if(straight&&flush){cat=8;name="Straight Flush";return[cat,straight]}
+ if(groups[0][0]===4){cat=7;name="Four of a Kind"}
+ else if(groups[0][0]===3&&groups[1][0]===2){cat=6;name="Full House"}
+ else if(flush){cat=5;name="Flush";return[cat,...rs]}
+ else if(straight){cat=4;name="Straight";return[cat,straight]}
+ else if(groups[0][0]===3){cat=3;name="Three of a Kind"}
+ else if(groups[0][0]===2&&groups[1][0]===2){cat=2;name="Two Pair"}
+ else if(groups[0][0]===2){cat=1;name="One Pair"}
  return[cat,...tb,name];
 }
 function eval7(cs){
@@ -215,7 +215,7 @@ function eval7(cs){
 function cmpScore(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){
  const x=typeof a[i]==="number"?a[i]:0,y=typeof b[i]==="number"?b[i]:0;
  if(x!==y)return x-y}return 0}
-const CATNAMES=["하이카드","원페어","투페어","트리플","스트레이트","플러시","풀하우스","포카드","스트레이트 플러시"];
+const CATNAMES=["High Card","One Pair","Two Pair","Three of a Kind","Straight","Flush","Full House","Four of a Kind","Straight Flush"];
 function showdown(){
  stage="showdown";
  const contenders=active();
@@ -239,7 +239,7 @@ function showdown(){
 function finish(wins,why){
  stage="showdown";const share=Math.floor(pot/wins.length);
  wins.forEach((p,i)=>p.chips+=share+(i===0?pot-share*wins.length:0));
- msg("🏆 "+wins.map(p=>p.ai?p.name:myNick).join("/")+" 승리 · "+why+" · +"+pot);
+ msg("🏆 "+wins.map(p=>p.ai?p.name:myNick).join("/")+" wins · "+why+" · +"+pot);
  pot=0;turn=-1;render();
 }
 /* AI: rough strength */
@@ -280,17 +280,17 @@ async function decryptText(b64){
  return new TextDecoder().decode(pt);
 }
 function initChat(){
- addChat("","입장했습니다. 같은 링크+비밀번호로 들어온 사람끼리 대화할 수 있어요.",false,true);
- if(typeof mqtt==="undefined"){$("chatstatus").textContent="채팅 연결 실패 (네트워크 차단)";return}
+ addChat("","You are in. Only people with this link and password can chat here.",false,true);
+ if(typeof mqtt==="undefined"){$("chatstatus").textContent="Chat connection failed (network blocked)";return}
  const brokers=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt"];
  let bi=0;
  const tryConnect=()=>{
    mqttClient=mqtt.connect(brokers[bi],{clientId:"som-"+Math.random().toString(16).slice(2),clean:true,connectTimeout:6000,reconnectPeriod:0});
    const fail=setTimeout(()=>{try{mqttClient.end(true)}catch(e){}
      if(++bi<brokers.length)tryConnect();
-     else $("chatstatus").textContent="채팅 연결 실패 — 네트워크 확인 후 새로고침"},7000);
+     else $("chatstatus").textContent="Chat connection failed — check your network and refresh"},7000);
    mqttClient.on("connect",()=>{clearTimeout(fail);mqttClient.subscribe(ROOM+"/chat");
-     $("chatstatus").textContent="연결됨 · 암호화 채팅";sendChat("입장 👋",true)});
+     $("chatstatus").textContent="Connected · encrypted chat";sendChat("joined 👋",true)});
    mqttClient.on("message",async(topic,payload)=>{
      try{const o=JSON.parse(await decryptText(payload.toString()));
        if(o.id!==window._cid)addChat(o.nick,o.text,false)}catch(e){}});
