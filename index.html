@@ -2975,10 +2975,7 @@ function render(){
    fxDraw(FXS.shardStar,0,0,96,0,.98);
    ctx.restore()}
  {const stR=stats();
-  if(stR.orbit){ctx.save();ctx.globalCompositeOperation='lighter';
-    ctx.strokeStyle='rgba(179,157,219,.20)';ctx.lineWidth=7;
-    
-    ctx.beginPath();ctx.ellipse(P.x,P.y-40,stR.orbit.radius,stR.orbit.radius*.62,0,0,6.29);ctx.stroke();ctx.restore()}
+  // Jun: no visible orbit ring — only the magic orbs circle the king
   if(stR.orbit)for(let k=0;k<stR.orbit.orbs;k++){
     const a=G.orbitA+k*6.283/stR.orbit.orbs;
     const ox=P.x+Math.cos(a)*stR.orbit.radius,oy=P.y-40+Math.sin(a)*stR.orbit.radius*.62;
