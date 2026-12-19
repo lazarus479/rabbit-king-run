@@ -362,7 +362,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 .statCell2 .up,.sumCell .up{color:#7ee787;font-size:12px;font-weight:700}
 .statCell2 .dn,.sumCell .dn{color:#ff9d94;font-size:12px;font-weight:700}
 #statTip{min-height:18px;font-size:12px;opacity:.85;text-align:center;margin-top:8px}
-.prevBar{background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13px;line-height:1.6}
+.prevBar{position:sticky;bottom:6px;z-index:5;background:rgba(24,20,8,.96);border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13px;line-height:1.6}
 .prevBar .up{color:#7ee787;font-weight:700}.prevBar .dn{color:#ff9d94;font-weight:700}
 .prevBar button{background:#d4af37;color:#1a1405;border:0;border-radius:999px;padding:8px 18px;font-weight:900;min-height:44px;cursor:pointer}
 .prevBar button:disabled{opacity:.45}
@@ -618,6 +618,14 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 .modeBtn.sellOn{background:#ff8a3d;color:#101736;border-color:#ffb74d}
 .itemCard .act.sellAct{border-color:rgba(255,138,61,.85);color:#ffb74d;background:rgba(255,138,61,.12)}
 .itemCard .act.armed{border-color:#ff8a80;color:#fff;background:#e53935}
+
+/* 48회전 포션 위치 (Jun: HP 오브와 겹침 — 오른쪽 XP 오브와 대칭으로).
+   겹침 원인: 플렉스 이전 #hpOrb{left:12px}/#xpOrb{right:12px}가 ID
+   우선순위로 살아남아 오브를 12px씩 안쪽으로 밀어 포션과 4px 겹쳤음.
+   오브 오프셋 무효화 + 포션을 오른쪽 클러스터로 미러링:
+   [HP 오브] ...... [포션][XP 오브], 간격 8px(gap6+margin2) 대칭, 하단 정렬. */
+#hpOrb{left:auto}#xpOrb{right:auto}
+#quickbar{margin-left:auto;margin-right:2px;padding-bottom:0}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -1559,9 +1567,64 @@ const ITEM_DEFS={
  stoneboots:{name:'MOONSTONE BOOTS',slot:'boots',icon:'itemStoneboots',rarity:'common',price:40,fx:{speedPct:.06,acc:.02}},
  windboots:{name:'WIND BOOTS',slot:'boots',icon:'itemWindboots',rarity:'rare',price:100,fx:{speedPct:.11,intervalPct:-.03,acc:.02}},
  wingboots:{name:'WINGED BOOTS',slot:'boots',icon:'itemWingboots',rarity:'legendary',price:250,fx:{speedPct:.17,intervalPct:-.05,acc:.04}},
- coinamulet:{name:'COIN AMULET',slot:'amulet',icon:'itemCoinAmulet',rarity:'rare',price:85,fx:{coinPct:.50,acc:.02}},
+ coinamulet:{name:'COIN AMULET',slot:'amulet',icon:'itemCoinAmulet',rarity:'rare',price:85,fx:{coinPct:.50,acc:.02}}, // --- 50종 확장 (48회전, Jun): 신규 25종, tint=색조 변형(아이콘/착용 동일 적용) ---
+ cometrod:{name:'COMET ROD',slot:'weapon',hands:1,icon:'itemStarwand',tint:-70,rarity:'common',price:55,accBase:.96,fx:{dmgPct:.06,crit:.03,lightPct:.07}},
+ ashstaff:{name:'ASH STAFF',slot:'weapon',hands:1,icon:'itemEmber',tint:35,rarity:'common',price:50,accBase:.90,fx:{dmgPct:.11,blastPct:.10,firePct:.07}},
+ tidesword:{name:'TIDE SWORD',slot:'weapon',hands:1,icon:'itemCrescent',tint:55,rarity:'rare',price:120,accBase:.94,fx:{dmgPct:.11,intervalPct:-.06,icePct:.11}},
+ stormbow:{name:'STORM BOW',slot:'weapon',hands:2,icon:'itemBow',tint:-45,rarity:'rare',price:135,accBase:.92,fx:{dmgPct:.10,crit:.06,acc:.04,lightPct:.10}},
+ voidstaff:{name:'VOID STAFF',slot:'weapon',hands:1,icon:'itemInferno',tint:150,rarity:'epic',price:215,accBase:.93,fx:{dmgPct:.19,blastPct:.30,acc:.04,icePct:.12}},
+ sunhammer:{name:'SUN HAMMER',slot:'weapon',hands:2,icon:'itemHammer',tint:-25,rarity:'epic',price:205,accBase:.89,fx:{dmgPct:.30,intervalPct:.04,blastPct:.26,firePct:.15,speedPct:-.05}},
+ eclipsefangs:{name:'ECLIPSE FANGS',slot:'weapon',hands:2,icon:'itemFangs',tint:160,rarity:'legendary',price:300,accBase:.95,fx:{dmgPct:.18,intervalPct:-.10,crit:.08,acc:.03,icePct:.14}},
+ aurorawand:{name:'AURORA WAND',slot:'weapon',hands:1,icon:'itemStarwand',tint:110,rarity:'legendary',price:340,accBase:1,fx:{dmgPct:.22,intervalPct:-.08,crit:.09,lightPct:.15}},
+ embershield:{name:'EMBER SHIELD',slot:'shield',icon:'itemMoonshield',tint:-130,rarity:'common',price:55,fx:{maxHp:10,firePct:.05}},
+ stormshield:{name:'STORM SHIELD',slot:'shield',icon:'itemSapphireshield',tint:60,rarity:'rare',price:115,fx:{maxHp:10,intervalPct:-.03,lightPct:.06}},
+ frostaegis:{name:'FROST AEGIS',slot:'shield',icon:'itemAegis',tint:45,rarity:'epic',price:195,fx:{maxHp:20,acc:.03,icePct:.08}},
+ solaraegis:{name:'SOLAR AEGIS',slot:'shield',icon:'itemAegis',tint:-55,rarity:'legendary',price:290,fx:{maxHp:20,crit:.06,acc:.04,firePct:.09}},
+ comethood:{name:'COMET HOOD',slot:'helmet',icon:'itemMoonhood',tint:-60,rarity:'common',price:50,fx:{crit:.03,acc:.03}},
+ frosthelm:{name:'FROST HELM',slot:'helmet',icon:'itemEarhelm',tint:50,rarity:'rare',price:110,fx:{maxHp:10,dmgPct:.04,icePct:.06}},
+ stormhelm:{name:'STORM HELM',slot:'helmet',icon:'itemEarhelm',tint:-50,rarity:'rare',price:115,fx:{intervalPct:-.04,crit:.04,lightPct:.06}},
+ voidcrown:{name:'VOID CROWN',slot:'helmet',icon:'itemCrownhelm',tint:140,rarity:'epic',price:220,fx:{dmgPct:.11,crit:.06,acc:.04,icePct:.08}},
+ emberrobe:{name:'EMBER ROBE',slot:'armor',icon:'itemRobe',tint:-90,rarity:'common',price:50,fx:{maxHp:10,firePct:.05}},
+ frostplate:{name:'FROST PLATE',slot:'armor',icon:'itemPlate',tint:55,rarity:'rare',price:120,fx:{maxHp:20,speedPct:-.03,icePct:.06}},
+ stormsilk:{name:'STORM SILK',slot:'armor',icon:'itemSilk',tint:-45,rarity:'epic',price:175,fx:{maxHp:10,speedPct:.08,crit:.05,lightPct:.07}},
+ auroraplate:{name:'AURORA PLATE',slot:'armor',icon:'itemPlate',tint:120,rarity:'legendary',price:310,fx:{maxHp:30,speedPct:-.02,acc:.04,lightPct:.09}},
+ emberamulet:{name:'EMBER AMULET',slot:'amulet',icon:'itemMoonAmulet',tint:-120,rarity:'common',price:55,fx:{dmgPct:.05,firePct:.06}},
+ frostamulet:{name:'FROST AMULET',slot:'amulet',icon:'itemMoonAmulet',tint:40,rarity:'rare',price:105,fx:{crit:.05,acc:.03,icePct:.08}},
+ voidamulet:{name:'VOID AMULET',slot:'amulet',icon:'itemStarAmulet',tint:130,rarity:'epic',price:170,fx:{dmgPct:.09,crit:.07,icePct:.09}},
+ emberboots:{name:'EMBER BOOTS',slot:'boots',icon:'itemWindboots',tint:-100,rarity:'rare',price:110,fx:{speedPct:.10,firePct:.06}},
+ glacierboots:{name:'GLACIER BOOTS',slot:'boots',icon:'itemWingboots',tint:45,rarity:'epic',price:190,fx:{speedPct:.15,acc:.04,icePct:.07}},
 };
 
+function tintStyle(d){return d&&d.tint?' style="filter:hue-rotate('+d.tint+'deg) saturate(1.15)"':''}
+function tintFilter(d){return d&&d.tint?'hue-rotate('+d.tint+'deg) saturate(1.15)':'none'}
+
+const _tintCache={};
+function tintedCanvas(img,tint){
+ if(!tint||!img||!img.naturalWidth)return img;
+ const key=(img.src||'').length+'_'+tint+'_'+img.naturalWidth+'x'+img.naturalHeight;
+ if(_tintCache[key])return _tintCache[key];
+ const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+ const g=c.getContext('2d');g.drawImage(img,0,0);
+ try{const id=g.getImageData(0,0,c.width,c.height),px=id.data;
+  const a=tint*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a);
+  const m=[.213+cos*.787-sin*.213,.715-cos*.715-sin*.715,.072-cos*.072+sin*.928,
+           .213-cos*.213+sin*.143,.715+cos*.285+sin*.140,.072-cos*.072-sin*.283,
+           .213-cos*.213-sin*.787,.715-cos*.715+sin*.715,.072+cos*.928+sin*.072];
+  for(let i=0;i<px.length;i+=4){if(px[i+3]<8)continue;
+   const r=px[i],gg=px[i+1],b=px[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
+   const sat=mx?(mx-mn)/mx:0;if(sat<.45)continue;
+   const f=Math.min(1,(sat-.45)/.3);
+   px[i]=r+(m[0]*r+m[1]*gg+m[2]*b-r)*f;
+   px[i+1]=gg+(m[3]*r+m[4]*gg+m[5]*b-gg)*f;
+   px[i+2]=b+(m[6]*r+m[7]*gg+m[8]*b-b)*f}
+  g.putImageData(id,0,0)}catch(e){}
+ _tintCache[key]=c;return c}
+function tintedFigSrc(lay,tint){
+ const im=IMG['lay_'+lay+'_fig'];
+ if(!tint||!im||!im.complete||!im.naturalWidth)return ASSETS['lay_'+lay+'_fig'];
+ const key='fig_'+lay+'_'+tint;
+ if(!_tintCache[key])_tintCache[key]=tintedCanvas(im,tint).toDataURL('image/webp',.85);
+ return _tintCache[key]}
 // ===== Inventory volume + buy/sell (44회전, Jun: D2R식 부피+매매) =====
 // Grid 12x12=144 cells (Jun 45회전: 6x6에서 두 배 확대). Expert QA:
 // item footprints scale x1.5 with the grid so tap targets stay >=52px
@@ -1651,7 +1714,9 @@ function equipFx(eq){
 
 // ===== Weapon groups + skill gating (W1: SWORD+BOW, Jun approved A안) =====
 const WEAPON_GROUP={basestaff:'staff',ember:'staff',inferno:'staff',starwand:'wand',
- crescent:'sword',bow:'bow',hammer:'hammer',fangs:'fangs'};
+ crescent:'sword',bow:'bow',hammer:'hammer',fangs:'fangs',
+ cometrod:'wand',ashstaff:'staff',tidesword:'sword',stormbow:'bow',
+ voidstaff:'staff',sunhammer:'hammer',eclipsefangs:'fangs',aurorawand:'wand'};
 const RANGED_GROUPS=['staff','wand','bow'],MELEE_GROUPS=['sword','hammer','fangs'];
 const SKILL_GATE={
  fire:{groups:['staff','wand'],label:'🪄'},
@@ -3339,7 +3404,14 @@ const ITEM_LAYER={basestaff:'moonstaff',ember:'emberstaff',starwand:'starwand',c
  basiccrown:'crown',moonhood:'hood',earhelm:'helm',crownhelm:'crowngrand',
  moonshield:'shield',sapphireshield:'shieldblue',aegis:'shieldaegis',
  stoneboots:'boots',windboots:'bootswind',wingboots:'wingboots',
- moonamulet:'amulet',staramulet:'amuletstar',coinamulet:'amuletcoin'};
+ moonamulet:'amulet',staramulet:'amuletstar',coinamulet:'amuletcoin',
+ cometrod:'starwand',ashstaff:'emberstaff',tidesword:'sword',stormbow:'bow',
+ voidstaff:'inferno',sunhammer:'hammer',eclipsefangs:'fangs',aurorawand:'starwand',
+ embershield:'shield',stormshield:'shieldblue',frostaegis:'shieldaegis',solaraegis:'shieldaegis',
+ comethood:'hood',frosthelm:'helm',stormhelm:'helm',voidcrown:'crowngrand',
+ emberrobe:'roberoyal',frostplate:'plate',stormsilk:'silk',auroraplate:'plate',
+ emberamulet:'amulet',frostamulet:'amulet',voidamulet:'amuletstar',
+ emberboots:'bootswind',glacierboots:'wingboots'};
 const LAYER_ORDER=['armor','boots','amulet','helmet','shield','weapon'];
 // ROADMAP3 direction-aware draw order ('BASE' = body). Back row: weapon and
 // shield hang BEHIND the body; side rows: shield is the far arm; boots draw
@@ -3360,7 +3432,7 @@ function slotLayers(){const out={};
  return out}
 let lookCache={key:null,walk:null,cast:null};let lookRetryAt=0;
 function buildLook(){
- const key=wornLayers().join('+')+'|'+(G.equip.weapon||'');
+ const key=LAYER_ORDER.map(sl=>G.equip[sl]||'-').join('+');
   if(lookCache.key===key&&(lookCache.complete||Date.now()<lookRetryAt))return lookCache; // partial/failure cached too
  const layers=wornLayers(),slots=slotLayers();
  const CELL=192;
@@ -3374,11 +3446,11 @@ function buildLook(){
      g.save();g.beginPath();g.rect(0,r*CELL,w,CELL);g.clip();
      for(const slot of ROW_ORDER[r]){
        if(slot==='BASE'){g.drawImage(base,0,0,w,h);continue}
-       if(slot==='weapon'&&weaponSheet){g.drawImage(weaponSheet,0,0,w,h);continue}
+       if(slot==='weapon'&&weaponSheet){g.drawImage(tintedCanvas(weaponSheet,(ITEM_DEFS[G.equip.weapon]||{}).tint),0,0,w,h);continue}
        const lay=slots[slot];if(!lay)continue;
        const im=IMG['lay_'+lay+'_'+kind];
        if(im&&im.complete&&im.naturalWidth){
-         g.drawImage(im,0,0,w,h);g.filter='none'}}
+         g.drawImage(tintedCanvas(im,(ITEM_DEFS[G.equip[slot]]||{}).tint),0,0,w,h)}}
      g.restore()}
    // Jun 2026-12-19: character visible only while casting. The walk sheet
    // is a cached composite canvas; if its backing store comes back blank
@@ -3409,8 +3481,8 @@ function buildLook(){
 }
 function figureHTML(){
  let h='<div class="figure"><img src="'+ASSETS.baseFig+'">';
- for(const lay of wornLayers()){
-   h+='<img src="'+ASSETS['lay_'+lay+'_fig']+'">'}
+ for(const slot of LAYER_ORDER){const id=G.equip[slot];if(!id||!ITEM_LAYER[id])continue;
+   h+='<img src="'+tintedFigSrc(ITEM_LAYER[id],ITEM_DEFS[id].tint)+'">'}
  return h+'</div>'}
 
 // ===== Potions + quickslot bar (keys 1-4 / tap) =====
@@ -3482,7 +3554,7 @@ function compareHTML(id,summary){ // vs currently equipped in the same slot
 function itemCardHTML(id,actionLabel,disabled,equipped){
  const d=ITEM_DEFS[id],r=RARITY[d.rarity];
  return '<button class="itemCard rar-'+d.rarity+(equipped?' equipped':'')+'" data-item="'+id+'" '+(disabled?'disabled':'')+
-  ' aria-label="'+d.name+', '+r.label+' '+d.slot+(equipped?', equipped, tap to select':'')+'" title="'+r.label+' · '+d.slot+'" style="border-color:'+r.color+'"><img alt="" src="'+ASSETS[d.icon]+'">'+
+  ' aria-label="'+d.name+', '+r.label+' '+d.slot+(equipped?', equipped, tap to select':'')+'" title="'+r.label+' · '+d.slot+'" style="border-color:'+r.color+'"><img alt=""'+tintStyle(d)+' src="'+ASSETS[d.icon]+'">'+
   '<span class="mid"><b>'+d.name+' <span class="rar" style="color:'+r.color+'">'+
    '◆'.repeat({common:1,rare:2,epic:3,legendary:4}[d.rarity])+'</span></b>'+
   '<span class="desc">'+itemDesc(id,1)+'</span>'+compareHTML(id,1)+'</span>'+
@@ -3602,7 +3674,9 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
        +(!fits?'🎒 FULL':!afford?'NEED '+SOM_IMG+' '+d.price:'BUY '+SOM_IMG+' '+d.price)
        +'</button></div>';
    }
-   for(const id in ITEM_DEFS){const d=ITEM_DEFS[id];
+   const _so={weapon:0,shield:1,helmet:2,armor:3,boots:4,amulet:5};
+   const _sr={common:0,rare:1,epic:2,legendary:3};
+   for(const id of Object.keys(ITEM_DEFS).sort((a,b)=>_so[ITEM_DEFS[a].slot]-_so[ITEM_DEFS[b].slot]||_sr[ITEM_DEFS[a].rarity]-_sr[ITEM_DEFS[b].rarity]||ITEM_DEFS[a].price-ITEM_DEFS[b].price)){const d=ITEM_DEFS[id];
      if(d.starter)continue;
      if(G.shopTab!=='all'&&d.slot!==G.shopTab)continue;
      const owned=G.bag.includes(id),fits=owned||bagFits(id);
@@ -3689,7 +3763,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      const locked=sd.slot==='shield'&&shieldLocked();
      const avail=!id&&!locked&&G.bag.some(x=>ITEM_DEFS[x].slot===sd.slot);
      h+='<button class="pdSlot'+(id?' filled rar-'+ITEM_DEFS[id].rarity:avail?' avail':'')+'" data-slot="'+sd.slot+'" aria-label="'+sd.label+(locked?', locked, two-handed weapon':id?', '+ITEM_DEFS[id].name+' equipped, tap to unequip':', empty'+(avail?', item in bag ready to equip':'')+', tap to shop')+'" title="'+sd.label+(locked?' · 2H NO SHIELD':id?' · '+ITEM_DEFS[id].name:' · empty')+'" style="'+sd.pos+(locked?';opacity:.55':'')+'"><span class="box">'+
-       (id?'<img alt="" src="'+ASSETS[ITEM_DEFS[id].icon]+'">':'<span class="ghost">'+(locked?'🔒':sd.ghost)+'</span>')+
+       (id?'<img alt=""'+tintStyle(ITEM_DEFS[id])+' src="'+ASSETS[ITEM_DEFS[id].icon]+'">':'<span class="ghost">'+(locked?'🔒':sd.ghost)+'</span>')+
        '</span><span class="nm">'+sd.label+'</span></button>'}
    h+='</div>';
    // potion belt (D2R): 4 slots, potions stack here, no bag volume
@@ -3713,7 +3787,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
        (eq?', equipped':'')+'" title="'+d.name+'" style="left:'+(p.x/INV_COLS*100)+
        '%;top:'+(p.y/gridRows*100)+'%;width:'+(p.w/INV_COLS*100)+'%;height:'+
        (p.h/gridRows*100)+'%"><span class="cell" style="border-color:'+
-       RARITY[d.rarity].color+'"><img alt="" src="'+ASSETS[d.icon]+'">'+
+       RARITY[d.rarity].color+'"><img alt=""'+tintStyle(d)+' src="'+ASSETS[d.icon]+'">'+
        (eq?'<span class="onBadge">✓ ON</span>':'')+
        (p.h>1?'<span class="szBadge">'+p.w+'×'+p.h+'</span>':'')+'</span></button>'}
    h+='</div>';
@@ -3723,7 +3797,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      let eqLabel=eq?'✕ UNEQUIP':'EQUIP';
      if(d.slot==='shield'&&!eq&&shieldLocked())eqLabel='🔒 2H NO SHIELD';
      if(d.slot==='weapon'&&!eq&&isTwoHanded(selId)&&G.equip.shield)eqLabel='EQUIP · 🛡✕';
-     h+='<div class="invDetail"><div class="dHead"><img alt="" src="'+ASSETS[d.icon]+'">'+
+     h+='<div class="invDetail"><div class="dHead"><img alt=""'+tintStyle(d)+' src="'+ASSETS[d.icon]+'">'+
        '<span><b>'+d.name+' <span style="color:'+RARITY[d.rarity].color+'">'+
        '◆'.repeat({common:1,rare:2,epic:3,legendary:4}[d.rarity])+'</span></b>'+
        '<span class="desc">'+itemDesc(selId)+'</span>'+compareHTML(selId)+'</span></div>'+
