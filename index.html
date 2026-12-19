@@ -551,7 +551,7 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 .itemCard img.somCoin,.card img.somCoin{width:1.18em;height:1.18em;vertical-align:-.24em}
 
 /* 44회전 인벤토리 A안+부피+매매 (Jun: D2R식 한 창, 부피 차면 못 사고
-   기존 아이템을 상점에 팔아야 함). 페이퍼돌+6x6 그리드+포션 벨트+골드. */
+   기존 아이템을 상점에 팔아야 함). 페이퍼돌+12x12 그리드(45회전 Jun 확대)+포션 벨트+골드. */
 .paperdoll{height:222px}
 .paperdoll .figure{top:14px;width:min(172px,54%)}
 .invHead{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font-size:12px;font-weight:900;letter-spacing:1.2px;color:#9fb0d8}
@@ -568,13 +568,13 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 .beltRow .beltCnt{font-weight:900;color:#ffb3ab;font-size:14px}
 .invGrid{position:relative;width:min(100%,312px);margin:0 auto;border:2px solid #8a7a3a;border-radius:12px;background-color:rgba(8,12,34,.72);
  background-image:linear-gradient(rgba(212,175,55,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,.16) 1px,transparent 1px);
- background-size:calc(100%/6) calc(100%/6)}
+ background-size:calc(100%/12) calc(100%/12)}
 .invItem{position:absolute;box-sizing:border-box;padding:3px;background:none;border:0;cursor:pointer;font-family:inherit}
 .invItem .cell{position:relative;width:100%;height:100%;border:2px solid #555;border-radius:10px;background:rgba(255,255,255,.06);overflow:hidden;display:flex;align-items:center;justify-content:center}
 .invItem img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .invItem.sel .cell{box-shadow:0 0 0 2px #fff,0 0 14px rgba(255,213,74,.8)}
-.invItem .onBadge{position:absolute;right:2px;top:2px;background:#2e7d32;color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:1px 4px;line-height:1.3;white-space:nowrap}
-.invItem .szBadge{position:absolute;left:2px;bottom:2px;background:rgba(8,12,34,.78);color:#ffe9a8;font-size:11px;font-weight:900;border-radius:6px;padding:0 4px;line-height:1.35}
+.invItem .onBadge{position:absolute;right:1px;top:1px;background:#2e7d32;color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:1px 4px;line-height:1.3;white-space:nowrap}
+.invItem .szBadge{position:absolute;left:1px;bottom:1px;background:rgba(8,12,34,.78);color:#ffe9a8;font-size:11px;font-weight:900;border-radius:6px;padding:0 4px;line-height:1.35}
 .invItem.rar-rare .cell{background:linear-gradient(140deg,rgba(77,163,255,.22),rgba(255,255,255,.04) 60%)}
 .invItem.rar-epic .cell{background:linear-gradient(140deg,rgba(176,107,255,.30),rgba(255,255,255,.04) 62%)}
 .invItem.rar-legendary .cell{background:linear-gradient(140deg,rgba(255,213,74,.36),rgba(255,150,50,.12) 58%,rgba(255,255,255,.05))}
@@ -617,7 +617,7 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 <div><b>⚡</b><span>Dash (Space) — slip through</span></div>
 <div><b>★</b><span>Pick skills · match 5 = UNIQUE</span></div>
 <div><b class="somSlot"></b><span>Shop gear · 🧪 potion · ♛ restore</span></div>
-<div><b>🎒</b><span>Bag 6×6 — full? Sell gear in 🛒</span></div>
+<div><b>🎒</b><span>Bag 12×12 — sell gear back for 1/3 in 🛒</span></div>
 </div></details>
 </div>
 </div></div>
@@ -1540,24 +1540,27 @@ const ITEM_DEFS={
 };
 
 // ===== Inventory volume + buy/sell (44회전, Jun: D2R식 부피+매매) =====
-// Grid 6x6=36 cells. Volume counts EVERY owned item (equipped included):
-// one simple rule the player can verify in the grid. Sizes by slot:
-// 1H weapon/shield 1x2, 2H weapon/armor/helmet 2x2, boots 2x1, amulet 1x1.
-// Sell price = 50% of buy price rounded down to 5 (always < buy: no
+// Grid 12x12=144 cells (Jun 45회전: 6x6에서 두 배 확대). Expert QA:
+// item footprints scale x1.5 with the grid so tap targets stay >=52px
+// on mobile and sell pressure survives (all 25 = 177 > 144). Volume
+// counts EVERY owned item (equipped included): one simple rule the
+// player can verify in the grid. Sizes by slot:
+// 1H weapon/shield 2x3, 2H weapon/armor/helmet 3x3, boots 3x2, amulet 2x2.
+// Sell price = 1/3 of buy price, floored (Jun; always < buy: no
 // buy/sell arbitrage). Starters unsellable. Legacy over-capacity saves are
 // grandfathered: nothing is deleted, buying just stays blocked until the
 // player sells down under the cap.
-const INV_COLS=6,INV_ROWS=6,INV_CAP=INV_COLS*INV_ROWS;
+const INV_COLS=12,INV_ROWS=12,INV_CAP=INV_COLS*INV_ROWS;
 function itemSize(id){const d=ITEM_DEFS[id];
- if(d.slot==='weapon')return d.hands===2?[2,2]:[1,2];
- if(d.slot==='armor'||d.slot==='helmet')return[2,2];
- if(d.slot==='boots')return[2,1];
- if(d.slot==='shield')return[1,2];
- return[1,1]} // amulet
+ if(d.slot==='weapon')return d.hands===2?[3,3]:[2,3];
+ if(d.slot==='armor'||d.slot==='helmet')return[3,3];
+ if(d.slot==='boots')return[3,2];
+ if(d.slot==='shield')return[2,3];
+ return[2,2]} // amulet
 function itemVol(id){const[w,h]=itemSize(id);return w*h}
 function bagVol(bag){return (bag||G.bag).reduce((a,id)=>a+itemVol(id),0)}
 function sellPrice(id){const d=ITEM_DEFS[id];
- return !d||d.starter?0:Math.floor(d.price*.5/5)*5}
+ return !d||d.starter?0:Math.floor(d.price/3)}
 function packBag(bag){ // deterministic first-fit; returns placements + rows used
  const order={weapon:0,shield:1,helmet:2,armor:3,boots:4,amulet:5};
  const rar={common:0,rare:1,epic:2,legendary:3};
@@ -3375,7 +3378,7 @@ function figureHTML(){
  return h+'</div>'}
 
 // ===== Potions + quickslot bar (keys 1-4 / tap) =====
-const POTION={price:20,sell:10,heal:25,cd:1,name:'RED POTION'};
+const POTION={price:20,sell:6,heal:25,cd:1,name:'RED POTION'};
 const POTION_ICON='data:image/svg+xml;utf8,'+encodeURIComponent(
  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+
  '<rect x="26" y="4" width="12" height="8" rx="2" fill="#c98a4b"/>'+
@@ -3454,8 +3457,8 @@ function statLine(){
 const SLOT_DEFS=[
  {slot:'helmet',label:'HELMET',ghost:'👑',pos:'left:50%;top:4px;transform:translateX(-50%)'},
  {slot:'amulet',label:'AMULET',ghost:'📿',pos:'right:6px;top:56px'},
- {slot:'weapon',label:'WEAPON',ghost:'🪄',pos:'right:6px;top:148px'},
- {slot:'shield',label:'SHIELD',ghost:'🛡️',pos:'left:6px;top:148px'},
+ {slot:'weapon',label:'WEAPON',ghost:'🪄',pos:'left:6px;top:148px'},
+ {slot:'shield',label:'SHIELD',ghost:'🛡️',pos:'right:6px;top:148px'},
  {slot:'armor',label:'ARMOR',ghost:'🥋',pos:'left:6px;top:56px'},
  {slot:'boots',label:'BOOTS',ghost:'👢',pos:'left:50%;bottom:2px;transform:translateX(-50%)'},
 ];
@@ -3493,7 +3496,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      '">▦ '+vol+'/'+INV_CAP+'</span></div><div class="volBar'+(full?' full':'')+
      '"><i style="width:'+Math.min(100,Math.round(vol/INV_CAP*100))+'%"></i></div>';
    if(G.shopMode==='sell'){
-     h+='<div class="sub">Sell price = 50% of buy price · equipped gear: unequip in 🎒 BAG first</div><div class="shopGrid">';
+     h+='<div class="sub">Sell price = 1/3 of buy price · equipped gear: unequip in 🎒 BAG first</div><div class="shopGrid">';
      h+='<button class="itemCard" id="sellPotion" '+(G.potions>0?'':'disabled')+
        ' style="border-color:#e53935"><img src="'+POTION_ICON+'">'+
        '<span class="mid"><b>RED POTION</b>'+
@@ -3588,10 +3591,10 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
    for(let i=0;i<4;i++)h+='<span class="beltSlot'+(G.potions>i?' filled':'')+'">'+
      (G.potions>i?'<img src="'+POTION_ICON+'" alt="">':'')+'</span>';
    h+='<span class="beltCnt">🧪 ×'+G.potions+' · ♥ +'+POTION.heal+'</span></div>';
-   const vol=bagVol(),full=vol>=INV_CAP,pack=packBag();
+   const vol=bagVol(),full=vol>=INV_CAP*.9,pack=packBag();
    const gridRows=Math.max(INV_ROWS,pack.rows);
    h+='<div class="invHead"><span>🎒 INVENTORY '+INV_COLS+'×'+INV_ROWS+'</span>'+
-     '<span class="volPill'+(full?' full':'')+'">▦ '+vol+'/'+INV_CAP+'</span></div>'+
+     '<span class="volPill'+(full?' full':'')+'">▦ '+vol+'/'+INV_CAP+(vol<INV_CAP?' · '+(INV_CAP-vol)+' free':'')+'</span></div>'+
      '<div class="volBar'+(full?' full':'')+'"><i style="width:'+
      Math.min(100,Math.round(vol/INV_CAP*100))+'%"></i></div>';
    if(vol>INV_CAP)h+='<div class="sub" style="color:#ffb3ab">Over capacity — sell gear in the 🛒 shop to buy again.</div>';
