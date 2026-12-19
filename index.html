@@ -470,6 +470,51 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #title .titleBox h1.logo .moonO{display:inline-flex;width:.92em;height:.92em;flex:0 0 auto;filter:drop-shadow(0 0 12px rgba(255,213,74,.65)) drop-shadow(0 3px 8px rgba(0,0,0,.8))}
 #title .titleBox h1.logo .moonO svg{width:100%;height:100%;display:block}
 @media (max-height:560px){#title .titleBox h1.logo{font-size:30px}}
+
+/* 가이드/패널 모바일 레이아웃 전수 (Jun 스크린샷: INFERNO KING 재료 5개가
+   한 줄에 안 들어가 아래로 떨어짐). 원인: 닫기 버튼 float가 첫 행을
+   좁히고, 재료 칸이 고정폭+flex-wrap이라 좁아지면 줄바꿈됨.
+   수정: 첫 콘텐츠 float clear, 재료는 nowrap+균등 분할이라 어떤 폭에서도
+   5개 한 줄. 전 패널(상점/가방/가이드/결과/일시정지/카드) 320-430px 점검. */
+.uniqRow,.shopGrid,.tabs,.paperdoll,.bagStats,.assignRow{clear:both}
+.uniqRow{grid-template-columns:48px minmax(0,1fr) 40px;gap:8px;padding:9px 10px;width:100%}
+.uniqRow>img{width:48px;height:48px}
+.uniqNeed{flex-wrap:nowrap;gap:4px}
+.uniqNeed .nd{flex:1 1 0;min-width:0;width:auto}
+.uniqNeed .nd img{width:min(36px,100%);height:auto;aspect-ratio:1}
+.paperdoll{width:min(100%,320px)}
+.volRow input{min-width:0}
+.kBtns button{min-width:0}
+@media (max-width:430px){
+ #panel{padding:8px;box-sizing:border-box}
+ #panelBox{width:min(96vw,560px);max-width:calc(100vw - 16px);padding:12px 10px}
+ .uniqRow{grid-template-columns:40px minmax(0,1fr) 34px;gap:6px;padding:8px}
+ .uniqRow>img{width:40px;height:40px}
+ .uniqRow b{font-size:13px}
+ .uniqRow .prog{font-size:13px}
+ .itemCard{grid-template-columns:42px minmax(0,1fr) auto;gap:7px;padding:7px 8px}
+ .itemCard img{width:42px;height:42px}
+ .itemCard .act{min-width:52px;padding:6px 7px}
+ .pdSlot{width:54px}.pdSlot .box{width:46px;height:46px}
+ .tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible}
+ .tabBtn{min-width:0;min-height:44px;padding:8px 1px;font-size:15px}
+ .tabBtn:first-child{font-size:11px}
+ .assignRow{gap:6px}.assignBtn{padding:8px 10px}
+ .bagStats{font-size:12px}
+ #result{padding:10px}
+ #resultBox{width:min(94vw,420px);padding:18px 12px}
+ .statGrid{gap:6px}
+}
+@media (max-width:360px){
+ #panelBox h2{font-size:18px}
+ .uniqRow{grid-template-columns:36px minmax(0,1fr) 30px;gap:5px;padding:7px 6px}
+ .uniqRow>img{width:36px;height:36px}
+ .uniqNeed{gap:3px}
+ .itemCard{grid-template-columns:38px minmax(0,1fr) auto}
+ .itemCard img{width:38px;height:38px}
+ .itemCard .act{min-width:46px;font-size:12px}
+ .pdSlot{width:50px}.pdSlot .box{width:43px;height:43px}
+}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="joyBase"><div id="joyKnob"></div></div>
