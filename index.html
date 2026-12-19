@@ -3493,12 +3493,12 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      '">▦ '+vol+'/'+INV_CAP+'</span></div><div class="volBar'+(full?' full':'')+
      '"><i style="width:'+Math.min(100,Math.round(vol/INV_CAP*100))+'%"></i></div>';
    if(G.shopMode==='sell'){
-     h+='<div class="sub">Sell price = 50% of buy price · equipped gear cannot be sold</div><div class="shopGrid">';
+     h+='<div class="sub">Sell price = 50% of buy price · equipped gear: unequip in 🎒 BAG first</div><div class="shopGrid">';
      h+='<button class="itemCard" id="sellPotion" '+(G.potions>0?'':'disabled')+
        ' style="border-color:#e53935"><img src="'+POTION_ICON+'">'+
-       '<span class="mid"><b>RED POTION ×'+G.potions+'</b>'+
-       '<span class="desc">♥ +'+POTION.heal+'</span></span>'+
-       '<span class="act sellAct">SELL +'+POTION.sell+'</span></button>';
+       '<span class="mid"><b>RED POTION</b>'+
+       '<span class="desc">♥ +'+POTION.heal+' · owned ×'+G.potions+' · sells 1 at a time</span></span>'+
+       '<span class="act sellAct'+(G._sellArm==='potion'?' armed':'')+'">'+(G._sellArm==='potion'?'SURE? +'+POTION.sell:'SELL +'+POTION.sell)+'</span></button>';
      const order={weapon:0,shield:1,helmet:2,armor:3,boots:4,amulet:5};
      const rar={common:0,rare:1,epic:2,legendary:3};
      const owned=[...G.bag].sort((a,b)=>order[ITEM_DEFS[a].slot]-order[ITEM_DEFS[b].slot]
@@ -3514,7 +3514,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      box.querySelectorAll('.modeBtn').forEach(el=>el.onclick=()=>{
        G.shopMode=el.dataset.mode;G._sellArm=null;G._panelScrollReset=true;openPanel('shop')});
      const sp=box.querySelector('#sellPotion');
-     if(sp)sp.onclick=()=>{if(G.potions<=0)return;
+     if(sp)sp.onclick=()=>{if(G.potions<=0)return;if(G._sellArm!=='potion'){G._sellArm='potion';openPanel('shop');return}G._sellArm=null;
        G.potions--;G.coins+=POTION.sell;updateQuick();sfx('buy');saveGame();
        msg('🧪 → '+SOM_IMG+' +'+POTION.sell);openPanel('shop')};
      box.querySelectorAll('.itemCard[data-item]').forEach(el=>el.onclick=()=>{
@@ -3529,14 +3529,14 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
    if(G.shopTab==='all')
      h+='<button class="itemCard" id="buyPotion" '+(G.coins<POTION.price||G.potions>=99?'disabled':'')+
        ' style="border-color:#e53935"><img src="'+POTION_ICON+'">'+
-       '<span class="mid"><b>RED POTION ×'+G.potions+'</b>'+
-       '<span class="desc">♥ +'+POTION.heal+' · belt, no bag space</span></span>'+
+       '<span class="mid"><b>RED POTION</b>'+
+       '<span class="desc">♥ +'+POTION.heal+' · belt, no bag space · owned ×'+G.potions+'</span></span>'+
        '<span class="act">'+SOM_IMG+' '+POTION.price+'</span></button>';
    for(const id in ITEM_DEFS){const d=ITEM_DEFS[id];
      if(d.starter)continue;
      if(G.shopTab!=='all'&&d.slot!==G.shopTab)continue;
      const owned=G.bag.includes(id),fits=owned||bagFits(id);
-     h+=itemCardHTML(id,owned?'✓':!fits?'🎒 FULL':SOM_IMG+' '+d.price,
+     h+=itemCardHTML(id,owned?'✓':!fits?'🎒 FULL · '+d.price:SOM_IMG+' '+d.price,
        owned||G.coins<d.price||!fits,false)}
    h+='</div><div id="statLine">'+statLine()+'</div>';
    box.innerHTML=h;
@@ -3624,7 +3624,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
        (d.starter?'STARTER · NO SELL':eq?'✓ ON · NO SELL':
          armed?'SURE? SELL +'+sellPrice(selId):'SELL TO SHOP +'+sellPrice(selId))+
        '</button></div></div>'}
-   else h+='<div class="invHint">Tap an item to equip or sell · full bag? Sell gear in 🛒</div>';
+   else h+='<div class="invHint">Tap an item to equip or sell · equipped gear counts in ▦ too</div>';
    box.innerHTML=h;
    box.querySelectorAll('.pdSlot').forEach(el=>el.onclick=()=>{
      const slot=el.dataset.slot,id=G.equip[slot];
@@ -3632,7 +3632,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      if(id){G._bagSel=id;openPanel('bag')}
       else{G.shopTab=slot;G.shopMode='buy';G._panelScrollReset=true;openPanel('shop')}});
    box.querySelectorAll('.invItem').forEach(el=>el.onclick=()=>{
-     G._bagSel=el.dataset.inv;G._sellArm=null;openPanel('bag')});
+     G._bagSel=el.dataset.inv;G._sellArm=null;openPanel('bag');const dt=box.querySelector('.invDetail');if(dt&&dt.scrollIntoView)dt.scrollIntoView({block:'nearest',behavior:'smooth'})});
    const ie=box.querySelector('#invEquip');
    if(ie)ie.onclick=()=>{if(selId){toggleEquip(selId);openPanel('bag')}};
    const isb=box.querySelector('#invSell');
@@ -3645,7 +3645,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
  document.getElementById('panel').style.display='flex';box.scrollTop=_st;
 }
 function closePanel(){
- G.panel=null;document.getElementById('panel').style.display='none';
+ G._sellArm=null;G.panel=null;document.getElementById('panel').style.display='none';
  if(document.getElementById('cards').style.display!=='flex'&&!G.title&&!G.userPause&&!G.menuPause){G.paused=false;portalGameplay(true)}
 }
 document.getElementById('panel').addEventListener('pointerdown',e=>{
