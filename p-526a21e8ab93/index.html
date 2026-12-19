@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <title>Private Table</title>
 <style>
@@ -28,7 +28,7 @@ input{padding:12px;border-radius:12px;border:1px solid #8a6d2f;background:#0d241
 .seat.turn .box{border-color:#f3c94c;box-shadow:0 0 18px #f3c94c}
 .seat.folded{opacity:.45}.name{font-weight:900}.chips{color:#ffe08a;font-size:13px}.bet{color:#bfe3cf;font-size:13px;min-height:17px}
 .hole{display:flex;gap:5px;justify-content:center;margin-bottom:5px}.hole .card{width:40px;height:52px;font-size:16px}.hole .slot{width:40px;height:52px}
-#seat0{left:50%;top:80%}#seat1{left:15%;top:60%}#seat2{left:50%;top:17%}#seat3{left:85%;top:60%}
+#seat0{left:50%;top:80%}#seat0 .hole .card{width:54px;height:72px;font-size:21px}#seat1{left:15%;top:60%}#seat2{left:50%;top:17%}#seat3{left:85%;top:60%}
 @media(max-width:600px){.controls{gap:6px}.controls button{padding:10px 11px;font-size:14px}input[type=range]{width:120px}.seat{width:118px}#seat1{left:17%}#seat3{left:83%}.card{width:46px;height:64px}}
 .controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:center;margin:14px 0;position:sticky;bottom:0;background:rgba(7,20,15,.94);padding:10px 6px;border-radius:16px;z-index:5}
 .controls button{background:#173f2e;color:#fff;border:1px solid #c9a227}.controls button.primary{background:linear-gradient(#f3c94c,#b8860b);color:#201600}
@@ -39,6 +39,48 @@ input{padding:12px;border-radius:12px;border:1px solid #8a6d2f;background:#0d241
 .bubble{background:#123528;border-radius:13px;padding:8px 10px;font-size:14px;word-break:break-word}.bubble.me{background:#5b4a12;align-self:flex-end}.bubble b{color:#ffe08a}
 .chatrow{display:flex;gap:8px;margin-top:10px}.chatrow button{background:#c9a227;color:#201600}
 .note{font-size:12px;color:#9fc7b0;text-align:center}
+.controls .row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}
+.controls .main button{flex:1;min-width:104px;padding:16px 10px;font-size:17px}
+#fold{background:#5a1f24;border-color:#c62828}#check{background:#14532d;border-color:#2e9e5b}
+#call{background:#14456b;border-color:#3d8bc2}#raise{background:linear-gradient(#f3c94c,#b8860b);color:#201600}
+#allin{background:#6b1a5e;border-color:#d14fc0}
+.controls .sub button{padding:9px 13px;font-size:13px}
+#turnhint{width:100%;text-align:center;font-weight:900;color:#ffe08a;min-height:22px}
+#herohand{width:100%;text-align:center;color:#bfe3cf;font-size:14px;font-weight:700}
+.actbadge{display:inline-block;background:#f3c94c;color:#201600;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:900;margin-top:3px}
+.actbadge.fold{background:#666;color:#eee}.actbadge.check{background:#2e9e5b;color:#fff}
+.actbadge.call{background:#3d8bc2;color:#fff}.actbadge.raise{background:#f3c94c}
+.dealerbtn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#111;font-weight:900;font-size:12px;border:2px solid #c9a227;vertical-align:middle}
+.posbadge{display:inline-block;background:#0d241b;border:1px solid #c9a227;color:#ffe08a;border-radius:6px;padding:0 6px;font-size:11px;font-weight:900}
+.betchip{display:inline-block;background:rgba(0,0,0,.55);border:1px solid #ffe08a;color:#ffe08a;border-radius:99px;padding:2px 10px;font-weight:900}
+.card{position:relative}.card .corner{position:absolute;top:3px;left:5px;font-size:11px;line-height:1;text-align:center}
+.card .corner.b{top:auto;left:auto;bottom:3px;right:5px;transform:rotate(180deg)}
+.card.win{outline:4px solid #f3c94c;box-shadow:0 0 22px #f3c94c;transform:translateY(-6px)}
+.seat.winner .box{border-color:#f3c94c;box-shadow:0 0 26px #f3c94c}
+#log{background:#0b2118;border:1px solid #315c46;border-radius:14px;padding:8px 12px;font-size:13px;color:#cfe8d8;max-height:104px;overflow:auto;margin-top:10px}
+#log div{padding:1px 0;border-bottom:1px solid #ffffff10}
+#chattoggle{display:none}
+@media(max-width:820px){.chat{display:none}.chat.open{display:flex;position:fixed;inset:auto 8px 8px 8px;z-index:20;max-height:70vh;min-height:0}
+#chattoggle{display:inline-block;position:fixed;right:14px;bottom:14px;z-index:21;background:#c9a227;color:#201600;border-radius:99px;padding:13px 18px}
+.controls{bottom:0}.controls .main button{min-width:0;padding:15px 4px;font-size:15px}}
+/* v4c-layout */
+.table{min-height:clamp(500px,calc(100dvh - 310px),640px)}
+.center{top:45%}
+#msg{background:rgba(0,0,0,.45);border-radius:99px;padding:2px 12px;display:inline-block}
+#seat0{top:76%}#seat2{top:18%}#seat1,#seat3{top:56%}
+.seat .box{padding:5px}.avatar{width:42px;height:42px}
+@media(max-width:600px){
+ .table{min-height:clamp(520px,calc(100dvh - 320px),660px)}
+ .seat{width:104px}.name{font-size:12px}.chips,.bet{font-size:11px}
+ .avatar{width:34px;height:34px}
+ .hole .card{width:32px;height:44px;font-size:13px}
+ #seat0 .hole .card{width:46px;height:62px;font-size:18px}
+ .card{width:40px;height:56px;font-size:16px}.board{gap:4px;min-height:56px}
+ .center{width:94vw;top:41%}
+ #pot{font-size:16px}#msg{font-size:13px}
+ #seat1{left:16%;top:59%}#seat3{left:84%;top:59%}#seat2{top:16%}#seat0{top:75%}
+ .top h1{font-size:16px}
+}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #f3c94c88}50%{box-shadow:0 0 0 9px #f3c94c00}}
 #newhand.ready{animation:pulse 1.2s infinite}
 </style></head><body>
@@ -46,7 +88,7 @@ input{padding:12px;border-radius:12px;border:1px solid #8a6d2f;background:#0d241
 <p>Stakeholders only · Chips only · No real-money play</p>
 <input id="nick" placeholder="Nickname" maxlength="16" autocomplete="off"><div style="height:9px"></div>
 <div style="display:flex;gap:8px"><input id="pw" type="password" placeholder="Password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="flex:1;width:auto;min-width:0"><button id="pwShow" type="button" aria-label="Show password" style="background:#0d241b;border:1px solid #8a6d2f;color:#f5ead2;padding:0 14px;flex:none;width:auto;margin-top:0;align-self:stretch">👁</button></div>
-<button id="enter">ENTER</button><p id="err" style="color:#ff9a9a"></p><p style="color:#5f7a68;font-size:11px;margin:4px 0 0">Table v3</p></div></div>
+<button id="enter">ENTER</button><p id="err" style="color:#ff9a9a"></p><p style="color:#5f7a68;font-size:11px;margin:4px 0 0">Table v4</p></div></div>
 
 <div id="app"><div class="top"><h1>♠️ Sol-O-Moon Private Hold'em</h1><span class="badge">PRIVATE · CHIPS ONLY</span></div>
 <div class="layout"><main>
@@ -55,13 +97,23 @@ input{padding:12px;border-radius:12px;border:1px solid #8a6d2f;background:#0d241
 <div class="seat" id="seat0"></div><div class="seat" id="seat1"></div><div class="seat" id="seat2"></div><div class="seat" id="seat3"></div>
 </div>
 <div class="controls">
+<div id="turnhint">Waiting…</div><div id="herohand"></div>
+<div class="row main">
+<button id="fold">FOLD</button><button id="check">CHECK</button><button id="call">CALL</button>
+<button id="raise"><span id="raiseLbl">RAISE</span> TO <span id="raiseVal">60</span></button>
+<button id="allin">ALL-IN</button>
+</div>
+<div class="row sub">
+<span style="font-size:12px;color:#9fc7b0">Bet size</span>
+<button id="presetMin">MIN</button><button id="presetHalf">½ POT</button><button id="presetPot">POT</button><button id="presetMax">MAX</button>
+<input id="raiseAmt" type="range" min="40" max="1000" step="10" value="60">
+</div>
+<div class="row sub">
 <button id="newhand" class="primary">NEW HAND</button>
-<button id="fold">FOLD</button><button id="call">CALL</button>
-<input id="raiseAmt" type="range" min="40" max="1000" step="20" value="60">
-<button id="presetMin">MIN</button><button id="presetPot">POT</button><button id="presetMax">MAX</button>
-<button id="raise"><span id="raiseLbl">RAISE</span> <span id="raiseVal">60</span></button>
-<button id="allin">ALL-IN</button><button id="rebuy">REBUY +1,000</button>
-</div><div class="note">Your table vs 3 AI · Chat is shared with stakeholders · Blinds 10/20 · No real money or tokens</div>
+<button id="rebuy">TOP-UP TO 1,000</button><button id="sound">🔊 SOUND</button>
+<span style="font-size:12px;color:#9fc7b0">Keys: F fold · C check/call · R raise · A all-in</span>
+</div>
+</div><div id="log"></div><button id="chattoggle">💬 CHAT</button><div class="note">Your table vs 3 AI lords · Chat is shared with stakeholders · Blinds 10/20 · Stacks carry over · No real money or tokens</div>
 </main>
 <aside class="chat"><h2>💬 Stakeholder Chat</h2><div class="sub" id="chatstatus">Connecting… messages are encrypted with the password key</div>
 <div id="chatlog"></div>
@@ -114,55 +166,94 @@ const rankLabel=r=>({11:"J",12:"Q",13:"K",14:"A"}[r]||r);
 let players=[
  {name:"SOLOMOON",chips:1000,ai:false},{name:"SIR BRAMBLE",chips:1000,ai:true,agg:.45},
  {name:"LADY WREN",chips:1000,ai:true,agg:.6},{name:"NYX",chips:1000,ai:true,agg:.35}];
-let deck=[],board=[],pot=0,currentBet=0,turn=-1,dealer=3,stage="idle",lastRaiser=-1,handNo=0,busy=false,streetRaises=0,lastRaiseSize=20;
+let deck=[],board=[],pot=0,currentBet=0,turn=-1,dealer=3,stage="idle",lastRaiser=-1,handNo=0,busy=false,streetRaises=0,lastRaiseSize=20,soundOn=true,winCards=new Set(),muck=false;
+try{const sv=JSON.parse(localStorage.getItem("som-poker")||"null");if(sv&&sv.chips>0){players[0].chips=sv.chips;handNo=sv.handNo||0}}catch(e){}
+function saveStack(){try{localStorage.setItem("som-poker",JSON.stringify({chips:players[0].chips,handNo}))}catch(e){}}
+let AC=null;function beep(f,d){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12))}catch(e){}}
+function logLine(t){const d=document.createElement("div");d.textContent=t;$("log").prepend(d);while($("log").children.length>40)$("log").lastChild.remove()}
 function newDeck(){deck=[];for(const s of SUITS)for(const r of RANKS)deck.push({r,s});
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
 function cardHTML(c,hidden){
  if(hidden)return `<div class="card back">♠</div>`;
  if(!c)return `<div class="slot"></div>`;
  const red=(c.s==="♥"||c.s==="♦")?" red":"";
- return `<div class="card${red}"><span>${rankLabel(c.r)}</span><small>${c.s}</small></div>`}
+ const win=winCards.has(c.r+c.s)?" win":"";
+ return `<div class="card${red}${win}"><span class="corner">${rankLabel(c.r)}<br>${c.s}</span><span>${rankLabel(c.r)}</span><small>${c.s}</small><span class="corner b">${rankLabel(c.r)}<br>${c.s}</span></div>`}
 function active(){return players.filter(p=>!p.folded)}
+function heroHandText(){
+ const me=players[0];if(!me.hand||stage==="idle")return "";
+ if(board.length<3){const[a,b]=me.hand;const pair=a.r===b.r;
+  return "Your hand: "+rankLabel(a.r)+a.s+" "+rankLabel(b.r)+b.s+(pair?" · Pocket Pair":a.s===b.s?" · Suited":"")}
+ const best=evalBest([...me.hand,...board]);
+ return "Your hand: "+CATNAMES[best[0]]+(best[0]===8&&best[1]===14?" (Royal)":"");
+}
 function render(){
- $("pot").textContent="POT "+pot+(stage!=="idle"?" · "+stage.toUpperCase():"");
+ $("pot").textContent="POT "+pot+(stage!=="idle"?" · "+stage.toUpperCase()+(handNo?" · Hand #"+handNo:""):"");
  $("board").innerHTML=[0,1,2,3,4].map(i=>cardHTML(board[i])).join("");
  players.forEach((p,i)=>{
-  const el=$("seat"+i);el.className="seat"+(turn===i?" turn":"")+(p.folded?" folded":"");
-  const show=!p.ai||(stage==="showdown"&&!p.folded);
+  const el=$("seat"+i);el.className="seat"+(turn===i?" turn":"")+(p.folded?" folded":"")+(p.winner?" winner":"");
+  const show=!p.ai||(!p.folded&&!muck&&(stage==="showdown"||(p.result||"").includes("% to win")));
+  const pos=stage==="idle"?"":dealer===i?' <span class="dealerbtn">D</span>':(dealer+1)%4===i?' <span class="posbadge">SB</span>':(dealer+2)%4===i?' <span class="posbadge">BB</span>':"";
+  const act=p.lastAction?`<div><span class="actbadge ${p.lastActionCls||""}">${p.lastAction}</span></div>`:"";
   el.innerHTML=`<div class="hole">${p.hand?p.hand.map(c=>cardHTML(c,!show)).join(""):""}</div>
-  <div class="box"><img class="avatar" src="${AVATARS[i===0?myAvatar:i]}" alt=""><div class="name">${i===0?myTitle+" · "+myNick:p.name}${stage!=="idle"?(dealer===i?" Ⓓ":(dealer+1)%4===i?" SB":(dealer+2)%4===i?" BB":""):""}</div>
-  <div class="chips">🪙 ${p.chips}</div><div class="bet">${p.folded?"FOLD":p.bet?"BET "+p.bet:""} ${p.result||""}</div></div>`});
- const me=players[0],myTurn=turn===0&&stage!=="idle"&&stage!=="showdown";
+  <div class="box"><img class="avatar" src="${AVATARS[i===0?myAvatar:i]}" alt=""><div class="name">${i===0?myTitle+" · "+myNick:p.name}${pos}</div>
+  <div class="chips">🪙 ${p.chips}${p.chips===0&&stage!=="idle"&&stage!=="showdown"?" · ALL-IN":""}</div>
+  <div class="bet">${p.bet?`<span class="betchip">🪙 ${p.bet}</span>`:""} ${p.result||""}</div>${act}</div>`});
+ const me=players[0],myTurn=turn===0&&stage!=="idle"&&stage!=="showdown"&&!me.folded;
  const toCall=Math.max(0,currentBet-(me.bet||0));
- $("fold").disabled=!myTurn;$("call").disabled=!myTurn;$("raise").disabled=!myTurn;$("allin").disabled=!myTurn;
- $("call").textContent=toCall===0?"CHECK":"CALL "+Math.min(toCall,me.chips);
+ const canRaise=myTurn&&me.chips>toCall&&me.canRaiseFlag!==false;
+ $("fold").disabled=!myTurn||toCall===0; // never fold for free: CHECK instead
+ $("check").disabled=!myTurn||toCall>0;
+ $("check").textContent="CHECK";
+ $("call").disabled=!myTurn||toCall===0;
+ $("call").textContent=toCall>0?"CALL "+Math.min(toCall,me.chips):"CALL";
+ $("raise").disabled=!canRaise;$("allin").disabled=!myTurn||me.chips===0||(toCall>0&&me.chips>toCall&&me.canRaiseFlag===false);
+ $("allin").textContent=me.chips>0?"ALL-IN "+(me.bet+me.chips):"ALL-IN";
  const nh=$("newhand"),canStart=(stage==="idle"||stage==="showdown");
  nh.disabled=!canStart;nh.textContent=stage==="showdown"?"NEXT HAND ▶":"NEW HAND";
- nh.classList.toggle("ready",canStart);$("rebuy").disabled=!canStart;
- if(myTurn)$("msg").textContent="👉 Your turn"+(toCall>0?" · call "+Math.min(toCall,me.chips):" · check or raise");
- const r=$("raiseAmt");r.min=currentBet+lastRaiseSize;r.max=Math.max(currentBet+lastRaiseSize,me.bet+me.chips);r.disabled=!myTurn;
- if(+r.value<+r.min)r.value=r.min;if(+r.value>+r.max)r.value=r.max;$("raiseVal").textContent=r.value;
+ nh.classList.toggle("ready",canStart);$("rebuy").disabled=!canStart||me.chips>=1000;
+ $("turnhint").textContent=myTurn?("👉 YOUR TURN"+(toCall>0?" — call "+Math.min(toCall,me.chips)+", raise, or fold":" — check or bet"))
+   :(stage==="showdown"?"Hand over — NEXT HAND when ready":turn>0?players[turn].name+" is thinking…":"");
+ $("herohand").textContent=heroHandText();
+ const r=$("raiseAmt"),minTo=currentBet+lastRaiseSize,maxTo=me.bet+me.chips;
+ r.min=minTo;r.max=Math.max(minTo,maxTo);r.disabled=!canRaise;
+ if(+r.value<minTo)r.value=minTo;if(+r.value>maxTo)r.value=Math.max(minTo,maxTo);
+ $("raiseVal").textContent=myTurn?Math.min(+r.value,maxTo):"—";
  $("raiseLbl").textContent=currentBet===0?"BET":"RAISE";
- ["presetMin","presetPot","presetMax"].forEach(id=>$(id).disabled=!myTurn);
+ ["presetMin","presetHalf","presetPot","presetMax"].forEach(id=>$(id).disabled=!canRaise);
 }
 $("raiseAmt").oninput=render;
-function preset(kind){const me=players[0],r=$("raiseAmt");
- const target=kind==="min"?+r.min:kind==="max"?me.bet+me.chips:currentBet+Math.max(lastRaiseSize,pot);
+function preset(kind){const me=players[0],r=$("raiseAmt"),toCall=Math.max(0,currentBet-me.bet);
+ const potRaise=currentBet+(pot+toCall); // call first, then raise the pot
+ const target=kind==="min"?+r.min:kind==="max"?me.bet+me.chips:kind==="half"?currentBet+Math.round((pot+toCall)/2/10)*10:potRaise;
  r.value=Math.min(Math.max(target,+r.min),+r.max);render()}
-$("presetMin").onclick=()=>preset("min");$("presetPot").onclick=()=>preset("pot");$("presetMax").onclick=()=>preset("max");
+$("presetMin").onclick=()=>preset("min");$("presetHalf").onclick=()=>preset("half");
+$("presetPot").onclick=()=>preset("pot");$("presetMax").onclick=()=>preset("max");
+$("sound").onclick=()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"🔊 SOUND":"🔇 MUTED"};
+$("chattoggle").onclick=()=>document.querySelector(".chat").classList.toggle("open");
+document.addEventListener("keydown",e=>{
+ if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+ const k=e.key.toLowerCase();
+ if(k==="f"&&!$("fold").disabled)$("fold").click();
+ else if(k==="c"){if(!$("check").disabled)$("check").click();else if(!$("call").disabled)$("call").click()}
+ else if(k==="r"&&!$("raise").disabled)$("raise").click();
+ else if(k==="a"&&!$("allin").disabled)$("allin").click();
+});
 function msg(t){$("msg").textContent=t}
 function put(p,amt){amt=Math.min(amt,p.chips);p.chips-=amt;p.bet+=amt;p.contrib+=amt;pot+=amt;return amt}
 function startHand(){
  if(busy||(stage!=="idle"&&stage!=="showdown"))return;
- players.forEach(p=>{if(p.chips<20)p.chips+=1000});
- handNo++;dealer=(dealer+1)%4;newDeck();board=[];pot=0;currentBet=20;stage="preflop";streetRaises=0;lastRaiseSize=20;
- players.forEach(p=>{p.hand=[deck.pop(),deck.pop()];p.bet=0;p.contrib=0;p.folded=false;p.acted=false;p.result=""});
+ players.forEach(p=>{if(p.chips<20){p.chips+=1000;logLine((p.ai?p.name:myNick)+" rebuys +1,000")}});
+ handNo++;dealer=(dealer+1)%4;newDeck();board=[];pot=0;currentBet=20;stage="preflop";streetRaises=0;lastRaiseSize=20;winCards=new Set();muck=false;
+ players.forEach(p=>{p.hand=[deck.pop(),deck.pop()];p.bet=0;p.contrib=0;p.folded=false;p.acted=false;p.result="";p.lastAction="";p.winner=false;p.canRaiseFlag=true;});
  put(players[(dealer+1)%4],10);put(players[(dealer+2)%4],20);
+ players[(dealer+1)%4].lastAction="SB 10";players[(dealer+2)%4].lastAction="BB 20";
  lastRaiser=(dealer+2)%4;turn=(dealer+3)%4;
- msg("Hand #"+handNo+" · Blinds 10/20");render();advance();
+ msg("Hand #"+handNo+" · Blinds 10/20");logLine("— Hand #"+handNo+" · "+players[dealer].name+" on the button —");
+ beep(520,.08);render();advance();
 }
 $("newhand").onclick=startHand;
-$("rebuy").onclick=()=>{if(stage!=="idle"&&stage!=="showdown")return;players[0].chips+=1000;msg("Rebuy +1,000");render()};
+$("rebuy").onclick=()=>{if(stage!=="idle"&&stage!=="showdown")return;const add=Math.max(0,1000-players[0].chips);players[0].chips+=add;msg("Top-up +"+add);logLine(myNick+" tops up +"+add);saveStack();render()};
 function nextIdx(i){for(let k=1;k<=4;k++){const n=(i+k)%4;if(!players[n].folded&&players[n].chips>0)return n}return -1}
 function roundDone(){
  const a=active();if(a.length<=1)return true;
@@ -176,31 +267,45 @@ function advance(){
  let guard=0;
  while((players[turn].folded||players[turn].chips===0)&&guard++<8)turn=(turn+1)%4;
  render();
- if(players[turn].ai&&!busy){msg(players[turn].name+" is thinking…");busy=true;setTimeout(()=>{busy=false;aiAct(players[turn])},650+Math.random()*650)}
+ if(players[turn].ai&&!busy){busy=true;const fast=players[0].folded;
+   setTimeout(()=>{busy=false;aiAct(players[turn])},fast?140:650+Math.random()*650)}
+ else if(turn===0)beep(880,.1);
 }
 function act(p,action,raiseTo){
- if(action==="fold"){p.folded=true;msg((p.ai?p.name:myNick)+" folds")}
- else if(action==="call"){const a=put(p,Math.max(0,currentBet-p.bet));msg((p.ai?p.name:myNick)+(a===0?" checks":" calls "+a))}
- else{const target=Math.min(raiseTo,p.bet+p.chips);put(p,target-p.bet);
+ const who=p.ai?p.name:myNick;
+ if(action==="fold"){p.folded=true;p.lastAction="FOLD";p.lastActionCls="fold";msg(who+" folds");logLine(who+" folds")}
+ else if(action==="call"){const a=put(p,Math.max(0,currentBet-p.bet));
+   if(a===0){p.lastAction="CHECK";p.lastActionCls="check";msg(who+" checks");logLine(who+" checks")}
+   else{p.lastAction=(p.chips===0?"ALL-IN CALL ":"CALL ")+p.bet;p.lastActionCls="call";
+     msg(who+" calls "+a);logLine(who+" calls "+a+" (to "+p.bet+")");beep(300,.07)}}
+ else{const prevBet=currentBet;let target=Math.min(raiseTo,p.bet+p.chips);if(target<currentBet+lastRaiseSize&&target<p.bet+p.chips)target=Math.min(currentBet+lastRaiseSize,p.bet+p.chips);put(p,target-p.bet);
    if(p.bet>currentBet){const inc=p.bet-currentBet;currentBet=p.bet;lastRaiser=players.indexOf(p);streetRaises++;
-     if(inc>=lastRaiseSize){lastRaiseSize=inc;players.forEach(q=>{if(q!==p&&!q.folded&&q.chips>0)q.acted=false});}}
-   msg((p.ai?p.name:myNick)+" raises to "+p.bet)}
- p.acted=true;turn=nextIdx(players.indexOf(p));render();advance();
+     if(inc>=lastRaiseSize){lastRaiseSize=inc;players.forEach(q=>{if(q!==p&&!q.folded&&q.chips>0){q.acted=false;q.canRaiseFlag=true}});}}
+   const verb=p.chips===0?"ALL-IN":prevBet===0?"BET":"RAISE";
+   p.lastAction=verb+" "+p.bet;p.lastActionCls="raise";
+   msg(who+" "+verb.toLowerCase()+"s to "+p.bet);logLine(who+" "+verb.toLowerCase()+"s to "+p.bet);beep(420,.07)}
+ p.acted=true;p.canRaiseFlag=false;turn=nextIdx(players.indexOf(p));render();advance();
 }
 $("fold").onclick=()=>turn===0&&act(players[0],"fold");
 $("call").onclick=()=>turn===0&&act(players[0],"call");
+$("check").onclick=()=>turn===0&&currentBet===players[0].bet&&act(players[0],"call");
 $("raise").onclick=()=>turn===0&&act(players[0],"raise",+$("raiseAmt").value);
 $("allin").onclick=()=>turn===0&&act(players[0],"raise",players[0].bet+players[0].chips);
 function nextStage(){
- players.forEach(p=>{p.bet=0;p.acted=false});currentBet=0;streetRaises=0;lastRaiseSize=20;
+ players.forEach(p=>{p.bet=0;p.acted=false;p.canRaiseFlag=true;if(!p.folded){p.lastAction="";p.lastActionCls=""}});currentBet=0;streetRaises=0;lastRaiseSize=20;
  if(stage==="preflop"){stage="flop";board.push(deck.pop(),deck.pop(),deck.pop())}
  else if(stage==="flop"){stage="turn";board.push(deck.pop())}
  else if(stage==="turn"){stage="river";board.push(deck.pop())}
  else return showdown();
- msg(stage.toUpperCase());
+ msg(stage.toUpperCase()+" — "+board.map(c=>rankLabel(c.r)+c.s).join(" "));
+ logLine(stage.toUpperCase()+": "+board.map(c=>rankLabel(c.r)+c.s).join(" ")+" · pot "+pot);
  const a=active().filter(p=>p.chips>0);
- if(a.length<=1){ // all-in runout
-   while(board.length<5)board.push(deck.pop());return showdown()}
+ if(a.length<=1){ // all-in runout, one street at a time for drama
+   muck=false;stage=stage; // cards revealed via showdown-style display below
+   active().forEach(p=>{p.result=Math.round(equity(p)*100)+"% to win"});
+   render();
+   if(board.length<5){busy=true;setTimeout(()=>{busy=false;nextStage()},1100);return}
+   return showdown()}
  turn=nextIdx(dealer);render();advance();
 }
 /* hand evaluation */
@@ -223,6 +328,16 @@ function eval5(cs){
  else if(groups[0][0]===2){cat=1;name="One Pair"}
  return[cat,...tb,name];
 }
+function evalBest(cs){
+ if(cs.length===5)return eval5(cs);
+ let best=null,bestCards=null;
+ const idx=cs.map((_,i)=>i);
+ const combos=[];(function pick(start,chosen){if(chosen.length===5){combos.push(chosen.slice());return}
+   for(let i=start;i<idx.length;i++){chosen.push(idx[i]);pick(i+1,chosen);chosen.pop()}})(0,[]);
+ for(const c of combos){const five=c.map(i=>cs[i]),sc=eval5(five);
+   if(!best||cmpScore(sc,best)>0){best=sc;bestCards=five}}
+ best.cards=bestCards;return best;
+}
 function eval7(cs){
  let best=null;
  for(let i=0;i<7;i++)for(let j=i+1;j<7;j++){
@@ -235,10 +350,16 @@ function cmpScore(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){
  if(x!==y)return x-y}return 0}
 const CATNAMES=["High Card","One Pair","Two Pair","Three of a Kind","Straight","Flush","Full House","Four of a Kind","Straight Flush"];
 function showdown(){
- stage="showdown";
+ stage="showdown";muck=false;
  const contenders=active();
- contenders.forEach(p=>{p.score=eval7([...p.hand,...board]);p.result=CATNAMES[p.score[0]]});
- // side pots by contribution
+ contenders.forEach(p=>{p.score=evalBest([...p.hand,...board]);
+   p.result=(p.score[0]===8&&p.score[1]===14)?"👑 Royal Flush":CATNAMES[p.score[0]]});
+ // refund uncalled excess: top contributor above second-highest gets the difference back
+ const sorted=[...players].sort((a,b)=>b.contrib-a.contrib);
+ if(sorted[0].contrib>sorted[1].contrib&&!sorted[0].folded){
+   const back=sorted[0].contrib-sorted[1].contrib;
+   sorted[0].contrib-=back;sorted[0].chips+=back;pot-=back;
+   logLine((sorted[0].ai?sorted[0].name:myNick)+" gets uncalled "+back+" back");}
  let remaining=players.map(p=>p.contrib),winnersText=[];
  while(remaining.some(x=>x>0)){
    const level=Math.min(...remaining.filter(x=>x>0));
@@ -246,37 +367,61 @@ function showdown(){
    const amount=level*inPot.length;
    inPot.forEach(p=>remaining[players.indexOf(p)]-=level);
    const eligible=inPot.filter(p=>!p.folded);
+   if(!eligible.length){ // folded-only slice (shouldn't happen after refund): give to best live hand
+     const live=contenders;live[0].chips+=amount;continue}
    let best=null;eligible.forEach(p=>{if(!best||cmpScore(p.score,best)>0)best=p.score});
    const wins=eligible.filter(p=>cmpScore(p.score,best)===0);
    const share=Math.floor(amount/wins.length);
-   wins.forEach((p,i)=>p.chips+=share+(i===0?amount-share*wins.length:0));
-   winnersText.push(wins.map(p=>p.ai?p.name:myNick).join("/")+" +"+amount+" ("+CATNAMES[best[0]]+")");
+   const oddWinner=wins.slice().sort((a,b)=>((players.indexOf(a)-dealer+4)%4)-((players.indexOf(b)-dealer+4)%4))[0];
+   wins.forEach(p=>{p.chips+=share+(p===oddWinner?amount-share*wins.length:0);p.winner=true;
+     if(p.score.cards)p.score.cards.forEach(c=>winCards.add(c.r+c.s))});
+   const wkey=wins.map(p=>p.ai?p.name:myNick).join("/")+" ("+CATNAMES[best[0]]+")";const prev=winnersText.find(w=>w.key===wkey);if(prev)prev.amt+=share;else winnersText.push({key:wkey,amt:share,each:wins.length>1});
  }
- pot=0;turn=-1;msg("🏆 "+winnersText.join(" · "));render();
+ pot=0;turn=-1;const wt=winnersText.map(w=>w.key.replace(" ("," +"+w.amt+(w.each?" each":"")+" (")).join(" · ");msg("🏆 "+wt);logLine("🏆 "+wt);beep(660,.15);saveStack();render();
 }
 function finish(wins,why){
- stage="showdown";const share=Math.floor(pot/wins.length);
+ stage="showdown";muck=true;const share=Math.floor(pot/wins.length);
  wins.forEach((p,i)=>p.chips+=share+(i===0?pot-share*wins.length:0));
  msg("🏆 "+wins.map(p=>p.ai?p.name:myNick).join("/")+" wins · "+why+" · +"+pot);
- pot=0;turn=-1;render();
+ wins.forEach(p=>p.winner=true);
+ pot=0;turn=-1;logLine("🏆 "+wins.map(p=>p.ai?p.name:myNick).join("/")+" wins "+share+" · "+why);
+ saveStack();render();
 }
-/* AI: rough strength */
-function strength(p){
- if(board.length===0){const[a,b]=p.hand;let s=Math.max(a.r,b.r)/14*.5;
-   if(a.r===b.r)s+=.35+a.r/100;if(a.s===b.s)s+=.06;if(Math.abs(a.r-b.r)===1)s+=.05;return Math.min(1,s)}
- const sc=eval7([...p.hand,...board.concat(Array(5-board.length).fill({r:2,s:"♠"}))].slice(0,7));
- return Math.min(1,.18+sc[0]*.13+(sc[1]||0)/90);
+/* AI: Monte Carlo equity */
+function equity(p){
+ const known=new Set([...p.hand,...board].map(c=>c.r+c.s));
+ const rest=[];for(const su of SUITS)for(const r of RANKS)if(!known.has(r+su))rest.push({r,s:su});
+ const opps=active().filter(q=>q!==p).length||1,trials=board.length===0?160:140;
+ let score=0;
+ for(let t=0;t<trials;t++){
+   const d=rest.slice();
+   for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+   const bd=board.concat(d.slice(0,5-board.length));
+   const mine=evalBest([...p.hand,...bd]);let bestOpp=null,tie=false,beat=false;
+   for(let o=0;o<opps;o++){const oh=d.slice(5-board.length+o*2,5-board.length+o*2+2);
+     const os=evalBest([...oh,...bd]);const c=cmpScore(os,mine);
+     if(c>0){beat=true;break}if(c===0)tie=true}
+   score+=beat?0:tie?0.5:1;
+ }
+ return score/trials;
 }
 function aiAct(p){
  if(stage==="idle"||stage==="showdown"||players[turn]!==p)return;
- const toCall=Math.max(0,currentBet-p.bet),s=strength(p)+ (Math.random()-.5)*.16;
- const potOdds=toCall/(pot+toCall+1);
- if(toCall>0&&s<potOdds*.85&&Math.random()>.12)return act(p,"fold");
- if(s>.72&&streetRaises<2&&Math.random()<p.agg+.25){
-   const raiseTo=currentBet+Math.max(20,Math.round(pot*(.4+Math.random()*.5)/20)*20);
-   return act(p,"raise",raiseTo)}
- if(s>.93&&streetRaises<2)return act(p,"raise",p.bet+p.chips);
- act(p,"call");
+ const toCall=Math.max(0,currentBet-p.bet);
+ const eq=equity(p),noise=(Math.random()-.5)*.07,s=eq+noise;
+ const potOdds=toCall>0?toCall/(pot+toCall):0;
+ const bluff=Math.random()<p.agg*.10;
+ const canRaise=p.chips>toCall&&p.canRaiseFlag!==false;
+ const raiseSize=()=>{const frac=.5+Math.random()*.6;
+   return Math.round((currentBet+Math.max(lastRaiseSize,(pot+toCall)*frac))/10)*10};
+ if(toCall>0){
+   if(s<potOdds-.04&&!bluff)return act(p,"fold");
+   if(canRaise&&((s>.68&&Math.random()<p.agg+.35)||bluff))return act(p,"raise",raiseSize());
+   return act(p,"call");
+ }
+ // no bet to face: bet value hands, occasional bluff, otherwise CHECK
+ if(canRaise&&((s>.62&&Math.random()<p.agg+.4)||bluff))return act(p,"raise",raiseSize());
+ act(p,"call"); // = check
 }
 
 /* ---------- Encrypted stakeholder chat (MQTT over WSS) ---------- */
