@@ -290,18 +290,92 @@ body.dealing #mainrow,body.dealing .controls .sub{opacity:.16;pointer-events:non
 .board .card.dealing{animation-duration:.32s}
 .seat.folded .hole .card{filter:grayscale(.85) brightness(.6)}
 @media(max-width:600px){.table::after{display:none}}
+
+/* v8 deal feel + card fix */
+/* --- broken-card fix: corners must never collide with the center rank --- */
+.card .corner{white-space:nowrap;line-height:.95}
+.card .rank{line-height:1}
+.card.ten .rank{letter-spacing:-.09em}
+.card.ten .corner{letter-spacing:-.06em}
+/* opponent hole cards are small: drop corners, big center rank+suit only */
+.hole .card .corner{display:none}
+.hole .card .rank{font-size:16px}
+.hole .card .suit{font-size:14px;line-height:1}
+.hole .card.ten .rank{font-size:14px}
+/* hero cards keep corners */
+#seat0 .hole .card .corner{display:block;font-size:11px}
+#seat0 .hole .card .rank{font-size:24px}
+#seat0 .hole .card .suit{font-size:20px}
+#seat0 .hole .card.ten .rank{font-size:21px}
+/* board cards: smaller corners so 10 never merges with center */
+.board .card .corner{font-size:9.5px;top:2px;left:3px}
+.board .card .corner.b{top:auto;left:auto;bottom:2px;right:3px}
+.board .card.ten .rank{font-size:17px}
+@media(max-width:600px){
+ .hole .card .rank{font-size:14px}.hole .card .suit{font-size:12px}
+ .hole .card.ten .rank{font-size:12.5px}
+ #seat0 .hole .card .rank{font-size:21px}#seat0 .hole .card.ten .rank{font-size:19px}
+ #seat0 .hole .card .suit{font-size:18px}
+ .board .card .corner{font-size:8.5px}
+ .board .card.ten .rank{font-size:15px}
+}
+@media(max-height:700px){
+ #seat0 .hole .card .rank{font-size:19px}#seat0 .hole .card.ten .rank{font-size:17px}
+}
+/* --- deck stack: the physical origin every card flies from --- */
+#deck{position:absolute;left:calc(50% + 148px);top:37%;width:36px;height:50px;z-index:7;
+ transform:translate(-50%,-50%) rotate(8deg);opacity:0;pointer-events:none;
+ transition:opacity .25s ease}
+#deck.on{opacity:1}
+#deck .layer{position:absolute;inset:0;border-radius:6px;border:2px solid #fff;
+ background:repeating-linear-gradient(45deg,#7b1e2b 0 6px,#a52a3a 6px 12px);
+ color:#ffd76a;display:flex;align-items:center;justify-content:center;font-size:15px;
+ box-shadow:0 6px 14px #000a}
+#deck .layer:nth-child(1){transform:translate(-4px,4px) rotate(-5deg);filter:brightness(.75)}
+#deck .layer:nth-child(2){transform:translate(-2px,2px) rotate(-2deg);filter:brightness(.88)}
+#deck.shuffle{animation:deckShuffle .42s ease-in-out}
+@keyframes deckShuffle{0%,100%{transform:translate(-50%,-50%) rotate(8deg)}
+ 25%{transform:translate(calc(-50% - 7px),-52%) rotate(-3deg)}
+ 55%{transform:translate(calc(-50% + 7px),-48%) rotate(15deg)}
+ 80%{transform:translate(calc(-50% - 3px),-51%) rotate(3deg)}}
+@media(max-width:600px){#deck{left:calc(50% + 126px);top:35%;width:30px;height:42px}}
+/* flying card + afterimage trail (WAAPI drives transform) */
+.card.dealing{z-index:9;will-change:transform,opacity;animation:none!important}
+.deal-ghost{position:fixed;z-index:8;pointer-events:none;margin:0!important;opacity:.16}
+@media(prefers-reduced-motion:reduce){#deck.shuffle{animation:none}}
+
+/* v8b */
+@media(max-height:700px){
+ #seat0 .hole .card .corner{font-size:9.5px;top:2px;left:3px}
+ #seat0 .hole .card .corner.b{top:auto;left:auto;bottom:2px;right:3px}
+ #seat0 .hole .card.ten .rank{font-size:15.5px}
+}
+
+/* v8c expert fixes */
+/* deck centered above the pot: balanced flight distance to every seat,
+   clear of the board slots */
+#deck{left:50%;top:29.5%;width:34px;height:47px}
+#deck .layer{box-shadow:0 3px 0 #5d1420,0 7px 16px #000a}
+#deck .layer:nth-child(1){transform:translate(-6px,5px) rotate(-6deg)}
+#deck .layer:nth-child(2){transform:translate(-3px,2.5px) rotate(-2.5deg)}
+@media(max-width:600px){#deck{left:50%;top:28.5%;width:28px;height:39px}}
+.deal-ghost{filter:blur(1px)}
+
+/* v8d: deck beside the pot, clear of pot pill and board slots */
+#deck{left:calc(50% - 122px);top:35%}
+@media(max-width:600px){#deck{left:calc(50% - 94px);top:33.5%}}
 </style></head><body>
 <div id="gate"><div class="gatecard"><div style="font-size:44px">♠️</div><h1>PRIVATE TABLE</h1>
 <p class="sub">Stakeholders only</p>
 <input id="nick" placeholder="Nickname" maxlength="16" autocomplete="off"><div style="height:9px"></div>
 <div style="display:flex;gap:8px"><input id="pw" type="password" placeholder="Password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="flex:1;width:auto;min-width:0"><button id="pwShow" type="button" aria-label="Show password" style="background:#0d241b;border:1px solid #8a6d2f;color:#f5ead2;padding:0 14px;flex:none;width:auto;margin-top:0;align-self:stretch">👁</button></div>
-<button id="enter">ENTER</button><p id="err" style="color:#ff9a9a"></p><p style="color:#5f7a68;font-size:11px;margin:4px 0 0">Table v7</p></div></div>
+<button id="enter">ENTER</button><p id="err" style="color:#ff9a9a"></p><p style="color:#5f7a68;font-size:11px;margin:4px 0 0">Table v8</p></div></div>
 
 <div id="app"><div class="top"><h1>♠️ Sol-O-Moon Private Hold'em</h1><span class="badge">PRIVATE · CHIPS ONLY</span></div>
 <div class="layout"><main>
 <div class="table" id="table">
 <div class="center"><div id="pot">POT 0</div><span id="street"></span><div class="board" id="board"></div><div id="msg"></div></div>
-<div class="seat" id="seat0"></div><div class="seat" id="seat1"></div><div class="seat" id="seat2"></div><div class="seat" id="seat3"></div>
+<div id="deck" aria-hidden="true"><div class="layer"></div><div class="layer"></div><div class="layer">♠</div></div><div class="seat" id="seat0"></div><div class="seat" id="seat1"></div><div class="seat" id="seat2"></div><div class="seat" id="seat3"></div>
 </div>
 <div class="controls">
 <div id="timerwrap"><div id="timerbar"></div></div><div id="turnhint"></div><div id="online">● …</div><div id="syncnote"></div><div id="herohand"></div>
@@ -387,11 +461,82 @@ function newDeck(){deck=[];for(const s of SUITS)for(const r of RANKS)deck.push({
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
 function cardHTML(c,hidden,key){
  const dl=key&&key===lastDealt?" dealing":"";
- if(hidden)return `<div class="card back${dl}">♠</div>`;
+ const dk=key?` data-key="${key}"`:"";
+ if(hidden)return `<div class="card back${dl}"${dk} role="img" aria-label="face down card">♠</div>`;
  if(!c)return `<div class="slot"></div>`;
  const red=(c.s==="♥"||c.s==="♦")?" red":"";const suitCls=" c-"+({"♠":"s","♥":"h","♦":"d","♣":"c"}[c.s]);
- const win=winCards.has(c.r+c.s)?" win":"";
- return `<div class="card${red}${suitCls}${win}${dl}"><span class="corner">${rankLabel(c.r)}<br>${c.s}</span><span>${rankLabel(c.r)}</span><small>${c.s}</small><span class="corner b">${rankLabel(c.r)}<br>${c.s}</span></div>`}
+ const win=winCards.has(c.r+c.s)?" win":"";const ten=c.r===10?" ten":"";
+ const nm={11:"Jack",12:"Queen",13:"King",14:"Ace"}[c.r]||c.r;
+ const sn={"♠":"spades","♥":"hearts","♦":"diamonds","♣":"clubs"}[c.s];
+ return `<div class="card${red}${suitCls}${win}${ten}${dl}"${dk} role="img" aria-label="${nm} of ${sn}"><span class="corner" aria-hidden="true">${rankLabel(c.r)}<br>${c.s}</span><span class="rank">${rankLabel(c.r)}</span><small class="suit">${c.s}</small><span class="corner b" aria-hidden="true">${rankLabel(c.r)}<br>${c.s}</span></div>`}
+
+/* v8: card flies from the deck stack, arcs, lands with a settle */
+const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+let dealFast=false;
+function cardSwish(land){
+ if(!soundOn)return;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime,dur=.22,len=AC.sampleRate*dur,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=AC.createBufferSource();src.buffer=buf;
+  const bp=AC.createBiquadFilter();bp.type="bandpass";bp.Q.value=1.1;
+  bp.frequency.setValueAtTime(900,t);bp.frequency.exponentialRampToValueAtTime(2600,t+dur*.7);
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(.08,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  src.connect(bp);bp.connect(g);g.connect(AC.destination);src.start();
+  if(land)setTimeout(()=>{try{const t2=AC.currentTime,l2=AC.sampleRate*.04,b2=AC.createBuffer(1,l2,AC.sampleRate),d2=b2.getChannelData(0);
+   for(let i=0;i<l2;i++)d2[i]=(Math.random()*2-1)*Math.pow(1-i/l2,2);
+   const s2=AC.createBufferSource();s2.buffer=b2;const f2=AC.createBiquadFilter();f2.type="lowpass";
+   f2.frequency.value=1400*(0.9+Math.random()*.2);const g2=AC.createGain();g2.gain.value=.16;
+   s2.connect(f2);f2.connect(g2);g2.connect(AC.destination);s2.start()}catch(e){}},reduced()?60:380);
+ }catch(e){}}
+function animateDeal(key,kind){
+ const el=document.querySelector(`[data-key="${key}"]`),deck=$("deck");
+ if(!el||!deck)return;
+ deck.classList.add("on");
+ const r=el.getBoundingClientRect(),dr=deck.getBoundingClientRect();
+ const dx=(dr.left+dr.width/2)-(r.left+r.width/2),dy=(dr.top+dr.height/2)-(r.top+r.height/2);
+ const dist=Math.hypot(dx,dy),arc=Math.min(56,dist*.22);
+ const dir=dx>8?1:dx<-8?-1:(key.startsWith("h0")?-1:1);
+ const hero=key.startsWith("h0"),board=kind==="board";
+ const dur=dealFast?70:(board?560:hero?540:460);
+ const flip=board?" rotateY(82deg)":"";
+ const frames=[
+  {transform:`translate(${dx}px,${dy}px) rotate(${dir*20}deg) scale(.52)${flip}`,opacity:.96,
+   boxShadow:"0 18px 28px rgba(0,0,0,.55)",offset:0},
+  {transform:`translate(${dx*.42}px,${dy*.42-arc}px) rotate(${-dir*7}deg) scale(1.07)${board?" rotateY(38deg)":""}`,
+   opacity:1,boxShadow:"0 22px 30px rgba(0,0,0,.5)",offset:.52},
+  {transform:`translate(0px,-7px) rotate(${dir*1.6}deg) scale(1.035)`,opacity:1,
+   boxShadow:hero?"0 0 0 2px rgba(243,201,76,.85),0 14px 24px rgba(0,0,0,.5)":"0 14px 22px rgba(0,0,0,.5)",offset:.8},
+  {transform:"translate(0px,2.5px) rotate(0deg) scale(.985)",opacity:1,offset:.91},
+  {transform:"translate(0px,0px) rotate(0deg) scale(1)",opacity:1,
+   boxShadow:"0 4px 10px rgba(0,0,0,.5)",offset:1}];
+ const opts={duration:dur,easing:"cubic-bezier(.22,.82,.28,1)",fill:"backwards"};
+ if(reduced()||dealFast){el.animate([{opacity:0},{opacity:1}],{duration:dealFast?60:110,easing:"ease-out"});
+  cardSwish(false);return}
+ { /* one faint afterimage following the same arc */
+   const g=el.cloneNode(true);g.classList.add("deal-ghost");g.removeAttribute("data-key");
+   g.style.left=r.left+"px";g.style.top=r.top+"px";g.style.width=r.width+"px";g.style.height=r.height+"px";
+   g.style.opacity=".10";document.body.appendChild(g);
+   const a=g.animate(frames,{...opts,delay:80});
+   a.onfinish=()=>g.remove();setTimeout(()=>g.remove(),dur+330);}
+ el.animate(frames,opts);
+ deck.animate([{transform:"translate(-50%,-50%) rotate(8deg) scale(1)"},
+  {transform:"translate(-50%,-54%) rotate(4deg) scale(.94)"},
+  {transform:"translate(-50%,-50%) rotate(8deg) scale(1)"}],
+  {duration:Math.min(dur,420),easing:"ease-out"});
+ cardSwish(hero||board);
+}
+function deckShow(shuffle){const d=$("deck");if(!d)return;d.classList.add("on");
+ if(shuffle&&!reduced()&&!dealFast){d.classList.remove("shuffle");void d.offsetWidth;d.classList.add("shuffle")}}
+function deckHide(){const d=$("deck");if(d)setTimeout(()=>{if(!dealing)d.classList.remove("on")},650)}
+
+function insertDealt(html,target){
+ if(!target)return;
+ const t=document.createElement("template");t.innerHTML=html.trim();
+ target.replaceWith(t.content.firstElementChild);}
+document.getElementById("table").addEventListener("pointerdown",()=>{
+ if(dealing)dealFast=true;}); /* tap table to skip the deal animation */
 function active(){return players.filter(p=>p.seated&&!p.folded)}
 function heroHandText(){
  const me=players[0];if(!me.hand||stage==="idle"||stage==="showdown"||boardShown<3)return "";
@@ -480,15 +625,20 @@ function startHand(){
  /* v7: deal hole cards one at a time, left of dealer first, two rounds */
  const order=[];let cur=dealer;for(let k=0;k<seatedCount();k++){cur=nextSeated(cur);order.push(cur)}
  dealOrder={};order.forEach((seat,pos)=>{dealOrder[seat]=[pos+1,pos+1+order.length]});
- dealing=true;msg("");render();
+ dealing=true;dealFast=false;msg("");render();deckShow(true);
  const total=order.length*2;let step=0;
+ const seatAt=st=>order.find(seat=>dealOrder[seat][0]===st||dealOrder[seat][1]===st);
  const tick=()=>{step++;holeShown=step;
-   order.forEach(seat=>{if(dealOrder[seat][0]===step)lastDealt="h"+seat+"-0";
-     if(dealOrder[seat][1]===step)lastDealt="h"+seat+"-1"});
-   beep(720,.03);render();
-   if(step<total)setTimeout(tick,245);
-   else{dealing=false;setTimeout(()=>{lastDealt=""},450);advance()}};
- setTimeout(tick,300);
+   const seat=seatAt(step),ci=dealOrder[seat][0]===step?0:1;
+   lastDealt="h"+seat+"-"+ci;
+   insertDealt(cardHTML(players[seat].hand[ci],seat!==0,lastDealt),
+     document.querySelector("#seat"+seat+" .hole").children[ci]);
+   animateDeal(lastDealt,"hole");
+   if(step<total){const nx=seatAt(step+1);
+     setTimeout(tick,dealFast?25:reduced()?70:350+((seat===0||nx===0)?150:0))}
+   else setTimeout(()=>{dealing=false;lastDealt="";render();deckHide();advance()},
+     dealFast?90:reduced()?160:580)};
+ setTimeout(tick,reduced()?120:440);
 }
 $("newhand").onclick=startHand;
 $("inviteai").onclick=()=>{
@@ -500,7 +650,7 @@ $("inviteai").onclick=()=>{
  beep(740,.09);render()};
 document.querySelectorAll(".seat").forEach((el,i)=>{if(i>0)el.onclick=e=>{if(!players[i].seated){e.stopPropagation();$("inviteai").click()}}});
 $("copylink").onclick=async()=>{
- const url=location.origin+location.pathname+"?v=7";
+ const url=location.origin+location.pathname+"?v=8";
  try{await navigator.clipboard.writeText(url);msg("Link copied 🔗")}
  catch(e){prompt("Invite link:",url)}};
 $("removeai").onclick=()=>{
@@ -558,12 +708,16 @@ function nextStage(){
  else if(stage==="flop"){stage="turn";board.push(deck.pop())}
  else if(stage==="turn"){stage="river";board.push(deck.pop())}
  else return showdown();
- msg("");dealing=true;render();
+ msg("");dealing=true;dealFast=false;render();deckShow(false);
  let idx=prevShown;
- const tick=()=>{idx++;boardShown=idx;lastDealt="b"+(idx-1);beep(640,.03);render();
-   if(idx<board.length)setTimeout(tick,340);
-   else{dealing=false;setTimeout(()=>{lastDealt=""},480);continueStage()}};
- setTimeout(tick,260);
+ const tick=()=>{idx++;boardShown=idx;lastDealt="b"+(idx-1);
+   insertDealt(cardHTML(board[idx-1],false,lastDealt),
+     document.getElementById("board").children[idx-1]);
+   animateDeal(lastDealt,"board");
+   if(idx<board.length)setTimeout(tick,dealFast?25:reduced()?70:410);
+   else setTimeout(()=>{dealing=false;lastDealt="";render();deckHide();continueStage()},
+     dealFast?90:reduced()?160:600)};
+ setTimeout(tick,reduced()?100:320);
 }
 function continueStage(){
  const a=active().filter(p=>p.chips>0);
