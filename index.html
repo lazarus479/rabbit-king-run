@@ -423,6 +423,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #bossName{display:inline-block;padding:3px 14px;margin-bottom:4px;background:rgba(16,23,54,.72);border:2px solid rgba(255,138,128,.65);border-radius:999px}
 @media (max-height:520px){#cards{align-content:flex-start}#result{align-items:flex-start}}
 
+/* 50회전 달상자 카드 */
+.chestCard{border-color:#d4af37;background:linear-gradient(135deg,rgba(212,175,55,.20),rgba(90,60,180,.16))}
+.chestCard:disabled{opacity:.45}
+.chestIcon{font-size:34px;text-align:center;line-height:1}
 /* 32회전 HUD 시야 확보: 작게·반투명·가장자리 (Jun 스크린샷) */
 :root{--orb:clamp(52px,15vw,68px);--qslot:44px}
 #xpbar{height:3px;opacity:.85}
@@ -657,7 +661,7 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 <div><b>⚡</b><span>Dash (Space) — slip through</span></div>
 <div><b>★</b><span>Pick skills · match 5 = UNIQUE</span></div>
 <div><b class="somSlot"></b><span>Shop gear · 🧪 potion · ♛ restore</span></div>
-<div><b>🎒</b><span>Bag 12×12 — sell gear back for 1/3 in 🛒</span></div>
+<div><b>🎒</b><span>Bag 12×12 · sell 1/3 · 🌙 chest in 🛒</span></div>
 </div></details>
 </div>
 </div></div>
@@ -1206,8 +1210,10 @@ function investKingdom(amt){
  if(!spent)return{spent:0,completed};
  if(G.title)P.hp=stats().maxHp;
  saveGame();renderKingdom();
- if(completed.length){msg('♛ '+completed.join(', ')+' ✓ ♥+'+
-   kingdomBonusHp());portalHappy();sfx('rare')}
+ if(completed.length){portalHappy();sfx('rare');
+   const _cr=drawChest(null,true);
+   msg('♛ '+completed.join(', ')+' ✓ ♥+'+kingdomBonusHp()+' · 🌙 FREE CHEST'+
+     (_cr?' → '+ITEM_DEFS[_cr.id].name:''))}
  else msg('♛ +'+spent+' '+SOM_IMG);
  if(G.over&&typeof renderResult==='function')renderResult();
  return{spent,completed}}
@@ -1222,7 +1228,7 @@ function saveGame(){
   const str=JSON.stringify({v:1,coins:Math.max(0,Math.floor(G.coins)||0),bag:[...new Set(G.bag)],
   potions:Math.max(0,Math.floor(G.potions)||0),quick:G.quick,volMusic,volSfx,
   deathDrop:G.deathDrop?{x:G.deathDrop.x,y:G.deathDrop.y,amt:G.deathDrop.amt}:null,
-  muted,best,kingdom});
+  muted,best,kingdom,gacha});
   localStorage.setItem(SAVE_KEY,str);saveFailed=false;portalSaveMirror(str);
   // backup only a VALIDATED previous save: a corrupt main must never
   // overwrite the last good backup; backup failure must not fail the save
@@ -1252,6 +1258,10 @@ function loadSave(){let d=null;
    Math.floor(d.kingdom.stage)||0));
   const nx=kingdomNext();
   kingdom.paid=nx?Math.max(0,Math.min(nx.cost-1,Math.floor(d.kingdom.paid)||0)):0}
+ if(d.gacha){gacha.pity=Math.max(0,Math.min(CHEST.pity-1,Math.floor(fin(d.gacha.pity,0))));
+   gacha.pulls=Math.max(0,Math.floor(fin(d.gacha.pulls,0)));
+   gacha.streak=Math.max(0,Math.min(2,Math.floor(fin(d.gacha.streak,0))));
+   if(Array.isArray(d.gacha.pending))gacha.pending=[...new Set(d.gacha.pending.filter(id=>ITEM_DEFS[id]&&!ITEM_DEFS[id].starter))]}
  }catch(e){}}
 addEventListener('beforeunload',saveGame);
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(!document.hidden){lookCache.key=null;lookRetryAt=0}if(document.hidden){saveGame();if(!G.title&&!G.over&&!G.panel&&document.getElementById('cards').style.display!=='flex')togglePause(true)}});
@@ -1466,9 +1476,9 @@ function dropCoins(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,sp=60+
  if(coins.length>140){const _c=coins[0];_c.amt=(_c.amt||1)+1}else coins.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7,t:Math.random()*6})}}
 // ===== Skill data table: all numbers live here, not in logic (balance sheet sync) =====
 const BALANCE={baseDmg:23,fireInterval:.95,blast:115,maxSkills:5};
-// SOM shop prices (data table). Run income ~350 SOM/8min; prices keep total
-// shop spend within ~30% of run income per plan economy rule.
-const SHOP={reroll:10,rerollStep:5,heal:15,healAmt:20,extraPick:40,extraPickStep:30};
+// SOM shop prices (data table). Measured run income (bot sim 2026-12-19):
+// 1min~20 / 3.5min death~150 / 6min~425 / full clear~800 SOM.
+const SHOP={reroll:15,rerollStep:5,heal:20,healAmt:20,extraPick:75,extraPickStep:40};
 const SKILL_DEFS={
  fire:{name:'FIREBALL',family:'flame',icon:'iconFire',maxLv:5,pair:'multi',
    perLv:{dmgPct:.20},desc:lv=>'⚔ +'+(lv*20)+'% · 🔥 BURN'},
@@ -1555,53 +1565,53 @@ const ITEM_DEFS={
  basestaff:{name:'MOON STAFF',slot:'weapon',hands:1,icon:'itemMoonstaff',rarity:'common',price:0,starter:1,accBase:.92,fx:{icePct:.05}},
  baserobe:{name:'BLUE ROBE',slot:'armor',icon:'itemBluerobe',rarity:'common',price:0,starter:1,fx:{}},
  basiccrown:{name:'SOLOMON CROWN',slot:'helmet',icon:'itemSolomoncrown',rarity:'common',price:0,starter:1,fx:{}},
- ember:{name:'EMBER STAFF',slot:'weapon',hands:1,icon:'itemEmber',rarity:'common',price:40,accBase:.92,fx:{dmgPct:.08,acc:.02,firePct:.09}},
- starwand:{name:'STAR WAND',slot:'weapon',hands:1,icon:'itemStarwand',rarity:'rare',price:90,accBase:1,fx:{dmgPct:.16,intervalPct:-.10,crit:.04,lightPct:.11}},
- crescent:{name:'CRESCENT SWORD',slot:'weapon',hands:1,icon:'itemCrescent',rarity:'rare',price:90,accBase:.95,fx:{dmgPct:.13,acc:.03,icePct:.09,speedPct:-.03}},
- bow:{name:'MOON BOW',slot:'weapon',hands:2,icon:'itemBow',rarity:'epic',price:160,accBase:.90,fx:{dmgPct:.12,intervalPct:-.14,crit:.08,acc:.05,lightPct:.11}},
- hammer:{name:'MOON HAMMER',slot:'weapon',hands:2,icon:'itemHammer',rarity:'epic',price:160,accBase:.88,fx:{dmgPct:.34,intervalPct:.06,blastPct:.32,acc:.04,firePct:.13,speedPct:-.06}},
- fangs:{name:'TWIN FANGS',slot:'weapon',hands:2,icon:'itemFangs',rarity:'legendary',price:260,accBase:.96,fx:{dmgPct:.20,intervalPct:-.12,crit:.07,acc:.03,lightPct:.12}},
- inferno:{name:'INFERNO STAFF',slot:'weapon',hands:1,icon:'itemInferno',rarity:'legendary',price:320,accBase:.92,fx:{dmgPct:.26,intervalPct:-.04,blastPct:.55,acc:.05,firePct:.13}},
- robe:{name:'ROYAL ROBE',slot:'armor',icon:'itemRobe',rarity:'common',price:40,fx:{maxHp:10,acc:.02}},
- plate:{name:'GOLD PLATE',slot:'armor',icon:'itemPlate',rarity:'rare',price:100,fx:{maxHp:20,speedPct:-.04,acc:.03}},
- silk:{name:'MOON SILK',slot:'armor',icon:'itemSilk',rarity:'epic',price:150,fx:{maxHp:10,speedPct:.10,intervalPct:-.04,acc:.03}},
- moonamulet:{name:'MOON AMULET',slot:'amulet',icon:'itemMoonAmulet',rarity:'rare',price:85,fx:{intervalPct:-.08,acc:.04,icePct:.05}},
- staramulet:{name:'STAR AMULET',slot:'amulet',icon:'itemStarAmulet',rarity:'epic',price:145,fx:{crit:.11,acc:.03,lightPct:.08}},
- moonshield:{name:'MOON SHIELD',slot:'shield',icon:'itemMoonshield',rarity:'common',price:45,fx:{maxHp:10,acc:.02}},
- sapphireshield:{name:'SAPPHIRE SHIELD',slot:'shield',icon:'itemSapphireshield',rarity:'rare',price:105,fx:{maxHp:10,crit:.04,icePct:.05}},
- aegis:{name:'MOON AEGIS',slot:'shield',icon:'itemAegis',rarity:'epic',price:185,fx:{maxHp:20,intervalPct:-.05,acc:.04}},
- moonhood:{name:'MOON HOOD',slot:'helmet',icon:'itemMoonhood',rarity:'common',price:40,fx:{intervalPct:-.05,acc:.03}},
- earhelm:{name:'RABBIT HELM',slot:'helmet',icon:'itemEarhelm',rarity:'rare',price:100,fx:{crit:.05,dmgPct:.05,acc:.04}},
- crownhelm:{name:'CROWN OF SOLOMON',slot:'helmet',icon:'itemCrownhelm',rarity:'legendary',price:280,fx:{dmgPct:.14,crit:.07,acc:.05,firePct:.07}},
- stoneboots:{name:'MOONSTONE BOOTS',slot:'boots',icon:'itemStoneboots',rarity:'common',price:40,fx:{speedPct:.06,acc:.02}},
- windboots:{name:'WIND BOOTS',slot:'boots',icon:'itemWindboots',rarity:'rare',price:100,fx:{speedPct:.11,intervalPct:-.03,acc:.02}},
- wingboots:{name:'WINGED BOOTS',slot:'boots',icon:'itemWingboots',rarity:'legendary',price:250,fx:{speedPct:.17,intervalPct:-.05,acc:.04}},
- coinamulet:{name:'COIN AMULET',slot:'amulet',icon:'itemCoinAmulet',rarity:'rare',price:85,fx:{coinPct:.50,acc:.02}}, // --- 50종 확장 (48회전, Jun): 신규 25종, tint=색조 변형(아이콘/착용 동일 적용) ---
- cometrod:{name:'COMET ROD',slot:'weapon',hands:1,icon:'itemStarwand',tint:-70,rarity:'common',price:55,accBase:.96,fx:{dmgPct:.06,crit:.03,lightPct:.07}},
- ashstaff:{name:'ASH STAFF',slot:'weapon',hands:1,icon:'itemEmber',tint:35,rarity:'common',price:50,accBase:.90,fx:{dmgPct:.11,blastPct:.10,firePct:.07}},
- tidesword:{name:'TIDE SWORD',slot:'weapon',hands:1,icon:'itemCrescent',tint:55,rarity:'rare',price:120,accBase:.94,fx:{dmgPct:.11,intervalPct:-.06,icePct:.11}},
- stormbow:{name:'STORM BOW',slot:'weapon',hands:2,icon:'itemBow',tint:-45,rarity:'rare',price:135,accBase:.92,fx:{dmgPct:.10,crit:.06,acc:.04,lightPct:.10}},
- voidstaff:{name:'VOID STAFF',slot:'weapon',hands:1,icon:'itemInferno',tint:150,rarity:'epic',price:215,accBase:.93,fx:{dmgPct:.19,blastPct:.30,acc:.04,icePct:.12}},
- sunhammer:{name:'SUN HAMMER',slot:'weapon',hands:2,icon:'itemHammer',tint:-25,rarity:'epic',price:205,accBase:.89,fx:{dmgPct:.30,intervalPct:.04,blastPct:.26,firePct:.15,speedPct:-.05}},
- eclipsefangs:{name:'ECLIPSE FANGS',slot:'weapon',hands:2,icon:'itemFangs',tint:160,rarity:'legendary',price:300,accBase:.95,fx:{dmgPct:.18,intervalPct:-.10,crit:.08,acc:.03,icePct:.14}},
- aurorawand:{name:'AURORA WAND',slot:'weapon',hands:1,icon:'itemStarwand',tint:110,rarity:'legendary',price:340,accBase:1,fx:{dmgPct:.22,intervalPct:-.08,crit:.09,lightPct:.15}},
- embershield:{name:'EMBER SHIELD',slot:'shield',icon:'itemMoonshield',tint:-130,rarity:'common',price:55,fx:{maxHp:10,firePct:.05}},
- stormshield:{name:'STORM SHIELD',slot:'shield',icon:'itemSapphireshield',tint:60,rarity:'rare',price:115,fx:{maxHp:10,intervalPct:-.03,lightPct:.06}},
- frostaegis:{name:'FROST AEGIS',slot:'shield',icon:'itemAegis',tint:45,rarity:'epic',price:195,fx:{maxHp:20,acc:.03,icePct:.08}},
- solaraegis:{name:'SOLAR AEGIS',slot:'shield',icon:'itemAegis',tint:-55,rarity:'legendary',price:290,fx:{maxHp:20,crit:.06,acc:.04,firePct:.09}},
- comethood:{name:'COMET HOOD',slot:'helmet',icon:'itemMoonhood',tint:-60,rarity:'common',price:50,fx:{crit:.03,acc:.03}},
- frosthelm:{name:'FROST HELM',slot:'helmet',icon:'itemEarhelm',tint:50,rarity:'rare',price:110,fx:{maxHp:10,dmgPct:.04,icePct:.06}},
- stormhelm:{name:'STORM HELM',slot:'helmet',icon:'itemEarhelm',tint:-50,rarity:'rare',price:115,fx:{intervalPct:-.04,crit:.04,lightPct:.06}},
- voidcrown:{name:'VOID CROWN',slot:'helmet',icon:'itemCrownhelm',tint:140,rarity:'epic',price:220,fx:{dmgPct:.11,crit:.06,acc:.04,icePct:.08}},
- emberrobe:{name:'EMBER ROBE',slot:'armor',icon:'itemRobe',tint:-90,rarity:'common',price:50,fx:{maxHp:10,firePct:.05}},
- frostplate:{name:'FROST PLATE',slot:'armor',icon:'itemPlate',tint:55,rarity:'rare',price:120,fx:{maxHp:20,speedPct:-.03,icePct:.06}},
- stormsilk:{name:'STORM SILK',slot:'armor',icon:'itemSilk',tint:-45,rarity:'epic',price:175,fx:{maxHp:10,speedPct:.08,crit:.05,lightPct:.07}},
- auroraplate:{name:'AURORA PLATE',slot:'armor',icon:'itemPlate',tint:120,rarity:'legendary',price:310,fx:{maxHp:30,speedPct:-.02,acc:.04,lightPct:.09}},
- emberamulet:{name:'EMBER AMULET',slot:'amulet',icon:'itemMoonAmulet',tint:-120,rarity:'common',price:55,fx:{dmgPct:.05,firePct:.06}},
- frostamulet:{name:'FROST AMULET',slot:'amulet',icon:'itemMoonAmulet',tint:40,rarity:'rare',price:105,fx:{crit:.05,acc:.03,icePct:.08}},
- voidamulet:{name:'VOID AMULET',slot:'amulet',icon:'itemStarAmulet',tint:130,rarity:'epic',price:170,fx:{dmgPct:.09,crit:.07,icePct:.09}},
- emberboots:{name:'EMBER BOOTS',slot:'boots',icon:'itemWindboots',tint:-100,rarity:'rare',price:110,fx:{speedPct:.10,firePct:.06}},
- glacierboots:{name:'GLACIER BOOTS',slot:'boots',icon:'itemWingboots',tint:45,rarity:'epic',price:190,fx:{speedPct:.15,acc:.04,icePct:.07}},
+ ember:{name:'EMBER STAFF',slot:'weapon',hands:1,icon:'itemEmber',rarity:'common',price:50,accBase:.92,fx:{dmgPct:.08,acc:.02,firePct:.09}},
+ starwand:{name:'STAR WAND',slot:'weapon',hands:1,icon:'itemStarwand',rarity:'rare',price:170,accBase:1,fx:{dmgPct:.16,intervalPct:-.10,crit:.04,lightPct:.11}},
+ crescent:{name:'CRESCENT SWORD',slot:'weapon',hands:1,icon:'itemCrescent',rarity:'rare',price:170,accBase:.95,fx:{dmgPct:.13,acc:.03,icePct:.09,speedPct:-.03}},
+ bow:{name:'MOON BOW',slot:'weapon',hands:2,icon:'itemBow',rarity:'epic',price:470,accBase:.90,fx:{dmgPct:.12,intervalPct:-.14,crit:.08,acc:.05,lightPct:.11}},
+ hammer:{name:'MOON HAMMER',slot:'weapon',hands:2,icon:'itemHammer',rarity:'epic',price:470,accBase:.88,fx:{dmgPct:.34,intervalPct:.06,blastPct:.32,acc:.04,firePct:.13,speedPct:-.06}},
+ fangs:{name:'TWIN FANGS',slot:'weapon',hands:2,icon:'itemFangs',rarity:'legendary',price:1500,accBase:.96,fx:{dmgPct:.20,intervalPct:-.12,crit:.07,acc:.03,lightPct:.12}},
+ inferno:{name:'INFERNO STAFF',slot:'weapon',hands:1,icon:'itemInferno',rarity:'legendary',price:2000,accBase:.92,fx:{dmgPct:.26,intervalPct:-.04,blastPct:.55,acc:.05,firePct:.13}},
+ robe:{name:'ROYAL ROBE',slot:'armor',icon:'itemRobe',rarity:'common',price:50,fx:{maxHp:10,acc:.02}},
+ plate:{name:'GOLD PLATE',slot:'armor',icon:'itemPlate',rarity:'rare',price:180,fx:{maxHp:20,speedPct:-.04,acc:.03}},
+ silk:{name:'MOON SILK',slot:'armor',icon:'itemSilk',rarity:'epic',price:440,fx:{maxHp:10,speedPct:.10,intervalPct:-.04,acc:.03}},
+ moonamulet:{name:'MOON AMULET',slot:'amulet',icon:'itemMoonAmulet',rarity:'rare',price:160,fx:{intervalPct:-.08,acc:.04,icePct:.05}},
+ staramulet:{name:'STAR AMULET',slot:'amulet',icon:'itemStarAmulet',rarity:'epic',price:420,fx:{crit:.11,acc:.03,lightPct:.08}},
+ moonshield:{name:'MOON SHIELD',slot:'shield',icon:'itemMoonshield',rarity:'common',price:55,fx:{maxHp:10,acc:.02}},
+ sapphireshield:{name:'SAPPHIRE SHIELD',slot:'shield',icon:'itemSapphireshield',rarity:'rare',price:190,fx:{maxHp:10,crit:.04,icePct:.05}},
+ aegis:{name:'MOON AEGIS',slot:'shield',icon:'itemAegis',rarity:'epic',price:530,fx:{maxHp:20,intervalPct:-.05,acc:.04}},
+ moonhood:{name:'MOON HOOD',slot:'helmet',icon:'itemMoonhood',rarity:'common',price:50,fx:{intervalPct:-.05,acc:.03}},
+ earhelm:{name:'RABBIT HELM',slot:'helmet',icon:'itemEarhelm',rarity:'rare',price:180,fx:{crit:.05,dmgPct:.05,acc:.04}},
+ crownhelm:{name:'CROWN OF SOLOMON',slot:'helmet',icon:'itemCrownhelm',rarity:'legendary',price:1650,fx:{dmgPct:.14,crit:.07,acc:.05,firePct:.07}},
+ stoneboots:{name:'MOONSTONE BOOTS',slot:'boots',icon:'itemStoneboots',rarity:'common',price:50,fx:{speedPct:.06,acc:.02}},
+ windboots:{name:'WIND BOOTS',slot:'boots',icon:'itemWindboots',rarity:'rare',price:180,fx:{speedPct:.11,intervalPct:-.03,acc:.02}},
+ wingboots:{name:'WINGED BOOTS',slot:'boots',icon:'itemWingboots',rarity:'legendary',price:1400,fx:{speedPct:.17,intervalPct:-.05,acc:.04}},
+ coinamulet:{name:'COIN AMULET',slot:'amulet',icon:'itemCoinAmulet',rarity:'rare',price:160,fx:{coinPct:.50,acc:.02}}, // --- 50종 확장 (48회전, Jun): 신규 25종, tint=색조 변형(아이콘/착용 동일 적용) ---
+ cometrod:{name:'COMET ROD',slot:'weapon',hands:1,icon:'itemStarwand',tint:-70,rarity:'common',price:70,accBase:.96,fx:{dmgPct:.06,crit:.03,lightPct:.07}},
+ ashstaff:{name:'ASH STAFF',slot:'weapon',hands:1,icon:'itemEmber',tint:35,rarity:'common',price:60,accBase:.90,fx:{dmgPct:.11,blastPct:.10,firePct:.07}},
+ tidesword:{name:'TIDE SWORD',slot:'weapon',hands:1,icon:'itemCrescent',tint:55,rarity:'rare',price:225,accBase:.94,fx:{dmgPct:.11,intervalPct:-.06,icePct:.11}},
+ stormbow:{name:'STORM BOW',slot:'weapon',hands:2,icon:'itemBow',tint:-45,rarity:'rare',price:240,accBase:.92,fx:{dmgPct:.10,crit:.06,acc:.04,lightPct:.10}},
+ voidstaff:{name:'VOID STAFF',slot:'weapon',hands:1,icon:'itemInferno',tint:150,rarity:'epic',price:600,accBase:.93,fx:{dmgPct:.19,blastPct:.30,acc:.04,icePct:.12}},
+ sunhammer:{name:'SUN HAMMER',slot:'weapon',hands:2,icon:'itemHammer',tint:-25,rarity:'epic',price:580,accBase:.89,fx:{dmgPct:.30,intervalPct:.04,blastPct:.26,firePct:.15,speedPct:-.05}},
+ eclipsefangs:{name:'ECLIPSE FANGS',slot:'weapon',hands:2,icon:'itemFangs',tint:160,rarity:'legendary',price:1850,accBase:.95,fx:{dmgPct:.18,intervalPct:-.10,crit:.08,acc:.03,icePct:.14}},
+ aurorawand:{name:'AURORA WAND',slot:'weapon',hands:1,icon:'itemStarwand',tint:110,rarity:'legendary',price:2100,accBase:1,fx:{dmgPct:.22,intervalPct:-.08,crit:.09,lightPct:.15}},
+ embershield:{name:'EMBER SHIELD',slot:'shield',icon:'itemMoonshield',tint:-130,rarity:'common',price:70,fx:{maxHp:10,firePct:.05}},
+ stormshield:{name:'STORM SHIELD',slot:'shield',icon:'itemSapphireshield',tint:60,rarity:'rare',price:210,fx:{maxHp:10,intervalPct:-.03,lightPct:.06}},
+ frostaegis:{name:'FROST AEGIS',slot:'shield',icon:'itemAegis',tint:45,rarity:'epic',price:560,fx:{maxHp:20,acc:.03,icePct:.08}},
+ solaraegis:{name:'SOLAR AEGIS',slot:'shield',icon:'itemAegis',tint:-55,rarity:'legendary',price:1750,fx:{maxHp:20,crit:.06,acc:.04,firePct:.09}},
+ comethood:{name:'COMET HOOD',slot:'helmet',icon:'itemMoonhood',tint:-60,rarity:'common',price:60,fx:{crit:.03,acc:.03}},
+ frosthelm:{name:'FROST HELM',slot:'helmet',icon:'itemEarhelm',tint:50,rarity:'rare',price:200,fx:{maxHp:10,dmgPct:.04,icePct:.06}},
+ stormhelm:{name:'STORM HELM',slot:'helmet',icon:'itemEarhelm',tint:-50,rarity:'rare',price:210,fx:{intervalPct:-.04,crit:.04,lightPct:.06}},
+ voidcrown:{name:'VOID CROWN',slot:'helmet',icon:'itemCrownhelm',tint:140,rarity:'epic',price:620,fx:{dmgPct:.11,crit:.06,acc:.04,icePct:.08}},
+ emberrobe:{name:'EMBER ROBE',slot:'armor',icon:'itemRobe',tint:-90,rarity:'common',price:60,fx:{maxHp:10,firePct:.05}},
+ frostplate:{name:'FROST PLATE',slot:'armor',icon:'itemPlate',tint:55,rarity:'rare',price:225,fx:{maxHp:20,speedPct:-.03,icePct:.06}},
+ stormsilk:{name:'STORM SILK',slot:'armor',icon:'itemSilk',tint:-45,rarity:'epic',price:510,fx:{maxHp:10,speedPct:.08,crit:.05,lightPct:.07}},
+ auroraplate:{name:'AURORA PLATE',slot:'armor',icon:'itemPlate',tint:120,rarity:'legendary',price:1950,fx:{maxHp:30,speedPct:-.02,acc:.04,lightPct:.09}},
+ emberamulet:{name:'EMBER AMULET',slot:'amulet',icon:'itemMoonAmulet',tint:-120,rarity:'common',price:70,fx:{dmgPct:.05,firePct:.06}},
+ frostamulet:{name:'FROST AMULET',slot:'amulet',icon:'itemMoonAmulet',tint:40,rarity:'rare',price:190,fx:{crit:.05,acc:.03,icePct:.08}},
+ voidamulet:{name:'VOID AMULET',slot:'amulet',icon:'itemStarAmulet',tint:130,rarity:'epic',price:490,fx:{dmgPct:.09,crit:.07,icePct:.09}},
+ emberboots:{name:'EMBER BOOTS',slot:'boots',icon:'itemWindboots',tint:-100,rarity:'rare',price:200,fx:{speedPct:.10,firePct:.06}},
+ glacierboots:{name:'GLACIER BOOTS',slot:'boots',icon:'itemWingboots',tint:45,rarity:'epic',price:550,fx:{speedPct:.15,acc:.04,icePct:.07}},
 };
 
 function tintStyle(d){return d&&d.tint?' style="filter:hue-rotate('+d.tint+'deg) saturate(1.15)"':''}
@@ -1695,6 +1705,80 @@ function sellItem(id){const d=ITEM_DEFS[id];
  if(G._bagSel===id)G._bagSel=null;G._sellArm=null;
  sfx('buy');msg(d.name+' → '+SOM_IMG+' +'+gain);saveGame();
  return gain}
+
+// ===== 50회전 경제 재조정 + 달상자 가챠 1단계 (Jun) =====
+// Prices re-anchored to measured income: full clear ~800 SOM, casual death
+// ~150. LEGENDARY 1300-1850 = about two full clears (was half a run).
+// MOON CHEST 160: odds disclosed on the card, EV ~223 SOM of gear (1.4x),
+// sell-back recovery ~74 (47%) so no arbitrage loop. Pity: legendary
+// guaranteed within 20 pulls, soft ramp from pull 15, carries over runs.
+// Duplicate = sell-price refund. Bag full = item waits in pending storage
+// (never lost), claim it from the chest card once space frees up.
+const CHEST={price:150,pity:20,odds:{common:.55,rare:.30,epic:.12,legendary:.03}};
+let gacha={pity:0,pending:[],pulls:0,streak:0};
+function chestPool(rarity){return Object.keys(ITEM_DEFS).filter(id=>
+  !ITEM_DEFS[id].starter&&ITEM_DEFS[id].rarity===rarity)}
+function chestLegendChance(){const pull=gacha.pity+1;
+  if(pull>=CHEST.pity)return 1;
+  return CHEST.odds.legendary+(pull>=15?.05*(pull-14):0)}
+function chestEV(){let ev=0;for(const r in CHEST.odds){const pool=chestPool(r);
+  ev+=CHEST.odds[r]*pool.reduce((a,id)=>a+ITEM_DEFS[id].price,0)/pool.length}return ev}
+function drawChest(rng,free){rng=rng||Math.random;
+  const cost=(free||gacha.pulls===0)?0:CHEST.price; // first chest free (onboarding)
+  if(G.coins<cost)return null;
+  G.coins-=cost;gacha.pulls++;
+  const lc=chestLegendChance();let rarity;
+  if(rng()<lc)rarity='legendary';
+  else{const rest=1-CHEST.odds.legendary;let roll=rng()*rest;rarity='common';
+    for(const r of['common','rare','epic']){if(roll<CHEST.odds[r]){rarity=r;break}roll-=CHEST.odds[r]}}
+  if(rarity==='common'&&gacha.streak>=2)rarity='rare'; // no 3 commons in a row
+  gacha.streak=rarity==='common'?gacha.streak+1:0;
+  let pool=chestPool(rarity);
+  if(rarity==='legendary'){const un=pool.filter(x=>!G.bag.includes(x)&&!gacha.pending.includes(x));
+    if(un.length)pool=un} // pity legendary is one you do not own yet
+  const id=pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))];
+  const d=ITEM_DEFS[id];let outcome;
+  if(rarity==='legendary')gacha.pity=0;else gacha.pity++;
+  if(G.bag.includes(id)||gacha.pending.includes(id)){
+    const refund=sellPrice(id);G.coins+=refund;outcome='dup';G._chestResult=
+      '🌙 '+d.name+' · duplicate → '+SOM_IMG+' +'+refund;
+  }else if(bagFits(id)){G.bag.push(id);outcome='bag';
+    const cur=G.equip[d.slot];
+    if(!cur||ITEM_DEFS[cur].starter)toggleEquip(id);
+    G._chestResult='🌙 '+d.name+' → 🎒';
+  }else{gacha.pending.push(id);outcome='pending';
+    G._chestResult='🌙 '+d.name+' · 🎒 FULL → stored, claim below'}
+  if(rarity==='epic'||rarity==='legendary'){sfx('rare');
+    pillars.push({x:P.x,y:P.y,t:1.4,col:rarity==='legendary'?'255,200,60':'176,107,255'})}
+  else sfx('buy');
+  msg(G._chestResult);saveGame();
+  return{id,rarity,outcome}}
+function claimPending(){let claimed=0;
+  for(let i=gacha.pending.length-1;i>=0;i--){const id=gacha.pending[i];
+    if(G.bag.includes(id)){gacha.pending.splice(i,1);continue}
+    if(bagFits(id)){G.bag.push(id);gacha.pending.splice(i,1);claimed++;
+      const d=ITEM_DEFS[id],cur=G.equip[d.slot];
+      if(!cur||ITEM_DEFS[cur].starter)toggleEquip(id)}}
+  if(claimed){saveGame();msg('🌙 claimed ×'+claimed)}
+  return claimed}
+function chestHTML(){
+  const lc=Math.round(chestLegendChance()*1000)/10;
+  const left=CHEST.pity-gacha.pity;
+  let h='<button class="itemCard chestCard" id="buyChest" '+((gacha.pulls>0&&G.coins<CHEST.price)?'disabled':'')+
+    ' title="Random gear · duplicates refund sell price · legendary guaranteed within '+CHEST.pity+' pulls">'+
+    '<span class="chestIcon">🌙</span><span class="mid"><b>MOON CHEST</b>'+
+    '<span class="desc">C 55% · R 30% · E 12% · L '+lc+'%</span>'+
+    '<span class="desc">★ legendary in '+left+' · no 3 commons'+
+    '</span></span>'+
+    '<span class="act">'+(gacha.pulls===0?'FREE':SOM_IMG+' '+CHEST.price)+'</span></button>';
+  if(gacha.pending.length){
+    const names=gacha.pending.map(id=>ITEM_DEFS[id].name).join(', ');
+    const anyFit=gacha.pending.some(id=>bagFits(id));
+    h+='<button class="itemCard chestCard" id="claimChest" '+(anyFit?'':'disabled')+
+      '><span class="chestIcon">📦</span><span class="mid"><b>STORED ×'+gacha.pending.length+'</b>'+
+      '<span class="desc">'+names+(anyFit?'':' · 🎒 FULL — sell gear first')+'</span></span>'+
+      '<span class="act">CLAIM</span></button>'}
+  return h}
 function itemDesc(id,short){ // generated from the SAME numbers equipFx applies
  const d=ITEM_DEFS[id],m=RARITY[d.rarity].mult,parts=[];
  const[sw,sh]=itemSize(id);parts.push('▦ '+sw+'×'+sh);
@@ -3506,7 +3590,7 @@ function figureHTML(){
  return h+'</div>'}
 
 // ===== Potions + quickslot bar (keys 1-4 / tap) =====
-const POTION={price:20,sell:6,heal:25,cd:1,name:'RED POTION'};
+const POTION={price:25,sell:8,heal:25,cd:1,name:'RED POTION'};
 const POTION_ICON='data:image/svg+xml;utf8,'+encodeURIComponent(
  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+
  '<rect x="26" y="4" width="12" height="8" rx="2" fill="#c98a4b"/>'+
@@ -3664,7 +3748,8 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      h+='<button class="tabBtn'+(G.shopTab===t?' on':'')+'" data-tab="'+t+'" title="'+t+'" aria-label="'+t+'">'+label+'</button>';
    h+='</div><div class="shopGrid">';
    if(G.shopTab==='all')
-     h+='<button class="itemCard" id="buyPotion" '+(G.coins<POTION.price||G.potions>=99?'disabled':'')+
+     h+=chestHTML()+
+     '<button class="itemCard" id="buyPotion" '+(G.coins<POTION.price||G.potions>=99?'disabled':'')+
        ' style="border-color:#e53935"><img src="'+POTION_ICON+'">'+
        '<span class="mid"><b>RED POTION</b>'+
        '<span class="desc">♥ +'+POTION.heal+' · no bag · ×'+G.potions+' owned</span></span>'+
@@ -3708,6 +3793,10 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      G.shopMode=el.dataset.mode;G._sellArm=null;G._panelScrollReset=true;openPanel('shop')});
     box.querySelectorAll('.tabBtn').forEach(el=>el.onclick=()=>{G.shopTab=el.dataset.tab;G._panelScrollReset=true;openPanel('shop')});
    bindAssign(box,'shop');
+   const bc=box.querySelector('#buyChest');
+   if(bc)bc.onclick=()=>{if(drawChest())openPanel('shop')};
+   const cc=box.querySelector('#claimChest');
+   if(cc)cc.onclick=()=>{if(claimPending())openPanel('shop')};
    const bp=box.querySelector('#buyPotion');
    if(bp)bp.onclick=()=>{if(G.coins<POTION.price||G.potions>=99)return;
      G.coins-=POTION.price;G.potions++;updateQuick();sfx('buy');saveGame();
