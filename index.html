@@ -640,14 +640,9 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 #quickbar{position:fixed;left:calc(10px + var(--safeL));right:auto;bottom:calc(16px + var(--orb) + var(--safeB));margin:0;padding:0;z-index:16}
 #quickbar .qslot{width:clamp(56px,15vw,64px);height:clamp(56px,15vw,64px)}
 
-/* 53회전 hidden stakeholder door (Jun): logo moon/guide-title x5 taps (57회전 3->5).
-   Nothing visible until the ritual completes; overlay is outside #title
-   so title text/layout are untouched. */
-#title .titleBox h1.logo{cursor:default;-webkit-tap-highlight-color:transparent;transition:transform .15s;-webkit-touch-callout:none;touch-action:manipulation}
-#title .titleBox h1.logo.doorTap{transform:scale(1.04)}
-#panelBox h2{transition:transform .15s;transform-origin:left center;-webkit-touch-callout:none;touch-action:manipulation}
+/* Stakeholder door overlay: outside #title, so title layout is untouched. */
+#title .titleBox h1.logo{cursor:default;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
 #hiddenDoor button:focus{outline:3px solid #ffe082;outline-offset:2px}
-#panelBox h2.doorTap{transform:scale(1.06)}
 #hiddenDoor{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
  background:rgba(3,5,18,.86);z-index:70;padding:16px;box-sizing:border-box;backdrop-filter:blur(3px)}
 #hiddenDoor.open{display:flex;animation:doorIn .35s ease}
@@ -659,7 +654,7 @@ body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
 .doorBox p{margin:0 0 18px;font-size:13px;opacity:.85;line-height:1.5}
 .doorBox .bigBtn{width:100%}
 .doorBox .ghostBtn{width:100%;margin-top:8px}
-@media (prefers-reduced-motion:reduce){#title .titleBox h1.logo,#panelBox h2{transition:none}#hiddenDoor.open{animation:none}}
+@media (prefers-reduced-motion:reduce){#hiddenDoor.open{animation:none}}
 
 /* ===== 58회전 expert-fix: P0 panel/HUD overlap + responsive (2026-12-20) ===== */
 body.panelOn #msg,body.panelOn #tutorial,body.panelOn #runHud{display:none!important}
@@ -4135,43 +4130,40 @@ addEventListener('keydown',e=>{
  else if(G.title&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();startGame()}
  else if(e.code==='KeyP')togglePause()}); // Escape handled above: panel XOR pause
 
-// ===== 53회전 hidden stakeholder door (Jun) =====
-// Ritual: tap the title logo moon 5x (or the GUIDE panel title 5x in-game).
-// No visible hint anywhere; the table address is encoded and the table
-// keeps its own password gate, so finding this code alone opens nothing.
+// ===== Stakeholder door =====
+// Nothing visible until entry completes; the table address stays encoded
+// and the table keeps its own password gate.
 (function(){
   const door=document.getElementById&&document.getElementById('hiddenDoor');
   if(!door||!door.addEventListener||!document.querySelector)return; // DOM-stub sims
-  let taps=0,lastTap=0,openedAt=0;
-  function openDoor(){taps=0;openedAt=performance.now();door.classList.add('open');
+  let step=0,last=0,openedAt=0;
+  const seq=Array.from({length:6},(_,i)=>(55>>(5-i))&1);
+  function openDoor(){step=0;openedAt=performance.now();door.classList.add('open');
     const eb=document.getElementById('doorEnter');if(eb&&eb.focus)eb.focus();
     if(typeof sfx==='function')try{sfx('levelup')}catch(e){}}
   function closeDoor(){door.classList.remove('open')}
-  function ritual(el){
-    const now=performance.now();
-    if(door.classList.contains('open'))return;
-    if(now-lastTap>3000)taps=0;
-    lastTap=now;taps++;
-    if(el&&el.classList){el.classList.add('doorTap');
-      setTimeout(()=>el.classList.remove('doorTap'),160)}
-    if(taps>=5)openDoor();
-  }
   const logo=document.querySelector('#title .titleBox h1.logo');
-  if(logo){logo.addEventListener('pointerdown',e=>{if(e.button&&e.button!==0)return;e.preventDefault();ritual(logo)});const li=logo.querySelector&&logo.querySelector('img');if(li)li.draggable=false}
-  // in-game menu path: GUIDE panel title (delegated; panel re-renders)
-  document.addEventListener('pointerdown',e=>{
-    const h=e.target&&e.target.closest?e.target.closest('#panelBox h2'):null;
-    if(h&&(!e.button||e.button===0)&&h.textContent.indexOf('UNIQUE')>=0)ritual(h);
-  });
-  // desktop shortcut: type the king's name on the title screen
-  let typed='';
-  document.addEventListener('keydown',e=>{
-    if(!G.title||!e.key||e.key.length!==1)return;
-    typed=(typed+e.key.toLowerCase()).slice(-8);
-    if(typed==='moonking'){typed='';openDoor()}
-  });
+  if(logo){
+    const li=logo.querySelector&&logo.querySelector('img');
+    if(li)li.draggable=false;
+    logo.addEventListener('pointerdown',e=>{
+      if(e.button&&e.button!==0)return;
+      if(door.classList.contains('open'))return;
+      const r=(li||logo).getBoundingClientRect();
+      if(!r.width||!r.height)return;
+      const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      e.preventDefault();
+      if(!(x>=0&&x<=1&&y>=0&&y<=1)){step=0;return}
+      const zone=x<0.306?0:(x<0.528?1:2);
+      const now=performance.now();
+      if(now-last>3000)step=0;
+      last=now;
+      if(zone===seq[step]){step++;if(step>=seq.length)openDoor()}
+      else step=0;
+    });
+  }
   document.getElementById('doorClose').addEventListener('click',closeDoor);
-  door.addEventListener('pointerdown',e=>{if(e.target===door&&performance.now()-openedAt>1200)closeDoor()}); // overshoot-tap grace
+  door.addEventListener('pointerdown',e=>{if(e.target===door&&performance.now()-openedAt>3000)closeDoor()}); // overshoot-tap grace
   document.addEventListener('keydown',e=>{if(!door.classList.contains('open'))return;
     e.stopPropagation();if(e.key==='Escape'){e.preventDefault();closeDoor()}else if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Tab')e.preventDefault()},true); // door owns keys while open
   document.getElementById('doorEnter').addEventListener('click',()=>{
