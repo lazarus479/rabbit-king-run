@@ -1179,6 +1179,12 @@ body.bossOn #tutorial{display:none!important}
 .figure{filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) contrast(1.07) saturate(1.06)}
 .figure img.rar-epic{filter:drop-shadow(0 0 2px rgba(176,107,255,.45))}
 .figure img.rar-legendary{filter:drop-shadow(0 0 3px rgba(255,200,60,.5))}
+/*AUDIT113 PC: panels/title were a narrow column on 1920*/
+@media (min-width:900px){
+ #panelBox{width:min(92vw,760px);padding:20px 24px}
+ .titleFolds{width:min(92vw,520px)}
+ #resultBox{width:min(92vw,640px)}
+}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="uniqBar"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -2550,7 +2556,7 @@ const joyBase=document.getElementById('joyBase'),joyKnob=document.getElementById
 function hideJoy(){joyBase.style.display='none'}
 cv.addEventListener('pointerdown',e=>{if(joy)return;joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,dx:0,dy:0};
  joyBase.style.display='block';joyBase.style.left=e.clientX+'px';joyBase.style.top=e.clientY+'px';
- joyKnob.style.transform='translate(-50%,-50%)';cv.setPointerCapture(e.pointerId)});
+ joyKnob.style.transform='translate(-50%,-50%)';try{cv.setPointerCapture(e.pointerId)}catch(_e){}/*AUDIT113*/});
 cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;
  let dx=e.clientX-joy.sx,dy=e.clientY-joy.sy;const d=Math.hypot(dx,dy),max=52;
  if(d>max){dx*=max/d;dy*=max/d}
@@ -2575,7 +2581,7 @@ function tryDash(){if(G.paused||P.dashCd>0)return;
  if(!joy&&!keys.KeyW&&!keys.KeyA&&!keys.KeyS&&!keys.KeyD&&!keys.ArrowUp&&!keys.ArrowDown&&!keys.ArrowLeft&&!keys.ArrowRight){
   const dirs=[[0,1],[0,-1],[-1,0],[1,0]];const d=dirs[P.dir]||[0,1];
   P.dashVx=d[0]*620;P.dashVy=d[1]*620;P.dashMoveT=.18}if(TELE_CUR)TELE_CUR.dashes++;sfx('dash');P.dashT=.18;P.dashCd=3*(1-.09*(skillActive('swift')?(G.skillLv.swift||0):0));P.invuln=Math.max(P.invuln,.3);burst(P.x,P.y-30,0xffd54a,10,160)}
-const PART_CAP=200,RING_CAP=16,FLOAT_CAP=28; // PERF67 full-skill guard
+const PART_CAP=200,RING_CAP=16,FLOAT_CAP=18/*AUDIT113*/; // PERF67 full-skill guard
 function burst(x,y,color,n,sp){n=Math.min(n,Math.max(0,Math.floor(PART_CAP*QUALITY.partScale)-parts.length));for(let i=0;i<n;i++){const a=Math.random()*6.28,s=sp*(.3+Math.random());
  const _t=.5+Math.random()*.3;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,t:_t,t0:_t,color,sz:.8+Math.random()*.7,rot:Math.random()*6.28,vr:(Math.random()-.5)*8})}}
 function floater(x,y,text,color,big,coin){if(floaters.length>=FLOAT_CAP)floaters.shift();
@@ -3584,7 +3590,7 @@ function checkUniques(){
 const FALLBACK_CARDS=[
  {id:'heart',name:'MOON HEART',family:'moon',icon:'iconHeart',desc:()=>'Heal ♥ +20 now',
   apply:()=>P.hp=Math.min(stats().maxHp,P.hp+20)},
- {id:'potion',name:'RED POTION',family:'moon',icon:'iconHeart',desc:()=>'Potion +1',
+ {id:'potion',name:'RED POTION',family:'moon',icon:'potionSvg'/*AUDIT113*/,desc:()=>'Potion +1',
   apply:()=>{G.potions++;if(typeof updateQuick==='function')updateQuick()}},
  {id:'coin',name:'SOM',family:'moon',icon:'coin',desc:()=>SOM_IMG+' +15',
   apply:()=>{G.coins+=15;if(window.SOM_TX)SOM_TX('game_earn',15,'card','coin')}},
@@ -5078,13 +5084,13 @@ function render(){
  if(KS<1&&curStage().n===1){ // REMAIN107 rubble: stage1 plaza only
    const rub=[[760,880],[1640,900],[980,1420],[1480,1380],[1200,760],[700,1180],[1720,1200]];
    for(const [rx,ry] of rub){ctx.save();ctx.translate(rx,ry);
-     ctx.fillStyle='rgba(0,0,10,.4)';ctx.beginPath();
-     ctx.ellipse(0,10,74,22,0,0,6.29);ctx.fill();
+     ctx.fillStyle='rgba(0,0,10,.26)'/*AUDIT113 rubble shadow*/;ctx.beginPath();
+     ctx.ellipse(0,10,74,22,0,0,6.29)/*AUDIT113 rubble shadow*/;ctx.fill();
      const stones=[[-40,0,34],[-8,-16,42],[30,-4,36],[6,8,30],[-28,10,26]];
      for(const [sx,sy,sr] of stones){ // REMAIN107 angular rubble
-       ctx.fillStyle='#4c5168';ctx.beginPath();
+       ctx.fillStyle='#363c52'/*AUDIT113 rubble blend*/;ctx.beginPath();
        ctx.moveTo(sx-sr,sy+sr*.4);ctx.lineTo(sx-sr*.5,sy-sr*.55);ctx.lineTo(sx+sr*.2,sy-sr*.7);ctx.lineTo(sx+sr,sy+sr*.1);ctx.lineTo(sx+sr*.6,sy+sr*.5);ctx.closePath();ctx.fill();
-       ctx.fillStyle='#7d84a0';ctx.beginPath();
+       ctx.fillStyle='#4d5470'/*AUDIT113*/;ctx.beginPath();
        ctx.moveTo(sx-sr*.5,sy-sr*.55);ctx.lineTo(sx+sr*.2,sy-sr*.7);ctx.lineTo(sx+sr*.35,sy-sr*.1);ctx.lineTo(sx-sr*.2,sy);ctx.closePath();ctx.fill();
        ctx.strokeStyle='rgba(20,22,40,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx-sr*.2,sy);ctx.lineTo(sx+sr*.15,sy+sr*.4);ctx.stroke()}
      ctx.restore()}}
@@ -5662,7 +5668,7 @@ function render(){
    const _fr=_casting?(_ph<.43?0:_ph<.8?1:2):(((P.frame|0)%4+4)%4);
    const _dir=Math.max(0,Math.min(3,(_casting?P.castDir:P.dir)|0));
    const _ok=im=>im&&(im.complete===undefined||(im.complete&&im.naturalWidth!==0));
-   ctx.save();ctx.fillStyle='rgba(0,0,10,.65)';ctx.beginPath();ctx.ellipse(P.x,P.y+8,40,13,0,0,6.29);ctx.fill();ctx.restore(); // EMERGENCY87 restore was commented out
+   ctx.save();ctx.fillStyle='rgba(0,0,10,.40)';ctx.beginPath();ctx.ellipse(P.x,P.y+8,34,10,0,0,6.29)/*AUDIT113 soft shadow*/;ctx.fill();ctx.restore(); // EMERGENCY87 restore was commented out
     motionApply(); // MOTION95
    if(_ok(_sh)){
     const _rim=tintedSheet(_sh,'rgba(26,16,8,.92)'); // CLARITY84 v2 warm rim
@@ -6074,7 +6080,9 @@ function updateQuick(){
  bar.innerHTML=h;
  bar.querySelectorAll('.qslot').forEach(el=>el.onclick=()=>useQuick(+el.dataset.q));
 }
-function useQuick(i){
+ASSETS.potionSvg=POTION_ICON;/*AUDIT113*/
+  ASSETS.potionSvg=POTION_ICON;/*AUDIT113*/
+  function useQuick(i){
   if(G.title||G.over||G.userPause||G.panel||G.menuPause)return; // no potion under a panel
   if(document.getElementById('cards').style.display==='flex')return;
   if((G.potionCd||0)>0){msg('🧪 ⏳');return}
@@ -6526,7 +6534,7 @@ function loop(now){
   PERF.renderMs=PERF.renderMs*.9+(nowMs()-_r0)*.1}
  perfFrame(now,nowMs()-_w0);
 }
-function startGame(){if(!G.title||!assetsReady)return;if(!stageUnlocked(curStage().n)){renderStageSel();return} /*STAGE89 locked*/lookCache.key=null;lookRetryAt=0;teleStart('play');portalGameplay(true);P.invuln=Math.max(P.invuln,5);G.title=false;G.paused=false;G.menuPause=false;
+function startGame(){if(!G.title||!assetsReady)return;try{ecoMerchant=null;const _mp=document.getElementById('merchPill');if(_mp)_mp.style.display='none'}catch(e){}/*AUDIT113 no merchant leftover*/if(!stageUnlocked(curStage().n)){renderStageSel();return} /*STAGE89 locked*/lookCache.key=null;lookRetryAt=0;teleStart('play');portalGameplay(true);P.invuln=Math.max(P.invuln,5);G.title=false;G.paused=false;G.menuPause=false;
   document.getElementById('sideBtns').classList.remove('open');
  document.getElementById('title').style.display='none';
  audioInit();bgmStart();sfx('levelup');
