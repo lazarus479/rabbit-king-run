@@ -1044,13 +1044,30 @@ body.bossOn.skillMany #merchPill{top:calc(193px + var(--safeT))}
 .kMax{margin-top:auto;text-align:center;color:#ffd54a;font-weight:900;letter-spacing:2px;padding:9px 0;font-size:12.5px}
 @media(max-width:380px){.kCard{padding:8px}.kCardTop{font-size:11px}.kBuff{font-size:11px}.kBtn{font-size:11.5px}}
 /* STAGE89 stage select */
-#stageSel{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 8px;flex-wrap:wrap}
+#stageSel{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 8px;flex-wrap:nowrap}
 #stageSel .stBtn{width:44px;height:44px;border-radius:50%;border:2px solid #d4af37;background:rgba(16,23,54,.78);color:#ffd54a;font-size:18px;font-weight:900;cursor:pointer}
 #stageSel .stBtn:active{transform:scale(.94)}
-#stageSel .stMid{min-width:min(62vw,300px);text-align:center}
-#stageSel .stName{font-size:17px;font-weight:900;letter-spacing:1px;color:#ffe082;text-shadow:0 2px 8px #000;white-space:nowrap}
+#stageSel .stMid{min-width:0;text-align:center}
+#stageSel .stName{font-size:15px;font-weight:900;letter-spacing:1px;color:#ffe082;text-shadow:0 2px 8px #000;white-space:nowrap}
 #stageSel .stSub{font-size:12px;color:#cfd8ff;opacity:.92;white-space:nowrap}
 #stageSel .stSub.lock{color:#ffab91}
+
+/*PCWIDE89 PC wide responsive: one centered group, bigger cards/character*/
+#reroll{flex:1 1 100%;width:100%;margin:2px 0 0;grid-template-columns:repeat(3,min(160px,31vw));justify-content:center}
+#cards{justify-content:center}
+@media(min-width:900px){
+ .card{width:196px;grid-template-rows:88px 44px 24px 44px 38px;padding:14px 8px 11px}
+ .card .cardIcon>img{width:80px;height:80px}
+ .card .cardIcon::before{width:92px;height:92px}
+ .card .cardName{font-size:18px}
+ .card .cardDesc .stat{font-size:18px}
+ #cards{gap:14px}
+ #reroll{grid-template-columns:repeat(3,196px)}
+ #panelBox{width:min(92vw,720px)}
+ .titleBox{width:min(92vw,520px)}
+ #resultBox{width:min(92vw,520px)}
+ #menuBtn,#pauseBtn,.sideBtn{width:52px;height:52px}
+}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="uniqBar"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -1102,7 +1119,7 @@ addEventListener('resize',resize);resize();
 // cannot delete enemies it cannot see.
 const RANGE81={staff:540,bow:560,wand:520,sword:184,hammer:211,fangs:152,none:146,
  lance:540,meteor:560,eclipse:560,comet:600,starfall:640};
-function viewScale81(){return H>W?Math.max(.62,W/760):Math.max(.72,Math.min(1.05,H/820))}
+function viewScale81(){return H>W?Math.max(.62,W/760):Math.max(.85,Math.min(1.32,H/800))}/*PCWIDE89*/
 function viewRect81(margin){const sc=viewScale81(),vw=W/sc,vh=H/sc;let cx=camX,cy=camY;
  try{cx=Math.max(vw/2-160,Math.min(WORLD-vw/2+160,camX));
      cy=Math.max(vh/2-160,Math.min(WORLD-vh/2+160,camY))}catch(e){}
@@ -1435,6 +1452,7 @@ function stageProps(){const st=curStage();if(st.n===1)return PROPS;
  let si=0;const out=[];
  for(const p of PROPS){const q=Object.assign({},p);
   if(q.sign){q.sign=signs[si++%4]}
+  else if(q.img==='fountain'||q.img==='palaceWall'){/* keep landmark colours */}
   else if(st.n===2){q.hue=(q.hue||0)+55}
   else{q.hue=(q.hue||0)-28}
   out.push(q)}
@@ -1511,10 +1529,10 @@ function drawStageFloor(cx,cy,vw,vh){const st=curStage();if(st.n===1)return;
   const py0=Math.floor((cy-vh/2)/96)*96;
   for(let y=py0;y<cy+vh/2+96;y+=96){ctx.beginPath();
    ctx.moveTo(cx-vw/2-40,y);ctx.lineTo(cx+vw/2+40,y);ctx.stroke()}
-  ctx.fillStyle='rgba(110,26,38,.55)';
-  ctx.fillRect(880,700,640,1100);
+  ctx.fillStyle='rgba(110,26,38,.34)';
+  ctx.fillRect(920,760,560,920);
   ctx.strokeStyle='rgba(212,175,55,.65)';ctx.lineWidth=5;
-  ctx.strokeRect(880,700,640,1100);ctx.strokeRect(916,736,568,1028)}
+  ctx.strokeRect(920,760,560,920);ctx.strokeRect(952,792,496,856)}
  ctx.restore()}
 function renderStageSel(){const el=document.getElementById('stageSel');if(!el)return;
  const st=curStage(),un=stageUnlocked(st.n),pw=computePower();
