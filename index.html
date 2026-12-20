@@ -2760,7 +2760,7 @@ function uniqMotif99(u,env){
   ctx.globalAlpha=fade*a;ctx.fillStyle=g;
   ctx.beginPath();ctx.arc(x,y,r,0,6.29);ctx.fill();ctx.globalAlpha=fade};
  if(u.uid==='infernoKing'){
-  glow(0,-30,300,'rgba(255,110,30,.55)',.9);
+  glow(0,-30,260,'rgba(255,110,30,.38)',.75); // UNIQ99D
   for(let k=-2;k<=2;k++){const x=k*62,h=150-Math.abs(k)*26+fl*(k%2?1:-1);
    const g=ctx.createLinearGradient(0,40,0,-h);
    g.addColorStop(0,'rgba(255,87,34,.95)');g.addColorStop(.6,'rgba(255,167,38,.95)');
@@ -2769,10 +2769,16 @@ function uniqMotif99(u,env){
    ctx.quadraticCurveTo(x-30,-h*.45,x,-h);
    ctx.quadraticCurveTo(x+30,-h*.45,x+34,46);ctx.closePath();ctx.fill()}
   const cg=ctx.createLinearGradient(0,-70,0,60);
-  cg.addColorStop(0,'#ffe082');cg.addColorStop(1,'#e65100');ctx.fillStyle=cg;
+  cg.addColorStop(0,'#ffb300');cg.addColorStop(.55,'#ef6c00');
+  cg.addColorStop(1,'#bf360c');ctx.fillStyle=cg; // UNIQ99D shaded crown
   ctx.beginPath();ctx.moveTo(-150,58);ctx.lineTo(-150,-38);ctx.lineTo(-88,18);
   ctx.lineTo(-46,-66);ctx.lineTo(0,10);ctx.lineTo(46,-66);ctx.lineTo(88,18);
   ctx.lineTo(150,-38);ctx.lineTo(150,58);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(62,20,0,.9)';ctx.lineWidth=5;ctx.stroke();
+  ctx.fillStyle='rgba(255,213,74,.95)';
+  for(const gx of[-112,-46,46,112]){ctx.beginPath();
+   ctx.moveTo(gx,18);ctx.lineTo(gx+11,34);ctx.lineTo(gx,50);ctx.lineTo(gx-11,34);
+   ctx.closePath();ctx.fill()} // UNIQ99D crown gems
   ctx.fillStyle='#d32f2f';ctx.beginPath();
   ctx.moveTo(0,-16);ctx.lineTo(20,14);ctx.lineTo(0,44);ctx.lineTo(-20,14);
   ctx.closePath();ctx.fill();
