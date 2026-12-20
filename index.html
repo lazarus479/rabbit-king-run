@@ -3629,7 +3629,12 @@ function wandTip(){
  const ph=P.castT>0?1-P.castT/P.castDur:0;
  const wind=[[-36,-88],[44,-96],[-52,-78],[50,-84]];/*AURORA98B tip=crystal*/
  const thrust=[[58,-28],[56,-100],[-104,-76],[104,-76]];
- const off=(P.castT>0&&ph>=.43&&ph<.8)?thrust[dir]:wind[dir];
+ // ATKMOTION101: tip travels with the swing (raise -> thrust -> recover)
+ let off=wind[dir];
+ if(P.castT>0){const ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+  const k=ph<.30?0:ph<.43?ss((ph-.30)/.13):ph<.8?1:1-ss((ph-.8)/.2);
+  off=[wind[dir][0]+(thrust[dir][0]-wind[dir][0])*k,
+       wind[dir][1]+(thrust[dir][1]-wind[dir][1])*k]}
  return{x:P.x+off[0],y:P.y+off[1]};
 }
 // ===== 8-minute run loop =====
@@ -3957,7 +3962,7 @@ function step(dt){
            return Math.hypot(dx,dy)<120&&dx*Math.cos(ma)+dy*Math.sin(ma)>0});
          if(Math.abs(da)>1.75&&!front)a=ma}
        P.atkKind=wgroup;
-       P.castDur=wgroup==='hammer'?.58:wgroup==='fangs'?.30:wgroup==='sword'?.44:.34; // WEPSWING96
+       P.castDur=wgroup==='hammer'?.62:wgroup==='fangs'?.32:wgroup==='sword'?.46:.34; // ATKMOTION101
        P.castT=P.castDur;
        P.castDir=Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)<0?2:3):(Math.sin(a)<0?1:0);
        P.pendingFire={kind:wgroup,dx:Math.cos(a),dy:Math.sin(a)};
@@ -3970,7 +3975,7 @@ function step(dt){
       const range=weaponRange81(wgroup,stB); // RANGE81 short base + gear bonus
      if(best&&bd<range){const dx=best.x-P.x,dy=(best.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
        P.atkKind=wgroup;
-       P.castDur=wgroup==='bow'?.34:wgroup==='wand'?.36:.42;P.castT=P.castDur;
+       P.castDur=wgroup==='bow'?.46:wgroup==='wand'?.40:.48;P.castT=P.castDur; // ATKMOTION101 draw/raise readable
        P.castDir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);
        P.pendingFire={kind:wgroup,dx:dx/d,dy:dy/d,target:best};
        G.fireCd=(wgroup==='bow'?.68:wgroup==='wand'?.7:BALANCE.fireInterval)*ratio}
@@ -5229,29 +5234,76 @@ const HAND96=[[[55,108],[38,102],[70,112]],   // front: arm extends viewer-left
               [[137,108],[154,102],[122,112]], // back: viewer-right
               [[72,105],[29,100],[42,108]],    // left
               [[120,105],[163,100],[150,108]]];// right
-const SWING96={sword:[-.50,.80],hammer:[-.55,.85],fangs:[-.35,.55],
-               staff:[-.40,.60],wand:[-.40,.60],bow:[-.06,.10],none:[-.3,.4]};
+const SWING96={sword:[-1.12,1.01],hammer:[-1.36,1.15],fangs:[-.70,.77],
+               staff:[-.91,.59],wand:[-.66,.45],bow:[-.07,.05],none:[-.3,.4]};
+// ATKMOTION101 keyframes per weapon group: [phase, angleDeg, alongFacing, dy]
+// strike (projectile/hit spawn) is phase .43 for every group.
+const ATK101={
+ staff:[[0,0,0,0],[.30,-52,-9,-17],[.43,34,17,5],[.62,17,10,2],[1,0,0,0]],
+ wand: [[0,0,0,0],[.28,-46,-7,-14],[.43,30,15,3],[.60,10,7,0],[1,0,0,0]],
+ bow:  [[0,0,0,0],[.38,-4,-5,-2],[.43,3,9,0],[.65,0,2,0],[1,0,0,0]],
+ sword:[[0,0,0,0],[.30,-64,-11,-9],[.43,58,19,7],[.62,30,12,4],[1,0,0,0]],
+ hammer:[[0,0,0,0],[.34,-64,-7,-26],[.43,66,11,17],[.66,42,7,11],[1,0,0,0]],
+ fangs:[[0,0,0,0],[.26,-40,-7,-5],[.43,44,21,3],[.62,16,9,0],[1,0,0,0]],
+ none: [[0,0,0,0],[.30,-30,-6,-4],[.43,30,12,3],[1,0,0,0]]};
+function atkKey101(kind,ph){
+ const keys=ATK101[kind]||ATK101.none;
+ const ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ for(let i=1;i<keys.length;i++){if(ph<=keys[i][0]){
+   const a=keys[i-1],b=keys[i],k=ss((ph-a[0])/Math.max(.001,b[0]-a[0]));
+   return{ang:(a[1]+(b[1]-a[1])*k)*Math.PI/180,
+          along:a[2]+(b[2]-a[2])*k,dy:a[3]+(b[3]-a[3])*k}}}
+ return{ang:0,along:0,dy:0}}
 function swingPose96(){
  const ph=P.castT>0?1-P.castT/P.castDur:0;
- const [wind,strike]=SWING96[P.atkKind]||SWING96.none;
- const ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
- let ang;
- if(ph<.30)ang=wind*ss(ph/.30);                    // windup back
- else if(ph<.55)ang=wind+(strike-wind)*ss((ph-.30)/.25); // fast strike through
- else ang=strike*(1-ss((ph-.55)/.45));             // recover to neutral
+ const kind=P.atkKind||'none';
  const dir=Math.max(0,Math.min(3,P.castDir|0));
  const sign=(dir===0||dir===3)?1:-1;               // sweep toward facing
- let dx=0,dy=0;
- if(P.atkKind==='fangs'){const k=ph<.30?-ss(ph/.30):ph<.55?ss((ph-.30)/.25):1-ss((ph-.55)/.45);
-   dx=sign*k*16;dy=(P.stabSide||1)*k*7}            // alternating thrust
- if(P.atkKind==='bow'){const k=ph<.43?-ss(ph/.43):1-ss((ph-.43)/.57);
-   dx=sign*k*10}                                   // draw back, release forward
- if(P.atkKind==='hammer')dy=Math.max(0,ang)*10;    // head drops into the slam
- return {ang:sign*ang,dx,dy,ph};
+ const cd=[[0,1],[0,-1],[-1,0],[1,0]][dir];
+ const k=atkKey101(kind,ph);
+ const dx=cd[0]*k.along,dy=cd[1]*k.along*.55+k.dy;
+ // bow draw amount 0..1 (string pull), released at strike .43
+ const ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ const draw=kind==='bow'?(ph<.43?ss(ph/.38):0):0;
+ return {ang:sign*k.ang,dx,dy,ph,draw,kind};
+}
+// ATKMOTION101 bow: nocked arrow + drawn string, gone after release (.43),
+// string vibrates briefly. Aim from pendingFire so the arrow points at target.
+function drawBow101(px,py,pose){
+ const f=P.pendingFire;
+ let ax=f?f.dx:1,ay=f?f.dy:0;const d=Math.hypot(ax,ay)||1;ax/=d;ay/=d;
+ const perp=[-ay,ax],half=66; // ATKMOTION101b bow limb span
+ const tipA=[px+perp[0]*half,py+perp[1]*half],tipB=[px-perp[0]*half,py-perp[1]*half];
+ ctx.save();ctx.lineCap='round';
+ if(pose.ph<.43&&pose.ph>.04){
+   const pull=10+26*pose.draw; // ATKMOTION101b
+   const nock=[px-ax*pull,py-ay*pull];
+   ctx.strokeStyle='rgba(240,235,220,.95)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(tipA[0],tipA[1]);ctx.lineTo(nock[0],nock[1]);
+   ctx.lineTo(tipB[0],tipB[1]);ctx.stroke();
+   // arrow shaft + head + fletching, tip past the bow toward target
+   const head=[px+ax*42,py+ay*42];
+   ctx.strokeStyle='#e8d9b0';ctx.lineWidth=3.4;
+   ctx.beginPath();ctx.moveTo(nock[0],nock[1]);ctx.lineTo(head[0],head[1]);ctx.stroke();
+   ctx.fillStyle='#ffe9a8';ctx.beginPath();
+   ctx.moveTo(head[0]+ax*11,head[1]+ay*11);
+   ctx.lineTo(head[0]+perp[0]*5,head[1]+perp[1]*5);
+   ctx.lineTo(head[0]-perp[0]*5,head[1]-perp[1]*5);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#ff8a5c';ctx.beginPath();
+   ctx.moveTo(nock[0],nock[1]);
+   ctx.lineTo(nock[0]-ax*12+perp[0]*6,nock[1]-ay*12+perp[1]*6);
+   ctx.lineTo(nock[0]-ax*12-perp[0]*6,nock[1]-ay*12-perp[1]*6);
+   ctx.closePath();ctx.fill();
+ }else if(pose.ph>=.43&&pose.ph<.62){ // released: straight string, vibration
+   const vib=Math.sin((pose.ph-.43)*90)*3*(1-(pose.ph-.43)/.19);
+   ctx.strokeStyle='rgba(240,235,220,.8)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(tipA[0],tipA[1]);
+   ctx.lineTo(px+ax*vib,py+ay*vib);ctx.lineTo(tipB[0],tipB[1]);ctx.stroke();
+ }
+ ctx.restore();
 }
 // Draw the equipped weapon layer for the current cast frame, grip anchored to
-// the hand of that arm frame, rotated by the swing pose. Uses the strike-pose
-// cell (frame 1) for the whole cast so motion is continuous, never teleports.
+// the hand of that arm frame, rotated by the per-group attack pose.
 function drawWeaponSwing96(dir,frame){
  const look=buildLook();const im=look.wepImg;
  if(!im||!im.complete||!im.naturalWidth)return;
@@ -5259,17 +5311,40 @@ function drawWeaponSwing96(dir,frame){
  const hand=HAND96[dir][frame],grip=HAND96[dir][1];
  const px=P.x-87.5+hand[0]*sc+pose.dx,py=P.y+8-157+hand[1]*sc+pose.dy;
  const sw=im.naturalWidth/3,sh=im.naturalHeight/4;
- ctx.save();ctx.translate(px,py);ctx.rotate(pose.ang);
- ctx.drawImage(im,sw,dir*sh,sw,sh,-grip[0]*sc,-grip[1]*sc,175,175);
- ctx.restore();
+ const drawWep=(hx,hy,ang,alpha,mirror,scale)=>{
+   ctx.save();ctx.globalAlpha=alpha;ctx.translate(hx,hy);ctx.rotate(ang);
+   if(scale)ctx.scale(scale,scale);
+   if(mirror)ctx.scale(-1,1);
+   ctx.drawImage(im,sw,dir*sh,sw,sh,-grip[0]*sc,-grip[1]*sc,175,175);
+   ctx.restore()};
+ // ATKMOTION101 afterimages on the fast strike sweep (sword/hammer/fangs/staff)
+ if(pose.kind!=='bow'&&pose.ph>.30&&pose.ph<.55){
+   const sign=(dir===0||dir===3)?1:-1;
+   for(const[lag,al]of[[.16,.16],[.30,.08]]){
+     const pk=atkKey101(pose.kind,Math.max(0,pose.ph-lag*.43));
+     drawWep(px,py,sign*pk.ang,al,false)}}
+ drawWep(px,py,pose.ang,1,false);
+ // ATKMOTION101 fangs: second blade in the other hand, opposite phase —
+ // while one thrusts the other winds back, alternating every attack.
+ if(pose.kind==='fangs'){
+   const sign=(dir===0||dir===3)?1:-1;
+   const hand2=[192-hand[0],hand[1]+8];
+   const ph2=(pose.ph+.5)%1;
+   const k2=atkKey101('fangs',ph2);
+   const cd=[[0,1],[0,-1],[-1,0],[1,0]][dir];
+   const px2=P.x-87.5+hand2[0]*sc+cd[0]*k2.along*.8;
+   const py2=P.y+8-157+hand2[1]*sc+cd[1]*k2.along*.45+k2.dy;
+   drawWep(px2,py2,-sign*k2.ang*.9,.96,true,.8); // ATKMOTION101b off-hand smaller
+ }
+ if(pose.kind==='bow')drawBow101(px,py,pose);
  // swing arc trail on the strike sweep (melee + staff/wand cast sweep)
- if(P.atkKind!=='bow'&&pose.ph>.30&&pose.ph<.62){
+ if(pose.kind!=='bow'&&pose.ph>.30&&pose.ph<.62){
    const k=(pose.ph-.30)/.32,sign=(dir===0||dir===3)?1:-1;
    ctx.save();ctx.globalCompositeOperation='lighter';
    ctx.globalAlpha=.30*(1-k)+.08;ctx.strokeStyle='#ffe9b0';ctx.lineWidth=7;
    ctx.lineCap='round';ctx.beginPath();
-   const R=P.atkKind==='hammer'?92:P.atkKind==='fangs'?62:80;
-   const a0=-Math.PI/2+sign*(SWING96[P.atkKind][0]+k*1.1);
+   const R=pose.kind==='hammer'?96:pose.kind==='fangs'?66:84;
+   const a0=-Math.PI/2+sign*(SWING96[pose.kind][0]+k*1.9);
    ctx.arc(px,py,R,Math.min(a0,a0+sign*.9),Math.max(a0,a0+sign*.9));
    ctx.stroke();ctx.restore()}
 }
