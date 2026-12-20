@@ -1750,6 +1750,10 @@ function mockClient(){
        return Promise.resolve({data:null,error:{message:'invalid code'}});
        st.role='stakeholder';st.redeemed=true;persist();
        return Promise.resolve({data:'stakeholder',error:null})}
+     if(fn==='som_operator_adjust'){if(st.role!=='operator')
+       return Promise.resolve({data:null,error:{message:'operator only'}});
+       st.balance=Math.max(0,st.balance+(args.p_delta||0));persist();
+       return Promise.resolve({data:st.balance,error:null})}
      if(fn==='poker_buyin'){if(st.balance<args.p_amount)
        return Promise.resolve({data:null,error:{message:'insufficient'}});
        st.balance-=args.p_amount;persist();
@@ -1922,6 +1926,79 @@ A.onChange=function(){paint();
     w.setAttribute('data-server-wallet',A.balance)};
 setInterval(gateOperatorUI,1500);setTimeout(paint,900);
 A.init();
+})();
+</script>
+
+<script>
+/* OP-PANEL-v1 (poker): operator bar. Visible only to role=operator.
+   Blinds/AI invite already operator-gated; this adds KICK + RESET.
+   Host executes; non-host operator sends intent only for AI removal. */
+(function(){
+'use strict';
+var A=window.SB_ACCT;if(!A)return;
+function isOp(){return A.role==='operator'}
+function el(id){return document.getElementById(id)}
+var built=false;
+function build(){
+  if(built||!isOp())return;built=true;
+  var bar=document.createElement('div');bar.id='opBar';
+  bar.style.cssText='display:flex;gap:8px;align-items:center;justify-content:center;'+
+   'padding:6px;flex-wrap:wrap';
+  var B='padding:9px 12px;border-radius:10px;border:1px solid #8a6d2f;'+
+   'background:linear-gradient(180deg,#ffe9a8,#e8b93e);color:#241a00;'+
+   'font-weight:900;cursor:pointer;min-height:44px';
+  bar.innerHTML='<span style="font-weight:900;color:#ffe9a8">♛ OPERATOR</span>'+
+   '<select id="opKickSel" style="padding:9px;border-radius:10px;min-height:44px"></select>'+
+   '<button id="opKick" style="'+B+'">KICK</button>'+
+   '<button id="opReset" style="'+B+'">RESET TABLE</button>';
+  var util=el('utilrow');
+  if(util&&util.parentNode)util.parentNode.insertBefore(bar,util.nextSibling);
+  else document.body.appendChild(bar);
+  function refreshSel(){
+    var sel=el('opKickSel');if(!sel||typeof players==='undefined')return;
+    var cur=sel.value;
+    sel.innerHTML=players.map(function(p,i){
+      if(!p.seated||i===mySeat)return '';
+      return '<option value="'+i+'">Seat '+(i+1)+' · '+
+        (p.ai?p.name:(p.name||'Player'))+'</option>'}).join('')||
+      '<option value="">(no one to kick)</option>';
+    if(cur)sel.value=cur;
+  }
+  setInterval(refreshSel,2000);refreshSel();
+  el('opKick').onclick=function(){
+    if(!isOp())return;
+    var i=parseInt(el('opKickSel').value);
+    if(!(i>=0)||typeof players==='undefined'||!players[i]||!players[i].seated)return;
+    if(typeof isHost==='function'&&isHost()){
+      var wasAI=players[i].ai;
+      players[i]=emptySeat();
+      if(typeof toLobby==='function'&&(typeof stage!=='undefined')&&
+         stage!=='idle'&&stage!=='showdown')toLobby();
+      else if(typeof render==='function')render();
+      if(typeof msg==='function')msg('♛ Kicked seat '+(i+1)+(wasAI?' (AI)':''));
+    }else if(players[i].ai&&typeof sendIntent==='function'){
+      sendIntent('removeai',{})}
+    refreshSel();
+  };
+  var arm=0;
+  el('opReset').onclick=function(){
+    if(!isOp())return;
+    if(Date.now()-arm>3000){arm=Date.now();
+      el('opReset').textContent='SURE? RESET';return}
+    arm=0;el('opReset').textContent='RESET TABLE';
+    if(typeof isHost==='function'&&isHost()&&typeof players!=='undefined'){
+      players.forEach(function(p,i){if(p.ai&&p.seated)players[i]=emptySeat()});
+      if(typeof toLobby==='function')toLobby();
+      if(typeof msg==='function')msg('♛ Table reset by operator');
+    }else if(typeof msg==='function')
+      msg('♛ Reset needs the host seat — sit first');
+    refreshSel();
+  };
+}
+function watch(){if(isOp())build();
+  else{var b=el('opBar');if(b)b.remove();built=false}}
+var _oc=A.onChange;A.onChange=function(a){if(_oc)_oc(a);watch()};
+setInterval(watch,1500);watch();
 })();
 </script>
 </body></html>
