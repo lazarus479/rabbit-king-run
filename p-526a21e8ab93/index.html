@@ -93,6 +93,7 @@ input{padding:12px;border-radius:12px;border:1px solid #8a6d2f;background:#0d241
 .table::after{content:"♠ SOL-O-MOON ♠";position:absolute;left:50%;top:63%;transform:translate(-50%,-50%);
  color:#ffffff14;font-weight:900;letter-spacing:.35em;font-size:15px;pointer-events:none;white-space:nowrap}
 .center{top:44%;width:min(88vw,380px);z-index:4}
+#rakeInfo{font-size:11px;font-weight:800;color:#ffe9a8;text-shadow:0 1px 3px #000;min-height:14px}
 #pot{display:inline-block;background:rgba(0,0,0,.62);border:1.5px solid #ffe08a;border-radius:99px;
  padding:3px 18px;font-size:21px}
 #street{display:block;font-size:11px;color:#bfe3cf;letter-spacing:.18em;font-weight:800;margin-top:3px;text-shadow:0 1px 3px #000}
@@ -715,7 +716,7 @@ body[data-theme="solomoon"] .table::before{opacity:.45}
 <div class="err2" id="buyErr"></div>
 <div class="actions"><button id="buyCancel">CANCEL</button><button id="buyGo" class="go">SIT WITH SOM</button></div>
 <div class="buynote"><span id="buyMinNote">Min 100 SOM (5 BB) · Blinds 10/20</span> · no cap (MAX = your whole wallet). Your stack returns to your game wallet when you STAND.<br>
-🤖 AI lords play with house chips: beating them mints SOM, losing to them burns SOM. Human vs human is zero-sum.<br>
+🤖 AI lords play with house chips: beating them mints SOM up to 1,500/day per player (excess burns), losing to them burns SOM. 🔥 Rake 5% of the pot is burned (cap 10 BB, no flop = no rake).<br>
 🔒 Your cards are encrypted to your key; the host deals and knows all cards.</div>
 </div></div>
 <div class="buyin" id="blindsmodal"><div class="card2">
@@ -733,7 +734,7 @@ body[data-theme="solomoon"] .table::before{opacity:.45}
 <div id="deck" aria-hidden="true"><div class="layer"></div><div class="layer"></div><div class="layer">♠</div></div><div class="seat" id="seat0"></div><div class="seat" id="seat1"></div><div class="seat" id="seat2"></div><div class="seat" id="seat3"></div><div class="seat" id="seat4"></div><div class="seat" id="seat5"></div>
 </div>
 <div class="controls">
-<div id="timerwrap"><div id="timerbar"></div></div><div id="turnhint"></div><div id="online">● …</div><div id="syncnote"></div><div id="herohand"></div>
+<div id="timerwrap"><div id="timerbar"></div></div><div id="turnhint"></div><div id="online">● …</div><div id="rakeInfo"></div><div id="syncnote"></div><div id="herohand"></div>
 <div class="row main" id="mainrow">
 <button id="fold">FOLD</button><button id="check">CHECK</button><button id="call">CALL</button>
 <button id="raise"><span id="raiseLbl">RAISE</span> <span id="raiseVal">60</span></button>
@@ -835,6 +836,53 @@ function updateBlindsBtn(){const b=$("blindsbtn");if(!b)return;
  b.textContent=(isHost()?"":"🔒 ")+"BLINDS "+(inHand()?handBlinds.sb+"/"+handBlinds.bb:blindsLabel())+(pend?" → NEXT "+blindsLabel():"")+(isHost()?" ⚙":"");
  b.disabled=!isHost();
  b.title=isHost()?"Set blinds (applies next hand)":mySeat>=0?"Host sets blinds":"Sit first — the host sets blinds"}
+
+/* RAKE75 (Jun A안 2026-12-20): rake 5% of pot burned, cap 10 BB,
+   no-flop-no-drop. AI house chips mint SOM only up to 1,500/day per
+   human player (KST, host ledger); excess AI winnings burn instead of
+   minting, so AI tables cannot inflate SOM without bound. */
+const RAKE={pct:.05,capBB:10,aiMintCap:1500};
+let lastRake=0,lastMintBurn=0,snapMintLeft=null;
+function rakeCap(){return RAKE.capBB*(inHand()?handBlinds.bb:blinds.bb)}
+function rakeFor(potAmt){return board.length>=3?Math.min(Math.floor(potAmt*RAKE.pct),rakeCap()):0}
+function kstDate(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
+function mintLedger(){try{const d=JSON.parse(localStorage.getItem("som-poker-aimint")||"null");
+  if(d&&d.date===kstDate()&&d.by)return d}catch(e){}
+  return{date:kstDate(),by:{}}}
+function mintLeftFor(cid){const l=mintLedger();
+  return Math.max(0,RAKE.aiMintCap-(l.by[cid]||0))}
+function mintRecord(cid,amt){if(!(amt>0))return;const l=mintLedger();
+  l.by[cid]=(l.by[cid]||0)+amt;
+  try{localStorage.setItem("som-poker-aimint",JSON.stringify(l))}catch(e){}}
+/* Apply rake + AI mint cap to gross awards [{p,got}]. Chips already added
+   gross by caller; deductions are taken back here. Returns net total. */
+function applyRakeMint(awards,potAmt){
+  lastRake=rakeFor(potAmt);lastMintBurn=0;
+  const total=awards.reduce((a,x)=>a+x.got,0);
+  if(total<=0){lastRake=0;return 0}
+  let deducted=0;
+  awards.forEach((x,i)=>{let d=i===awards.length-1?lastRake-deducted
+      :Math.floor(lastRake*x.got/total);
+    d=Math.max(0,Math.min(d,x.got));x.rake=d;deducted+=d;
+    x.p.chips-=d;x.p.wonAmt=Math.max(0,(x.p.wonAmt||0)-d);x.net=x.got-d});
+  const totalContrib=players.reduce((a,p)=>a+(p.contrib||0),0);
+  const aiContrib=players.filter(p=>p.ai).reduce((a,p)=>a+(p.contrib||0),0);
+  if(aiContrib>0&&totalContrib>0){const aiShare=aiContrib/totalContrib;
+    for(const x of awards){if(x.p.ai)continue;
+      const profit=x.net-(x.p.contrib||0);
+      const mint=Math.floor(Math.max(0,profit)*aiShare);
+      if(mint<=0)continue;
+      const cid=x.p.cid||("seat"+players.indexOf(x.p));
+      const left=mintLeftFor(cid),burn=Math.max(0,mint-left);
+      mintRecord(cid,mint-burn);
+      if(burn>0){const b=Math.min(burn,x.p.chips);x.p.chips-=b;
+        x.p.wonAmt=Math.max(0,(x.p.wonAmt||0)-b);x.net-=b;lastMintBurn+=b}}}
+  return awards.reduce((a,x)=>a+x.net,0)}
+function rakeNote(){const parts=["🔥 RAKE 5% ≤"+rakeCap().toLocaleString()];
+  const left=snapMintLeft&&mySeat>=0?snapMintLeft[mySeat]
+    :mySeat>=0?mintLeftFor(myCid):null;
+  if(left!=null)parts.push("AI mint left "+left.toLocaleString());
+  return parts.join(" · ")}
 let holeShown=99,boardShown=5,dealOrder={},lastDealt="",dealing=false; /* v7 dealing */
 try{const sv=JSON.parse(localStorage.getItem("som-poker")||"null");if(sv)handNo=sv.handNo||0}catch(e){}
 function saveStack(){const me=hero();if(me)myStack=me.chips;
@@ -913,7 +961,8 @@ function render(){
  $("pot").textContent="🪙 POT "+pot.toLocaleString();
  $ ("pot").classList.toggle("empty",stage==="showdown");
  document.body.classList.toggle("showdown",stage==="showdown");
- $("street").textContent=stage==="idle"?"BLINDS "+blindsLabel():stage==="showdown"?"":stage.toUpperCase()+" · "+handBlinds.sb+"/"+handBlinds.bb;
+ const _ri=$("rakeInfo");if(_ri)_ri.textContent=stage==="idle"?"":rakeNote();
+  $("street").textContent=stage==="idle"?"BLINDS "+blindsLabel():stage==="showdown"?"":stage.toUpperCase()+" · "+handBlinds.sb+"/"+handBlinds.bb;
  updateBlindsBtn();if(mySeat>=0&&hostCid()===myCid)prevIsHost=true;
  $("board").innerHTML=board.slice(0,boardShown).map((c,i)=>cardHTML(c,false,"b"+i)).join("")
    +(stage!=="idle"?cardHTML(null).repeat(Math.max(0,5-boardShown)):"");
@@ -1054,6 +1103,7 @@ function broadcastState(){
  if(!isHost()||!mqttClient||!mqttClient.connected)return;
  const snap={v:12,host:myCid,stage,board,boardShown,holeShown,dealing,lastDealt,pot,currentBet,blinds,handBlinds,
   turn,dealer,sbIdx,bbIdx,handNo,msg:$("msg").textContent,muck,winCards:[...winCards],dealOrder,autoEndsAt,
+   rake:lastRake,mintBurn:lastMintBurn,mintLeft:players.map(p=>p.ai||!p.seated?null:mintLeftFor(p.cid||"")),
   seats:players.map(p=>({kind:p.kind,name:p.name,short:p.short,avatar:p.avatar,cid:p.cid,ai:p.ai,seated:p.seated,
    folded:p.folded,sitOut:!!p.sitOut,pendingRebuy:p.pendingRebuy||0,chips:p.chips,bet:p.bet,result:p.result,lastAction:p.lastAction,
    lastActionCls:p.lastActionCls,winner:p.winner,wonAmt:p.wonAmt,
@@ -1097,7 +1147,7 @@ async function applySnapshot(snap){
  stage=snap.stage;board=snap.board||[];boardShown=snap.boardShown;holeShown=snap.holeShown;
  dealing=snap.dealing;lastDealt=snap.lastDealt||"";pot=snap.pot;currentBet=snap.currentBet;
  turn=snap.turn;dealer=snap.dealer;sbIdx=snap.sbIdx;bbIdx=snap.bbIdx;handNo=snap.handNo;
- muck=snap.muck;winCards=new Set(snap.winCards||[]);
+ muck=snap.muck;winCards=new Set(snap.winCards||[]);lastRake=snap.rake||0;lastMintBurn=snap.mintBurn||0;snapMintLeft=snap.mintLeft||null;
  dealOrder=snap.dealOrder||{};autoEndsAt=snap.autoEndsAt||0;
  players=snap.seats.map(sp=>Object.assign(emptySeat(),sp,{hand:sp.hand||null,contrib:0,acted:false}));
  if(mySeat>=0&&players[mySeat]){players[mySeat].hand=myHand;
@@ -1404,7 +1454,8 @@ function showdown(){
    const back=sorted[0].contrib-sorted[1].contrib;
    sorted[0].contrib-=back;sorted[0].chips+=back;pot-=back;
    logLine(seatName(sorted[0],players.indexOf(sorted[0]))+" gets uncalled "+back+" back");}
- let remaining=players.map(p=>p.contrib),winnersText=[],firstSlice=true;
+ const potBefore=pot;
+ let remaining=players.map(p=>p.contrib),winnersText=[],firstSlice=true;const awards=[];
  while(remaining.some(x=>x>0)){
    const level=Math.min(...remaining.filter(x=>x>0));
    const inPot=players.filter((p,i)=>remaining[i]>=level);
@@ -1418,19 +1469,25 @@ function showdown(){
    const share=Math.floor(amount/wins.length);
    const oddWinner=wins.slice().sort((a,b)=>((players.indexOf(a)-dealer+6)%6)-((players.indexOf(b)-dealer+6)%6))[0];
    wins.forEach(p=>{const got=share+(p===oddWinner?amount-share*wins.length:0);
-     p.chips+=got;p.wonAmt=(p.wonAmt||0)+got;p.winner=true;
+     p.chips+=got;p.wonAmt=(p.wonAmt||0)+got;p.winner=true;awards.push({p,got});
      if(firstSlice&&p.score.cards)p.score.cards.forEach(c=>winCards.add(c.r+c.s))});firstSlice=false;
    const wkey=wins.map(p=>seatName(p,players.indexOf(p))).join("/")+" ("+CATNAMES[best[0]]+")";const prev=winnersText.find(w=>w.key===wkey);if(prev)prev.amt+=share;else winnersText.push({key:wkey,amt:share,each:wins.length>1});
  }
- players.forEach(p=>p.bet=0);pot=0;turn=-1;const wt=winnersText.map(w=>w.key.replace(" ("," +"+w.amt+(w.each?" each":"")+" (")).join(" · ");msg("🏆 "+wt);logLine("🏆 "+wt);beep(660,.15);saveStack();render();scheduleAuto(5500);
+ applyRakeMint(awards,potBefore);
+ players.forEach(p=>p.bet=0);pot=0;turn=-1;
+  const wt=winnersText.map(w=>w.key.replace(" ("," +"+w.amt+(w.each?" each":"")+" (")).join(" · ")
+    +(lastRake?" · 🔥 rake -"+lastRake:"")+(lastMintBurn?" · AI cap burn -"+lastMintBurn:"");
+  msg("🏆 "+wt);logLine("🏆 "+wt);beep(660,.15);saveStack();render();scheduleAuto(5500);
 }
 function finish(wins,why){
- stage="showdown";muck=true;const share=Math.floor(pot/wins.length);
- wins.forEach((p,i)=>{const got=share+(i===0?pot-share*wins.length:0);
-   p.chips+=got;p.wonAmt=(p.wonAmt||0)+got});
- msg("🏆 "+wins.map(p=>seatName(p,players.indexOf(p))).join("/")+" +"+pot);
+ stage="showdown";muck=true;const potBefore=pot,share=Math.floor(pot/wins.length);
+ const awards=wins.map((p,i)=>{const got=share+(i===0?pot-share*wins.length:0);
+   p.chips+=got;p.wonAmt=(p.wonAmt||0)+got;return{p,got}});
+ const net=applyRakeMint(awards,potBefore);
+ msg("🏆 "+wins.map(p=>seatName(p,players.indexOf(p))).join("/")+" +"+net
+   +(lastRake?" · 🔥 rake -"+lastRake:"")+(lastMintBurn?" · AI cap burn -"+lastMintBurn:""));
  wins.forEach(p=>p.winner=true);
- players.forEach(p=>p.bet=0);pot=0;turn=-1;logLine("🏆 "+wins.map(p=>seatName(p,players.indexOf(p))).join("/")+" wins "+share+" · "+why);
+ players.forEach(p=>p.bet=0);pot=0;turn=-1;logLine("🏆 "+wins.map(p=>seatName(p,players.indexOf(p))).join("/")+" wins "+net+" · "+why);
  saveStack();render();scheduleAuto(5500);
 }
 /* AI: Monte Carlo equity */
