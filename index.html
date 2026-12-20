@@ -1879,7 +1879,7 @@ void main(){vec2 q=gl_PointCoord*2.0-1.0;
  else{a=exp(-pow(q.x*4.2,2.0))*max(0.0,1.0-abs(q.y))*0.9
    +exp(-pow(length(q-vec2(0.0,-0.55))*3.4,2.0));}       /* wep streak+mote */
  a*=vCol.a;if(a<0.004)discard;
- vec3 col=mix(vCol.rgb,vec3(1.0),exp(-r*r*7.0)*0.55);
+ vec3 col=mix(vCol.rgb,vec3(1.0),exp(-r*r*7.0)*0.34);
  gl_FragColor=vec4(col*a,a);}`;
 const _GL_VS_Q=`attribute vec2 aPos;attribute vec2 aUv;attribute vec4 aCol;
 attribute float aKind;attribute float aSeed;
@@ -1896,9 +1896,10 @@ void main(){vec2 q=vUv*2.0-1.0;float a=0.0;vec3 col=vCol.rgb;
   float x=vUv.x,y=vUv.y;                                 /* y:0 top 1 bottom */
   float wave=sin(x*9.0+uTime*2.6+vSeed)*0.5+sin(x*17.0-uTime*3.7+vSeed*2.0)*0.3
             +sin(x*4.0+uTime*1.3)*0.45;
-  float band=exp(-pow((x-0.5-wave*0.16)*2.6,2.0));
-  float rays=0.55+0.45*sin(x*46.0+wave*5.0-uTime*2.2);
-  float vert=pow(y,1.6)*(1.0-smoothstep(0.82,1.0,y)*0.35);
+  float band=exp(-pow((x-0.5-wave*0.13)*3.1,2.0));
+  float rays=0.78+0.22*sin(x*30.0+wave*4.0-uTime*2.2);
+  float vert=pow(y,2.1)*smoothstep(0.0,0.30,y)*(1.0-smoothstep(0.86,1.0,y)*0.5)
+            *smoothstep(0.0,0.22,x)*smoothstep(1.0,0.78,x);
   vec3 c1=vec3(0.25,1.0,0.75),c2=vec3(0.31,0.78,1.0),
        c3=vec3(0.75,0.47,1.0),c4=vec3(1.0,0.47,0.86);
   col=mix(c4,c3,smoothstep(0.0,0.38,y));
@@ -1908,7 +1909,7 @@ void main(){vec2 q=vUv*2.0-1.0;float a=0.0;vec3 col=vCol.rgb;
  else if(vKind<2.5){a=exp(-dot(q,q)*2.4);}               /* ground pool */
  else if(vKind<3.5){float d=length(q*vec2(0.72,1.0));    /* unique vignette */
   a=smoothstep(0.42,1.05,d);}
- else{float x=abs(q.x);a=exp(-x*x*3.4)*(0.35+0.65*vUv.y);} /* light pillar */
+ else{float x=abs(q.x);a=exp(-x*x*6.5)*(0.15+0.85*vUv.y)*smoothstep(0.0,0.25,vUv.y);} /* light pillar */
  a*=vCol.a;if(a<0.004)discard;
  gl_FragColor=vec4(col*a,a);}`;
 function glfx109Init(){
@@ -1995,7 +1996,7 @@ function glfx109Draw(cx,cy,scale,shx,shy){
    for(const p of parts){if(p.shape==='smoke'||p.shape==='drop')continue;
     const px=SX(p.x),py=SY(p.y);if(px<-90||px>W+90||py<-90||py>H+90)continue;
     const life=Math.max(0,Math.min(1,p.t/(p.t0||p.t||1))),age=1-life,sz=p.sz||1;
-    const alpha=Math.min(1,life*2.4)*(.35+.65*Math.min(1,age*6+.25))*.66*dens;
+    const alpha=Math.min(1,life*2.4)*(.35+.65*Math.min(1,age*6+.25))*.58*dens; /*GLFX109B*/
     const shape=_GL_SHAPE[p.shape]!==undefined?_GL_SHAPE[p.shape]:0;
     let size=(20+age*14)*sz;
     if(p.shape==='flame')size=(30+age*34)*sz;
@@ -2015,7 +2016,7 @@ function glfx109Draw(cx,cy,scale,shx,shy){
      d.cols[0],cast?.30:.10,0,0);
     if(d.kind==='aurora'&&cast&&!REDUCED_MOTION){
      // shader curtain anchored at the wand tip, erupting upward
-     quad(tx,ty-92*scale,190*scale,196*scale,d.cols[0],.85,1,now*.0);
+     quad(tx,ty-98*scale,168*scale,210*scale,d.cols[0],.62,1,0); /*GLFX109B*/
      point(tx,ty,72*scale,'255,246,210',.55,1,now*2);
     }else if(d.kind==='aurora'&&cast){
      point(tx,ty-60*scale,150*scale,d.cols[0],.35,0,0);
