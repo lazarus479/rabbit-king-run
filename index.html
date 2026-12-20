@@ -1653,7 +1653,7 @@ function wepFxEmit(n,boost){
  for(let i=0;i<n;i++){
   if(_wepFxN>=46)return; // WEPFX93 own cap, inside PART_CAP
   const col=d.cols[(Math.random()*d.cols.length)|0];
-  const a=Math.random()*6.283,rr=(cast?26:16)*Math.random();
+  const a=Math.random()*6.283,rr=(cast?34:24)*Math.random();
   const up=d.kind==='aurora'?150+Math.random()*130:80+Math.random()*110;
   const p={x:tip.x+Math.cos(a)*rr,y:tip.y+Math.sin(a)*rr*.7+8,
    vx:Math.cos(a)*(cast?70:26)+(Math.random()-.5)*36,
@@ -1681,29 +1681,37 @@ function wepFxAuraDraw(){
  ctx.drawImage(GLOW_TIP,tip.x-gr,tip.y-gr,gr*2,gr*2);
  ctx.globalAlpha=1;
  if(d.kind==='aurora'){
-  // aurora curtains: tapered, diffuse ribbons erupting from the wand tip.
-  // Segmented strokes narrow + fade toward the tip so it reads as aurora
-  // light, not a solid neon tube (expert QA P1). Height kept below the
-  // character silhouette scale so the wand stays the origin.
+  // aurora eruption: bright origin AT the wand tip, curtain widening and
+  // fading upward (gradient), rising motes sell the upward direction.
   for(let b=0;b<4;b++){
    const col=d.cols[b%d.cols.length],ph=now*2.1+b*1.7;
-   const hgt=(cast?330:262)+34*Math.sin(now*3+b*2.3);
-   const pt=q=>[tip.x+Math.sin(ph+q*5.2)*(8+q*26)+(b-1.5)*11*q,
-                tip.y+6-q*hgt];
+   const hgt=(cast?270:212)+26*Math.sin(now*3+b*2.3);
+   const pt=(q,side)=>[tip.x+Math.sin(ph+q*5.2)*(6+q*34)+(b-1.5)*10*q
+                        +side*(13+q*22),
+                       tip.y+6-q*hgt];
+   for(const [wMul,al] of [[1.5,.16],[1,.26],[.55,.34]]){
+    const gr=ctx.createLinearGradient(0,tip.y+6,0,tip.y+6-hgt);
+    const a0=al*(cast?1.3:1);
+    gr.addColorStop(0,'rgba('+col+','+a0.toFixed(3)+')');
+    gr.addColorStop(.55,'rgba('+col+','+(a0*.45).toFixed(3)+')');
+    gr.addColorStop(1,'rgba('+col+',0)');
+    ctx.fillStyle=gr;
+    ctx.beginPath();
+    for(let k=0;k<=10;k++){const q=k/10,[x,y]=pt(q,-wMul);
+     if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+    for(let k=10;k>=0;k--){const q=k/10,[x,y]=pt(q,wMul);ctx.lineTo(x,y)}
+    ctx.closePath();ctx.fill()}
    ctx.lineCap='round';
    for(let k=0;k<10;k++){const q0=k/10,q1=(k+1)/10;
-    const taper=1-q0*.72,fade=Math.max(0,1-q0*q0*1.05); // bright mid, soft tip
-    // diffuse curtain band
-    ctx.strokeStyle='rgba('+col+','+((cast?.22:.17)*fade).toFixed(3)+')';
-    ctx.lineWidth=(cast?32:26)*taper;
-    ctx.beginPath();ctx.moveTo(...pt(q0));ctx.lineTo(...pt(q1));ctx.stroke();
-    // bright core, tapering to a point
-    ctx.strokeStyle='rgba('+col+','+((cast?.58:.48)*fade).toFixed(3)+')';
-    ctx.lineWidth=Math.max(.8,(cast?9:7.5)*taper);
-    ctx.beginPath();ctx.moveTo(...pt(q0));ctx.lineTo(...pt(q1));ctx.stroke();
-    ctx.strokeStyle='rgba(255,255,255,'+((cast?.3:.18)*fade).toFixed(3)+')';
-    ctx.lineWidth=Math.max(.4,2*taper);
-    ctx.beginPath();ctx.moveTo(...pt(q0));ctx.lineTo(...pt(q1));ctx.stroke()}}
+    const fade=Math.max(0,1-q0*q0*1.05);
+    ctx.strokeStyle='rgba(255,255,255,'+((cast?.4:.3)*fade).toFixed(3)+')';
+    ctx.lineWidth=Math.max(.5,3.4*(1-q0*.75));
+    ctx.beginPath();ctx.moveTo(...pt(q0,0));ctx.lineTo(...pt(q1,0));ctx.stroke()}}
+  // eruption origin flare pinned to the wand tip
+  const og=(cast?44:34)*(.8+.2*Math.sin(now*7));
+  ctx.globalAlpha=cast?.75:.6;
+  ctx.drawImage(GLOW_TIP,tip.x-og,tip.y-og,og*2,og*2);
+  ctx.globalAlpha=1;
  }else{
   // elemental wisps: short rising sine strokes around the weapon
   for(let b=0;b<3;b++){
