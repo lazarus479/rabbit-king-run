@@ -1232,7 +1232,7 @@ const cv=document.createElement('canvas');document.body.appendChild(cv);
 const ctx=cv.getContext('2d',{alpha:false});/*HEAT108 opaque: cheaper compositing*/
 if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
 let W=0,H=0,DPR=1;
-function resize(){let _qc=2;try{_qc=QUALITY.level>=2?1.5:QUALITY.level===1?2:2.5/*SHARP115 DPR cap up, HEAT108 adaptive still drops it*/}catch(e){}/*SHARP111*/DPR=Math.min(devicePixelRatio||1,_qc);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=(_qc>=2?'high':_qc>=1.5?'medium':'low')/*SHARP111*/}
+function resize(){let _qc=2;try{_qc=QUALITY.level>=2?2:QUALITY.level===1?2.5:3/*SHARP116 DPR caps up (Jun: still blurry); HEAT108 adaptive still drops quality*/}catch(e){}/*SHARP111*/DPR=Math.min(devicePixelRatio||1,_qc);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=(_qc>=2?'high':_qc>=1.5?'medium':'low')/*SHARP111*/}
 addEventListener('resize',resize);resize();
 // ===== RANGE81 (Jun 2026-12-20): short base range, gear adds range =====
 // Acquisition = view rect (+margin) AND circular range. Margin grows only
@@ -1815,7 +1815,7 @@ function motionTick(dt,ix,iy,moving){
  if(!dash&&m.dashPrev>0)m.sqV+=1.5;            // dash end: settle squash
  if(P.hurtT>0&&m.hurtPrev<=0)m.sqV+=2.3;       // hurt: flinch squash
  const cph=P.castT>0?1-P.castT/P.castDur:0;
- if(cph>=.43&&m.castPrev<.43&&m.castPrev>0)m.sqV-=1.1; // cast release pop
+ if(cph>=.43&&m.castPrev<.43&&m.castPrev>0)m.sqV-=.32; // SHARP116 cast pop cut (was 1.1: body bounced every cast)
  m.dashPrev=P.dashT;m.hurtPrev=P.hurtT||0;m.castPrev=cph;
  m.sqV+=(-m.sq*150-m.sqV*13)*dt;m.sq+=m.sqV*dt;
  m.sq=Math.max(-.16,Math.min(.16,m.sq));
@@ -1842,14 +1842,16 @@ function motionPose(){
    dy-=Math.sin(Math.PI*Math.min(1,dp))*2.5}
  if(P.castT>0){const cp=1-P.castT/P.castDur;           // anticipation/thrust
    const cd=[[0,1],[0,-1],[-1,0],[1,0]][P.castDir|0]||[0,1];
-   let push;if(cp<.43)push=-4.5*Math.sin(cp/.43*Math.PI*.5);
-   else if(cp<.8)push=-4.5+11*Math.sin((cp-.43)/.37*Math.PI*.5);
-   else push=6.5*(1-(cp-.8)/.2);
+   /*SHARP116: was -4.5..+6.5px push + rotation every cast = the
+     back-and-forth Jun felt. Now a small lean toward the target only.*/
+   let push;if(cp<.43)push=-1.1*Math.sin(cp/.43*Math.PI*.5);
+   else if(cp<.8)push=-1.1+3.1*Math.sin((cp-.43)/.37*Math.PI*.5);
+   else push=2*(1-(cp-.8)/.2);
    dx+=cd[0]*push;dy+=cd[1]*push*.55;
-   rot+=cd[0]*(cp<.43?-.03:.045)*Math.sin(Math.PI*Math.min(1,cp))}
+   rot+=cd[0]*(cp<.43?-.008:.012)*Math.sin(Math.PI*Math.min(1,cp))}
  if(P.hurtT>0){const hp=Math.min(1,P.hurtT/.35);      // flinch recoil
    rot+=(m.vx>=0?-.07:.07)*hp;dx-=Math.sign(m.vx||1)*3*hp;dy+=1.5*hp}
- const p={dx,dy,rot,sx,sy,shear:m.lag};
+ const p=P.castT>0?{dx,dy,rot,sx:Math.max(.99,Math.min(1.01,sx)),sy:Math.max(.99,Math.min(1.01,sy)),shear:m.lag*.2}:{dx,dy,rot,sx,sy,shear:m.lag};/*SHARP116 stable cast pose*/
  _poseCache={t:bucket,p};return p;
 }
 function motionApply(){const p=motionPose();ctx.save();
@@ -2063,11 +2065,11 @@ function glfx109Draw(cx,cy,scale,shx,shy){
    if(d){const tip=wepFxTip(),tx=SX(tip.x),ty=SY(tip.y);
     const cast=P.castT>0,now=performance.now()/1000;
     const pulse=.75+.25*Math.sin(now*5.2);
-    point(tx,ty,(cast?96:76)*pulse*(.6+.4*QUALITY.fxScale)*scale,/*OVERNIGHT114B*/
-     d.cols[0],cast?.19:.07,0,0);/*OVERNIGHT114B*/
+    point(tx,ty,(cast?64:52)*pulse*(.6+.4*QUALITY.fxScale)*scale,/*SHARP116 smaller tip glow*/
+     d.cols[0],cast?.10:.05,0,0);/*SHARP116*/
     if(d.kind==='aurora'&&cast&&!REDUCED_MOTION){
      // shader curtain anchored at the wand tip, erupting upward
-     quad(tx,ty-98*scale,150*scale,196*scale,d.cols[0],.42,1,0); /*OVERNIGHT114B*/
+     quad(tx,ty-98*scale,128*scale,196*scale,d.cols[0],.27,1,0); /*SHARP116 aurora curtain quieter*/
      point(tx,ty,46*scale,'255,246,210',.30,1,now*2);/*OVERNIGHT114B*/
     }else if(d.kind==='aurora'&&cast){
      point(tx,ty-60*scale,150*scale,d.cols[0],.35,0,0);
@@ -2157,11 +2159,11 @@ function wepFxEmit(n,boost){
 function wepFxTick(dt){
  _wepFxN=0;for(const p of parts)if(p.shape==='wep')_wepFxN++;
  const d=wepFxDef();if(!d||G.title||G.over)return;
- const rate=d.rate*QUALITY.partScale*(P.castT>0?2.6:1)*(REDUCED_MOTION?.35:1);
+ const rate=d.rate*QUALITY.partScale*(P.castT>0?1.5:1)*(REDUCED_MOTION?.35:1);/*SHARP116 fewer cast motes*/
  _wepFxAcc+=rate*dt;
  const n=Math.floor(_wepFxAcc);_wepFxAcc-=n;
  if(n>0)wepFxEmit(Math.min(n,6),P.castT>0?1.35:1)}
-function wepFxBurst(){if(wepFxDef())wepFxEmit(10,1.7)} // strike frame eruption
+function wepFxBurst(){if(wepFxDef())wepFxEmit(6,1.4)}/*SHARP116*/ // strike frame eruption
 function wepFxAuraDraw(){
  if(glfx109On())return; /*GLFX109 shader aura*/
  const d=wepFxDef();if(!d||G.title||G.over)return;
@@ -4271,9 +4273,9 @@ function wandTip(){
  let off=wind[dir];
  if(P.castT>0){const ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
   const k=ph<.30?0:ph<.43?ss((ph-.30)/.13):ph<.8?1:1-ss((ph-.8)/.2);
-  off=[wind[dir][0]+(thrust[dir][0]-wind[dir][0])*k,
-       wind[dir][1]+(thrust[dir][1]-wind[dir][1])*k]}
- return{x:P.x+off[0],y:P.y+off[1]};
+  off=[wind[dir][0]+(thrust[dir][0]-wind[dir][0])*k*.45,/*SHARP116 tip travel halved*/
+       wind[dir][1]+(thrust[dir][1]-wind[dir][1])*k*.45]}
+ const _st116=(P.castT>0&&typeof castStabAt116==='function')?castStabAt116(dir,ph):[0,0];return{x:P.x+off[0]+_st116[0]*.91,y:P.y+off[1]+_st116[1]*.91};/*CASTSTAB116 175/192*/
 }
 // ===== 8-minute run loop =====
 const RUN={dur:480,minibossAt:240,bossAt:480,ringEvery:75,eliteEvery:90,
@@ -5098,12 +5100,22 @@ function render(){
  if(pillars.length>10)pillars.splice(0,pillars.length-10); // PERF67
  if(decals.length>24)decals.splice(0,decals.length-24);
  const scale=viewScale81()*uniqZoomK(); // RANGE81 + UNIQFX92 zoom punch
- camX+=(P.x-camX)*.12;camY+=(P.y-camY)*.12;
+ /*SHARP116: camera smoothing per second (was .12 per render: uneven steps
+   under the 14ms render cap on 120Hz), then snap the world translation to
+   the device-pixel grid so the sprite is not resampled at a new subpixel
+   offset every frame (shimmer/blur + back-and-forth feel).*/
+ const _now116=performance.now(),_cdt116=Math.min(.1,Math.max(0,(_now116-(render._ct116||_now116))/1000));render._ct116=_now116;
+ const _ck116=1-Math.exp(-_cdt116*7.5);
+ camX+=(P.x-camX)*_ck116;camY+=(P.y-camY)*_ck116;
  const vw=W/scale,vh=H/scale;
- const cx=Math.max(vw/2-160,Math.min(WORLD-vw/2+160,camX));
- const cy=Math.max(vh/2-160,Math.min(WORLD-vh/2+160,camY));
+ const _snap116=1/Math.max(1,scale*DPR);
+ const cx=Math.round(Math.max(vw/2-160,Math.min(WORLD-vw/2+160,camX))/_snap116)*_snap116;
+ const cy=Math.round(Math.max(vh/2-160,Math.min(WORLD-vh/2+160,camY))/_snap116)*_snap116;
  ctx.fillStyle='#0a1028';ctx.fillRect(0,0,W,H);
- const sh=trauma*trauma*16,shx=(Math.random()-.5)*2*sh,shy=(Math.random()-.5)*2*sh;
+ /*SHARP116 smooth shake (was Math.random white noise per render)*/
+ const sh=trauma*trauma*10,_st116=_now116/1000;
+ const shx=(Math.sin(_st116*31.7)+Math.sin(_st116*17.3+1.7))*.5*sh;
+ const shy=(Math.cos(_st116*27.9+0.6)+Math.sin(_st116*19.1+2.9))*.5*sh;
  ctx.save();ctx.scale(scale,scale);ctx.translate(vw/2-cx+shx,vh/2-cy+shy);
  const vx0=cx-vw/2-200,vx1=cx+vw/2+200,vy0=cy-vh/2-340,vy1=cy+vh/2+260; // PERF67 cull bounds (was +-420/-520/+820: 4.6x screen area)
  const _culled=(x,y)=>x<vx0||x>vx1||y<vy0||y>vy1;
@@ -5715,7 +5727,7 @@ function render(){
      const _low115=P.hp<=stats().maxHp*.3;
      const _br115=(_idle115?Math.sin(performance.now()/(_low115?300:620))*(_low115?.025:.013):0)+(P.hurtT>0?-.06:0);
      ctx.translate(P.x,P.y+8);ctx.scale(1-_br115*.6,1+_br115);ctx.translate(-P.x,-(P.y+8))}
-    ctx.drawImage(_sh,_fr*_cell115,_dir*_cell115,_cell115,_cell115,P.x-87.5,P.y+8-157,175,175);
+    const _fb116=(_casting&&!_lk.cast)?castStab116(_dir,_fr):[0,0];ctx.drawImage(_sh,_fr*_cell115,_dir*_cell115,_cell115,_cell115,P.x-87.5+_fb116[0]*.91,P.y+8-157+_fb116[1]*.91,175,175);/*CASTSTAB116 fallback*/
     if(_casting)drawWeaponSwing96(_dir,_fr); // WEPSWING96
     ctx.restore()};motionEnd();sparkles115()} // MOTION95 SHARP115 legendary twinkle over player
  if(typeof ecoDrawMerchant==='function')ecoDrawMerchant();
@@ -5867,6 +5879,24 @@ const OFF105=WORN_ANCHOR104.offPaw; // RIG108 alias, single source
 // hand). Interpolate across a smoothstep window centred on each switch so
 // the grip stays glued to the paw most of the cast and moves continuously
 // through the frame change instead of jumping.
+/*CASTSTAB116 per dir/frame cell offsets (192 space) aligning cast head
+  centroid to x=95,y=54; measured from king-base-cast sheet*/
+const CAST_STAB116=[[[22,-3],[-20,-3],[0,0]],[[2,-3],[18,-3],[-23,0]],
+ [[25,-4],[-19,-4],[2,-1]],[[4,-3],[23,-3],[0,-3]]];
+/*HELM116 extra helmet offset per dir/frame (192 space): crown/helm centre
+  aligned to measured cast ear centre, on top of CASTSTAB116 body shift*/
+const CAST_HELM116=[[[-19,2],[22,2],[0,0]],[[-6,2],[-24,2],[22,0]],
+ [[-14,3],[36,3],[13,1]],[[-9,3],[-42,3],[-17,3]]];
+function castStab116(dir,frame){try{return CAST_STAB116[dir][frame]||[0,0]}catch(e){return[0,0]}}
+/*CASTSTAB116 continuous version for weapon/tip: interpolate the cell offset
+  across the same .31-.55/.68-.92 windows handAt108 uses, so the grip does
+  not jump when the cast frame switches*/
+function castStabAt116(dir,ph){try{const a=CAST_STAB116[dir];
+ const ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ const mix=(u,v,k)=>[u[0]+(v[0]-u[0])*k,u[1]+(v[1]-u[1])*k];
+ if(ph<.31)return a[0];if(ph<.55)return mix(a[0],a[1],ss((ph-.31)/.24));
+ if(ph<.68)return a[1];if(ph<.92)return mix(a[1],a[2],ss((ph-.68)/.24));
+ return a[2]}catch(e){return[0,0]}}
 function handAt108(dir,ph,off){
  const paw=(off?WORN_ANCHOR104.offPaw:WORN_ANCHOR104.castPaw)[dir];
  const ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
@@ -5882,8 +5912,8 @@ const SWING96={sword:[-1.12,1.01],hammer:[-1.36,1.15],fangs:[-.70,.77],
 // ATKMOTION101 keyframes per weapon group: [phase, angleDeg, alongFacing, dy]
 // strike (projectile/hit spawn) is phase .43 for every group.
 const ATK101={
- staff:[[0,0,0,0],[.30,-52,-9,-17],[.43,34,17,5],[.62,17,10,2],[1,0,0,0]],
- wand: [[0,0,0,0],[.28,-46,-7,-14],[.43,30,15,3],[.60,10,7,0],[1,0,0,0]],
+ staff:[[0,0,0,0],[.30,-30,-4,-8],[.43,20,8,2],[.62,9,5,1],[1,0,0,0]],/*SHARP116 calmer cast*/
+ wand: [[0,0,0,0],[.28,-26,-3,-7],[.43,17,7,1],[.60,6,3,0],[1,0,0,0]],/*SHARP116 calmer cast*/
  bow:  [[0,0,0,0],[.38,-4,-5,-2],[.43,3,9,0],[.65,0,2,0],[1,0,0,0]],
  sword:[[0,0,0,0],[.30,-64,-11,-9],[.43,58,19,7],[.62,30,12,4],[1,0,0,0]],
  hammer:[[0,0,0,0],[.34,-64,-7,-26],[.43,66,11,17],[.66,42,7,11],[1,0,0,0]],
@@ -5953,7 +5983,7 @@ function drawWeaponSwing96(dir,frame){
  const pose=swingPose96(),sc=175/192;
  const hand=handAt108(dir,pose.ph),grip=GRIP105[dir]; // RIG108 continuous grip
  // RIG108: pose.dx/dy (ATK101 along-facing lunge) finally wired in.
- const px=P.x-87.5+hand[0]*sc+pose.dx*sc,py=P.y+8-157+hand[1]*sc+pose.dy*sc;
+ const _st116=castStabAt116(dir,pose.ph);const px=P.x-87.5+(hand[0]+_st116[0])*sc+pose.dx*sc,py=P.y+8-157+(hand[1]+_st116[1])*sc+pose.dy*sc;/*CASTSTAB116 grip follows stabilised body*/
  const sw=(im.naturalWidth||im.width)/3,sh=(im.naturalHeight||im.height)/4; /*SHARP115*/
  const drawWep=(hx,hy,ang,alpha,mirror,scale)=>{
    ctx.save();ctx.globalAlpha=alpha;ctx.translate(hx,hy);ctx.rotate(ang);
@@ -5962,7 +5992,7 @@ function drawWeaponSwing96(dir,frame){
    ctx.drawImage(im,sw,dir*sh,sw,sh,-grip[0]*sc,-grip[1]*sc,175,175);
    ctx.restore()};
  // ATKMOTION101 afterimages on the fast strike sweep (sword/hammer/fangs/staff)
- if(pose.kind!=='bow'&&pose.ph>.30&&pose.ph<.55){
+ if((pose.kind==='sword'||pose.kind==='hammer'||pose.kind==='fangs')&&pose.ph>.30&&pose.ph<.55){/*SHARP116 no staff/wand ghosting*/
    const sign=(dir===0||dir===3)?1:-1;
    for(const[lag,al]of[[.16,.10],[.30,.05]])/*SHARP115 lighter trail, weapon stays readable*/{
      const pk=atkKey101(pose.kind,Math.max(0,pose.ph-lag*.43));
@@ -5978,8 +6008,8 @@ function drawWeaponSwing96(dir,frame){
    const hand2=handAt108(dir,ph2,true); // RIG108 continuous off-hand
    const k2=atkKey101('fangs',ph2);
    const cd=[[0,1],[0,-1],[-1,0],[1,0]][dir];
-   const px2=P.x-87.5+hand2[0]*sc+cd[0]*k2.along*sc; // RIG108 lunge wired
-   const py2=P.y+8-157+hand2[1]*sc+(cd[1]*k2.along*.55+k2.dy)*sc;
+   const px2=P.x-87.5+(hand2[0]+_st116[0])*sc+cd[0]*k2.along*sc; // CASTSTAB116
+   const py2=P.y+8-157+(hand2[1]+_st116[1])*sc+(cd[1]*k2.along*.55+k2.dy)*sc;
    drawWep(px2,py2,-sign*k2.ang*.9,.96,true,.8); // ATKMOTION101b off-hand smaller
  }
  if(pose.kind==='bow')drawBow101(px,py,pose);
@@ -5987,7 +6017,8 @@ function drawWeaponSwing96(dir,frame){
  if(pose.kind!=='bow'&&pose.ph>.30&&pose.ph<.62){
    const k=(pose.ph-.30)/.32,sign=(dir===0||dir===3)?1:-1;
    ctx.save();ctx.globalCompositeOperation='lighter';
-   ctx.globalAlpha=.30*(1-k)+.08;ctx.strokeStyle='#ffe9b0';ctx.lineWidth=7;
+   const _magic116=(pose.kind==='staff'||pose.kind==='wand');
+  ctx.globalAlpha=(_magic116?.10:.30)*(1-k)+(_magic116?.03:.08);ctx.strokeStyle='#ffe9b0';ctx.lineWidth=_magic116?3:7;/*SHARP116*/
    ctx.lineCap='round';ctx.beginPath();
    const R=pose.kind==='hammer'?96:pose.kind==='fangs'?66:84;
    const a0=-Math.PI/2+sign*(SWING96[pose.kind][0]+k*1.9);
@@ -6000,10 +6031,17 @@ function legCount115(){let n=0;try{for(const sl in G.equip){const id=G.equip[sl]
 function epicCount115(){let n=0;try{for(const sl in G.equip){const id=G.equip[sl];if(id&&ITEM_DEFS[id]&&ITEM_DEFS[id].rarity==='epic')n++}}catch(e){}return n}
 function sharpen115(c,amt){try{const g=c.getContext('2d'),w=c.width,h=c.height;
  const src=g.getImageData(0,0,w,h),d=src.data,out=new Uint8ClampedArray(d),t0=performance.now();
+ /*SHARP116: SHARP115 skipped alpha<210, leaving the feathered edge soft.
+   Steepen the alpha ramp (kill halo, firm silhouette) and unsharp every
+   visible pixel, averaging only visible neighbours so edges get crisper
+   instead of fringing against transparent black.*/
+ for(let i=3;i<d.length;i+=4){const a=d[i];
+  out[i]=a<16?0:Math.min(255,Math.round((a-16)*1.85+40))}
  for(let y=1;y<h-1;y++){let i=(y*w+1)*4;for(let x=1;x<w-1;x++,i+=4){
-  if(d[i+3]<210)continue;const l=i-4,r=i+4,u=i-w*4,dn=i+w*4;
-  if(d[l+3]<210||d[r+3]<210||d[u+3]<210||d[dn+3]<210)continue;
-  for(let k=0;k<3;k++){const avg=(d[l+k]+d[r+k]+d[u+k]+d[dn+k])*.25;
+  if(d[i+3]<36)continue;const l=i-4,r=i+4,u=i-w*4,dn=i+w*4;
+  for(let k=0;k<3;k++){let sum=0,cnt=0;
+   for(const j of[l,r,u,dn])if(d[j+3]>=36){sum+=d[j+k];cnt++}
+   if(!cnt)continue;const avg=sum/cnt;
    out[i+k]=d[i+k]+amt*(d[i+k]-avg)}}}
  src.data.set(out);g.putImageData(src,0,0);SHARP115.bakeMs+=performance.now()-t0}catch(e){}}
 function outline115(c,cols,cell,mode){try{
@@ -6019,9 +6057,9 @@ function outline115(c,cols,cell,mode){try{
   for(let r=0;r<rows;r++)for(let cc=0;cc<cols;cc++){og.save();og.beginPath();og.rect(cc*cell,r*cell,cell,cell);og.clip();
    for(const[ox,oy]of[[off,0],[-off,0],[0,off],[0,-off],[d,d],[-d,d],[d,-d],[-d,-d]])og.drawImage(sil,ox,oy);
    og.restore()}};
- if(leg>0)pass('rgba(255,190,50,.85)',2.6+Math.min(leg,5)*.22); /*SHARP115 gold rim, wider per legendary piece*/
- else if(epic>=2||(mode==='weapon'&&epic))pass('rgba(176,107,255,.85)',3.4);
- pass('rgba(24,16,8,.90)',1.6); /*SHARP115 thin crisp dark edge inside the gold*/
+ if(leg>0)pass('rgba(255,190,50,.55)',1.7+Math.min(leg,5)*.14);/*SHARP116 thinner gold rim*/ /*SHARP115 gold rim, wider per legendary piece*/
+ else if(epic>=2||(mode==='weapon'&&epic))pass('rgba(176,107,255,.55)',2.1);/*SHARP116*/
+ pass('rgba(18,12,6,.95)',1.15);/*SHARP116 firm dark edge, no halo*/ /*SHARP115 thin crisp dark edge inside the gold*/
  og.drawImage(c,0,0);const g=c.getContext('2d');
  g.save();try{g.filter='none'}catch(e){}g.clearRect(0,0,w,h);g.drawImage(oc,0,0);g.restore()}catch(e){}}
 let _figCache115={key:'',url:''};
@@ -6030,19 +6068,19 @@ function figSharp115(){try{const key=LAYER_ORDER.map(sl=>G.equip[sl]||'-').join(
  const base=IMG.baseFig;if(!base||!base.complete||!base.naturalWidth)return '';
  const c=document.createElement('canvas');c.width=384;c.height=384;const g=c.getContext('2d');
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- try{g.filter='contrast(1.10) saturate(1.12) brightness(1.02)'}catch(e){}
+ try{g.filter='contrast(1.17) saturate(1.05) brightness(1.0)'}catch(e){}
  g.drawImage(base,0,0,384,384);
  for(const slot of ['armor','boots','helmet','shield','amulet','weapon']){const id=G.equip[slot];
   if(!id||!ITEM_LAYER[id])continue;
   const im=IMG['lay_'+ITEM_LAYER[id]+'_fig'];
   if(!im||!im.complete||!im.naturalWidth)return '';
   g.drawImage(im,0,0,384,384)}
- try{g.filter='none'}catch(e){}sharpen115(c,.7);outline115(c,1,384,'fig');
+ try{g.filter='none'}catch(e){}sharpen115(c,1.25)/*SHARP116*/;outline115(c,1,384,'fig');
  const url=c.toDataURL('image/png');_figCache115={key,url};return url}catch(e){return ''}}
 /*SHARP115 paperdoll: 192px fig layers composited at 384 + sharpen + gold rim,
   displayed at 224 = downscale instead of 1.24x upscale blur*/
 function sparkles115(){const leg=legCount115(),epic=epicCount115();
- let n=leg>0?Math.min(7,2+leg):(epic>=3?4:0);if(!n||G.title||G.over)return;
+ let n=leg>0?Math.min(4,1+leg):(epic>=3?3:0);/*SHARP116 fewer twinkles*/if(!n||G.title||G.over)return;
  if(QUALITY.level>=2)n=Math.ceil(n/2);if(REDUCED_MOTION)n=Math.min(n,4);
  const t=REDUCED_MOTION?1.3:performance.now()/1000;
  ctx.save();ctx.fillStyle=leg>0?'#fff3c4':'#e3c8ff';
@@ -6067,7 +6105,7 @@ function buildLook(){
    const w=cols*CELL,h=4*CELL;
    const c=document.createElement('canvas');c.width=w;c.height=h;
    const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-   try{g.filter='contrast(1.10) saturate(1.12) brightness(1.02)'}catch(e){} /*SHARP115 baked once, not per frame*/
+   try{g.filter='contrast(1.17) saturate(1.05) brightness(1.0)'}catch(e){} /*SHARP115 baked once, not per frame*/
    const base=IMG[baseKey];
    if(!base||!base.complete||!base.naturalWidth)return null;
     if(kind==='walk'){ // BOOTSYNC94 frame-synced worn layers
@@ -6087,7 +6125,7 @@ function buildLook(){
         for(const side of[0,1]){
           const tc=document.createElement('canvas');tc.width=CELL;tc.height=CELL;
           const tg=tc.getContext('2d');tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';
-          try{tg.filter='contrast(1.10) saturate(1.12) brightness(1.02)'}catch(e){} /*SHARP115*/
+          try{tg.filter='contrast(1.17) saturate(1.05) brightness(1.0)'}catch(e){} /*SHARP115*/
           tg.drawImage(im,c*sw,r*sh,sw,sh,0,0,CELL,CELL);
           tg.globalCompositeOperation='destination-in';
           const gr=tg.createLinearGradient(CELL*.44,0,CELL*.56,0);
@@ -6095,7 +6133,7 @@ function buildLook(){
           else{gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'#fff')}
           tg.fillStyle=gr;tg.fillRect(0,0,CELL,CELL);
           g.save();g.beginPath();g.rect(c*CELL,r*CELL,CELL,CELL);g.clip();
-          try{g.filter='none'}catch(e){}g.drawImage(tc,c*CELL,r*CELL+(side===0?bootL94[c]:bootR94[c])*2);try{g.filter='contrast(1.10) saturate(1.12) brightness(1.02)'}catch(e){} /*SHARP115 no double contrast on boots*/
+          try{g.filter='none'}catch(e){}g.drawImage(tc,c*CELL,r*CELL+(side===0?bootL94[c]:bootR94[c])*2);try{g.filter='contrast(1.17) saturate(1.05) brightness(1.0)'}catch(e){} /*SHARP115 no double contrast on boots*/
           g.restore()}};
       for(let r=0;r<4;r++)for(let c=0;c<cols;c++){
         for(const slot of ROW_ORDER[r]){
@@ -6108,16 +6146,25 @@ function buildLook(){
           else if(slot==='shield')drawCell94(im,r,c,0,bob94[c]*.5,0); /*SHIELD111 no sway/rot*/
           else if(slot==='armor')drawCell94(im,r,c,sway94[c]*.5,bob94[c]*.5,0);
           else drawCell94(im,r,c,0,bob94[c],0)}}
-    }else for(let r=0;r<4;r++){
-      g.save();g.beginPath();g.rect(0,r*CELL,w,CELL);g.clip();
+    }else for(let r=0;r<4;r++)for(let cc=0;cc<cols;cc++){
+      /*CASTSTAB116: draw each cast cell shifted so the body stays centred
+        under the (static) worn layers instead of lunging frame to frame*/
+      const _st116=castStab116(r,cc);
+      g.save();g.beginPath();g.rect(cc*CELL,r*CELL,CELL,CELL);g.clip();
+      g.translate(_st116[0]*2,_st116[1]*2); /*offsets authored in 192 space*/
      for(const slot of ROW_ORDER[r]){
-       if(slot==='BASE'){g.drawImage(base,0,0,w,h);continue}
+       if(slot==='BASE'){const _bw=base.width/cols,_bh=base.height/4;
+         g.drawImage(base,cc*_bw,r*_bh,_bw,_bh,cc*CELL,r*CELL,CELL,CELL);continue}
        if(slot==='weapon'&&skipWeapon)continue; // WEPSWING96 drawn separately
-       if(slot==='weapon'&&weaponSheet){g.drawImage(weaponSheet,0,0,w,h);continue}
+       if(slot==='weapon'&&weaponSheet){const _ww=weaponSheet.width/cols,_wh=weaponSheet.height/4;
+         g.drawImage(weaponSheet,cc*_ww,r*_wh,_ww,_wh,cc*CELL,r*CELL,CELL,CELL);continue}
        const lay=slots[slot];if(!lay)continue;
        const im=IMG['lay_'+lay+'_'+kind];
-       if(im&&im.complete&&im.naturalWidth){
-         g.drawImage(im,0,0,w,h)}}
+       if(im&&im.complete&&im.naturalWidth){const _iw=im.width/cols,_ih=im.height/4;
+         if(slot==='helmet'){const _hm116=CAST_HELM116[r][cc];g.save();
+           g.translate(_hm116[0]*2,_hm116[1]*2);/*HELM116 crown follows head*/
+           g.drawImage(im,cc*_iw,r*_ih,_iw,_ih,cc*CELL,r*CELL,CELL,CELL);g.restore()}
+         else g.drawImage(im,cc*_iw,r*_ih,_iw,_ih,cc*CELL,r*CELL,CELL,CELL)}}
      g.restore()}
    // Jun 2026-12-19: character visible only while casting. The walk sheet
    // is a cached composite canvas; if its backing store comes back blank
@@ -6147,12 +6194,12 @@ function buildLook(){
   if(wepImg&&wepImg.complete&&wepImg.naturalWidth){try{const wc=document.createElement('canvas');
    wc.width=1152;wc.height=1536;const wg=wc.getContext('2d');
    wg.imageSmoothingEnabled=true;wg.imageSmoothingQuality='high';
-   try{wg.filter='contrast(1.10) saturate(1.12) brightness(1.02)'}catch(e){}
+   try{wg.filter='contrast(1.17) saturate(1.05) brightness(1.0)'}catch(e){}
    wg.drawImage(wepImg,0,0,1152,1536);try{wg.filter='none'}catch(e){}
    wepImg=wc}catch(e){}} /*SHARP115 2x weapon sheet*/
-  if(complete){sharpen115(walk,.7);outline115(walk,4,384,'set');
-   sharpen115(cast,.7);outline115(cast,3,384,'set');
-   if(wepImg&&wepImg.width===1152){sharpen115(wepImg,.7);outline115(wepImg,3,384,'weapon')}}
+  if(complete){sharpen115(walk,1.25)/*SHARP116*/;outline115(walk,4,384,'set');
+   sharpen115(cast,1.25)/*SHARP116*/;outline115(cast,3,384,'set');
+   if(wepImg&&wepImg.width===1152){sharpen115(wepImg,1.25)/*SHARP116*/;outline115(wepImg,3,384,'weapon')}}
   /*SHARP115 bake once per equip, only when every layer is in*/
   lookCache={key,walk,cast,atk,wepImg,wepKind,complete};
   if(!complete)lookRetryAt=Date.now()+((walk&&cast)?600:2000); // no per-frame canvas rebuild
