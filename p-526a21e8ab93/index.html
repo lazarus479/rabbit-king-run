@@ -585,12 +585,50 @@ main{min-width:0}
 #table .seat:not(.me) .actbadge{left:50%;right:auto;bottom:-25px;transform:translateX(-50%)}
 #table .seat.pos3 .betfloat{left:calc(50% + 66px)}
 @media(max-width:600px){.controls .main button{font-size:12px;letter-spacing:-.02em}}
+.youbadge{display:inline-block;background:#c9a227;color:#111;border-radius:6px;padding:0 5px;font-size:9.5px;font-weight:900;vertical-align:middle}
+.buyin{position:fixed;inset:0;background:rgba(3,10,7,.72);display:none;place-items:center;z-index:40;padding:16px}
+.buyin.open{display:grid}
+.buyin .card2{background:#0d241b;border:1px solid #c9a227;border-radius:18px;padding:20px;max-width:340px;width:100%;text-align:center;color:#e8f3ec}
+.buyin h2{margin:0 0 6px;font-size:20px}
+.buyin .wallet{color:#ffe08a;font-weight:800;margin:6px 0 12px}
+.buyin input{width:100%;box-sizing:border-box;font-size:22px;text-align:center;padding:10px;border-radius:12px;border:1px solid #c9a227;background:#07140f;color:#fff}
+.buyin .quick{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.buyin .quick button,.buyin .actions button{border:1px solid #c9a227;background:#123528;color:#ffe08a;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
+.buyin .actions{display:flex;gap:10px;justify-content:center;margin-top:6px}
+.buyin .actions .go{background:#c9a227;color:#111}
+.buyin .buynote{display:block;font-size:11.5px;color:#9fc7b0;line-height:1.45;margin-top:12px}
+.buyin .err2{color:#ff9a9a;font-size:13px;min-height:18px;margin-top:8px}
+/* v11 themes: DEFAULT green felt / SOLOMOON navy+gold. Personal setting only. */
+#themebtn{width:82px;flex:none}
+#utilrow{gap:6px;height:86px;flex-wrap:wrap;align-content:center}
+#utilrow button{padding:9px 10px;font-size:12.5px;white-space:nowrap;flex:none;text-overflow:clip}
+@media (max-width:380px){.seat{width:98px}.seat .avatar{width:28px;height:28px}
+ .seat .name{font-size:11px}.seat .chips{font-size:11px}}
+body[data-theme="solomoon"]{background:#050a1e}
+body[data-theme="solomoon"] .table{background:radial-gradient(ellipse at center,#1b2f6e,#0d1b45 58%,#060f2c);border-color:#8a6a1f;box-shadow:inset 0 0 0 3px #e8c96a,inset 0 0 90px #000a,0 18px 50px #000}
+body[data-theme="solomoon"] .table::before{content:"☾";position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:230px;line-height:1;color:rgba(232,201,106,.13);pointer-events:none;z-index:0}
+body[data-theme="solomoon"] .table::after{content:"♛ SOL-O-MOON ♛";position:absolute;left:50%;bottom:9%;transform:translateX(-50%);font-size:13px;font-weight:900;letter-spacing:3px;color:rgba(232,201,106,.4);pointer-events:none;z-index:0;white-space:nowrap}
+body[data-theme="solomoon"] .seat .box{background:rgba(6,12,38,.9);border-color:rgba(232,201,106,.45)}
+body[data-theme="solomoon"] .controls{background:rgba(5,10,30,.95)}
+body[data-theme="solomoon"] #pot{color:#ffe9a8}
+body[data-theme="solomoon"] .sitbtn{background:linear-gradient(180deg,#e8c96a,#b8912f);color:#141003}
 </style></head><body>
 <div id="gate"><div class="gatecard"><div style="font-size:44px">♠️</div><h1>SOL-O-MOON</h1><p class="sub">PRIVATE TABLE · BLINDS 10/20</p>
-<input id="nick" placeholder="Nickname" maxlength="16" autocomplete="off"><div style="height:9px"></div>
+<input id="nick" placeholder="Your nickname" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value=""><div style="height:9px"></div>
 <div style="display:flex;gap:8px"><input id="pw" type="password" placeholder="Password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="flex:1;width:auto;min-width:0"><button id="pwShow" type="button" aria-label="Show password" style="background:#0d241b;border:1px solid #8a6d2f;color:#f5ead2;padding:0 14px;flex:none;width:auto;margin-top:0;align-self:stretch">👁</button></div>
-<button id="enter">ENTER</button><p id="err" style="color:#ff9a9a"></p><p style="color:#5f7a68;font-size:11px;margin:4px 0 0">Table v10</p></div></div>
+<button id="enter">ENTER</button><p id="err" style="color:#ff9a9a"></p><p style="color:#5f7a68;font-size:11px;margin:4px 0 0">Table v11</p></div></div>
 
+<div class="buyin" id="buyin"><div class="card2">
+<h2 id="buyTitle">🪙 Buy in with SOM</h2>
+<div class="wallet" id="buyWallet">Wallet: … SOM</div>
+<input id="buyAmt" type="number" inputmode="numeric" min="100" step="10" value="500">
+<div class="quick"><button data-buy="100">100</button><button data-buy="500">500</button><button data-buy="1000">1,000</button><button data-buy="max">MAX</button></div>
+<div class="err2" id="buyErr"></div>
+<div class="actions"><button id="buyCancel">CANCEL</button><button id="buyGo" class="go">SIT WITH SOM</button></div>
+<div class="buynote">Min 100 SOM · no cap (MAX = your whole wallet). Your stack returns to your game wallet when you STAND.<br>
+🤖 AI lords play with house chips: beating them mints SOM, losing to them burns SOM. Human vs human is zero-sum.<br>
+🔒 Your cards are encrypted to your key; the host deals and knows all cards.</div>
+</div></div>
 <div id="app"><div class="top"><h1>♠️ Sol-O-Moon Private Hold'em</h1><span class="badge">PRIVATE · CHIPS ONLY</span></div>
 <div class="layout"><main>
 <div class="table" id="table">
@@ -613,7 +651,7 @@ main{min-width:0}
 <button id="removeai" title="Send AI away">✕ AI</button>
 <button id="copylink" title="Copy invite link">🔗</button>
 <button id="stand" title="Leave your seat">STAND</button><button id="chatbtn" title="Chat">💬</button>
-<button id="rebuy" title="Top up to 1,000">TOP-UP</button><button id="sound" title="Sound">🔊</button><button id="deck4" title="4-color deck">🎨</button>
+<button id="rebuy" title="Rebuy with SOM from your wallet">REBUY</button><button id="sound" title="Sound">🔊</button><button id="deck4" title="4-color deck">🎨</button><button id="themebtn" title="Table theme">♠ FELT</button>
 </div>
 </div><div id="log"></div><button id="chattoggle" title="Chat">💬</button>
 </main>
@@ -648,17 +686,23 @@ function fnv(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);
 async function pwOk(pw){try{if(window.crypto&&crypto.subtle)return await sha(pw)===PW_HASH}catch(e){}return fnv(pw)===PW_FNV}
 $("pwShow").onclick=()=>{const i=$("pw");i.type=i.type==="password"?"text":"password";$("pwShow").textContent=i.type==="password"?"👁":"🙈";i.focus()};
 ["nick","pw"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("enter").click()}));
+window.addEventListener("pageshow",()=>{$("nick").value=""});
 $("enter").onclick=async()=>{
   const pw=$("pw").value.replace(/[^A-Za-z0-9]/g,"").toUpperCase();
+  const nickIn=$("nick").value.trim().slice(0,16);
+  if(!nickIn){$("err").textContent="Type your own nickname first.";$("nick").focus();return}
   if(!(await pwOk(pw))){$("err").textContent="Wrong password — tap 👁 to check.";return}
-  myNick=($("nick").value.trim()||"Guest").slice(0,16);
+  myNick=nickIn;
   const isJun=/^(jun|juny|전병민|솔로문|solomoon|sol-o-moon)$/i.test(myNick);
   if(isJun){myAvatar=0;myTitle="👑 SOLOMOON"}
   else{const lords=[[1,"SIR BRAMBLE"],[2,"LADY WREN"],[3,"NYX"],[4,"OLD SAGE MOSS"],[5,"LADY VESPER"]];let h=0;for(const c of myNick)h=(h*31+c.charCodeAt(0))>>>0;const pick=lords[h%5];myAvatar=pick[0];myTitle=pick[1]}
   try{const raw=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("chat:"+pw));
   cryptoKey=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"])}catch(e){cryptoKey=null}
+  await initIdentity();
   $("gate").style.display="none";$("app").style.display="block";
   render();initChat();renderOnline();msg("");startSeatWatch();
+  const rec=recoverEscrow();if(rec)addChat("",rec,false,true);
+  addChat("",secureOK?"🔒 Your hole cards are encrypted to your personal key — only you can open them. The host deals, so the host's device knows all cards.":"⚠ This browser can't do per-player encryption, so sitting is disabled here. Open the link in a current browser over HTTPS.",false,true);
 };
 $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("enter").click()});
 
@@ -669,7 +713,7 @@ const rankLabel=r=>({11:"J",12:"Q",13:"K",14:"A"}[r]||r);
 const LORDS=[null,{name:"SIR BRAMBLE",short:"BRAMBLE",agg:.45},{name:"LADY WREN",short:"WREN",agg:.6},{name:"NYX",short:"NYX",agg:.35},{name:"OLD SAGE MOSS",short:"MOSS",agg:.3},{name:"LADY VESPER",short:"VESPER",agg:.55}];
 function emptySeat(){return{kind:"empty",name:"",avatar:-1,cid:null,ai:false,seated:false,folded:true,chips:1000,agg:.45,hand:null,bet:0,contrib:0,acted:false,result:"",lastAction:"",lastActionCls:"",winner:false,wonAmt:0,canRaiseFlag:true,gone:false}}
 let players=Array.from({length:6},emptySeat);
-let mySeat=-1,myStack=1000,myHand=null,claimTs=0;
+let mySeat=-1,myStack=0,myHand=null,claimTs=0;
 const joinedAt=Date.now();
 const myCid=Math.random().toString(16).slice(2);window._cid=myCid;
 const hero=()=>mySeat>=0?players[mySeat]:null;
@@ -678,9 +722,10 @@ const seatedCount=()=>players.filter(p=>p.seated).length;
 const aiSeated=()=>players.filter(p=>p.ai&&p.seated).length;
 let bbMode=false,timerInt=null,timerEnd=0,lastPot=0,deck=[],board=[],pot=0,currentBet=0,turn=-1,dealer=-1,sbIdx=-1,bbIdx=-1,stage="idle",lastRaiser=-1,handNo=0,busy=false,streetRaises=0,lastRaiseSize=20,soundOn=true,winCards=new Set(),muck=false;
 let holeShown=99,boardShown=5,dealOrder={},lastDealt="",dealing=false; /* v7 dealing */
-try{const sv=JSON.parse(localStorage.getItem("som-poker")||"null");if(sv&&sv.chips>0){myStack=sv.chips;handNo=sv.handNo||0}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem("som-poker")||"null");if(sv)handNo=sv.handNo||0}catch(e){}
 function saveStack(){const me=hero();if(me)myStack=me.chips;
- try{localStorage.setItem("som-poker",JSON.stringify({chips:myStack,handNo}))}catch(e){}}
+ try{localStorage.setItem("som-poker",JSON.stringify({handNo}))}catch(e){}
+ syncEscrow()}
 let AC=null;function beep(f,d){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12))}catch(e){}}
 function logLine(t){const d=document.createElement("div");d.textContent=t;$("log").prepend(d);while($("log").children.length>40)$("log").lastChild.remove()}
 function newDeck(){deck=[];for(const s of SUITS)for(const r of RANKS)deck.push({r,s});
@@ -749,7 +794,7 @@ function heroHandText(){
 }
 function displayPos(i){const base=mySeat>=0?mySeat:0;return (i-base+6)%6}
 function peerClaim(i){for(const[cid,v]of onlinePeers)
-  if(v.seat===i&&Date.now()-v.ts<25000)return{cid,...v};return null}
+  if(v.seat===i&&v.ecdh&&Date.now()-v.ts<25000)return{cid,...v};return null}
 function render(){
  $("pot").textContent="🪙 POT "+pot.toLocaleString();
  $ ("pot").classList.toggle("empty",stage==="showdown");
@@ -764,7 +809,7 @@ function render(){
    el.innerHTML=`<div class="hole"></div><div class="box"><div class="info">
     ${peer?`<div class="name"><span class="waitdot"></span>${escapeHtml(peer.nick)}</div>
     <div class="chips">SITTING…</div>`
-    :mySeat<0?`<button class="sitbtn" data-sit="${i}">SIT</button><div class="sitsub">1,000 chips</div>`
+    :mySeat<0?`<button class="sitbtn" data-sit="${i}">SIT</button><div class="sitsub">SOM buy-in</div>`
     :`<div class="name">EMPTY</div>`}
     </div></div>`;return}
   el.className="seat"+pos+(i===mySeat?" me":"")+(turn===i&&!dealing?" turn":"")
@@ -777,7 +822,7 @@ function render(){
   el.innerHTML=`<div class="hole">${holeCards?holeCards.map((c,ci)=>dealOrder[i]&&dealOrder[i][ci]>holeShown?`<div class="slot"></div>`:cardHTML(c,!show,"h"+i+"-"+ci)).join(""):""}</div>
    ${p.bet?`<div class="betfloat">🪙 ${p.bet}</div>`:""}
   <div class="box"><img class="avatar" src="${AVATARS[p.avatar>=0?p.avatar:1]}" alt=""><div class="info">
-   <div class="name">${escapeHtml(p.ai?(p.short||p.name):seatName(p,i))}${posb}</div>
+   <div class="name">${escapeHtml(p.ai?(p.short||p.name):seatName(p,i))}${i===mySeat?' <span class="youbadge">YOU</span>':""}${posb}</div>
    <div class="chips" title="Tap: chips / BB">🪙 ${bbMode?(p.chips/20).toFixed(p.chips%20?1:0)+" BB":p.chips.toLocaleString()}${p.chips===0&&stage!=="idle"&&stage!=="showdown"?" · ALL-IN":""}</div>
    ${p.result?`<div class="bet">${p.result}</div>`:""}</div>${act}</div>`});
  const me=hero(),myTurn=!!me&&turn===mySeat&&!dealing&&stage!=="idle"&&stage!=="showdown"&&!me.folded;
@@ -806,12 +851,12 @@ function render(){
  const emptyFree=players.some((p,i)=>!p.seated&&!peerClaim(i));
  const inv=$("inviteai");
  inv.disabled=mySeat<0||!emptyFree;
- inv.textContent="🤖 INVITE AI "+aiSeated()+"/5";
+ inv.textContent="🤖 INVITE AI "+aiSeated()+"/5";inv.title="Invite an AI lord";
  const disp=(id,on)=>{$(id).style.display=on?"":"none"};
  disp("inviteai",mySeat>=0&&emptyFree);
  disp("removeai",mySeat>=0&&aiSeated()>0&&(stage==="idle"||stage==="showdown"));
  disp("stand",mySeat>=0);
- disp("rebuy",!!me&&me.chips<1000&&(stage==="idle"||stage==="showdown"));
+ disp("rebuy",!!me&&(stage==="idle"||stage==="showdown"));
  $("pot").style.visibility=stage==="idle"?"hidden":"visible";
  const hh=heroHandText();
  $("turnhint").textContent=dealing?"Dealing…"
@@ -822,6 +867,11 @@ function render(){
   :hh?hh:stage==="idle"||stage==="showdown"?$("online").textContent:"");
  document.body.classList.toggle("dealing",dealing);
  turnTimer(myTurn);updateChatPause(myTurn);
+ syncEscrow();
+ /* busted: offer rebuy or stand, never auto-charge */
+ if(me&&!me.ai&&me.chips<20&&(stage==="showdown"||stage==="idle")
+    &&!$("buyin").classList.contains("open")&&Date.now()-(window._rebuyPromptAt||0)>20000){
+   window._rebuyPromptAt=Date.now();openBuyin(mySeat,"rebuy")}
  broadcastState();
 }
 $("raiseAmt").oninput=render;
@@ -854,46 +904,60 @@ document.addEventListener("keydown",e=>{
 });
 function msg(t){$("msg").textContent=t}
 function put(p,amt){amt=Math.min(amt,p.chips);p.chips-=amt;p.bet+=amt;p.contrib+=amt;pot+=amt;return amt}
-function nextSeated(i){for(let k=1;k<=6;k++){const n=(i+k)%6;if(players[n].seated)return n}return -1}
+function nextSeated(i){for(let k=1;k<=6;k++){const n=(i+k)%6;if(players[n].seated&&!players[n].sitOut)return n}return -1}
 /* v10: seat sharing + host-authoritative sync over the encrypted room */
 let autoTimer=null,autoEndsAt=0,snapSeq=0,lastSnapSent="",sentHands={},prevIsHost=false,lastSnapHost=null;
 function seatedHumans(){
  const list=[];
  if(mySeat>=0)list.push({cid:myCid,seat:mySeat,joinedAt,claimTs,nick:myNick,avatar:myAvatar,stack:myStack});
  for(const[cid,v]of onlinePeers)
-  if(v.seat>=0&&Date.now()-v.ts<25000)list.push({cid,seat:v.seat,joinedAt:v.joinedAt||0,claimTs:v.claimTs||0,nick:v.nick,avatar:v.avatar,stack:v.stack});
+  if(v.seat>=0&&v.ecdh&&v.sign&&Date.now()-v.ts<25000)list.push({cid,seat:v.seat,joinedAt:v.joinedAt||0,claimTs:v.claimTs||0,nick:v.nick,avatar:sanitizeAvatar(v.nick,v.avatar),stack:v.stack});
  return list}
 function hostCid(){const h=seatedHumans().sort((a,b)=>a.joinedAt-b.joinedAt||(a.cid<b.cid?-1:1));
  return h.length?h[0].cid:null}
 const isHost=()=>mySeat>=0&&hostCid()===myCid;
 function cancelAuto(){if(autoTimer){clearTimeout(autoTimer);autoTimer=null}autoEndsAt=0}
+const eligibleCount=()=>players.filter(p=>p.seated&&(p.ai||p.chips>=20)).length;
 function scheduleAuto(delay){cancelAuto();if(!isHost())return;
- if((stage==="idle"||stage==="showdown")&&seatedCount()>=2){
+ if((stage==="idle"||stage==="showdown")&&eligibleCount()>=2){
   autoEndsAt=Date.now()+delay;
   autoTimer=setTimeout(()=>{autoTimer=null;autoEndsAt=0;
-   if(isHost()&&(stage==="idle"||stage==="showdown")&&seatedCount()>=2)startHand();else render()},delay)}}
+   if(isHost()&&(stage==="idle"||stage==="showdown")&&eligibleCount()>=2)startHand();else render()},delay)}}
 function publishRoom(topic,obj){
  if(mqttClient&&mqttClient.connected&&cryptoKey)
   encryptText(JSON.stringify(obj)).then(enc=>{try{mqttClient.publish(ROOM+topic,enc)}catch(e){}}).catch(()=>{})}
 function broadcastState(){
  if(!isHost()||!mqttClient||!mqttClient.connected)return;
- const snap={v:10,host:myCid,stage,board,boardShown,holeShown,dealing,lastDealt,pot,currentBet,
+ const snap={v:11,host:myCid,stage,board,boardShown,holeShown,dealing,lastDealt,pot,currentBet,
   turn,dealer,sbIdx,bbIdx,handNo,msg:$("msg").textContent,muck,winCards:[...winCards],dealOrder,autoEndsAt,
   seats:players.map(p=>({kind:p.kind,name:p.name,short:p.short,avatar:p.avatar,cid:p.cid,ai:p.ai,seated:p.seated,
-   folded:p.folded,chips:p.chips,bet:p.bet,result:p.result,lastAction:p.lastAction,
+   folded:p.folded,sitOut:!!p.sitOut,pendingRebuy:p.pendingRebuy||0,chips:p.chips,bet:p.bet,result:p.result,lastAction:p.lastAction,
    lastActionCls:p.lastActionCls,winner:p.winner,wonAmt:p.wonAmt,
    handCount:p.hand?p.hand.length:0,
    hand:(p.hand&&!p.folded&&!muck&&(stage==="showdown"||(p.result||"").includes("% to win")))?p.hand:null}))};
  const key=JSON.stringify(snap);
- if(key!==lastSnapSent){lastSnapSent=key;snap.seq=++snapSeq;publishRoom("/state",snap)}
+ if(key!==lastSnapSent){lastSnapSent=key;snap.seq=++snapSeq;
+   signObj(snap).then(sg=>publishRoom("/state",sg))}
  players.forEach(p=>{if(p.kind==="human"&&p.cid&&p.cid!==myCid){
    const hk=JSON.stringify(p.hand||null);
-   if(sentHands[p.cid]!==hk){sentHands[p.cid]=hk;
-     publishRoom("/hand/"+p.cid,{handNo,hand:p.hand})}}});
+   if(sentHands[p.cid]!==hk){
+     const peer=onlinePeers.get(p.cid);
+     if(peer&&peer.ecdh&&secureOK){sentHands[p.cid]=hk;
+       const seq=++handSeq,hn=handNo;
+       encryptFor(peer.ecdh,{handNo:hn,hand:p.hand})
+        .then(enc=>signObj({v:11,from:myCid,to:p.cid,handNo:hn,seq,enc}))
+        .then(env=>publishRoom("/hand/"+p.cid,env)).catch(()=>{sentHands[p.cid]=null})}
+     else sentHands[p.cid]=null}}});
 }
 let prevGuestDealt="";
-function applySnapshot(snap){
+async function applySnapshot(snap){
  if(isHost()||snap.host===myCid)return;
+ const pin=pinnedKeys.get(snap.host);
+ if(!pin){pendingSnap=snap;sendPresence();return}
+ if(!(await verifyObj(snap,pin.sign)))return;
+ if(snap.host!==lastSnapHost)lastSnapSeq=0;
+ if(snap.seq&&snap.seq<=lastSnapSeq)return;
+ lastSnapSeq=snap.seq||lastSnapSeq;
  lastSnapHost=snap.host;
  stage=snap.stage;board=snap.board||[];boardShown=snap.boardShown;holeShown=snap.holeShown;
  dealing=snap.dealing;lastDealt=snap.lastDealt||"";pot=snap.pot;currentBet=snap.currentBet;
@@ -911,7 +975,9 @@ function reconcileSeats(){
  // seat-claim conflict: earliest claim wins, loser stands
  if(mySeat>=0){const peer=peerClaim(mySeat);
   if(peer&&(peer.claimTs<claimTs||(peer.claimTs===claimTs&&peer.cid<myCid))){
-   mySeat=-1;claimTs=0;msg("Seat taken — pick another");sendPresence();render();return}}
+   const me=hero();const back=me?Math.max(0,Math.floor(me.chips+(me.pendingRebuy||0))):myStack;
+   clearEscrow();escrowStack=-1;if(back>0)writeWallet(readWallet()+back);myStack=0;
+   mySeat=-1;claimTs=0;msg("Seat taken — "+back.toLocaleString()+" SOM returned, pick another");sendPresence();render();return}}
  if(!isHost())return;
  const claims={};
  seatedHumans().forEach(h=>{const cur=claims[h.seat];
@@ -929,7 +995,9 @@ function reconcileSeats(){
    if(stage==="idle"||stage==="showdown"){players[i]=emptySeat();changed=true}
    else if(!p.gone){p.gone=true;if(!p.folded){p.folded=true;p.lastAction="LEFT"}changed=true}
   }});
- if(changed){render();scheduleAuto(stage==="showdown"?3200:1400)}
+ if(changed){render();
+   if(stage!=="idle"&&stage!=="showdown")advance(); /* leaver folded: hand must not stall */
+   scheduleAuto(stage==="showdown"?3200:1400)}
 }
 function hostTakeoverCheck(){
  const nowHost=isHost();
@@ -949,14 +1017,23 @@ function startSeatWatch(){setInterval(()=>{reconcileSeats();hostTakeoverCheck()}
 function heroAct(action,raiseTo){
  if(mySeat<0||turn!==mySeat||dealing)return;
  if(isHost())act(players[mySeat],action,raiseTo);
- else publishRoom("/intent",{cid:myCid,type:"action",action,raiseTo,handNo});
+ else publishIntent({cid:myCid,type:"action",action,raiseTo,handNo});
 }
+async function publishIntent(obj){
+ obj.ecdh=myEcdhPub;obj.sign=mySignPub;obj.ts=Date.now();
+ obj.nonce=Math.random().toString(16).slice(2)+Date.now().toString(16);
+ publishRoom("/intent",await signObj(obj))}
 function sendIntent(type,extra){
  if(isHost())applyIntent(Object.assign({cid:myCid,type},extra||{}));
- else publishRoom("/intent",Object.assign({cid:myCid,type},extra||{}));
+ else publishIntent(Object.assign({cid:myCid,type},extra||{}));
 }
-function applyIntent(o){
+async function applyIntent(o){
  if(!isHost())return;
+ if(o.cid!==myCid){
+   if(!o.nonce||seenNonces.has(o.nonce))return;
+   if(o.ts&&Math.abs(Date.now()-o.ts)>120000)return;
+   if(!(await verifyAndPin(o)))return;
+   seenNonces.add(o.nonce);if(seenNonces.size>500)seenNonces.clear()}
  const seat=players.findIndex(p=>p.kind==="human"&&p.cid===o.cid);
  if(o.type==="action"){
    if(seat<0||turn!==seat||dealing||stage==="idle"||stage==="showdown")return;
@@ -964,8 +1041,13 @@ function applyIntent(o){
  if(seat<0)return;
  if(o.type==="invite")doInvite(o.seat);
  else if(o.type==="removeai")doRemoveAI();
- else if(o.type==="topup"&&(stage==="idle"||stage==="showdown")){
-   if(players[seat].chips<1000){players[seat].chips=1000;render();scheduleAuto(3200)}}
+ else if(o.type==="rebuy"){
+   const amt=Math.floor(+o.amount);
+   if(Number.isFinite(amt)&&amt>=MIN_BUYIN){
+     if(stage==="idle"||stage==="showdown"||players[seat].folded||players[seat].sitOut){
+       players[seat].chips+=amt;players[seat].sitOut=false;players[seat].lastAction=""}
+     else players[seat].pendingRebuy=(players[seat].pendingRebuy||0)+amt;
+     render();scheduleAuto(3200)}}
 }
 function doInvite(seatIdx){
  if(!isHost())return;
@@ -996,18 +1078,21 @@ function startHand(){
  cancelAuto();
  players.forEach((p,i)=>{if(p.gone)players[i]=emptySeat()});
  reconcileSeats();
- if(seatedCount()<2){msg("");render();return}
- players.forEach((p,i)=>{if(p.seated&&p.chips<20){p.chips+=1000;logLine(seatName(p,i)+" rebuys +1,000")}});
+ if(eligibleCount()<2){msg("");render();return}
+ players.forEach(p=>{if(p.pendingRebuy){p.chips+=p.pendingRebuy;p.pendingRebuy=0}
+   if(p.seated&&p.ai&&p.chips<20){p.chips+=1000;logLine(p.short+" rebuys +1,000 (house)")}
+   p.sitOut=!!(p.seated&&!p.ai&&p.chips<20)});
  handNo++;dealer=nextSeated(dealer);newDeck();board=[];boardShown=0;holeShown=0;lastDealt="";pot=0;currentBet=20;stage="preflop";streetRaises=0;lastRaiseSize=20;winCards=new Set();muck=false;
  players.forEach(p=>{p.bet=0;p.contrib=0;p.acted=false;p.result="";p.lastAction="";p.winner=false;p.wonAmt=0;p.canRaiseFlag=true;
-   if(p.seated){p.hand=[deck.pop(),deck.pop()];p.folded=false}else{p.hand=null;p.folded=true}});
- if(seatedCount()===2){sbIdx=dealer;bbIdx=nextSeated(dealer);turn=dealer} // heads-up: button posts SB, acts first preflop
+   if(p.seated&&!p.sitOut){p.hand=[deck.pop(),deck.pop()];p.folded=false}
+   else{p.hand=null;p.folded=true;if(p.sitOut)p.lastAction="SITTING OUT"}});
+ if(eligibleCount()===2){sbIdx=dealer;bbIdx=nextSeated(dealer);turn=dealer} // heads-up: button posts SB, acts first preflop
  else{sbIdx=nextSeated(dealer);bbIdx=nextSeated(sbIdx);turn=nextSeated(bbIdx)}
  put(players[sbIdx],10);put(players[bbIdx],20);
  
  lastRaiser=bbIdx;
  /* v7: deal hole cards one at a time, left of dealer first, two rounds */
- const order=[];let cur=dealer;for(let k=0;k<seatedCount();k++){cur=nextSeated(cur);order.push(cur)}
+ const order=[];let cur=dealer;for(let k=0;k<eligibleCount();k++){cur=nextSeated(cur);order.push(cur)}
  dealOrder={};order.forEach((seat,pos)=>{dealOrder[seat]=[pos+1,pos+1+order.length]});
  dealing=true;dealFast=false;msg("");render();deckShow(true);
  const total=order.length*2;let step=0;
@@ -1026,14 +1111,18 @@ function startHand(){
 }
 $("inviteai").onclick=()=>{if(mySeat>=0)sendIntent("invite",{})};
 $("removeai").onclick=()=>{if(mySeat>=0)sendIntent("removeai",{})};
-$("rebuy").onclick=()=>{if(mySeat>=0)sendIntent("topup",{})};
+$("rebuy").onclick=()=>{if(mySeat>=0)openBuyin(mySeat,"rebuy")};
 let standArm=0;
 $("stand").onclick=()=>{
  if(mySeat<0)return;
  if(Date.now()-standArm>=2500){standArm=Date.now();$("stand").textContent="SURE?";
    setTimeout(()=>{$("stand").textContent="STAND"},2600);return}
  standArm=0;$("stand").textContent="STAND";
- const wasHost=isHost();saveStack();mySeat=-1;claimTs=0;myHand=null;cancelAuto();
+ const wasHost=isHost();const me=hero();const back=me?Math.max(0,Math.floor(me.chips+(me.pendingRebuy||0))):0;
+ clearEscrow();escrowStack=-1;
+ if(back>0)writeWallet(readWallet()+back);
+ myStack=0;mySeat=-1;claimTs=0;myHand=null;cancelAuto();
+ msg("🪙 "+back.toLocaleString()+" SOM returned to your wallet");
  sendPresence();
  if(wasHost&&seatedHumans().length===0){players=players.map(p=>p.ai&&p.seated?p:emptySeat());toLobby()}
  else{msg("");render()}
@@ -1041,15 +1130,14 @@ $("stand").onclick=()=>{
 document.getElementById("table").addEventListener("click",e=>{
  const sit=e.target.closest("[data-sit]"),inv=e.target.closest("[data-invite]");
  if(sit&&mySeat<0){const i=+sit.dataset.sit;
+   if(dupNickPeer()){msg("⚠ “"+myNick+"” is already here — if that was you, wait ~30s; otherwise pick another nickname");return}
+   if(!secureOK){msg("⚠ This browser can't do per-player encryption — solo/AI only");return}
    if(players[i].seated||peerClaim(i))return;
-   mySeat=i;claimTs=Date.now();
-   if(isHost())reconcileSeats();
-   sendPresence();beep(660,.09);render();
-   setTimeout(()=>{reconcileSeats();hostTakeoverCheck();scheduleAuto(1400)},350);
+   openBuyin(i,"sit");
  }else if(inv&&mySeat>=0){sendIntent("invite",{seat:+inv.dataset.invite})}
 });
 $("copylink").onclick=async()=>{
- const url=location.origin+location.pathname+"?v=10",b=$("copylink");
+ const url=location.origin+location.pathname+"?v=11",b=$("copylink");
  try{await navigator.clipboard.writeText(url);
   b.textContent="✓ COPIED";b.classList.add("copied");msg("Link copied 🔗");
   setTimeout(()=>{b.textContent="🔗";b.classList.remove("copied")},1800)}
@@ -1239,6 +1327,169 @@ function aiAct(p){
  act(p,"call"); // = check
 }
 
+
+
+/* v11 SOM wallet link: same-origin game save (moonrabbit-save-v1, coins=SOM).
+   Buy-in deducts the wallet and writes an escrow record; STAND returns the
+   stack. Escrow is cleared BEFORE crediting on recovery, and the wallet is
+   deducted BEFORE escrow is written on buy-in, so a crash can lose but never
+   duplicate SOM. No cap (Jun): up to the whole wallet. Min buy-in 100 = 5 BB
+   at blinds 10/20, the least that can play a few hands. */
+const GAME_SAVE="moonrabbit-save-v1",ESCROW_KEY="som-poker-escrow-v1",MIN_BUYIN=100;
+let tabId="";try{tabId=sessionStorage.getItem("som-poker-tab")||"";
+ if(!tabId){tabId=Math.random().toString(16).slice(2);sessionStorage.setItem("som-poker-tab",tabId)}}catch(e){tabId="tab"}
+function readWallet(){try{const d=JSON.parse(localStorage.getItem(GAME_SAVE)||"null");
+ return d&&typeof d.coins==="number"?Math.max(0,Math.floor(d.coins)):0}catch(e){return 0}}
+function writeWallet(coins){try{let d={};
+  try{d=JSON.parse(localStorage.getItem(GAME_SAVE)||"null")||{}}catch(e){d={}}
+  if(typeof d!=="object"||Array.isArray(d))d={};
+  d.v=1;d.coins=Math.max(0,Math.floor(coins));
+  localStorage.setItem(GAME_SAVE,JSON.stringify(d));return true}catch(e){return false}}
+function readEscrow(){try{return JSON.parse(localStorage.getItem(ESCROW_KEY)||"null")}catch(e){return null}}
+function writeEscrow(stack){try{localStorage.setItem(ESCROW_KEY,JSON.stringify(
+ {tabId,cid:myCid,nick:myNick,seat:mySeat,stack:Math.max(0,Math.floor(stack)),ts:Date.now()}))}catch(e){}}
+function clearEscrow(){try{localStorage.removeItem(ESCROW_KEY)}catch(e){}}
+let escrowStack=-1,escrowTs=0;
+function syncEscrow(){const me=hero();if(!me||mySeat<0)return;
+ const total=me.chips+(me.pendingRebuy||0);myStack=total;
+ if(total!==escrowStack||Date.now()-escrowTs>5000){
+  escrowStack=total;escrowTs=Date.now();writeEscrow(total)}}
+function recoverEscrow(){
+ const e=readEscrow();if(!e||typeof e.stack!=="number")return "";
+ if(e.tabId!==tabId&&Date.now()-(e.ts||0)<20000)
+  return "⚠ SOM from another tab is at this table — close that tab first.";
+ clearEscrow(); /* clear first: recovery can never credit twice */
+ if(e.stack>0)writeWallet(readWallet()+e.stack);
+ return e.stack>0?"🪙 "+e.stack.toLocaleString()+" SOM from your last session returned to your wallet.":""}
+let buySeat=-1,buyMode="sit";
+function openBuyin(seat,mode){
+ buySeat=seat;buyMode=mode;
+ const w=readWallet();
+ $("buyTitle").textContent=mode==="rebuy"?"🪙 Rebuy with SOM":"🪙 Buy in with SOM";
+ $("buyGo").textContent=mode==="rebuy"?"REBUY":"SIT WITH SOM";
+ $("buyWallet").textContent="Wallet: "+w.toLocaleString()+" SOM";
+ $("buyErr").textContent=w<MIN_BUYIN?"You need at least "+MIN_BUYIN+" SOM. Earn SOM in the game first.":"";
+ $("buyAmt").value=Math.min(Math.max(MIN_BUYIN,500),Math.max(w,MIN_BUYIN));
+ $("buyin").classList.add("open");$("buyAmt").focus();$("buyAmt").select()}
+function closeBuyin(){$("buyin").classList.remove("open")}
+document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
+ const w=readWallet();$("buyAmt").value=b.dataset.buy==="max"?w:+b.dataset.buy;$("buyErr").textContent=""});
+$("buyCancel").onclick=closeBuyin;
+$("buyGo").onclick=()=>{
+ const w=readWallet(),amt=Math.floor(+$("buyAmt").value);
+ if(!Number.isFinite(amt)||amt<MIN_BUYIN){$("buyErr").textContent="Minimum buy-in is "+MIN_BUYIN+" SOM.";return}
+ if(amt>w){$("buyErr").textContent="You only have "+w.toLocaleString()+" SOM.";return}
+ if(buyMode==="sit"&&(players[buySeat].seated||peerClaim(buySeat))){
+  $("buyErr").textContent="That seat was just taken.";return}
+ const e=readEscrow();
+ if(buyMode==="sit"&&e&&e.tabId!==tabId&&Date.now()-(e.ts||0)<20000){
+  $("buyErr").textContent="SOM from another tab is at this table.";return}
+ if(!writeWallet(w-amt)){$("buyErr").textContent="Wallet write failed.";return}
+ closeBuyin();
+ if(buyMode==="rebuy"){
+   escrowStack=-1; /* force escrow rewrite with the new stack */
+   sendIntent("rebuy",{amount:amt});
+   msg("🪙 +"+amt.toLocaleString()+" SOM rebuy");
+   setTimeout(syncEscrow,600);return}
+ myStack=amt;mySeat=buySeat;claimTs=Date.now();escrowStack=amt;escrowTs=Date.now();
+ writeEscrow(amt);
+ if(isHost())reconcileSeats();
+ sendPresence();beep(660,.09);render();
+ setTimeout(()=>{reconcileSeats();hostTakeoverCheck();scheduleAuto(1400)},350)};
+
+/* v11: per-player identity keys. Hole cards are encrypted host->player with ECDH;
+   presence/intent/state/chat/hand envelopes are ECDSA-signed and keys are pinned
+   per session id, so a seat or action is bound to the key that claimed it.
+   The host still deals and therefore knows all cards. */
+let secureOK=false,myEcdh=null,mySign=null,myEcdhPub="",mySignPub="",myFp="";
+const pinnedKeys=new Map(),pairKeys=new Map(),seenNonces=new Set();
+let pendingSnap=null,pendingHand=null,lastSnapSeq=0,lastHandSeq=0,handSeq=0;
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const ub64u=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+async function initIdentity(){
+ try{
+  if(!window.crypto||!crypto.subtle||!cryptoKey)throw 0;
+  myEcdh=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},false,["deriveBits"]);
+  mySign=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},false,["sign","verify"]);
+  const e=await crypto.subtle.exportKey("jwk",myEcdh.publicKey);
+  const g=await crypto.subtle.exportKey("jwk",mySign.publicKey);
+  myEcdhPub=e.x+"."+e.y;mySignPub=g.x+"."+g.y;
+  myFp=(await sha(myEcdhPub+"|"+mySignPub)).slice(0,10);
+  secureOK=true;
+ }catch(e){secureOK=false}
+ window._pc={enc:encryptFor,dec:decryptFrom,sign:signObj,verify:verifyObj,pubs:()=>({ecdh:myEcdhPub,sign:mySignPub,fp:myFp,secureOK})};
+}
+async function importPub(str,usage){const[x,y]=String(str).split(".");
+ return crypto.subtle.importKey("jwk",{kty:"EC",crv:"P-256",x,y,ext:true},
+  usage==="verify"?{name:"ECDSA",namedCurve:"P-256"}:{name:"ECDH",namedCurve:"P-256"},false,
+  usage==="verify"?["verify"]:[])}
+function stable(o){if(o===null||typeof o!=="object")return JSON.stringify(o);
+ if(Array.isArray(o))return "["+o.map(x=>x===undefined?"null":stable(x)).join(",")+"]";
+ return "{"+Object.keys(o).filter(k=>o[k]!==undefined).sort()
+  .map(k=>JSON.stringify(k)+":"+stable(o[k])).join(",")+"}"}
+const canon=o=>{const c={...o};delete c.sig;return stable(c)};
+async function signObj(o){if(!secureOK)return o;
+ try{o.sig=b64u(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},
+  mySign.privateKey,new TextEncoder().encode(canon(o))))}catch(e){}
+ return o}
+async function verifyObj(o,signPub){if(!o||!o.sig||!signPub)return false;
+ try{return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},
+  await importPub(signPub,"verify"),ub64u(o.sig),
+  new TextEncoder().encode(canon(o)))}catch(e){return false}}
+function pinKeys(cid,ecdh,sign){if(!cid||!ecdh||!sign)return false;
+ const cur=pinnedKeys.get(cid);
+ if(cur)return cur.ecdh===ecdh&&cur.sign===sign;
+ pinnedKeys.set(cid,{ecdh,sign});return true}
+/* verify a self-signed message and pin its keys; key change for a known id = reject */
+async function verifyAndPin(o){
+ if(!o||!o.ecdh||!o.sign)return false;
+ const known=pinnedKeys.get(o.id||o.cid);
+ if(known&&(known.ecdh!==o.ecdh||known.sign!==o.sign))return false;
+ if(!(await verifyObj(o,o.sign)))return false;
+ return pinKeys(o.id||o.cid,o.ecdh,o.sign)}
+async function pairKey(peerEcdhPub){
+ if(pairKeys.has(peerEcdhPub))return pairKeys.get(peerEcdhPub);
+ const bits=await crypto.subtle.deriveBits(
+  {name:"ECDH",public:await importPub(peerEcdhPub,"ecdh")},myEcdh.privateKey,256);
+ const hk=await crypto.subtle.importKey("raw",bits,"HKDF",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey(
+  {name:"HKDF",hash:"SHA-256",salt:new TextEncoder().encode("som-poker-v11"),
+   info:new TextEncoder().encode("hole-cards")},
+  hk,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+ pairKeys.set(peerEcdhPub,key);return key}
+async function encryptFor(peerEcdhPub,obj){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await pairKey(peerEcdhPub),
+  new TextEncoder().encode(JSON.stringify(obj)));
+ return{iv:b64u(iv),ct:b64u(ct)}}
+async function decryptFrom(peerEcdhPub,enc){
+ const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64u(enc.iv)},
+  await pairKey(peerEcdhPub),ub64u(enc.ct));
+ return JSON.parse(new TextDecoder().decode(pt))}
+const JUN_RE=/^(jun|juny|전병민|솔로문|solomoon|sol-o-moon)$/i;
+function sanitizeAvatar(nick,avatar){
+ if(JUN_RE.test(nick||""))return 0;
+ return avatar>=1&&avatar<=5?avatar:1+([...String(nick||"")].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0)%5)}
+/* duplicate nickname (incl. a second "Jun"): the later session may not sit */
+function dupNickPeer(){
+ const mine=myNick.trim().toLowerCase();
+ for(const[cid,v]of onlinePeers){
+  if(v.nick&&v.nick.trim().toLowerCase()===mine&&Date.now()-v.ts<25000
+     &&(v.joinedAt<joinedAt||(v.joinedAt===joinedAt&&cid<myCid)))return v}
+ return null}
+async function handleHand(o){
+ if(o.to!==myCid)return;
+ const pin=pinnedKeys.get(o.from);
+ if(!pin){pendingHand=o;return}
+ if(!(await verifyObj(o,pin.sign)))return;
+ if(o.seq&&o.seq<=lastHandSeq)return;
+ try{const payload=await decryptFrom(pin.ecdh,o.enc);
+  if(payload.handNo!==o.handNo)return;
+  lastHandSeq=o.seq||lastHandSeq;
+  myHand=payload.hand;
+  if(mySeat>=0&&players[mySeat])players[mySeat].hand=myHand;
+  render()}catch(e){}}
+
 /* ---------- Encrypted stakeholder chat (MQTT over WSS) ---------- */
 let mqttClient=null;
 const onlinePeers=new Map();let presenceInt=null;
@@ -1248,14 +1499,16 @@ function setChatState(s){chatState=s;
  $("chatstatus").className="sub "+s;renderOnline()}
 function renderOnline(){
  const now=Date.now();for(const[k,v]of onlinePeers)if(now-v.ts>22000)onlinePeers.delete(k);
- const names=[myNick+(mySeat>=0?" ♠":""),...[...onlinePeers.values()].map(v=>v.nick+(v.seat>=0?" ♠":""))];
+ const names=["You: "+myNick+(mySeat>=0?" ♠":""),...[...onlinePeers.values()].filter(v=>Date.now()-v.ts<25000).map(v=>v.nick+(v.seat>=0?" ♠":""))];
  const chat=chatState==="connected"?"":chatState==="connecting"?" · chat connecting…":" · chat offline";
  $("online").textContent="● "+names.join(" · ")+" · Blinds 10/20"+chat;}
 async function sendPresence(){
- if(mqttClient&&mqttClient.connected&&cryptoKey){
-  try{const enc=await encryptText(JSON.stringify({id:myCid,nick:myNick,avatar:myAvatar,
-     seat:mySeat,joinedAt,claimTs,stack:myStack,ts:Date.now()}));
-   mqttClient.publish(ROOM+"/presence",enc)}catch(e){}}
+ if(mqttClient&&mqttClient.connected&&cryptoKey&&secureOK){
+  try{const obj=await signObj({v:11,id:myCid,nick:myNick,avatar:myAvatar,
+     seat:mySeat,joinedAt,claimTs,stack:myStack,ts:Date.now(),
+     ecdh:myEcdhPub,sign:mySignPub,fp:myFp});
+   mqttClient.publish(ROOM+"/presence",await encryptText(JSON.stringify(obj)))}catch(e){}}
+ if(isHost()){lastSnapSent="";broadcastState()}
  renderOnline()}
 function startPresence(){sendPresence();if(!presenceInt)presenceInt=setInterval(sendPresence,8000)}
 function addChat(nick,text,me,sys){
@@ -1290,14 +1543,29 @@ function initChat(){
    mqttClient.on("message",async(topic,payload)=>{
      try{const o=JSON.parse(await decryptText(payload.toString()));
        if(topic.endsWith("/presence")){if(o.id!==myCid){
-         onlinePeers.set(o.id,{nick:o.nick,avatar:o.avatar,seat:o.seat,joinedAt:o.joinedAt,
-           claimTs:o.claimTs,stack:o.stack,ts:Date.now()});
+         if(o.ts&&Math.abs(Date.now()-o.ts)>45000)return;
+         const ok=await verifyAndPin(o);
+         const isNew=!onlinePeers.has(o.id);
+         onlinePeers.set(o.id,{nick:o.nick,avatar:sanitizeAvatar(o.nick,o.avatar),
+           seat:ok?o.seat:-1,joinedAt:o.joinedAt,claimTs:o.claimTs,stack:o.stack,
+           ecdh:ok?o.ecdh:"",sign:ok?o.sign:"",fp:o.fp||"",ts:Date.now()});
+         if(ok&&pendingSnap&&pendingSnap.host===o.id){const ps=pendingSnap;pendingSnap=null;applySnapshot(ps)}
+         if(ok&&pendingHand&&pendingHand.from===o.id){const ph=pendingHand;pendingHand=null;handleHand(ph)}
+         if(isNew)sendPresence();
+         if(mySeat>=0&&dupNickPeer()){
+           const me=hero();const back=me?Math.max(0,Math.floor(me.chips+(me.pendingRebuy||0))):myStack;
+           clearEscrow();escrowStack=-1;if(back>0)writeWallet(readWallet()+back);myStack=0;
+           mySeat=-1;claimTs=0;myHand=null;cancelAuto();
+           msg("⚠ “"+myNick+"” is already here — SOM returned. If that was you, wait ~30s; otherwise pick another nickname");sendPresence()}
          renderOnline();reconcileSeats();hostTakeoverCheck();render()}return}
        if(topic.endsWith("/state")){applySnapshot(o);return}
        if(topic.endsWith("/intent")){if(o.cid!==myCid)applyIntent(o);return}
-       if(topic.includes("/hand/")){myHand=o.hand;
-         if(mySeat>=0&&players[mySeat])players[mySeat].hand=myHand;render();return}
-       if(o.id!==myCid)addChat(o.nick,o.text,false)}catch(e){}});
+       if(topic.includes("/hand/")){handleHand(o);return}
+       if(o.id!==myCid){
+         if(o.nonce&&seenNonces.has(o.nonce))return;
+         if(!(await verifyAndPin(o)))return;
+         if(o.nonce)seenNonces.add(o.nonce);
+         addChat(o.nick,o.text,false)}}catch(e){}});
    mqttClient.on("error",()=>{});
    mqttClient.on("close",()=>{if(chatState==="connected")setChatState("offline")});
  };
@@ -1306,9 +1574,11 @@ function initChat(){
 async function sendChat(text,sys){
  if(!text.trim())return;
  if(!sys)addChat(myNick,text,true);
- if(mqttClient&&mqttClient.connected){
-   const enc=await encryptText(JSON.stringify({id:myCid,nick:myNick,text:sys?myNick+" "+text:text}));
-   mqttClient.publish(ROOM+"/chat",enc);
+ if(mqttClient&&mqttClient.connected&&secureOK){
+   const obj=await signObj({id:myCid,nick:myNick,text:sys?myNick+" "+text:text,
+     ecdh:myEcdhPub,sign:mySignPub,ts:Date.now(),
+     nonce:Math.random().toString(16).slice(2)+Date.now().toString(16)});
+   mqttClient.publish(ROOM+"/chat",await encryptText(JSON.stringify(obj)));
  }
 }
 $("chatsend").onclick=()=>{sendChat($("chatinput").value);$("chatinput").value=""};
@@ -1329,6 +1599,12 @@ function turnTimer(myTurn){
 document.querySelectorAll(".quick button").forEach(b=>b.onclick=()=>{const inp=$("chatinput");inp.value=b.dataset.q;$("chatsend").click()});
 
 /* v5b helpers */
+/* theme: personal screen setting, saved on this device, never synced */
+function applyTheme(t){document.body.dataset.theme=t;
+ $("themebtn").textContent=t==="solomoon"?"🌙 MOON":"♠ FELT";
+ try{localStorage.setItem("som-poker-theme",t)}catch(e){}}
+try{applyTheme(localStorage.getItem("som-poker-theme")==="solomoon"?"solomoon":"default")}catch(e){}
+$("themebtn").onclick=()=>applyTheme(document.body.dataset.theme==="solomoon"?"default":"solomoon");
 $("deck4").onclick=()=>{document.body.classList.toggle("fourcolor");
  $("deck4").style.opacity=document.body.classList.contains("fourcolor")?"1":".55"};
 
