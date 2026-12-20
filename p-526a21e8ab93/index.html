@@ -1699,4 +1699,229 @@ $("themebtn").onclick=()=>applyTheme(document.body.dataset.theme==="solomoon"?"d
 $("deck4").onclick=()=>{document.body.classList.toggle("fourcolor");
  $("deck4").style.opacity=document.body.classList.contains("fourcolor")?"1":".55"};
 
-</script></body></html>
+</script><script>
+/* SB-ACCT-v1: Supabase unified account (game+poker). Local fallback always. */
+(function(){
+'use strict';
+var CFG={url:"https://osjmbukxtdjypsihowbr.supabase.co",key:"sb_publishable_FOPa2GH5YDL-aLJoelbT9w_fy3avIZ1"};
+var A=window.SB_ACCT={mode:'local',role:null,isGuest:true,uid:null,name:null,
+  balance:null,version:0,client:null,ready:false,note:'Local guest'};
+var mockM=(location.search.match(/[?&]sbmock=([a-z]+)/)||[])[1]||null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+A.esc=esc;
+function timeout(p,ms){return Promise.race([p,new Promise(function(_,rj){
+  setTimeout(function(){rj(new Error('timeout'))},ms)})])}
+/* ---- mock client (QA only, ?sbmock=...) ---- */
+function mockClient(){
+  var st;try{st=JSON.parse(localStorage.getItem('sb-mock-v1')||'null')}catch(e){}
+  if(!st||st.seed!==mockM){st={seed:mockM,uid:'mock-uid-1',
+    isGuest:mockM==='guest'||mockM==='1',
+    role:mockM==='operator'?'operator':mockM==='stakeholder'?'stakeholder':'user',
+    name:mockM==='operator'?'Jun':'Mock Player',balance:1234,
+    save:null,version:1,migrated:false,redeemed:false};persist()}
+  function persist(){try{localStorage.setItem('sb-mock-v1',JSON.stringify(st))}catch(e){}}
+  function q(table){var o={_t:table,
+    select:function(){return o},eq:function(){return o},
+    maybeSingle:function(){var d=null;
+      if(table==='profiles')d={id:st.uid,display_name:st.name,role:st.role,is_guest:st.isGuest};
+      if(table==='wallets')d={user_id:st.uid,balance:st.balance};
+      if(table==='game_saves')d=st.save?{save_data:st.save,version:st.version}:null;
+      return Promise.resolve({data:d,error:null})}};
+    return o}
+  return{auth:{
+    getSession:function(){return Promise.resolve({data:{session:{user:{id:st.uid,
+      is_anonymous:st.isGuest,user_metadata:{full_name:st.name}}}},error:null})},
+    signInAnonymously:function(){return Promise.resolve({data:{user:{id:st.uid,is_anonymous:true}},error:null})},
+    linkIdentity:function(){st.isGuest=false;persist();
+      return Promise.resolve({data:{},error:null})},
+    signInWithOAuth:function(){st.isGuest=false;persist();
+      return Promise.resolve({data:{},error:null})},
+    signOut:function(){return Promise.resolve({error:null})}},
+   from:q,
+   rpc:function(fn,args){args=args||{};
+     if(fn==='save_game'){st.save=args.p_data;st.version++;persist();
+       return Promise.resolve({data:st.version,error:null})}
+     if(fn==='claim_local_som'){if(st.migrated)return Promise.resolve({data:null,error:{message:'already claimed'}});
+       st.migrated=true;st.balance+=args.p_amount||0;persist();
+       return Promise.resolve({data:st.balance,error:null})}
+     if(fn==='redeem_invite_code'){if(!/^MOON-/i.test(args.p_code||''))
+       return Promise.resolve({data:null,error:{message:'invalid code'}});
+       st.role='stakeholder';st.redeemed=true;persist();
+       return Promise.resolve({data:'stakeholder',error:null})}
+     if(fn==='poker_buyin'){if(st.balance<args.p_amount)
+       return Promise.resolve({data:null,error:{message:'insufficient'}});
+       st.balance-=args.p_amount;persist();
+       return Promise.resolve({data:st.balance,error:null})}
+     if(fn==='poker_cashout'){return Promise.resolve({data:st.balance,error:null})}
+     return Promise.resolve({data:null,error:{message:'mock rpc '+fn}})}};
+}
+function loadCDN(){return new Promise(function(res,rej){
+  if(window.supabase&&window.supabase.createClient)return res();
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+  s.onload=function(){res()};s.onerror=function(){rej(new Error('cdn'))};
+  document.head.appendChild(s);setTimeout(function(){rej(new Error('cdn timeout'))},6000)})}
+A.refresh=async function(){
+  if(!A.client||!A.uid)return;
+  try{
+    var p=await timeout(A.client.from('profiles').select('display_name,role,is_guest')
+      .eq('id',A.uid).maybeSingle(),6000);
+    if(p.data){A.role=p.data.role;A.isGuest=!!p.data.is_guest;
+      A.name=p.data.display_name||A.name}
+    var w=await timeout(A.client.from('wallets').select('balance')
+      .eq('user_id',A.uid).maybeSingle(),6000);
+    if(w.data)A.balance=w.data.balance;
+    var g=await timeout(A.client.from('game_saves').select('save_data,version')
+      .eq('user_id',A.uid).maybeSingle(),6000);
+    if(g.data){A.serverSave=g.data.save_data;A.version=g.data.version}
+    A.mode=A.isGuest?'guest':'user';
+    A.note=A.isGuest?'Guest account':((A.name||'Player')+' · '+(A.role==='user'?'Player':A.role==='stakeholder'?'Stakeholder ✓':'Operator'));
+  }catch(e){A.mode='local';A.note='Local guest (server unreachable)'}
+  A.ready=true;if(A.onChange)A.onChange(A);
+};
+A.init=async function(){
+  try{
+    if(mockM){A.client=mockClient()}
+    else{await loadCDN();
+      A.client=window.supabase.createClient(CFG.url,CFG.key)}
+    var s=await timeout(A.client.auth.getSession(),6000);
+    var user=s&&s.data&&s.data.session&&s.data.session.user;
+    if(!user){var r=await timeout(A.client.auth.signInAnonymously(),6000);
+      if(r.error)throw r.error;user=r.data.user}
+    A.uid=user.id;A.isGuest=!!user.is_anonymous;
+    A.name=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||null;
+    await A.refresh();
+  }catch(e){A.mode='local';A.ready=true;A.note='Local guest';
+    if(A.onChange)A.onChange(A)}
+};
+A.saveWithGoogle=async function(){
+  if(!A.client){A.note='Login not ready yet — progress saved on this device';
+    if(A.onChange)A.onChange(A);return}
+  try{
+    var opts={provider:'google',options:{redirectTo:location.href.split('#')[0]}};
+    var r=A.isGuest&&A.uid?await A.client.auth.linkIdentity(opts)
+                          :await A.client.auth.signInWithOAuth(opts);
+    if(r&&r.error)throw r.error;
+    if(mockM)await A.refresh(); /* real flow redirects to Google */
+  }catch(e){A.note='Google login not ready yet — progress saved on this device';
+    if(A.onChange)A.onChange(A)}
+};
+A.redeem=async function(code){
+  if(!A.client||A.isGuest)throw new Error('Save your account with Google first');
+  var r=await A.client.rpc('redeem_invite_code',{p_code:code});
+  if(r.error)throw new Error(r.error.message||'Invalid code');
+  await A.refresh();return A.role;
+};
+A.claimLocal=async function(amount,uid){
+  var flag='sb-migrated-'+uid;
+  if(!A.client||A.isGuest||!(amount>0)||localStorage.getItem(flag))return false;
+  var r=await A.client.rpc('claim_local_som',
+    {p_amount:Math.floor(amount),p_fingerprint:'local:'+amount});
+  localStorage.setItem(flag,'1');
+  if(r.error)return false;
+  await A.refresh();return true;
+};
+A.pushSave=async function(data){
+  if(!A.client||!A.uid||A.mode==='local')return false;
+  try{var r=await timeout(A.client.rpc('save_game',
+    {p_data:data,p_expected_version:A.version||0}),6000);
+    if(r.error){if(/conflict/i.test(r.error.message||''))await A.refresh();
+      return false}
+    A.version=r.data;return true}catch(e){return false}
+};
+A.pokerBuyin=async function(tableId,seat,amount){
+  /* Server-wallet seat debit; needs poker_tables row (post-migration).
+     Until then callers keep the local escrow fallback. */
+  if(!A.client||!tableId)return null;
+  var r=await A.client.rpc('poker_buyin',{p_table:tableId,p_seat_no:seat,
+    p_amount:amount,p_idempotency_key:'buyin:'+A.uid+':'+Date.now()});
+  if(r.error)throw new Error(r.error.message);
+  A.balance=r.data;return r.data;
+};
+A.inviteUI=function(onDone){
+  var old=$('sbInvite');if(old)old.remove();
+  var d=document.createElement('div');d.id='sbInvite';
+  d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;'+
+    'justify-content:center;background:rgba(5,8,25,.8);padding:16px';
+  d.innerHTML='<div style="background:#101736;border:1px solid #8a6d2f;border-radius:16px;'+
+    'padding:20px;width:min(92vw,340px);color:#f5ead2;text-align:center;font-family:inherit">'+
+    '<div style="font-size:30px">♠</div><h3 style="margin:6px 0">Stakeholder invite</h3>'+
+    '<p style="font-size:13px;opacity:.85">Enter the invite code Jun gave you.</p>'+
+    '<input id="sbInviteCode" placeholder="MOON-XXXX-XXXX" autocomplete="off" '+
+    'style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #8a6d2f;'+
+    'background:#0a0f2a;color:#fff;text-align:center;text-transform:uppercase">'+
+    '<p id="sbInviteErr" style="color:#ff9a9a;font-size:13px;min-height:18px"></p>'+
+    '<button id="sbInviteGo" style="width:100%;padding:13px;border:0;border-radius:10px;'+
+    'background:linear-gradient(180deg,#ffe9a8,#e8b93e);font-weight:900;cursor:pointer">REDEEM</button>'+
+    '<button id="sbInviteX" style="width:100%;padding:10px;margin-top:8px;border:1px solid #445;'+
+    'border-radius:10px;background:transparent;color:#cdd6ff;cursor:pointer">CANCEL</button></div>';
+  document.body.appendChild(d);
+  $('sbInviteX').onclick=function(){d.remove()};
+  $('sbInviteGo').onclick=async function(){
+    try{await A.redeem($('sbInviteCode').value.trim().toUpperCase());
+      d.remove();if(onDone)onDone(A)}
+    catch(e){$('sbInviteErr').textContent=e.message}};
+};
+})();
+
+/* SB-ACCT-POKER: shared session, role gate note, operator-only controls.
+   Password gate stays until Realtime migration (chat key derives from it). */
+(function(){
+var A=window.SB_ACCT;if(!A)return;
+var card=document.querySelector('#gate .gatecard');
+var box=document.createElement('div');box.id='acctGate';
+box.style.cssText='margin-top:12px;font-size:12px;color:#9fc7b0;line-height:1.5';
+box.innerHTML='<div id="acctStatus">Local guest</div>'+
+ '<div style="display:flex;gap:8px;margin-top:8px">'+
+ '<button id="acctGoogle" style="flex:1;padding:10px;border-radius:10px;border:1px solid #8a6d2f;'+
+ 'background:#0d241b;color:#ffe9a8;font-weight:800;cursor:pointer">Save with Google</button>'+
+ '<button id="acctInvite" style="display:none;flex:1;padding:10px;border-radius:10px;border:1px solid #445;'+
+ 'background:#0d241b;color:#cdd6ff;font-weight:800;cursor:pointer">♠ Invite code</button></div>';
+if(card)card.appendChild(box);
+function paint(){
+  var st=document.getElementById('acctStatus'),g=document.getElementById('acctGoogle'),
+      iv=document.getElementById('acctInvite');if(!st)return;
+  var msg=A.note;
+  if(!A.isGuest&&A.role==='user')
+    msg+='<br>Stakeholders only. Enter an invite code to join.';
+  if(A.role==='stakeholder'||A.role==='operator')
+    msg+='<br>♠ Stakeholder verified'+(A.balance!=null?' · wallet '+A.balance+' SOM':'')+
+         '<br>Table password still needed for encrypted chat.';
+  st.innerHTML=msg;
+  g.style.display=A.isGuest?'':'none';
+  iv.style.display=(!A.isGuest&&A.role==='user')?'':'none';
+  if(!A.isGuest&&A.name){var n=document.getElementById('nick');
+    if(n&&!n.value)n.value=A.name.slice(0,16);
+    if(n&&(A.role==='stakeholder'||A.role==='operator'))n.readOnly=true}
+  var pw=document.getElementById('pw'),en=document.getElementById('enter'),
+      nk=document.getElementById('nick');
+  if(A.role==='stakeholder'||A.role==='operator'){
+    if(pw)pw.placeholder='Table password'}
+  if(!A.isGuest&&A.role==='user'){
+    [nk,pw,en].forEach(function(el){if(el){el.disabled=true;el.style.opacity='.4'}});
+    iv.style.background='linear-gradient(180deg,#ffe9a8,#e8b93e)';
+    iv.style.color='#241a00'}
+  gateOperatorUI();
+}
+function gateOperatorUI(){
+  /* Known non-operator account: blinds/AI invite are operator-only.
+     Unknown/local fallback keeps the existing host rules. */
+  if(A.mode==='local'||!A.role||A.role==='operator')return;
+  ['blindsbtn','inviteai'].forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    el.disabled=true;el.style.opacity='.35';
+    el.title='Operator only';});
+}
+document.getElementById('acctGoogle').onclick=function(){A.saveWithGoogle()};
+document.getElementById('acctInvite').onclick=function(){A.inviteUI(paint)};
+A.onChange=function(){paint();
+  var w=document.getElementById('buyWallet');
+  if(w&&A.balance!=null&&!A.isGuest)
+    w.setAttribute('data-server-wallet',A.balance)};
+setInterval(gateOperatorUI,1500);setTimeout(paint,900);
+A.init();
+})();
+</script>
+</body></html>
