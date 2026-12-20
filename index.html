@@ -806,12 +806,39 @@ body.panelOn #uniqBar,body.overlayOn #uniqBar{display:none}
 .shopHead .bagPill.full .capMini i{background:linear-gradient(90deg,#b71c1c,#ff8a3d)}
 @media(max-width:380px){#panelBox .shopHead h2{font-size:16px}}
 @media(max-width:340px){.shopHead{gap:4px;padding-right:44px}#panelBox .shopHead h2{font-size:14px}.shopHead .coinPill{font-size:11px;padding:3px 6px}.shopHead .bagPill{font-size:10.5px;padding:3px 6px}}
+
+/* ECO75 economy sinks */
+.enhTag{color:#ffd54a;font-weight:900;font-size:.82em}
+.shardPill{display:inline-flex;align-items:center;gap:4px;background:rgba(80,60,180,.35);border:1px solid #b39ddb;border-radius:999px;padding:3px 10px;font-weight:900;color:#e6dcff;white-space:nowrap}
+.modeRow{align-items:center}.modeRow .shardPill{margin-left:auto;font-size:13px}
+.dupToggle{width:100%;min-height:40px;margin:6px 0;border-radius:999px;border:1px dashed #b39ddb;background:rgba(80,60,180,.18);color:#e6dcff;font-weight:800;cursor:pointer;font-family:inherit}
+.invBtns.ecoBtns button{background:#2a1e5c;border-color:#b39ddb;color:#e6dcff;font-size:13px}
+.invBtns.ecoBtns button.armed{background:#e53935;border-color:#ff8a80;color:#fff}
+.invItem .enhBadge{position:absolute;right:2px;bottom:2px;background:rgba(0,0,0,.72);color:#ffd54a;font-size:10px;font-weight:900;border-radius:6px;padding:0 4px}
+.questRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.4);border-radius:12px;padding:9px 11px;margin:7px 0}
+.questRow b{font-size:14px}.questRow .qsub{font-size:12px;opacity:.85;margin-top:2px}
+.qbar{height:7px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#ffd54a)}
+.claimBtn{min-height:44px;border:0;border-radius:999px;background:#d4af37;color:#1a1405;font-weight:900;padding:8px 16px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.claimBtn:disabled{opacity:.4;cursor:default}
+.gearStrip{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0 2px;font-size:11.5px}
+.gearStrip span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:2px 8px}
+#merchPill{position:fixed;left:50%;transform:translateX(-50%);bottom:148px;z-index:17;display:none;min-height:48px;border-radius:999px;border:2px solid #ffd54a;background:rgba(24,20,8,.92);color:#ffe9a8;font-weight:900;font-size:14px;padding:10px 18px;cursor:pointer;font-family:inherit;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#questBtn{position:relative}
+#questBtn.hasClaim::after{content:attr(data-badge);position:absolute;top:-6px;right:-6px;background:#e53935;color:#fff;font-size:11px;font-weight:900;border-radius:999px;min-width:20px;height:20px;line-height:20px;text-align:center}
+.discBadge{color:#7ee787;font-weight:900}
+/* ECO75B */
+.ecoHead{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding-right:48px}
+.ecoHead h2{flex:0 0 auto;white-space:nowrap;font-size:19px;margin:0}
+#merchPill{white-space:nowrap;font-size:13px;padding:8px 14px;min-height:44px;bottom:132px}
+.invBtns.ecoBtns button{white-space:nowrap}
+.invBtns.ecoBtns button:disabled{opacity:.55}
 .kGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.kCard{border:1px solid rgba(212,175,55,.45);border-radius:10px;padding:8px;background:rgba(16,23,54,.55)}.kCard.max{border-color:#ffd54a}.kCardTop{display:flex;justify-content:space-between;gap:6px;font-weight:800;font-size:12px;color:#ffe082}.kPips{color:#ffd54a;letter-spacing:2px;white-space:nowrap}.kBuff{font-size:12px;margin:3px 0}.kNextBuff{opacity:.7}.kStage{font-size:11px;opacity:.85;margin:2px 0 5px}.kBtn{width:100%;min-height:40px;border-radius:999px;border:1px solid #8a6d2f;background:rgba(212,175,55,.18);color:#ffe9a8;font-weight:800;cursor:pointer}.kBtn:disabled{opacity:.45}.kMax{text-align:center;color:#ffd54a;font-weight:900;padding:6px}@media(max-width:380px){.kCard{padding:6px}.kCardTop{font-size:11px}.kBuff{font-size:11px}.kStage{font-size:10px}}</style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="uniqBar"></div><div id="joyBase"><div id="joyKnob"></div></div>
 <div id="bottomHud"><div id="hpOrb" class="orb"><div class="fill" id="hpFill"></div><div class="num" title="HP"><b id="hpNum">50/50</b></div></div><div id="quickbar"></div><div id="xpOrb" class="orb"><div class="fill" id="xpFill"></div><div class="num" title="Level"><b id="xpNum">Lv 1</b></div></div></div>
-<div id="menuWrap"><button id="pauseBtn" aria-label="Pause">❚❚</button><button id="menuBtn" aria-label="Menu" title="Menu">☰</button><div id="sideBtns"><button class="sideBtn" id="shopBtn" aria-label="Shop" title="Shop">🛒</button><button class="sideBtn" id="bagBtn" aria-label="Bag" title="Bag">🎒</button><button class="sideBtn" id="statsBtn" aria-label="Character stats" title="Stats">📊</button><button class="sideBtn" id="guideBtn" aria-label="Unique guide" title="Unique guide">📖</button><button class="sideBtn" id="muteBtn" aria-label="Sound on or off" title="Sound">🔊</button></div></div>
-<button id="dashBtn" aria-label="Dash">⚡</button>
+<div id="menuWrap"><button id="pauseBtn" aria-label="Pause">❚❚</button><button id="menuBtn" aria-label="Menu" title="Menu">☰</button><div id="sideBtns"><button class="sideBtn" id="shopBtn" aria-label="Shop" title="Shop">🛒</button><button class="sideBtn" id="bagBtn" aria-label="Bag" title="Bag">🎒</button><button class="sideBtn" id="statsBtn" aria-label="Character stats" title="Stats">📊</button><button class="sideBtn" id="questBtn" aria-label="Daily quests" title="Daily quests">📜</button><button class="sideBtn" id="guideBtn" aria-label="Unique guide" title="Unique guide">📖</button><button class="sideBtn" id="muteBtn" aria-label="Sound on or off" title="Sound">🔊</button></div></div>
+<button id="merchPill" aria-label="Wandering merchant"></button><button id="dashBtn" aria-label="Dash">⚡</button>
 <div id="perfHud"></div><div id="runHud"><div id="runTimer">0:00</div><div id="runNext"></div></div><div id="bossBar"><div id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div></div><div id="result"><div id="resultBox"></div></div><div id="panel"><div id="panelBox"></div></div>
 <div id="cards"></div>
 <div id="title"><div class="titleBox">
@@ -828,7 +855,7 @@ body.panelOn #uniqBar,body.overlayOn #uniqBar{display:none}
 <div><b>⚡</b><span>Dash (Space) — pass through enemies</span></div>
 <div><b>★</b><span>Pick skills — own 5 matching skills to unlock a UNIQUE</span></div>
 <div><b class="somSlot"></b><span>Shop for gear · <span class="potionSlot"></span> potion heals +25 · ♛ restore the kingdom</span></div>
-<div><b>🎒</b><span>Bag is 12×12 · sell gear for 1/3 price · 🌙 Moon Chest in the shop</span></div>
+<div><b>🎒</b><span>Bag is 12×12 · sell gear for 1/3 price · 🌙 Moon Chest in the shop</span></div><div><b>📜</b><span>Daily quests pay SOM · dismantle gear for 🌙 shards, enhance gear to +5 in the bag · a 🧙 merchant visits mid-run</span></div>
 </div></details>
 </div>
 </div></div>
@@ -1445,7 +1472,7 @@ function saveGame(){if(window.__acctClearing)return;
   potions:Math.max(0,Math.floor(G.potions)||0),quick:G.quick,volMusic,volSfx,
   deathDrop:G.deathDrop?{x:G.deathDrop.x,y:G.deathDrop.y,amt:G.deathDrop.amt}:null,
   runActive:(!G.title&&!G.over&&G.time>0),runPos:{x:Math.round(P.x),y:Math.round(P.y)}, // auditfix abandon=death
-  muted,best,kingdom,gacha,skillLv:G.skillLv,unique:G.unique,equip:G.equip});
+  muted,best,kingdom,gacha,eco,skillLv:G.skillLv,unique:G.unique,equip:G.equip});
   localStorage.setItem(SAVE_KEY,str);saveFailed=false;portalSaveMirror(str);
   // backup only a VALIDATED previous save: a corrupt main must never
   // overwrite the last good backup; backup failure must not fail the save
@@ -1486,7 +1513,7 @@ function loadSave(){let d=null;
      const _rx=d.runPos&&Number.isFinite(d.runPos.x)?d.runPos.x:1200;
      const _ry=d.runPos&&Number.isFinite(d.runPos.y)?d.runPos.y:1050;
      G.deathDrop={x:_rx,y:_ry,amt:(G.deathDrop?G.deathDrop.amt:0)+_drop,t:3}}}
- if(d.kingdom)kingdomLoad(d.kingdom);
+ if(d.kingdom)kingdomLoad(d.kingdom);if(d.eco)ecoLoad(d.eco);
  if(d.gacha){gacha.pity=Math.max(0,Math.min(CHEST.pity-1,Math.floor(fin(d.gacha.pity,0))));
    gacha.pulls=Math.max(0,Math.floor(fin(d.gacha.pulls,0)));
    gacha.streak=Math.max(0,Math.min(2,Math.floor(fin(d.gacha.streak,0))));
@@ -1598,7 +1625,7 @@ const ENEMY_DEFS={
 function computePower(){let n=0;for(const id in G.skillLv)n+=G.skillLv[id];
  n+=Object.keys(G.unique||{}).length*6;
  const rs={common:0,rare:1,epic:2,legendary:3};
- for(const slot in G.equip){const id=G.equip[slot];if(id&&ITEM_DEFS[id])n+=rs[ITEM_DEFS[id].rarity]||0}
+ for(const slot in G.equip){const id=G.equip[slot];if(id&&ITEM_DEFS[id])n+=(rs[ITEM_DEFS[id].rarity]||0)+enhLv(id)*.25}
  return n}
 // snapshot at run start: unequipping mid-run cannot cheese enemy HP,
 // and gear gained mid-run is not punished until the next run
@@ -1803,7 +1830,7 @@ function fireUnique(uid){
  const U=UNIQUE_DEFS[uid];
  if(!U||!G.unique[uid]||G.title||G.over||G.paused||G.panel)return false;
  if((G.uniqueCd[uid]||0)>0)return false; // per-unique cooldown only; always fires, even with no enemy in range
- G.uniqueCd[uid]=U.cd*stats().uniqCdMult;updateUniqBar(true);
+ G.uniqueCd[uid]=U.cd*stats().uniqCdMult;updateUniqBar(true);if(typeof ecoQuestAdd==='function')ecoQuestAdd('unique',1);
  floater(P.x,P.y-175,'★ '+U.name+' ★','#ffd54a',2);
  ring(P.x,P.y-50,U.color,24,U.r,16);ring(P.x,P.y-50,'255,240,200',12,U.r*.7,9);
  ring(P.x,P.y-50,U.color,8,U.r*.45,7);
@@ -1933,6 +1960,40 @@ const ITEM_DEFS={
  glacierboots:{name:'GLACIER BOOTS',slot:'boots',icon:'itemGlacierboots',rarity:'epic',price:550,fx:{speedPct:.15,acc:.04,icePct:.07}},
 };
 
+// ===== ECO75 economy sinks (Jun A안 2026-12-20): enhance / dismantle / merchant / quests =====
+// Enhance +1..+5: no fail, cost 20/35/55/80/120% of price (cumulative 310%)
+// + moon shards per level; stats x1.04^lv (+21.7% at +5). Dismantle yields
+// shards C1/R3/E8/L25 (+1 per enhance level). Sell = (price + 50% enhance
+// spend)/3, always below total spent: no arbitrage loop (eco_sim75.py).
+const ECO_RATES=[.20,.35,.55,.80,1.20];
+const ECO_SHARD_COST={common:1,rare:2,epic:4,legendary:8};
+const ECO_SHARD_YIELD={common:1,rare:3,epic:8,legendary:25};
+let eco={shards:0,enh:{},dupMode:'som',quest:{date:'',ids:[],prog:{},claimed:{},week:'',weekProg:0,weekClaimed:false}};
+function enhLv(id){return Math.max(0,Math.min(5,((eco.enh||{})[id])|0))}
+function enhBase(id){const d=ITEM_DEFS[id];return d?Math.max(50,d.price):50}
+function enhCost(id){const lv=enhLv(id),d=ITEM_DEFS[id];if(!d||lv>=5)return null;
+ return{som:Math.ceil(enhBase(id)*ECO_RATES[lv]),shards:ECO_SHARD_COST[d.rarity],to:lv+1}}
+function enhSpent(id,lv){lv=lv==null?enhLv(id):lv;let t=0;
+ for(let i=0;i<lv;i++)t+=Math.ceil(enhBase(id)*ECO_RATES[i]);return t}
+function shardYield(id){const d=ITEM_DEFS[id];
+ return d&&!d.starter?ECO_SHARD_YIELD[d.rarity]+enhLv(id):0}
+function ecoItemFx(id){const d=ITEM_DEFS[id],o={};if(!d)return o;
+ const m=RARITY[d.rarity].mult,em=Math.pow(1.04,enhLv(id));
+ for(const k in d.fx){let v=d.fx[k]*(k==='maxHp'?1:m);
+  if(k==='maxHp')v=Math.ceil(v*em);
+  else v*=((v>0)!==(k==='intervalPct'))?em:1/em; // good stats grow, penalties shrink
+  o[k]=v}return o}
+function ecoLvTag(id){const lv=enhLv(id);
+ return lv?' <span class="enhTag">+'+lv+'</span>':''}
+function ecoLoad(d){if(!d||typeof d!=='object')return;
+ eco.shards=Math.max(0,Math.min(99999,Math.floor(d.shards)||0));
+ eco.enh={};if(d.enh&&typeof d.enh==='object')
+  for(const id in d.enh)if(ITEM_DEFS[id])
+   eco.enh[id]=Math.max(0,Math.min(5,Math.floor(d.enh[id])||0));
+ eco.dupMode=d.dupMode==='shard'?'shard':'som';
+ if(d.quest&&typeof d.quest==='object')eco.quest=Object.assign(eco.quest,d.quest);
+ if(typeof ecoQuestRoll==='function')try{ecoQuestRoll()}catch(e){}}
+
 // ===== Inventory volume + buy/sell (44회전, Jun: D2R식 부피+매매) =====
 // Grid 12x12=144 cells (Jun 45회전: 6x6에서 두 배 확대). Expert QA:
 // item footprints scale x1.5 with the grid so tap targets stay >=52px
@@ -1954,7 +2015,7 @@ function itemSize(id){const d=ITEM_DEFS[id];
 function itemVol(id){const[w,h]=itemSize(id);return w*h}
 function bagVol(bag){return (bag||G.bag).reduce((a,id)=>a+itemVol(id),0)}
 function sellPrice(id){const d=ITEM_DEFS[id];
- return !d||d.starter?0:Math.floor(d.price/3)}
+ return !d||d.starter?0:Math.floor((d.price+.5*enhSpent(id))/3)}
 function packBag(bag){ // deterministic first-fit; returns placements + rows used
  const order={weapon:0,shield:1,helmet:2,armor:3,boots:4,amulet:5};
  const rar={common:0,rare:1,epic:2,legendary:3};
@@ -1979,7 +2040,7 @@ function sellItem(id){const d=ITEM_DEFS[id];
  if(!d||d.starter||!G.bag.includes(id))return 0;
  if(G.equip[d.slot]===id)return 0; // equipped gear must come off first
  const gain=sellPrice(id);
- G.bag=G.bag.filter(x=>x!==id);G.coins+=gain;
+ G.bag=G.bag.filter(x=>x!==id);delete eco.enh[id];G.coins+=gain;
  if(G._bagSel===id)G._bagSel=null;G._sellArm=null;
  sfx('buy');msg(d.name+' → '+SOM_IMG+' +'+gain);saveGame();
  return gain}
@@ -2004,7 +2065,7 @@ function chestEV(){let ev=0;for(const r in CHEST.odds){const pool=chestPool(r);
 function drawChest(rng,free){rng=rng||Math.random;
   const cost=(free||gacha.pulls===0)?0:shopPrice(CHEST.price); // first chest free (onboarding)
   if(G.coins<cost)return null;
-  G.coins-=cost;gacha.pulls++;
+  G.coins-=cost;gacha.pulls++;if(typeof ecoQuestAdd==='function')ecoQuestAdd('chest',1);
   const lc=chestLegendChance();let rarity;
   if(rng()<lc)rarity='legendary';
   else{const rest=1-CHEST.odds.legendary;let roll=rng()*rest;rarity='common';
@@ -2018,8 +2079,11 @@ function drawChest(rng,free){rng=rng||Math.random;
   const d=ITEM_DEFS[id];let outcome;
   if(rarity==='legendary')gacha.pity=0;else gacha.pity++;
   if(G.bag.includes(id)||gacha.pending.includes(id)){
-    const refund=sellPrice(id);G.coins+=refund;outcome='dup';G._chestResult=
-      '🌙 '+d.name+' · duplicate → '+SOM_IMG+' +'+refund;
+    outcome='dup';
+    if(eco.dupMode==='shard'){const _y=shardYield(id);eco.shards+=_y;
+      G._chestResult='🌙 '+d.name+' · duplicate → 🌙 +'+_y+' shards'}
+    else{const refund=sellPrice(id);G.coins+=refund;
+      G._chestResult='🌙 '+d.name+' · duplicate → '+SOM_IMG+' +'+refund}
   }else if(bagFits(id)){G.bag.push(id);outcome='bag';
     const cur=G.equip[d.slot];
     if(!cur||ITEM_DEFS[cur].starter)toggleEquip(id);
@@ -2059,6 +2123,8 @@ function chestHTML(){
       '><span class="chestIcon">📦</span><span class="mid"><b>STORED ×'+gacha.pending.length+'</b>'+
       '<span class="desc">'+names+(anyFit?'':' · 🎒 FULL — sell gear first')+'</span></span>'+
       '<span class="act">CLAIM</span></button>'}
+  h+='<button class="dupToggle" id="dupToggle">Duplicate chest gear → '+
+    (eco.dupMode==='shard'?'🌙 moon shards':'SOM refund')+' · tap to switch</button>';
   return h}
 function itemDesc(id,short){ // generated from the SAME numbers equipFx applies
  const d=ITEM_DEFS[id],m=RARITY[d.rarity].mult,parts=[];
@@ -2074,7 +2140,7 @@ function itemDesc(id,short){ // generated from the SAME numbers equipFx applies
  if(d.slot==='shield'&&!short)parts.push('Shield · 1H weapons only');
  if(d.slot==='weapon'&&!short)parts.push('🎯 '+Math.round(Math.min(1,(d.accBase||.92)+(d.fx.acc||0)*m)*100)+'%');
  const fxParts=[];
- for(const k in d.fx){const v=d.fx[k]*(k==='maxHp'?1:m);
+ const _efx=ecoItemFx(id);for(const k in d.fx){const v=_efx[k];
    if(k==='dmgPct')fxParts.push('⚔ +'+pct(v));
    else if(k==='intervalPct')fxParts.push('⏩ '+(v<0?'+'+pct(-v/(1+v)):'-'+pct(v/(1+v))));
    else if(k==='maxHp')fxParts.push('♥ +'+v);
@@ -2092,8 +2158,7 @@ function equipFx(eq){
  eq=eq||G.equip;
  const fx={dmgPct:0,intervalPct:0,maxHp:0,speedPct:0,crit:0,coinPct:0,blastPct:0,acc:0,firePct:0,icePct:0,lightPct:0};
  for(const slot in eq){const id=eq[slot];if(!id)continue;
-   const d=ITEM_DEFS[id],m=RARITY[d.rarity].mult;
-   for(const k in d.fx)fx[k]+=d.fx[k]*(k==='maxHp'?1:m)}
+   const _ef=ecoItemFx(id);for(const k in _ef)fx[k]+=_ef[k]}
  return fx;
 }
 
@@ -2451,7 +2516,7 @@ let lastResult=null;
 function showResult(won,penalty){
   if(G.over&&lastResult){renderResult();return} // invest re-render never re-finishes telemetry/best
   G.over=true;G.paused=true;G._resultAt=performance.now();lastResult={won,penalty};
- best.time=Math.max(best.time,Math.floor(G.time));
+ best.time=Math.max(best.time,Math.floor(G.time));if(won&&typeof ecoQuestWin==='function')ecoQuestWin();
  best.kills=Math.max(best.kills,G.kills);
  best.level=Math.max(best.level,G.level);
  if(won)best.wins++;saveGame();
@@ -2513,7 +2578,7 @@ function restartRun(opening){
 }
 function step(dt){
  if(G.paused||G.over)return;
- G.time+=dt;{const _rg=kingdomBuff('garden');if(_rg>0&&P.hp>0)P.hp=Math.min(stats().maxHp,P.hp+_rg*dt)}runEvents();
+ G.time+=dt;{const _rg=kingdomBuff('garden');if(_rg>0&&P.hp>0)P.hp=Math.min(stats().maxHp,P.hp+_rg*dt)}runEvents();if(typeof ecoTick==='function')ecoTick(dt);
  // PERF67: hard caps so full-skill FX can never grow unbounded
  if(lances.length>40)lances.splice(0,lances.length-40);
  if(fires.length>40)fires.splice(0,fires.length-40);
@@ -2982,7 +3047,7 @@ function step(dt){
          G.deathDrop={x:P.x,y:P.y,amt:(G.deathDrop?G.deathDrop.amt:0)+drop,t:0}}
        burst(P.x,P.y-50,0xff5252,40,380);ring(P.x,P.y-46,'229,57,53',16,220,12);
        showResult(false,drop);break}}
-   if(e.hp<=0){enemies.splice(i,1);G.kills++;teleKill();
+   if(e.hp<=0){enemies.splice(i,1);G.kills++;teleKill();if(typeof ecoQuestKill==='function')ecoQuestKill(e.type);
      if(e.st&&(e.st.freeze||e.st.chill)){ // D2R: frozen corpse shatters
        sparks(e.x,e.y-46,0xa8d8ff,26,420,'ice');
        burst(e.x,e.y-46,0x7ec8f7,16,300);
@@ -3767,7 +3832,8 @@ function render(){
   ctx.save();ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();ctx.ellipse(P.x,P.y+8,34,12,0,0,6.29);ctx.fill();ctx.restore();
   if(_sh&&(_sh.complete===undefined||_sh.complete)){ctx.save();ctx.globalAlpha=.65;
    ctx.drawImage(_sh,_fr*192,_dir*192,192,192,P.x-87.5,P.y+8-157,175,175);ctx.restore()}}
- ctx.textAlign='center';ctx.save();
+ if(typeof ecoDrawMerchant==='function')ecoDrawMerchant();
+  ctx.textAlign='center';ctx.save();
  for(const f of floaters){if(_culled(f.x,f.y))continue;ctx.globalAlpha=Math.min(.92,f.t*1.6);
    const fs=f.big===2?26:f.big===1?20:16;
    ctx.font='900 '+fs+'px system-ui';
@@ -3968,7 +4034,7 @@ function useQuick(i){
  if(G.potions<=0){msg('🧪 ✕ → 🛒');return}
  const max=stats().maxHp;
  if(P.hp>=max){msg('♥ MAX');return}
-  G.potions--;G.potionCd=POTION.cd;if(TELE_CUR)TELE_CUR.potions++;P.hp=Math.min(max,P.hp+POTION.heal);sfx('potion');saveGame();
+  G.potions--;G.potionCd=POTION.cd;G._ecoPotionUsed=true;if(TELE_CUR)TELE_CUR.potions++;P.hp=Math.min(max,P.hp+POTION.heal);sfx('potion');saveGame();
  msg('🧪 ♥+'+POTION.heal);updateQuick();
 }
 function assignHTML(){
@@ -3989,9 +4055,7 @@ if(document.querySelectorAll)document.querySelectorAll('.potionSlot').forEach(e=
 function compareHTML(id,summary){ // vs currently equipped in the same slot
  const d=ITEM_DEFS[id],cur=G.equip[d.slot];
  if(cur===id)return '';
- const fxOf=x=>{const o={};if(!x)return o;const dd=ITEM_DEFS[x],
-   m=RARITY[dd.rarity].mult;
-   for(const k in dd.fx)o[k]=dd.fx[k]*(k==='maxHp'?1:m);return o};
+ const fxOf=x=>x?ecoItemFx(x):{};
  if(!cur)return '';
  if(ITEM_DEFS[cur].starter&&d.slot!=='weapon')return '';
  const a=fxOf(id),b=fxOf(cur),parts=[];
@@ -4014,7 +4078,7 @@ function itemCardHTML(id,actionLabel,disabled,equipped){
  const d=ITEM_DEFS[id],r=RARITY[d.rarity];
  return '<button class="itemCard rar-'+d.rarity+(equipped?' equipped':'')+(disabled&&!equipped?' locked':'')+'" data-item="'+id+'" '+(disabled?'disabled':'')+
   ' aria-label="'+d.name+', '+r.label+' '+d.slot+(equipped?', equipped, tap to select':'')+'" title="'+r.label+' · '+d.slot+'" style="border-color:'+r.color+'"><img alt="" src="'+ASSETS[d.icon]+'">'+
-  '<span class="mid"><b>'+d.name+' <span class="rar" style="color:'+r.color+'">'+
+  '<span class="mid"><b>'+d.name+ecoLvTag(id)+' <span class="rar" style="color:'+r.color+'">'+
    '◆'.repeat({common:1,rare:2,epic:3,legendary:4}[d.rarity])+'</span></b>'+
   '<span class="desc">'+itemDesc(id,1)+'</span>'+compareHTML(id,1)+'</span>'+
   '<span class="act">'+actionLabel+'</span></button>';
@@ -4025,9 +4089,9 @@ function coreStat(id){const d=ITEM_DEFS[id],m=RARITY[d.rarity].mult;
  const L={dmgPct:'⚔ +',crit:'★ +',firePct:'🔥 +',icePct:'❄ +',lightPct:'⚡︎ +',
   coinPct:SOM_IMG+' +',blastPct:'💥 +',acc:'🎯 +',speedPct:'👟 +'};
  let best=null,bv=-1;
- for(const k in d.fx){if(k==='intervalPct'||k==='maxHp')continue;
-  const v=d.fx[k]*m;if(v>bv){bv=v;best=L[k]+pct(v)}}
- if(d.fx.maxHp&&(!best||d.slot!=='weapon'))best='♥ +'+d.fx.maxHp;
+ const _cfx=ecoItemFx(id);for(const k in d.fx){if(k==='intervalPct'||k==='maxHp')continue;
+   const v=_cfx[k];if(v>bv){bv=v;best=L[k]+pct(v)}}
+ if(d.fx.maxHp&&(!best||d.slot!=='weapon'))best='♥ +'+ecoItemFx(id).maxHp;
  return best||d.slot.toUpperCase()}
 function shopCardHTML(id,actHTML,disabled,equipped){
  const d=ITEM_DEFS[id],r=RARITY[d.rarity];
@@ -4046,7 +4110,7 @@ function shopCardHTML(id,actHTML,disabled,equipped){
  const core=d.slot==='weapon'?elIco+'DPS '+dpsNew.toFixed(0):coreStat(id);
  return '<button class="itemCard rar-'+d.rarity+(equipped?' equipped':'')+(disabled&&!equipped?' locked':'')+'" data-item="'+id+'" '+(disabled?'disabled':'')+
   ' aria-label="'+d.name+', '+r.label+' '+d.slot+'" title="'+r.label+' · '+d.slot+'" style="border-color:'+r.color+'"><img alt="" src="'+ASSETS[d.icon]+'">'+
-  '<span class="mid"><b>'+d.name+'<span class="grade" style="color:'+r.color+'">'+r.label+'</span></b>'+
+  '<span class="mid"><b>'+d.name+ecoLvTag(id)+'<span class="grade" style="color:'+r.color+'">'+r.label+'</span></b>'+
   '<span class="desc">'+core+verdict+'</span></span>'+
   '<span class="act">'+actHTML+'</span></button>'}
 function statLine(){
@@ -4097,7 +4161,8 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      '<span class="bagPill'+(full?' full':'')+'" title="Bag '+vol+'/'+INV_CAP+'">🎒 '+vol+'/'+INV_CAP+'<span class="capMini"><i style="width:'+Math.min(100,Math.round(vol/INV_CAP*100))+'%"></i></span></span></div>';
    h+='<div class="modeRow"><button class="modeBtn'+(G.shopMode==='buy'?' on':'')+
      '" data-mode="buy">BUY</button><button class="modeBtn'+
-     (G.shopMode==='sell'?' sellOn':'')+'" data-mode="sell">SELL</button></div>';
+     (G.shopMode==='sell'?' sellOn':'')+'" data-mode="sell">SELL</button>'+
+      '<span class="shardPill" title="Moon shards: dismantle gear in the bag, spend on enhancing">🌙 '+eco.shards+'</span></div>';
    if(G.shopMode==='sell'){
      h+='<div class="sub">Sell = 1/3 buy · unequip first</div><div class="shopGrid">';
      h+='<button class="itemCard" id="sellPotion" '+(G.potions>0?'':'disabled')+
@@ -4182,7 +4247,8 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      G.shopMode=el.dataset.mode;G._sellArm=null;G._panelScrollReset=true;openPanel('shop')});
     box.querySelectorAll('.tabBtn').forEach(el=>el.onclick=()=>{G.shopTab=el.dataset.tab;G._shopSel=null;G._panelScrollReset=true;openPanel('shop')}); /*52 QA*/
    bindAssign(box,'shop');
-   const bc=box.querySelector('#buyChest');
+   if(typeof ecoBindShop==='function')ecoBindShop(box);
+    const bc=box.querySelector('#buyChest');
    if(bc)bc.onclick=()=>{if(drawChest())openPanel('shop')};
    const cc=box.querySelector('#claimChest');
    if(cc)cc.onclick=()=>{if(claimPending())openPanel('shop')};
@@ -4229,6 +4295,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      +'<div class="sumCell"><div class="k">♥ MAX HP</div><div class="v">'+st.maxHp+statDeltaHTML(st.maxHp,bs.maxHp,d=>Math.round(d))+'</div></div>'
      +'<div class="sumCell"><div class="k">🎯 ACC</div><div class="v">'+pct(st.acc)+statDeltaHTML(st.acc,bs.acc,dpct)+'</div></div></div>';
    h+='<div class="sub" style="text-align:center">ATK DPS = basic attack, 1 target, element excluded · a miss still grazes for 40%</div>';
+    h+='<div class="gearStrip"><span>🌙 '+eco.shards+' shards</span>'+['weapon','shield','helmet','armor','boots','amulet'].filter(sl=>G.equip[sl]).map(sl=>'<span>'+ITEM_DEFS[G.equip[sl]].name+ecoLvTag(G.equip[sl])+'</span>').join('')+'</div>';
    const cell=(ic,v,delta,tip,lab)=>'<button class="statCell2" data-tip="'+tip+'" aria-label="'+tip+'"><span class="lab"><i>'+ic+'</i><b>'+(lab||'')+'</b></span><span class="v">'+v+delta+'</span></button>';
    h+='<div class="statGrp">COMBAT</div><div class="statGrid2">';
    h+=cell('⚔',hitOf(st,G.equip).toFixed(0),statDeltaHTML(hitOf(st,G.equip),hitOf(bs,baseEq),d=>d.toFixed(0)),'Damage per basic hit','DMG/HIT');
@@ -4281,7 +4348,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      renderSkillBar();saveGame();msg('↺ skills reset');openPanel('guide')};
  }else{
    // Diablo-style paper doll: figure center, labelled tappable slots around
-   let h='<h2>🎒 BAG <span class="coinPill" title="'+G.coins.toLocaleString()+' SOM">'+SOM_IMG+' '+fmtCoins(G.coins)+'</span></h2>';
+   let h='<div class="ecoHead"><h2>🎒 BAG</h2><span class="coinPill" title="'+G.coins.toLocaleString()+' SOM">'+SOM_IMG+' '+fmtCoins(G.coins)+'</span><span class="shardPill">🌙 '+eco.shards+'</span></div>';
    h+='<div class="bagStats">'+statLine()+'</div>';
    h+='<div class="paperdoll">'+figureHTML();
    for(const sd of SLOT_DEFS){const id=G.equip[sd.slot];
@@ -4311,7 +4378,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
        (d.starter||eq?' disabled':'')+'>'+
        (d.starter?'STARTER · NO SELL':eq?'✓ ON · NO SELL':
          armed?'SURE? SELL '+SOM_IMG+' +'+sellPrice(selId):'SELL TO SHOP '+SOM_IMG+' +'+sellPrice(selId))+
-       '</button></div></div>'}
+        '</button></div>'+ecoBagBtnsHTML(selId)+'</div>'}
    const vol=bagVol(),full=vol>=INV_CAP*.9,pack=packBag();
    const gridRows=Math.max(INV_ROWS,pack.rows);
    h+='<div class="invHead"><span>🎒 INVENTORY '+INV_COLS+'×'+INV_ROWS+'</span>'+
@@ -4330,6 +4397,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
        (p.h/gridRows*100)+'%"><span class="cell" style="border-color:'+
        RARITY[d.rarity].color+'"><img alt="" src="'+ASSETS[d.icon]+'">'+
        (eq?'<span class="onBadge">'+(p.h>1?'✓ ON':'✓')+'</span>':'')+
+        (enhLv(id)?'<span class="enhBadge">+'+enhLv(id)+'</span>':'')+
        (p.h>1?'<span class="szBadge">'+p.w+'×'+p.h+'</span>':'')+'</span></button>'}
    h+='</div>';
    if(!selId)h+='<div class="invHint">Tap an item — its details and equip/sell buttons appear above the grid · equipped gear counts in ▦ too</div>';
@@ -4343,7 +4411,8 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      G._bagSel=el.dataset.inv;G._sellArm=null;openPanel('bag');const dt=box.querySelector('.invDetail');if(dt&&dt.scrollIntoView)dt.scrollIntoView({block:'nearest',behavior:'smooth'})});
    const ie=box.querySelector('#invEquip');
    if(ie)ie.onclick=()=>{if(selId){toggleEquip(selId);openPanel('bag')}};
-   const isb=box.querySelector('#invSell');
+   if(typeof ecoBindBag==='function')ecoBindBag(box,selId);
+    const isb=box.querySelector('#invSell');
    if(isb)isb.onclick=()=>{if(!selId)return;
      if(G._sellArm!==selId){G._sellArm=selId;openPanel('bag');return}
      sellItem(selId);openPanel('bag')};
@@ -4375,7 +4444,7 @@ deliberateTap('menuBtn',()=>{
  if(G.menuPause)G.paused=true;
  else if(!G.title&&!G.userPause&&!G.over&&!G.panel&&
    document.getElementById('cards').style.display!=='flex')G.paused=false});
-for(const [bid,kind] of [['shopBtn','shop'],['bagBtn','bag'],['statsBtn','stats'],['guideBtn','guide']])
+for(const [bid,kind] of [['shopBtn','shop'],['bagBtn','bag'],['statsBtn','stats'],['guideBtn','guide'],['questBtn','quest']])
  document.getElementById(bid).addEventListener('click',()=>{
    document.getElementById('sideBtns').classList.remove('open');G.menuPause=false;openPanel(kind)});
 let last=performance.now(),acc=0;const STEP=1/60;
@@ -4473,7 +4542,246 @@ addEventListener('keydown',e=>{
   });
 })();
 portalInit();
-loadSave();paintMute();syncVolumeUI();P.hp=stats().maxHp;updateQuick();renderSkillBar();renderKingdom();
+
+// ===== ECO75 late module: quests, wandering merchant, panels =====
+const ECO_QUESTS=[
+ {id:'kills',label:'Defeat 150 foes',goal:150,reward:50},
+ {id:'elite',label:'Defeat 3 elites',goal:3,reward:80},
+ {id:'survive',label:'Survive 4:00 in one run',goal:240,reward:80,fmt:'time'},
+ {id:'nopotion',label:'Reach 4:00 without a potion',goal:240,reward:120,fmt:'time'},
+ {id:'unique',label:'Fire a UNIQUE 5 times',goal:5,reward:120,needUnique:1},
+ {id:'chest',label:'Open 2 Moon Chests',goal:2,reward:50},
+ {id:'enhance',label:'Enhance gear 1 time',goal:1,reward:80},
+ {id:'merchant',label:'Buy from the wandering merchant',goal:1,reward:80},
+ {id:'coins',label:'Earn 400 SOM in runs',goal:400,reward:80},
+ {id:'dismantle',label:'Dismantle 2 gear',goal:2,reward:50}];
+const ECO_WEEKLY={label:'Defeat 1,000 foes this week',goal:1000,reward:500};
+function ecoKstDate(ms){return new Date((ms||Date.now())+9*3600e3).toISOString().slice(0,10)}
+function ecoKstWeek(){const d=new Date(Date.now()+9*3600e3);
+ d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)}
+function ecoQuestRoll(){const q=eco.quest,today=ecoKstDate(),wk=ecoKstWeek();
+ if(q.week!==wk){q.week=wk;q.weekProg=0;q.weekClaimed=false}
+ if(q.date===today&&Array.isArray(q.ids)&&q.ids.length===3)return;
+ q.date=today;q.prog={};q.claimed={};
+ let seed=7;for(const c of today)seed=(seed*31+c.charCodeAt(0))>>>0;
+ const pool=ECO_QUESTS.filter(x=>!x.needUnique||Object.keys(G.unique||{}).length);
+ q.ids=[];while(q.ids.length<3&&pool.length){
+  seed=(seed*1103515245+12345)>>>0;q.ids.push(pool.splice(seed%pool.length,1)[0].id)}}
+function ecoQuestDef(id){return ECO_QUESTS.find(x=>x.id===id)}
+function ecoQuestBadge(){const b=document.getElementById('questBtn');if(!b)return;
+ ecoQuestRoll();const q=eco.quest;let n=0;
+ for(const id of q.ids){const d=ecoQuestDef(id);
+  if(d&&(q.prog[id]||0)>=d.goal&&!q.claimed[id])n++}
+ if(q.weekProg>=ECO_WEEKLY.goal&&!q.weekClaimed)n++;
+ b.classList.toggle('hasClaim',n>0);b.dataset.badge=n||''}
+function ecoQuestAdd(id,n){ecoQuestRoll();const q=eco.quest;
+ if(!q.ids.includes(id))return;const d=ecoQuestDef(id);if(!d)return;
+ const before=q.prog[id]||0;
+ q.prog[id]=Math.min(d.goal,before+n);
+ if(before<d.goal&&q.prog[id]>=d.goal&&!q.claimed[id])
+  msg('📜 Quest done! Claim '+SOM_IMG+' '+d.reward+' in 📜');
+ ecoQuestBadge()}
+function ecoQuestSet(id,v){ecoQuestRoll();const q=eco.quest;
+ if(!q.ids.includes(id))return;const d=ecoQuestDef(id);if(!d)return;
+ if(v>(q.prog[id]||0))ecoQuestAdd(id,v-(q.prog[id]||0))}
+function ecoQuestKill(type){ecoQuestAdd('kills',1);
+ if(type==='brute'||type==='miniboss')ecoQuestAdd('elite',1);
+ ecoQuestRoll();eco.quest.weekProg=Math.min(ECO_WEEKLY.goal,(eco.quest.weekProg||0)+1);
+ ecoQuestBadge()}
+function ecoQuestWin(){ecoQuestAdd('survive',9999)}
+function ecoClaimQuest(id){ecoQuestRoll();const q=eco.quest,d=ecoQuestDef(id);
+ if(!d||q.claimed[id]||(q.prog[id]||0)<d.goal)return false;
+ q.claimed[id]=true;G.coins+=d.reward;sfx('rare');
+ msg('📜 +'+d.reward+' '+SOM_IMG);saveGame();ecoQuestBadge();return true}
+function ecoClaimWeekly(){ecoQuestRoll();const q=eco.quest;
+ if(q.weekClaimed||q.weekProg<ECO_WEEKLY.goal)return false;
+ q.weekClaimed=true;G.coins+=ECO_WEEKLY.reward;sfx('rare');
+ msg('📜 Weekly +'+ECO_WEEKLY.reward+' '+SOM_IMG);saveGame();ecoQuestBadge();return true}
+function ecoMergeServer(sEco){ // server truth, but never lose unsynced enhance/claims
+ const local=JSON.parse(JSON.stringify(eco));
+ const lt=Object.values(local.enh||{}).reduce((a,b)=>a+b,0);
+ ecoLoad(sEco);
+ const st=Object.values(eco.enh||{}).reduce((a,b)=>a+b,0);
+ if(lt>st){eco.shards=local.shards;eco.enh=local.enh;eco.dupMode=local.dupMode}
+ const lq=local.quest||{},q=eco.quest;
+ if(lq.date===q.date){for(const id in (lq.prog||{}))
+   q.prog[id]=Math.max(q.prog[id]||0,lq.prog[id]||0);
+  for(const id in (lq.claimed||{}))if(lq.claimed[id])q.claimed[id]=true}
+ if(lq.week===q.week){q.weekProg=Math.max(q.weekProg||0,lq.weekProg||0);
+  q.weekClaimed=q.weekClaimed||!!lq.weekClaimed}
+ ecoQuestBadge()}
+// ----- enhance / dismantle actions -----
+function ecoEnhance(id){const d=ITEM_DEFS[id],c=enhCost(id);
+ if(!d||!c||!G.bag.includes(id))return false;
+ if(G.coins<c.som){msg('Need '+SOM_IMG+' '+c.som);return false}
+ if(eco.shards<c.shards){msg('Need 🌙 '+c.shards+' shards — dismantle gear');return false}
+ G.coins-=c.som;eco.shards-=c.shards;eco.enh[id]=c.to;
+ sfx(c.to>=4?'rare':'buy');msg('⬆ '+d.name+' +'+c.to+' · stats +'+Math.round((Math.pow(1.04,c.to)-1)*100)+'%');
+ ecoQuestAdd('enhance',1);saveGame();return true}
+function ecoDismantle(id){const d=ITEM_DEFS[id];
+ if(!d||d.starter||!G.bag.includes(id)||G.equip[d.slot]===id)return 0;
+ const y=shardYield(id);G.bag=G.bag.filter(x=>x!==id);delete eco.enh[id];
+ eco.shards+=y;if(G._bagSel===id)G._bagSel=null;G._disArm=null;
+ sfx('buy');msg('♻ '+d.name+' → 🌙 +'+y+' shards');
+ ecoQuestAdd('dismantle',1);saveGame();return y}
+function ecoBagBtnsHTML(selId){const d=ITEM_DEFS[selId],eq=G.equip[d.slot]===selId;
+ const c=enhCost(selId);
+ const enhBtn=c?'<button id="invEnh"'+(G.coins>=c.som&&eco.shards>=c.shards?'':' disabled')+
+   '>⬆ +'+c.to+' · '+SOM_IMG+c.som+' 🌙'+c.shards+'</button>'
+  :'<button id="invEnh" disabled>⬆ MAX +5</button>';
+ const armed=G._disArm===selId;
+ const disBtn='<button id="invDis" class="'+(armed?'armed':'')+'"'+
+   (d.starter||eq?' disabled':'')+'>'+
+   (d.starter?'♻ STARTER':eq?'♻ ✓ ON':
+    armed?'SURE? +🌙'+shardYield(selId):'♻ DISMANTLE +🌙'+shardYield(selId))+'</button>';
+ return '<div class="invBtns ecoBtns">'+enhBtn+disBtn+'</div>'}
+function ecoBindBag(box,selId){if(!selId)return;
+ const eb=box.querySelector('#invEnh');
+ if(eb)eb.onclick=()=>{if(ecoEnhance(selId))openPanel('bag')};
+ const db=box.querySelector('#invDis');
+ if(db)db.onclick=()=>{if(G._disArm!==selId){G._disArm=selId;openPanel('bag');return}
+  ecoDismantle(selId);openPanel('bag')}}
+function ecoBindShop(box){const t=box.querySelector('#dupToggle');
+ if(t)t.onclick=()=>{eco.dupMode=eco.dupMode==='shard'?'som':'shard';
+  saveGame();openPanel('shop')}}
+// ----- wandering merchant -----
+let ecoMerchant=null;
+function ecoMerchantSpawn(){const pool=Object.keys(ITEM_DEFS).filter(id=>
+  !ITEM_DEFS[id].starter&&!G.bag.includes(id)&&!gacha.pending.includes(id));
+ const w={common:1,rare:2,epic:4,legendary:3},offers=[],usedSlot=new Set();
+ for(let k=0;k<3&&pool.length;k++){
+  let tot=0;for(const id of pool)tot+=w[ITEM_DEFS[id].rarity]*(usedSlot.has(ITEM_DEFS[id].slot)?.35:1);
+  let r=Math.random()*tot,pick=pool[0];
+  for(const id of pool){r-=w[ITEM_DEFS[id].rarity]*(usedSlot.has(ITEM_DEFS[id].slot)?.35:1);
+   if(r<=0){pick=id;break}}
+  pool.splice(pool.indexOf(pick),1);usedSlot.add(ITEM_DEFS[pick].slot);
+  const disc=[.25,.30,.35,.40][Math.floor(Math.random()*4)];
+  offers.push({kind:'gear',id:pick,disc,
+   price:shopPrice(Math.ceil(ITEM_DEFS[pick].price*(1-disc)))})}
+ offers.push({kind:'potion',n:3,price:shopPrice(50)});
+ if(offers.length<4)offers.push({kind:'shards',n:5,price:60});
+ const a=Math.random()*6.283;
+ ecoMerchant={x:Math.max(140,Math.min(WORLD-140,P.x+Math.cos(a)*240)),
+  y:Math.max(140,Math.min(WORLD-140,P.y+Math.sin(a)*240)),
+  until:G.time+30,offers,bought:{}};
+ msg('🧙 Wandering merchant nearby! Good gear -25~40% · 30s');sfx('rare')}
+function ecoMerchantBuy(i){const m=ecoMerchant;if(!m)return false;
+ const o=m.offers[i];if(!o||m.bought[i])return false;
+ if(G.coins<o.price){msg('Need '+SOM_IMG+' '+o.price);return false}
+ if(o.kind==='gear'&&!bagFits(o.id)){msg('🎒 FULL — sell gear first');return false}
+ if(o.kind==='potion'&&G.potions+o.n>99){msg('🧪 FULL');return false}
+ G.coins-=o.price;m.bought[i]=true;
+ if(o.kind==='gear'){G.bag.push(o.id);const d=ITEM_DEFS[o.id],cur=G.equip[d.slot];
+  if(!cur||ITEM_DEFS[cur].starter)toggleEquip(o.id);
+  msg('🧙 '+d.name+' → 🎒')}
+ else if(o.kind==='potion'){G.potions+=o.n;updateQuick();msg('🧪 ×'+G.potions)}
+ else{eco.shards+=o.n;msg('🌙 +'+o.n+' shards')}
+ ecoQuestAdd('merchant',1);sfx('buy');saveGame();return true}
+function ecoDrawMerchant(){const m=ecoMerchant;if(!m||G.title)return;
+ const left=Math.max(0,Math.ceil(m.until-G.time));
+ ctx.save();ctx.strokeStyle='rgba(255,213,74,.85)';ctx.lineWidth=3;
+ ctx.setLineDash([10,8]);ctx.beginPath();
+ ctx.ellipse(m.x,m.y+16,64,24,0,0,6.29);ctx.stroke();ctx.setLineDash([]);
+ ctx.font='54px system-ui';ctx.textAlign='center';
+ ctx.fillText('🧙',m.x,m.y+6+Math.sin(performance.now()/300)*4);
+ ctx.restore()}
+function ecoTick(dt){if(G.title||G.over)return;
+ ecoQuestSet('survive',Math.floor(G.time));
+ if(!G._ecoPotionUsed)ecoQuestSet('nopotion',Math.floor(G.time));
+ const prev=G._ecoRunCoins||0;
+ if(G.runCoins>prev){ecoQuestAdd('coins',G.runCoins-prev);G._ecoRunCoins=G.runCoins}
+ if(G.time<2){G._ecoMerchSpawned={};G._ecoPotionUsed=false;G._ecoRunCoins=G.runCoins}
+ for(const at of[120,300])if(G.time>=at&&!(G._ecoMerchSpawned||{})[at]&&!ecoMerchant){
+  (G._ecoMerchSpawned=G._ecoMerchSpawned||{})[at]=1;ecoMerchantSpawn()}
+ const pill=document.getElementById('merchPill');
+ if(ecoMerchant&&G.time>ecoMerchant.until){ecoMerchant=null;
+  if(pill)pill.style.display='none';msg('🧙 The merchant left…')}
+ if(ecoMerchant&&pill){const d=Math.hypot(P.x-ecoMerchant.x,P.y-ecoMerchant.y);
+  const left=Math.max(0,Math.ceil(ecoMerchant.until-G.time));
+  pill.style.display='block';
+  pill.textContent=d<=170?'🧙 TAP TO TRADE · '+left+'s'
+   :'🧙 -40% · '+left+'s · '+Math.round(d/10)+'m'}}
+// ----- panels -----
+function ecoOpenPanel(kind){enforceHandRule();G.panel=kind;G.paused=true;
+ portalGameplay(false);
+ if(document.body&&document.body.classList)document.body.classList.add('panelOn');
+ const box=document.getElementById('panelBox');ecoQuestRoll();
+ if(kind==='quest'){const q=eco.quest;
+  let h='<div class="ecoHead"><h2>📜 QUESTS</h2><span class="shardPill">🌙 '+eco.shards+'</span></div>'+
+   '<div class="sub">Resets at midnight (KST) · claim SOM here</div>';
+  const fmt=(d,v)=>d.fmt==='time'?fmtTime(Math.min(v,d.goal))+' / '+fmtTime(d.goal)
+   :Math.min(v,d.goal)+' / '+d.goal;
+  for(const id of q.ids){const d=ecoQuestDef(id);if(!d)continue;
+   const v=q.prog[id]||0,done=v>=d.goal,claimed=!!q.claimed[id];
+   h+='<div class="questRow"><div><b>'+d.label+'</b>'+
+    '<div class="qsub">'+fmt(d,v)+' · reward '+SOM_IMG+' '+d.reward+'</div>'+
+    '<div class="qbar"><i style="width:'+Math.min(100,Math.round(v/d.goal*100))+'%"></i></div></div>'+
+    '<button class="claimBtn" data-claim="'+id+'"'+(done&&!claimed?'':' disabled')+'>'+
+    (claimed?'✓':done?'CLAIM '+d.reward:SOM_IMG+' '+d.reward)+'</button></div>'}
+  const wv=q.weekProg||0,wdone=wv>=ECO_WEEKLY.goal;
+  h+='<div class="questRow"><div><b>★ '+ECO_WEEKLY.label+'</b>'+
+   '<div class="qsub">'+Math.min(wv,ECO_WEEKLY.goal)+' / '+ECO_WEEKLY.goal+
+   ' · reward '+SOM_IMG+' '+ECO_WEEKLY.reward+'</div>'+
+   '<div class="qbar"><i style="width:'+Math.min(100,Math.round(wv/ECO_WEEKLY.goal*100))+'%"></i></div></div>'+
+   '<button class="claimBtn" id="claimWeekly"'+(wdone&&!q.weekClaimed?'':' disabled')+'>'+
+   (q.weekClaimed?'✓':wdone?'CLAIM '+ECO_WEEKLY.reward:SOM_IMG+' '+ECO_WEEKLY.reward)+'</button></div>';
+  h+='<div class="sub">⬆ Enhance gear to +5 in 🎒 BAG (SOM + 🌙 shards, never fails) · '+
+   '♻ dismantle spare gear for shards · 🧙 merchant visits at 2:00 and 5:00</div>'+
+   '<button class="dupToggle" id="dupToggle">Duplicate chest gear → '+
+   (eco.dupMode==='shard'?'🌙 moon shards':'SOM refund')+' · tap to switch</button>';
+  box.innerHTML=h;
+  box.querySelectorAll('[data-claim]').forEach(el=>el.onclick=()=>{
+   if(ecoClaimQuest(el.dataset.claim))ecoOpenPanel('quest')});
+  const cw=box.querySelector('#claimWeekly');
+  if(cw)cw.onclick=()=>{if(ecoClaimWeekly())ecoOpenPanel('quest')};
+  const dt2=box.querySelector('#dupToggle');
+  if(dt2)dt2.onclick=()=>{eco.dupMode=eco.dupMode==='shard'?'som':'shard';
+   saveGame();ecoOpenPanel('quest')};
+ }else{ // merchant
+  const m=ecoMerchant;
+  if(!m){box.innerHTML='<h2>🧙 MERCHANT</h2><div class="sub">Gone. '+
+    'The wandering merchant visits at 2:00 and 5:00 each run.</div>'}
+  else{const left=Math.max(0,Math.ceil(m.until-G.time));
+   let h='<div class="ecoHead"><h2>🧙 MERCHANT</h2><span class="coinPill">'+SOM_IMG+' '+fmtCoins(G.coins)+
+    '</span></div>'+
+    '<div class="sub">Good gear, -25~40% · leaves in '+left+
+    's (timer pauses while you shop) · sell-back is 1/3, no flip profit</div><div class="shopGrid">';
+   m.offers.forEach((o,i)=>{
+    if(o.kind==='gear'){const d=ITEM_DEFS[o.id];
+     h+=shopCardHTML(o.id,m.bought[i]?'✓ SOLD':
+       '<span class="discBadge">-'+Math.round(o.disc*100)+'%</span> '+SOM_IMG+' '+o.price+
+       '<br><small style="opacity:.65;text-decoration:line-through">'+d.price+'</small>',
+       !!m.bought[i],false).replace('data-item="'+o.id+'"','data-offer="'+i+'"')}
+    else if(o.kind==='potion'){
+     h+='<button class="itemCard" data-offer="'+i+'"'+(m.bought[i]?' disabled':'')+
+      ' style="border-color:#e53935"><img src="'+POTION_ICON+'">'+
+      '<span class="mid"><b>RED POTION ×3</b><span class="desc">♥ +'+POTION.heal+
+      ' each · owned ×'+G.potions+'</span></span><span class="act">'+
+      (m.bought[i]?'✓ SOLD':'<span class="discBadge">-33%</span> '+SOM_IMG+' '+o.price)+
+      '</span></button>'}
+    else{h+='<button class="itemCard" data-offer="'+i+'"'+(m.bought[i]?' disabled':'')+
+      ' style="border-color:#b39ddb"><span class="chestIcon">🌙</span>'+
+      '<span class="mid"><b>MOON SHARDS ×5</b><span class="desc">Enhance material</span></span>'+
+      '<span class="act">'+(m.bought[i]?'✓ SOLD':SOM_IMG+' '+o.price)+'</span></button>'}});
+   h+='</div>';box.innerHTML=h;
+   box.querySelectorAll('[data-offer]').forEach(el=>el.onclick=()=>{
+    if(ecoMerchantBuy(+el.dataset.offer))ecoOpenPanel('merchant')})}
+ }
+ const close=document.createElement('button');close.id='panelClose';
+ close.textContent='✕';close.setAttribute('aria-label','Close');
+ close.onclick=closePanel;box.prepend(close);
+ document.getElementById('panel').style.display='flex';box.scrollTop=0}
+const _ecoOpenPanelOrig=openPanel;
+openPanel=function(kind){if(kind==='quest'||kind==='merchant')return ecoOpenPanel(kind);
+ return _ecoOpenPanelOrig(kind)};
+document.getElementById('merchPill').addEventListener('click',()=>{
+ if(!ecoMerchant)return;
+ const d=Math.hypot(P.x-ecoMerchant.x,P.y-ecoMerchant.y);
+ if(d>170){msg('🧙 Get closer — '+Math.round(d/10)+'m away');return}
+ document.getElementById('merchPill').style.display='none';openPanel('merchant')});
+ecoQuestRoll();ecoQuestBadge();
+
+loadSave();paintMute();syncVolumeUI();P.hp=stats().maxHp;ecoQuestBadge();updateQuick();renderSkillBar();renderKingdom();
 G.paused=true; // title screen: timer/enemies wait for PLAY
 document.getElementById('titleBest').innerHTML=best.time>0?
  '🏆 '+fmtTime(best.time)+' · ☠'+best.kills+' · Lv'+best.level+' · ★'+best.wins+' · '+SOM_IMG+G.coins:'';
@@ -4745,7 +5053,7 @@ function queuePush(){
     var d=localSave();if(!d)return;
     var data={bag:d.bag,potions:d.potions,quick:d.quick,kingdom:d.kingdom,
       gacha:d.gacha,best:d.best,deathDrop:d.deathDrop,
-      skillLv:d.skillLv,unique:d.unique,equip:d.equip,
+      skillLv:d.skillLv,unique:d.unique,equip:d.equip,eco:d.eco,
       volMusic:d.volMusic,volSfx:d.volSfx,muted:d.muted};
     var h=JSON.stringify(data);if(h===lastHash)return;lastHash=h;
     A.pushSave(data);
@@ -4769,7 +5077,7 @@ A.onChange=async function(){
       if(s.kingdom&&typeof kingdomMerge==='function')kingdomMerge(s.kingdom);
       if(s.gacha)gacha=Object.assign(gacha,s.gacha);
       if(s.best)for(var k in best)best[k]=Math.max(best[k]||0,s.best[k]||0);
-      if(s.deathDrop)G.deathDrop=Object.assign({t:3},s.deathDrop);
+      if(s.deathDrop)G.deathDrop=Object.assign({t:3},s.deathDrop);if(s.eco&&typeof ecoMergeServer==='function')ecoMergeServer(s.eco);
       if(s.skillLv)for(var k2 in s.skillLv)if(SKILL_DEFS[k2])
         G.skillLv[k2]=Math.max(G.skillLv[k2]||0,Math.min(SKILL_DEFS[k2].maxLv,s.skillLv[k2]|0));
       for(var u2 in UNIQUE_DEFS)
