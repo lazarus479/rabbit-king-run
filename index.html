@@ -1849,8 +1849,8 @@ function wepFxAuraDraw(){
   // elemental wisps: short rising sine strokes around the weapon
   for(let b=0;b<3;b++){
    const col=d.cols[b%d.cols.length],ph=now*3.4+b*2.1;
-   const hgt=(cast?130:92)+22*Math.sin(now*4+b*1.9);
-   ctx.strokeStyle='rgba('+col+','+(cast?.42:.3)+')';
+   const hgt=(cast?104:64)+14*Math.sin(now*4+b*1.9);/*WORN104b*/
+   ctx.strokeStyle='rgba('+col+','+(cast?.34:.17)+')';
    ctx.lineWidth=cast?7:5.5;ctx.lineCap='round';
    ctx.beginPath();
    for(let k=0;k<=8;k++){const q=k/8;
@@ -1859,9 +1859,9 @@ function wepFxAuraDraw(){
     if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
    ctx.stroke()}}
  // faint ground pool under the player, breathing (ellipse, not a ring line)
- ctx.globalAlpha=.13+.05*Math.sin(now*3.1);
+ ctx.globalAlpha=.06+.02*Math.sin(now*3.1);/*WORN104b pool*/
  ctx.fillStyle='rgba('+d.cols[0]+',1)';
- ctx.beginPath();ctx.ellipse(P.x,P.y+10,cast?64:50,(cast?64:50)*.34,0,0,6.29);
+ ctx.beginPath();ctx.ellipse(P.x,P.y+10,cast?44:34,(cast?44:34)*.34,0,0,6.29);
  ctx.fill();
  ctx.restore()}
 
