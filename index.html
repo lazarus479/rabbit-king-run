@@ -571,7 +571,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
    넘치면 줄어들어 메뉴 열을 침범하지 않고, 타이머 알약은 코인/메뉴에 닿지 않음. */
 #bossBar{top:calc(80px + var(--safeT));z-index:13}
 body.bossOn #msg,body.bossOn #tutorial{top:calc(134px + var(--safeT))}
-#skillbar .sk{flex:0 1 30px;min-width:0}
+#skillbar .sk{flex:0 1 30px;min-width:0;height:auto;aspect-ratio:1}
 #skillbar img{width:100%;height:auto;aspect-ratio:1;box-sizing:border-box}
 #runHud{max-width:calc(100vw - 196px)}
 #runNext{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -3612,7 +3612,8 @@ function render(){
   const _ph=P.castT>0?(1-P.castT/P.castDur):0;
   const _fr=P.castT>0?(_ph<.43?0:_ph<.8?1:2):(((P.frame|0)%4+4)%4);
   const _dir=Math.max(0,Math.min(3,(P.castT>0?P.castDir:P.dir)|0));
-  if(_sh&&(_sh.complete===undefined||_sh.complete)){ctx.save();ctx.globalAlpha=.5;
+  ctx.save();ctx.fillStyle='rgba(0,0,10,.5)';ctx.beginPath();ctx.ellipse(P.x,P.y+8,34,12,0,0,6.29);ctx.fill();ctx.restore();
+  if(_sh&&(_sh.complete===undefined||_sh.complete)){ctx.save();ctx.globalAlpha=.65;
    ctx.drawImage(_sh,_fr*192,_dir*192,192,192,P.x-87.5,P.y+8-157,175,175);ctx.restore()}}
  ctx.textAlign='center';ctx.save();
  for(const f of floaters){if(_culled(f.x,f.y))continue;ctx.globalAlpha=Math.min(.92,f.t*1.6);
