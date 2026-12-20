@@ -1107,6 +1107,61 @@ body.bossOn.skillMany #merchPill{top:calc(193px + var(--safeT))}
 #skillbar.many{max-width:228px;gap:3px}
 #skillbar .n,#skillbar.many .n{width:15px;height:15px;font-size:10px}
 .figure img[class*="fig-"]{transform:none!important}/*WORN104 paperdoll assets carry placement*/
+
+/* MENU105 design tokens: one type scale, one button system, one spacing rhythm.
+   Type: 11 caption / 12 small / 14 body / 15 button / 18 heading / 24 title.
+   Buttons: 48 standard, 56 primary, pill radius. Cards 14, panels 18.
+   Spacing: 8 inside groups, 12 between groups, 16 panel padding. */
+:root{--fs-xs:11px;--fs-s:12px;--fs-m:14px;--fs-btn:15px;--fs-l:18px;--fs-title:24px;
+ --btn-h:48px;--btn-h-lg:56px;--r-card:14px;--r-panel:18px;--gap:8px;--gap-lg:12px;--pad-panel:16px}
+button{font-family:inherit}
+#panelBox{padding:var(--pad-panel);border-radius:var(--r-panel)}
+#panelBox h2{font-size:var(--fs-l);margin:0 0 4px}
+#panelBox .sub{font-size:var(--fs-m);margin-bottom:var(--gap-lg)}
+#panelBox .shopHead h2,#panelBox .ecoHead h2{font-size:var(--fs-l)}
+#panelBox .itemCard{border-radius:var(--r-card);padding:8px 10px;min-height:64px}
+.itemCard b{font-size:var(--fs-m)}
+.itemCard .meta,.itemCard .desc,.itemCard .act{font-size:var(--fs-s)}
+.modeBtn{min-height:var(--btn-h);font-size:var(--fs-btn);padding:0 16px}
+.tabBtn{min-height:44px;font-size:var(--fs-btn);padding:0 4px}
+.tabBtn:first-child{font-size:var(--fs-s)}
+.claimBtn{min-height:44px;font-size:var(--fs-m);padding:0 16px}
+.dupToggle{min-height:44px;font-size:var(--fs-m);margin:var(--gap) 0}
+.bigBtn{min-height:var(--btn-h-lg);padding:0 20px;font-size:var(--fs-l);letter-spacing:1px}
+.ghostBtn{min-height:52px;padding:0 20px;font-size:var(--fs-btn);margin-top:var(--gap-lg);letter-spacing:1px}
+#pauseOv .titleBox{width:min(92vw,420px);padding:20px 16px;border-radius:var(--r-panel)}
+#pauseOv .titleBox h1{font-size:var(--fs-title)!important;margin:0 0 16px;letter-spacing:3px}
+#pauseSoundBtn{font-size:var(--fs-btn);gap:8px}
+.volRow{margin:var(--gap-lg) 0 0;gap:var(--gap-lg)}
+.volRow .volLab{font-size:var(--fs-m);min-width:64px}
+#resultBox{padding:var(--pad-panel);border-radius:var(--r-panel)}
+#resultBox h2{font-size:var(--fs-title)}
+#resultBox .rows{font-size:var(--fs-m);line-height:1.7}
+#restartBtn{min-height:var(--btn-h-lg);padding:0 20px;font-size:var(--fs-l);margin-top:var(--gap-lg)}
+#title #playBtn{min-height:64px;font-size:22px;padding:0 24px}
+.card{border-radius:var(--r-card);padding:14px 8px 12px}
+.card b{font-size:var(--fs-btn)}
+.card p{font-size:var(--fs-m)}
+.card .tag{font-size:var(--fs-xs)}
+#reroll{gap:var(--gap)}
+#reroll button{min-height:var(--btn-h);font-size:var(--fs-m);padding:6px 12px;border-radius:var(--r-card)}
+#merchPill{min-height:var(--btn-h);font-size:var(--fs-m);padding:0 18px}
+.doorBox{padding:20px 16px;border-radius:var(--r-panel)}
+.doorBox h2{font-size:var(--fs-l)}
+.doorBox p{font-size:var(--fs-m)}
+@media (max-width:480px){
+ #panelBox{padding:14px 12px}
+ #pauseOv .titleBox{padding:18px 14px}
+}
+
+/* MENU105b expert QA fixes */
+#title .titleBox{padding-bottom:calc(28px + var(--safeB,0px))}
+#title .titleBox>*{max-width:min(92vw,430px)}
+#panelBox{scrollbar-width:thin}
+#panelBox h2{padding-right:56px}
+#cards{align-items:center}
+.card{align-self:center}
+#pauseOv .titleBox h1{letter-spacing:2px}
 </style><style>/*AUDIT102*/
 .orb .num b{font-size:clamp(11px,3.2vw,15px);letter-spacing:-.5px}
 body.skillMany #msg{top:calc(15% + 46px)}
@@ -1150,7 +1205,7 @@ body.bossOn #tutorial{display:none!important}
 <h1 style="font-size:26px">❚❚ PAUSED</h1>
 <button class="bigBtn" id="resumeBtn">▶ RESUME</button>
 <button class="ghostBtn" id="pauseRestartBtn">↻ RESTART RUN</button>
-<button class="ghostBtn" id="pauseSoundBtn" aria-label="Sound on or off">🔊</button><div class="volRow"><span class="volLab">🎵 Music</span><input id="volMusic" type="range" min="0" max="100" value="80" aria-label="Music volume"></div><div class="volRow"><span class="volLab">🔊 SFX</span><input id="volSfx" type="range" min="0" max="100" value="90" aria-label="Effects volume"></div>
+<button class="ghostBtn" id="pauseSoundBtn" aria-label="Sound on or off">🔊 SOUND</button><div class="volRow"><span class="volLab">🎵 Music</span><input id="volMusic" type="range" min="0" max="100" value="80" aria-label="Music volume"></div><div class="volRow"><span class="volLab">🔊 SFX</span><input id="volSfx" type="range" min="0" max="100" value="90" aria-label="Effects volume"></div>
 </div></div>
 <div id="hiddenDoor" role="dialog" aria-label="Stakeholders only"><div class="doorBox"><div class="spade">♠</div><h2>STAKEHOLDERS ONLY</h2><p>A hidden table awaits<br>behind the moon.</p><button class="bigBtn" id="doorEnter">♠ ENTER THE TABLE</button><button class="ghostBtn" id="doorCode">♠ INVITE CODE</button><button class="ghostBtn" id="doorClose">✕ NOT NOW</button></div></div>
 <script>
@@ -5369,7 +5424,9 @@ const WORN_ANCHOR104={walkHand:[[[64,124],[60,121],[67,127],[60,121]],
  [[128,124],[132,121],[125,127],[132,121]],[[70,120],[65,117],[73,123],[65,117]],
  [[122,120],[127,117],[119,123],[127,117]]],
  castHand:[[38,102],[154,102],[29,100],[163,100]],figHand:[58,122]};
-const HAND96=[[[55,108],WORN_ANCHOR104.castHand[0],[70,112]],[[137,108],WORN_ANCHOR104.castHand[1],[122,112]],[[72,105],WORN_ANCHOR104.castHand[2],[42,108]],[[120,105],WORN_ANCHOR104.castHand[3],[150,108]]];// right
+const HAND96=[[[42,84],[44,90],[62,122]],[[140,86],[152,88],[140,122]],[[138,84],[44,88],[90,118]],[[138,84],[152,88],[182,88]]];// WORN105 measured base cast paw per dir/frame
+const GRIP105=WORN_ANCHOR104.castHand; // WORN105 grip point inside weapon cast cell
+const OFF105=[[[140,122],[140,122],[140,122]],[[52,122],[52,122],[52,122]],[[96,112],[96,112],[96,112]],[[84,112],[84,112],[84,112]]]; // WORN105 off-hand paw
 const SWING96={sword:[-1.12,1.01],hammer:[-1.36,1.15],fangs:[-.70,.77],
                staff:[-.91,.59],wand:[-.66,.45],bow:[-.07,.05],none:[-.3,.4]};
 // ATKMOTION101 keyframes per weapon group: [phase, angleDeg, alongFacing, dy]
@@ -5444,8 +5501,8 @@ function drawWeaponSwing96(dir,frame){
  const look=buildLook();const im=look.wepImg;
  if(!im||!im.complete||!im.naturalWidth)return;
  const pose=swingPose96(),sc=175/192;
- const hand=HAND96[dir][frame],grip=HAND96[dir][1];
- const px=P.x-87.5+hand[0]*sc+pose.dx,py=P.y+8-157+hand[1]*sc+pose.dy;
+ const hand=HAND96[dir][frame],grip=GRIP105[dir]; // WORN105
+ const px=P.x-87.5+hand[0]*sc,py=P.y+8-157+hand[1]*sc; // WORN105 grip locked to paw
  const sw=im.naturalWidth/3,sh=im.naturalHeight/4;
  const drawWep=(hx,hy,ang,alpha,mirror,scale)=>{
    ctx.save();ctx.globalAlpha=alpha;ctx.translate(hx,hy);ctx.rotate(ang);
@@ -5464,12 +5521,12 @@ function drawWeaponSwing96(dir,frame){
  // while one thrusts the other winds back, alternating every attack.
  if(pose.kind==='fangs'){
    const sign=(dir===0||dir===3)?1:-1;
-   const hand2=[192-hand[0],hand[1]+8];
+   const hand2=OFF105[dir][frame]; // WORN105
    const ph2=(pose.ph+.5)%1;
    const k2=atkKey101('fangs',ph2);
    const cd=[[0,1],[0,-1],[-1,0],[1,0]][dir];
-   const px2=P.x-87.5+hand2[0]*sc+cd[0]*k2.along*.8;
-   const py2=P.y+8-157+hand2[1]*sc+cd[1]*k2.along*.45+k2.dy;
+   const px2=P.x-87.5+hand2[0]*sc; // WORN105
+   const py2=P.y+8-157+hand2[1]*sc; // WORN105
    drawWep(px2,py2,-sign*k2.ang*.9,.96,true,.8); // ATKMOTION101b off-hand smaller
  }
  if(pose.kind==='bow')drawBow101(px,py,pose);
@@ -6005,7 +6062,7 @@ const muteBtn=document.getElementById('muteBtn');
 function paintMute(){const ic=(muted||(volMusic<=0&&volSfx<=0))?'🔇':'🔊';
   muteBtn.innerHTML=ic+'<span class="sideLab">SOUND</span>';if(muteBtn.setAttribute)muteBtn.setAttribute('aria-pressed',muted?'true':'false');
   const ps=document.getElementById('pauseSoundBtn');
-  if(ps){ps.textContent=ic;if(ps.setAttribute)ps.setAttribute('aria-pressed',muted?'true':'false')}}
+  if(ps){ps.textContent=ic+' SOUND';if(ps.setAttribute)ps.setAttribute('aria-pressed',muted?'true':'false')}}
 function syncVolumeUI(){const vm=document.getElementById('volMusic'),vs=document.getElementById('volSfx');
   if(vm)vm.value=Math.round(volMusic*100);if(vs)vs.value=Math.round(volSfx*100);paintMute()}
 muteBtn.addEventListener('click',()=>{muted=!muted;paintMute();saveGame();
