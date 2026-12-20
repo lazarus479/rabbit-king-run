@@ -818,6 +818,16 @@ body[data-theme="solomoon"] .table::before{opacity:.48}
   #table .seat.me{width:150px}
   #inviteCta{max-width:168px;font-size:12px;padding:9px 11px}
 }
+/* v20 audit 2026-12-20: pot pill cleared top-left seat on mobile, hero name visible, bigger SIT/quick tap targets */
+@media(max-width:600px){
+ .center{top:42.5%}
+ #table .seat.pos2{left:16%;top:20.5%}
+ #table .seat.pos4{left:84%;top:20.5%}
+ .hole{margin-bottom:-2px}
+ #table .seat.me .hole{margin-bottom:-2px}
+ .sitbtn{padding:9px 20px}
+ .quick button{min-height:36px}
+}
 </style></head><body><div id="systoast" role="status"></div>
 <div id="gate"><div class="gatecard"><div style="font-size:44px">♠️</div><h1>SOL-O-MOON</h1><p class="sub">PRIVATE TABLE</p>
 <input id="nick" placeholder="Your nickname" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value=""><div style="height:9px"></div>
