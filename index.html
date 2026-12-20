@@ -1642,7 +1642,8 @@ const WEPFX93_DEFS={
  bow:{kind:'moonwind',cols:['255,225,150','150,255,230','200,230,255'],rate:30},
  hammer:{kind:'fire',cols:['255,140,50','255,200,90','255,240,180'],rate:30},
  voidstaff:{kind:'void',cols:['190,120,255','120,80,255','255,140,255'],rate:32},
- sunhammer:{kind:'solar',cols:['255,200,80','255,150,60','255,245,200'],rate:32}};
+ sunhammer:{kind:'solar',cols:['255,200,80','255,150,60','255,245,200'],rate:32},
+ phantomlantern:{kind:'phantom',cols:['120,255,220','170,140,255','255,240,190'],rate:40}};
 let _wepFxAcc=0,_wepFxN=0;
 function wepFxDef(){const id=(typeof G!=='undefined'&&G.equip)?G.equip.weapon:null;
  return id?WEPFX93_DEFS[id]:null}
@@ -5850,7 +5851,7 @@ function ecoBindShop(box){const t=box.querySelector('#dupToggle');
 let ecoMerchant=null;
 const SECRET_POOL=['phantomlantern','moonkey','midnightboots','umbraveil','starweave','dawnaegis']; /*SECRET97*/
 function ecoSecretChance(){const st=eco.secret||{miss:0,cd:0};
- return st.miss>=3?1:st.cd?.15:Math.min(.85,.35+st.miss*.25)}
+ return st.miss>=4?1:st.cd?.10:Math.min(.85,.25+st.miss*.20)}
 function ecoSecretRoll(){if(G._secretRolled)return;G._secretRolled=1;
  const st=eco.secret||(eco.secret={miss:0,cd:0,seen:0});
  G._secretChance=ecoSecretChance();
@@ -5930,7 +5931,7 @@ function ecoTick(dt){if(G.title||G.over)return;
  if(!G._ecoPotionUsed)ecoQuestSet('nopotion',Math.floor(G.time));
  const prev=G._ecoRunCoins||0;
  if(G.runCoins>prev){ecoQuestAdd('coins',G.runCoins-prev);G._ecoRunCoins=G.runCoins}
- if(G.time<2){G._ecoPotionUsed=false;G._ecoRunCoins=G.runCoins;ecoSecretRoll()} /*SECRET97 rare: 35% base, 15% after a visit, +25% per miss, pity at 3*/
+ if(G.time<2){G._ecoPotionUsed=false;G._ecoRunCoins=G.runCoins;ecoSecretRoll()} /*SECRET97 rare: 25% base, 10% after a visit, +20% per miss, pity at 4*/
  if(G._secretAt&&G.time>=G._secretAt&&!ecoMerchant){G._secretAt=0;
   eco.secret.seen=(eco.secret.seen||0)+1;ecoMerchantSpawn();saveGame()}
  const pill=document.getElementById('merchPill');
@@ -5966,7 +5967,7 @@ function ecoOpenPanel(kind){enforceHandRule();G.panel=kind;G.paused=true;
    '<button class="claimBtn" id="claimWeekly"'+(wdone&&!q.weekClaimed?'':' disabled')+'>'+
    (q.weekClaimed?'✓':wdone?'CLAIM '+ECO_WEEKLY.reward:SOM_IMG+' '+ECO_WEEKLY.reward)+'</button></div>';
   h+='<div class="sub">⬆ Enhance gear to +5 in 🎒 BAG (SOM + 🌙 shards, never fails) · '+
-   '♻ dismantle spare gear for shards · the secret shop is rare — random stock, 30s only, pity after 3 missed runs</div>'+
+   '♻ dismantle spare gear for shards · the secret shop is rare — random stock, 30s only, pity after 4 missed runs</div>'+
    '<button class="dupToggle" id="dupToggle">Duplicate chest gear → '+
    (eco.dupMode==='shard'?'🌙 moon shards':'SOM refund')+' · tap to switch</button>';
   box.innerHTML=h;
