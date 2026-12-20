@@ -798,13 +798,14 @@ body.panelOn #uniqBar,body.overlayOn #uniqBar{display:none}
 
 /* shop73: header one line, big SOM abbreviated, capacity inside bag pill */
 .shopHead{flex-wrap:nowrap}
-.shopHead h2{padding-right:0;overflow-wrap:normal;word-break:keep-all;flex:0 0 auto}
-.shopHead .coinPill{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:0 1 auto;min-width:0}
+#panelBox .shopHead h2{padding-right:0;overflow-wrap:normal;word-break:keep-all;flex:0 0 auto;font-size:18px;gap:6px}
+.shopHead .coinPill{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:0 0 auto}
 .shopHead .bagPill{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
-.shopHead .bagPill .capMini{display:inline-block;width:34px;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden;vertical-align:middle}
+.shopHead .bagPill .capMini{display:inline-block;width:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden;vertical-align:middle}
 .shopHead .bagPill .capMini i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#ffd54a)}
 .shopHead .bagPill.full .capMini i{background:linear-gradient(90deg,#b71c1c,#ff8a3d)}
-@media(max-width:340px){.shopHead h2{font-size:15px}.shopHead .bagPill .capMini{display:none}}
+@media(max-width:380px){#panelBox .shopHead h2{font-size:16px}}
+@media(max-width:340px){.shopHead{gap:4px;padding-right:44px}#panelBox .shopHead h2{font-size:14px}.shopHead .coinPill{font-size:11px;padding:3px 6px}.shopHead .bagPill{font-size:10.5px;padding:3px 6px}}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="uniqBar"></div><div id="joyBase"><div id="joyKnob"></div></div>
