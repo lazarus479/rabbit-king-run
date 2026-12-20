@@ -2424,12 +2424,13 @@ function uniqAoe(x,y,r,amt,color,ringColor){let n=0;
 // strafes around its target between swings, and patrols/flourishes on guard.
 const GUARDIAN85={dur:12,swingCd:.95,swingR:192,swingMult:1.35,chargeCd:2.8,chargeMult:1.9,
  landMult:2.0,landR:220,speed:408,chargeSpeed:1080,h:350};
-const GUARDIAN91=true;const GUARDIAN95=true;
+const GUARDIAN91=true;const GUARDIAN95=true;const GUARDIAN96=true;
 function guardianMove91(gd,dx,dy,sp,dt){
  const d=Math.hypot(dx,dy);if(d<1)return 0;
  const step=Math.min(d,sp*dt);gd.x+=dx/d*step;gd.y+=dy/d*step;
  gd.dist=(gd.dist||0)+step;gd.moving=true;
- if(Math.abs(dx)>8)gd.face=dx>=0?1:-1;
+ gd.flipT=(gd.flipT||0)+dt; // GUARDIAN96 hysteresis
+ if(Math.abs(dx)>46&&gd.flipT>.22&&(dx>=0?1:-1)!==gd.face){gd.face=dx>=0?1:-1;gd.flipT=0}
  return step;
 }
 function summonGuardian85(){
@@ -2551,7 +2552,7 @@ function drawGuardian85(){
  const im=IMG.guardian,H=GUARDIAN85.h;
  const Wd=(im&&im.naturalWidth)?H*im.naturalWidth/im.naturalHeight:H*.66;
  const fade=gd.t<1?Math.max(0,gd.t):1;
- shadow(gd.x,gd.y,82);
+ shadow(gd.x,gd.y,88); // GUARDIAN96 firmer contact shadow
  // ally ring: reads as friendly summon, not a boss (expert QA 91)
  ctx.save();ctx.globalAlpha=.9*fade;ctx.lineWidth=5;ctx.strokeStyle='rgba(255,224,150,.95)';
  ctx.beginPath();ctx.ellipse(gd.x,gd.y+2,104,34,0,0,6.29);ctx.stroke();
@@ -2560,7 +2561,7 @@ function drawGuardian85(){
  const drop=gd.spawnT>0?(gd.spawnT/.55):0; // falls from the sky on summon
  const now95=performance.now()/1000;
  const bob=gd.moving
-  ? Math.abs(Math.sin(gd.walkPh))*11+Math.sin(gd.walkPh*2)*2.6+Math.sin(gd.walkPh*4)*.9
+  ? Math.abs(Math.sin(gd.walkPh))*17+Math.sin(gd.walkPh*2)*3.4+Math.sin(gd.walkPh*4)*1.2
   : Math.sin(now95*1.9)*3.2+Math.sin(now95*3.7)*1.1; // breathing, two harmonics
  ctx.save();ctx.globalAlpha=fade;
  ctx.globalCompositeOperation='lighter';
@@ -2583,10 +2584,11 @@ function drawGuardian85(){
  ctx.transform(1,0,cape95+sway95*.6,1,0,0);
  const squash95=1+swingK*.03-windK*.018+(gd.moving?Math.sin(gd.walkPh*2)*.012:0);
  ctx.scale(gd.face*(1+swingK*.05),squash95);
+ ctx.filter='brightness(.92) saturate(.94) sepia(.12)'; // GUARDIAN96 plaza grade
  if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,-Wd/2,-H,Wd,H);
  else{ctx.fillStyle='#263069';ctx.strokeStyle='#ffd54a';ctx.lineWidth=4;
   ctx.beginPath();ctx.ellipse(0,-H/2,Wd/2,H/2,0,0,6.29);ctx.fill();ctx.stroke()}
- ctx.restore();
+ ctx.filter='none';ctx.restore();
  if(gd.swingT>0){ // greatsword crescent trail, synced to swing progress
   const p=1-gd.swingT/.38,a0=gd.swingA-1.15+p*1.9,a1=gd.swingA-.05+p*1.9;
   ctx.save();ctx.globalCompositeOperation='lighter';
@@ -2605,6 +2607,11 @@ function drawGuardian85(){
  ctx.fillStyle='rgba(5,8,25,.72)';ctx.fillRect(bx-bw/2,by,bw,9);
  ctx.fillStyle='#ffd54a';ctx.fillRect(bx-bw/2+1,by+1,(bw-2)*Math.max(0,gd.t/GUARDIAN85.dur),7);
  ctx.strokeStyle='#d4af37';ctx.lineWidth=1.5;ctx.strokeRect(bx-bw/2,by,bw,9);
+ ctx.font='700 11px system-ui';ctx.textAlign='center';
+ ctx.fillStyle='rgba(5,8,25,.66)';
+ const nw=ctx.measureText('MOON GUARDIAN').width+16;
+ ctx.beginPath();ctx.roundRect(bx-nw/2,by-19,nw,15,7);ctx.fill();
+ ctx.fillStyle='#ffe9b0';ctx.fillText('MOON GUARDIAN',bx,by-8);
  ctx.restore();
 }
 
