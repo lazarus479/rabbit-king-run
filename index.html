@@ -1242,8 +1242,8 @@ function bgmStart(){
 }
 // ===== ROADMAP456: kingdom restoration meta (long-term SOM sink) =====
 // 10 stages, deterministic: every SOM invested counts 1:1 (100%, no chance).
-// Each completed stage: +3 MAX HP permanently (max +30). Gear still resets
-// to the base set every run; only the kingdom (and wallet/bag) persists.
+// Each completed stage: +3 MAX HP permanently (max +30). Gear, skills and
+// kingdom all persist on the account (permanent progression, Jun 2026-12-20).
 const KINGDOM_STAGES=[
  {name:'Clear the Plaza',cost:60,desc:'remove the rubble'},{name:'Repair the Lamps',cost:150,desc:'light the plaza lamps'},
  {name:'Reopen the Market',cost:300,desc:'open the market stalls'},{name:'Restore the Fountain',cost:550,desc:'make the fountain flow'},
@@ -1314,7 +1314,7 @@ function investKingdom(amt){
  else msg('♛ +'+spent+' '+SOM_IMG);
  if(G.over&&typeof renderResult==='function')renderResult();
  return{spent,completed}}
-// ===== Permanent save: wallet/bag/potions/deathDrop/best (equip NOT restored: every run starts in base set) =====
+// ===== Permanent save (Jun 2026-12-20): wallet/bag/potions/deathDrop/best + skills/unique/equip all persist on the account =====
 const SAVE_KEY='moonrabbit-save-v1';let best={time:0,kills:0,level:1,wins:0};
 let saveFailed=false,saveGuardUntil=0,portalSaveResolved=false;
 function validSaveStr(str){try{const d=JSON.parse(str||'null');
@@ -1326,7 +1326,7 @@ function saveGame(){
   potions:Math.max(0,Math.floor(G.potions)||0),quick:G.quick,volMusic,volSfx,
   deathDrop:G.deathDrop?{x:G.deathDrop.x,y:G.deathDrop.y,amt:G.deathDrop.amt}:null,
   runActive:(!G.title&&!G.over&&G.time>0),runPos:{x:Math.round(P.x),y:Math.round(P.y)}, // auditfix abandon=death
-  muted,best,kingdom,gacha});
+  muted,best,kingdom,gacha,skillLv:G.skillLv,unique:G.unique,equip:G.equip});
   localStorage.setItem(SAVE_KEY,str);saveFailed=false;portalSaveMirror(str);
   // backup only a VALIDATED previous save: a corrupt main must never
   // overwrite the last good backup; backup failure must not fail the save
@@ -1344,8 +1344,17 @@ function loadSave(){let d=null;
  if(Array.isArray(d.bag))G.bag=[...new Set(d.bag.filter(id=>ITEM_DEFS[id]))];
  for(const id of['basestaff','baserobe','basiccrown'])
    if(!G.bag.includes(id))G.bag.push(id);
- // equip intentionally not restored: new game starts with base set
+ // permanent progression: skills + equipped gear restored as-is
+ G.skillLv={};
+ if(d.skillLv&&typeof d.skillLv==='object')
+   for(const id in d.skillLv)if(SKILL_DEFS[id])
+     G.skillLv[id]=Math.max(1,Math.min(SKILL_DEFS[id].maxLv,Math.floor(d.skillLv[id])||1));
+ trimSkills(); // cap invariant: merged/legacy saves cannot exceed 5 skills
  G.equip={weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null};
+ if(d.equip&&typeof d.equip==='object')
+   for(const slot in G.equip){const id=d.equip[slot];
+     if(id&&ITEM_DEFS[id]&&ITEM_DEFS[id].slot===slot&&G.bag.includes(id))G.equip[slot]=id}
+ if(G.equip.weapon&&ITEM_DEFS[G.equip.weapon].hands===2)G.equip.shield=null;
  G.potions=Math.max(0,Math.min(99,Math.floor(fin(d.potions,0))));
  if(Array.isArray(d.quick)&&d.quick.length===4)
    G.quick=d.quick.map(q=>q==='potion'?'potion':null);
@@ -1469,7 +1478,23 @@ const ENEMY_DEFS={
  miniboss:{hp:950,speed:70,dmg:1.8,scale:2,xp:8,kb:.08,sheet:'enemyBoss',name:'COMMANDER'},
  boss:{hp:2400,speed:66,dmg:2.2,scale:2.5,xp:0,kb:.04,sheet:'enemyBoss',name:'MOTHERSHIP CORE'},
 };
-function enemyHpScale(){return 1+G.time/140} // wave HP growth over the run
+function computePower(){let n=0;for(const id in G.skillLv)n+=G.skillLv[id];
+ n+=Object.keys(G.unique||{}).length*6;
+ const rs={common:0,rare:1,epic:2,legendary:3};
+ for(const slot in G.equip){const id=G.equip[slot];if(id&&ITEM_DEFS[id])n+=rs[ITEM_DEFS[id].rarity]||0}
+ return n}
+// snapshot at run start: unequipping mid-run cannot cheese enemy HP,
+// and gear gained mid-run is not punished until the next run
+function powerRating(){return (G._powerSnap!=null&&!G.title)?G._powerSnap:computePower()}
+function powerHpMult(){const ramp=.35+.65*Math.min(1,G.time/240); // opening minute stays a power fantasy
+ return 1+Math.min(1.45,powerRating()*.032)*ramp} // max build (49) ~x2.45 enemy HP
+function trimSkills(){const ids=Object.keys(G.skillLv);
+ if(ids.length>5){const need=new Set(Object.values(UNIQUE_DEFS).flatMap(u=>u.need));
+  ids.sort((a,b)=>(G.skillLv[b]+(need.has(b)?2:0))-(G.skillLv[a]+(need.has(a)?2:0)));
+  for(const id of ids.slice(5))delete G.skillLv[id]}
+ G.unique={};for(const uid in UNIQUE_DEFS)
+  if(UNIQUE_DEFS[uid].need.every(k=>G.skillLv[k]))G.unique[uid]=true}
+function enemyHpScale(){return (1+G.time/140)*powerHpMult()} // wave HP growth x account power
 function spawnEnemy(type,px,py){
  type=type||'grey';const d=ENEMY_DEFS[type];
  let x=px,y=py;
@@ -1485,7 +1510,7 @@ function spawnEnemy(type,px,py){
      y=Math.max(60,Math.min(WORLD-60,P.y+Math.sin(a)*r));
      if(Math.hypot(x-P.x,y-P.y)>=(_bossy?380:620)||tries===7)break}}
  const bossy=type==='miniboss'||type==='boss';
- const hp=Math.round(d.hp*(bossy?1:type==='brute'?Math.min(2.6,enemyHpScale()):enemyHpScale())); // elite never out-tanks miniboss
+ const hp=Math.round(d.hp*(bossy?(1+Math.min(.9,powerRating()*.022)):type==='brute'?Math.min(2.6*powerHpMult(),enemyHpScale()):enemyHpScale())); // elite never out-tanks miniboss
  const e={type,x,y,hp,maxHp:hp,speed:d.speed*(0.9+Math.random()*.2)*(G.time<15?.75:1),dir:0,frame:0,
    animT:Math.random(),flash:0,touchCd:0,state:'chase',stateT:0,cd:1+Math.random(),
    dx:0,dy:0,strafe:Math.random()<.5?1:-1,kbRes:d.kb,age:0,pat:null,patT:bossy?2.6:0,patIdx:0,patCount:0};
@@ -1666,6 +1691,8 @@ function checkUniques(){
 const FALLBACK_CARDS=[
  {id:'heart',name:'MOON HEART',family:'moon',icon:'iconHeart',desc:()=>'Heal ♥ +20 now',
   apply:()=>P.hp=Math.min(stats().maxHp,P.hp+20)},
+ {id:'potion',name:'RED POTION',family:'moon',icon:'iconHeart',desc:()=>'Potion +1',
+  apply:()=>{G.potions++;if(typeof updateQuick==='function')updateQuick()}},
  {id:'coin',name:'SOM',family:'moon',icon:'coin',desc:()=>SOM_IMG+' +15',
   apply:()=>G.coins+=15},
 ];
@@ -2106,7 +2133,7 @@ function showCards(keepPool){portalGameplay(false);G._cardsAt=performance.now();
      d.style.boxShadow='0 0 0 2px #ffd54a,0 0 22px rgba(255,213,74,.85)'}
    d.innerHTML=(recommended?'<div class="recBadge">★ BEST PICK</div>':'')+'<img src="'+ASSETS[def.icon]+'">'+(SKILL_GATE[c.skill]?'<div class="tag">'+SKILL_GATE[c.skill].label+'</div>':'')+'<b>'+def.name+
      '</b><div class="lv">'+(lv>1?'Lv '+(lv-1)+' \u2192 '+lv:'NEW')+'</div><p>'+def.desc(lv)+'</p>'+hint;
-    d.onclick=()=>{if(performance.now()-(G._cardsAt||0)<300)return;G.skillLv[c.skill]=lv;renderSkillBar();msg('★ '+def.name+' Lv '+lv);checkUniques();finishPick(box)};
+    d.onclick=()=>{if(performance.now()-(G._cardsAt||0)<300)return;G.skillLv[c.skill]=lv;renderSkillBar();msg('★ '+def.name+' Lv '+lv);checkUniques();saveGame();finishPick(box)};
   }else{const f=c.fallback;
    d.innerHTML='<img src="'+ASSETS[f.icon]+'"><b>'+f.name+
      '</b><p>'+f.desc()+'</p>';
@@ -2226,7 +2253,7 @@ function renderResult(){
  const won=lastResult.won,penalty=lastResult.penalty;
  const box=document.getElementById('resultBox');
  box.innerHTML='<h2>'+(won?'★ MOON SAVED!':'☠ GAME OVER')+'</h2>'+
-  '<div class="statGrid" title="Wallet, bag, potions & kingdom kept · gear & skills reset">'+
+  '<div class="statGrid" title="Wallet, bag, potions, kingdom, gear & skills all kept">'+
   '<div>⏱ <b>'+fmtTime(Math.min(G.time,RUN.dur))+'</b> / 8:00</div><div>☠ <b>'+G.kills+'</b> kills</div>'+
   '<div>★ Level <b>'+G.level+'</b></div><div>'+SOM_IMG+' <b>+'+G.runCoins+'</b> earned · wallet '+G.coins+' left</div>'+
   (penalty?'<div style="color:#ff8a80;grid-column:1/-1">'+SOM_IMG+' -'+penalty+' ▼ dropped where you fell (30% of wallet) — step on the gold pile next run to recover it</div>':'')+
@@ -2248,11 +2275,11 @@ function restartRun(opening){
      G.deathDrop={x:P.x,y:P.y,amt:(G.deathDrop?G.deathDrop.amt:0)+_drop,t:0};
      G._abandoned=_drop}}
  teleStart('restart');portalGameplay(true);
- // new run: skills/level/timer reset and equipment back to base set
- // (robe+crown+basic staff); bag, potions, wallet and dropped-SOM carry over
+ // new run: level/timer reset only. Skills, unique, equipped gear, bag,
+ // potions, wallet and dropped-SOM all carry over (permanent progression)
  enemies=[];fires=[];lances=[];slashes=[];zones=[];coins=[];
  falls=[];decals=[];telegraphs=[];ghosts=[];fxQ=[];groundFx=[];trauma=0;hitstop=0;flashA=0;
- G.kills=0;G.xp=0;G.xpNext=xpNeed(1);G.level=1;G.skillLv={};G.unique={};
+ G.kills=0;G.xp=0;G.xpNext=xpNeed(1);G.level=1;G._powerSnap=computePower(); // skills/unique persist; power snapshot fixed for this run
  G.cd={};G.uniqueCd={};G.beams=[];G.shopBuys={reroll:0,extraPick:0};
  G.extraPick=false;G.spawnT=1.1;G.fireCd=0;G.lanceCd=1.2;G.time=0;G.ev={};
   G.boss=null;G.over=false;G.paused=false;G.panel=null;G.runCoins=0;G.seen={};G.title=false;G.userPause=false;G.menuPause=false;
@@ -2263,8 +2290,7 @@ function restartRun(opening){
  coinCombo=0;coinComboT=0;coinFloater=null;
   document.getElementById('sideBtns').classList.remove('open'); // DOM menu state == G.menuPause
  document.getElementById('pauseOv').style.display='none';document.getElementById('title').style.display='none';
- G.equip={weapon:'basestaff',shield:null,helmet:'basiccrown',armor:'baserobe',boots:null,amulet:null};
- lookCache.key=null;
+ lookCache.key=null; // equipped gear persists across runs
  P.hp=stats().maxHp;P.x=1200;P.y=1050;P.castT=0;P.pendingFire=null;P.invuln=3;
  camX=P.x;camY=P.y;
  document.getElementById('result').style.display='none';
@@ -2348,7 +2374,7 @@ function step(dt){
  if(G.spawnT<=0&&enemies.length<cap&&G.time<RUN.bossAt+90){
    const batch=G.time>=360?3:G.time>=240?2:1;
    for(let i=0;i<batch&&enemies.length<cap;i++)spawnEnemy(pickEnemyType());
-   G.spawnT=G.time<30?1.6:Math.max(.5,2.2-G.time*.0032)}
+   G.spawnT=(G.time<30?1.6:Math.max(.5,2.2-G.time*.0032))/(1+Math.min(.45,powerRating()*.01))} // stronger account = denser waves
  // basic attack by weapon group: STAFF fireball / BOW arrows / SWORD slash.
  // Motion first (windup), hit lands on the strike frame (castDur*.57 left).
  G.fireCd-=dt;G.swapCd=Math.max(0,(G.swapCd||0)-dt);
@@ -4010,7 +4036,14 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
    box.querySelectorAll('.statCell2').forEach(el2=>el2.onclick=()=>{
      const t=box.querySelector('#statTip');if(t)t.textContent=el2.dataset.tip});
  }else if(kind==='guide'){
-   let h='<h2>★ UNIQUE</h2><div class="sub">Guide — own all 5 skills in a set to unlock its UNIQUE. ✓ = owned.</div>';
+   let h='<h2>★ UNIQUE</h2><div class="sub">Guide — own all 5 skills in a set to unlock its UNIQUE. ✓ = owned.</div>'+
+     '<div class="sub">Skills & gear are kept on your account between runs. Enemy strength this run ×'+
+     powerHpMult().toFixed(2)+'.</div>'+
+     '<button id="respecBtn" style="margin:6px 0 10px;padding:10px 18px;border-radius:999px;'+
+     'border:1px solid #665;background:rgba(20,16,40,.85);color:#cdd6ff;font-weight:800;cursor:pointer;min-height:44px">'+
+     (G._respecArm?'SURE? LOSE '+Object.keys(G.skillLv).length+' SKILLS (Lv '+
+       Object.values(G.skillLv).reduce((a,b)=>a+b,0)+') + '+Object.keys(G.unique).length+' UNIQUE'
+       :'↺ RESET SKILLS')+'</button>';
    for(const uid in UNIQUE_DEFS){const U=UNIQUE_DEFS[uid],pr=uniqueProgress(uid);
      h+='<div class="uniqRow'+(G.unique[uid]?' active':'')+'"><img src="'+ASSETS[U.icon]+'">'+
        '<div class="mid"><b>'+U.name+'</b><div class="desc">'+U.desc+
@@ -4025,6 +4058,14 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
        '<span class="ndName">'+(SHORT[k]||SKILL_DEFS[k].name)+'</span></div>';
      h+='</div></div><div class="prog">'+(G.unique[uid]?(uniqueActive(uid)?'★':'☆'):pr+'/5')+'</div></div>'}
    box.innerHTML=h;
+   const rb=document.getElementById('respecBtn');
+   if(rb)rb.onclick=()=>{
+     if(!G.title&&!G.over){msg('↺ reset skills from the title screen');return}
+     if(!G._respecArm){G._respecArm=true;G._respecAt=performance.now();openPanel('guide');
+       setTimeout(()=>{if(G._respecArm&&performance.now()-G._respecAt>=5000){
+         G._respecArm=false;if(G.panel==='guide')openPanel('guide')}},5100);return}
+     G._respecArm=false;G.skillLv={};G.unique={};G.cd={};G.uniqueCd={};G._powerSnap=null;
+     renderSkillBar();saveGame();msg('↺ skills reset');openPanel('guide')};
  }else{
    // Diablo-style paper doll: figure center, labelled tappable slots around
    let h='<h2>🎒 BAG <span class="coinPill">'+SOM_IMG+' '+G.coins+'</span></h2>';
@@ -4098,7 +4139,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
  close.onclick=closePanel;box.prepend(close);
  document.getElementById('panel').style.display='flex';box.scrollTop=_st;
 }
-function closePanel(){
+function closePanel(){G._respecArm=false; // armed respec never survives panel close
  G._sellArm=null;G.panel=null;document.getElementById('panel').style.display='none';
  if(document.body&&document.body.classList)document.body.classList.remove('panelOn');
  if(document.getElementById('cards').style.display!=='flex'&&!G.title&&!G.userPause&&!G.menuPause){G.paused=false;portalGameplay(true)}
@@ -4421,6 +4462,7 @@ function queuePush(){
     var d=localSave();if(!d)return;
     var data={bag:d.bag,potions:d.potions,quick:d.quick,kingdom:d.kingdom,
       gacha:d.gacha,best:d.best,deathDrop:d.deathDrop,
+      skillLv:d.skillLv,unique:d.unique,equip:d.equip,
       volMusic:d.volMusic,volSfx:d.volSfx,muted:d.muted};
     var h=JSON.stringify(data);if(h===lastHash)return;lastHash=h;
     A.pushSave(data);
@@ -4444,6 +4486,23 @@ A.onChange=async function(){
       if(s.gacha)gacha=Object.assign(gacha,s.gacha);
       if(s.best)for(var k in best)best[k]=Math.max(best[k]||0,s.best[k]||0);
       if(s.deathDrop)G.deathDrop=Object.assign({t:3},s.deathDrop);
+      if(s.skillLv)for(var k2 in s.skillLv)if(SKILL_DEFS[k2])
+        G.skillLv[k2]=Math.max(G.skillLv[k2]||0,Math.min(SKILL_DEFS[k2].maxLv,s.skillLv[k2]|0));
+      for(var u2 in UNIQUE_DEFS)
+        if(UNIQUE_DEFS[u2].need.every(function(k3){return G.skillLv[k3]}))G.unique[u2]=true;
+      if(s.equip)for(var sl in G.equip){var eid=s.equip[sl];
+        if(eid&&ITEM_DEFS[eid]&&ITEM_DEFS[eid].slot===sl&&G.bag.includes(eid))G.equip[sl]=eid}
+      if(G.equip.weapon&&ITEM_DEFS[G.equip.weapon].hands===2)G.equip.shield=null;
+      if(typeof renderSkillBar==='function')renderSkillBar();
+      if(typeof lookCache!=='undefined')lookCache.key=null;
+      if(s.skillLv)for(var k2 in s.skillLv)if(SKILL_DEFS[k2])
+        G.skillLv[k2]=Math.max(G.skillLv[k2]||0,Math.min(SKILL_DEFS[k2].maxLv,s.skillLv[k2]|0));
+      if(typeof trimSkills==='function')trimSkills(); // merge cannot break the 5-skill cap
+      if(s.equip)for(var sl in G.equip){var eid=s.equip[sl];
+        if(eid&&ITEM_DEFS[eid]&&ITEM_DEFS[eid].slot===sl&&G.bag.includes(eid))G.equip[sl]=eid}
+      if(G.equip.weapon&&ITEM_DEFS[G.equip.weapon].hands===2)G.equip.shield=null;
+      if(typeof renderSkillBar==='function')renderSkillBar();
+      if(typeof lookCache!=='undefined')lookCache.key=null;
       if(typeof renderKingdom==='function')renderKingdom();
     }catch(e){}}
   paint();
