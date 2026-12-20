@@ -1538,9 +1538,9 @@ const PROPS=[
 const STAGE_DEFS=[
  {n:1,id:'plaza',name:'MOONLIT PLAZA',building:'plaza',hp:1,dmg:1,spd:1,spawn:1,cap:52,elite:90,som:1,xp:1,rec:0,
   mini:'COMMANDER',boss:'MOTHERSHIP CORE',tint:null},
- {n:2,id:'garden',name:'ROYAL GARDEN',building:'garden',hp:1.8,dmg:1.25,spd:1.04,spawn:.92,cap:54,elite:85,som:1.5,xp:1.2,rec:12,
+ {n:2,id:'garden',name:'ROYAL GARDEN',building:'garden',hp:1.8,dmg:1.25,spd:1.04,spawn:.92,cap:54,elite:85,som:1.7,xp:1.2 /*BALANCE108*/,rec:12,
   mini:'GARDEN WARDEN',boss:'THORN MOTHERSHIP',tint:'rgba(46,125,80,.20)'},
- {n:3,id:'library',name:'ROYAL LIBRARY',building:'library',hp:3,dmg:1.5,spd:1.07,spawn:.86,cap:56,elite:80,som:2.2,xp:1.45,rec:24,
+ {n:3,id:'library',name:'ROYAL LIBRARY',building:'library',hp:3,dmg:1.5,spd:1.07,spawn:.86,cap:56,elite:80,som:2.7,xp:1.45 /*BALANCE108*/,rec:24,
   mini:'HEAD LIBRARIAN',boss:'ARCHIVE CORE',tint:'rgba(121,72,32,.24)'}];
 let stageSave={sel:1,cleared:[],best:{}};
 function curStage(){return STAGE_DEFS[Math.max(0,Math.min(2,(stageSave.sel||1)-1))]}
@@ -1818,6 +1818,252 @@ let enemies=[],coins=[],fires=[],parts=[],floaters=[],lances=[],rings=[],slashes
 let falls=[],decals=[],telegraphs=[],ghosts=[],fxQ=[];
 let trauma=0,hitstop=0,flashA=0,flashCol='255,240,200',ghostT=0;
 let uniqFx=null,uniqSlow=0; // UNIQFX92 cinematic unique staging
+
+// ===== GLFX109: WebGL hybrid FX layer (Jun approved) =====
+// World/character stay Canvas2D (worn/grip QA untouched). Particles, rings,
+// weapon aura (aurora = fragment-shader curtain, not a baked image) and the
+// unique vignette/pillar render on a WebGL overlay between the game canvas
+// and the DOM HUD. Fallback: no WebGL / shader error / context loss / ?gl=0
+// -> glfx109On() false and every original Canvas2D FX path runs as before.
+// Heat: GL resolution capped below main DPR (1.25/1.0/0.75 by QUALITY level),
+// preallocated dynamic buffers, 2 draw calls, no per-frame allocation in the
+// hot path beyond colour-cache misses.
+const GLFX109={cv:null,gl:null,on:false,tried:false,frames:0,points:0,quads:0,
+ drawMsEma:0,reason:'',maxPoint:1024};
+try{window.__glfx=GLFX109}catch(e){}
+function glfx109On(){return !!GLFX109.on}
+function glfx109Off(why){GLFX109.on=false;GLFX109.reason=why||'off';
+ if(GLFX109.cv)GLFX109.cv.style.display='none'}
+const _glColCache={};
+function _glCol(c){
+ if(typeof c==='number')return[((c>>16)&255)/255,((c>>8)&255)/255,(c&255)/255];
+ const k=String(c||'255,220,140');let v=_glColCache[k];if(v)return v;
+ if(k[0]==='#'&&k.length>=7)v=[parseInt(k.slice(1,3),16)/255,parseInt(k.slice(3,5),16)/255,parseInt(k.slice(5,7),16)/255];
+ else{const p=k.split(',');v=[(+p[0]||255)/255,(+p[1]||220)/255,(+p[2]||140)/255]}
+ if(Object.keys(_glColCache).length>256)for(const q in _glColCache)delete _glColCache[q];
+ _glColCache[k]=v;return v}
+function _glShader(gl,type,src){const sh=gl.createShader(type);
+ gl.shaderSource(sh,src);gl.compileShader(sh);
+ if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh)||'shader');
+ return sh}
+function _glProg(gl,vs,fs){const p=gl.createProgram();
+ gl.attachShader(p,_glShader(gl,gl.VERTEX_SHADER,vs));
+ gl.attachShader(p,_glShader(gl,gl.FRAGMENT_SHADER,fs));
+ gl.linkProgram(p);
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p)||'link');
+ return p}
+const _GL_VS_P=`attribute vec2 aPos;attribute float aSize;attribute vec4 aCol;
+attribute float aShape;attribute float aRot;
+uniform vec2 uRes;uniform float uDpr;
+varying vec4 vCol;varying float vShape;varying float vRot;
+void main(){vCol=aCol;vShape=aShape;vRot=aRot;
+ gl_Position=vec4(aPos.x/uRes.x*2.0-1.0,1.0-aPos.y/uRes.y*2.0,0.0,1.0);
+ gl_PointSize=max(1.0,aSize*uDpr);}`;
+const _GL_FS_P=`precision mediump float;
+varying vec4 vCol;varying float vShape;varying float vRot;
+void main(){vec2 q=gl_PointCoord*2.0-1.0;
+ float c=cos(vRot),s=sin(vRot);q=mat2(c,-s,s,c)*q;
+ float r=length(q);float a=0.0;
+ if(vShape<0.5){a=exp(-r*r*3.2);}                       /* glow mote */
+ else if(vShape<1.5){float sp=max(0.0,1.0-abs(q.x)*6.0)*max(0.0,1.0-abs(q.y))
+   +max(0.0,1.0-abs(q.y)*6.0)*max(0.0,1.0-abs(q.x));
+  a=exp(-r*r*4.5)+sp*0.55;}                             /* star flare */
+ else if(vShape<2.5){vec2 f=q;f.x*=1.0+f.y*0.55;        /* flame tongue */
+  a=exp(-dot(f,f)*3.4)*(0.75+0.25*sin(vRot*7.0));}
+ else if(vShape<3.5){a=exp(-pow(abs(q.y)*3.4,2.0))*max(0.0,1.0-abs(q.x));} /* shard */
+ else if(vShape<4.5){float d=max(abs(q.x),abs(q.y));    /* ice crystal */
+  a=exp(-d*d*5.0)+max(0.0,1.0-abs(q.x-q.y)*7.0)*0.4*max(0.0,1.0-r);}
+ else if(vShape<5.5){a=exp(-pow((q.y+0.35*q.x*q.x)*3.0,2.0))*max(0.0,1.0-abs(q.x));} /* wind arc */
+ else if(vShape<6.5){float d1=length(q);float d2=length(q-vec2(0.42,0.0));
+  a=smoothstep(0.95,0.55,d1)*smoothstep(0.55,0.85,d2);}  /* crescent */
+ else{a=exp(-pow(q.x*4.2,2.0))*max(0.0,1.0-abs(q.y))*0.9
+   +exp(-pow(length(q-vec2(0.0,-0.55))*3.4,2.0));}       /* wep streak+mote */
+ a*=vCol.a;if(a<0.004)discard;
+ vec3 col=mix(vCol.rgb,vec3(1.0),exp(-r*r*7.0)*0.55);
+ gl_FragColor=vec4(col*a,a);}`;
+const _GL_VS_Q=`attribute vec2 aPos;attribute vec2 aUv;attribute vec4 aCol;
+attribute float aKind;attribute float aSeed;
+uniform vec2 uRes;
+varying vec2 vUv;varying vec4 vCol;varying float vKind;varying float vSeed;
+void main(){vUv=aUv;vCol=aCol;vKind=aKind;vSeed=aSeed;
+ gl_Position=vec4(aPos.x/uRes.x*2.0-1.0,1.0-aPos.y/uRes.y*2.0,0.0,1.0);}`;
+const _GL_FS_Q=`precision mediump float;
+varying vec2 vUv;varying vec4 vCol;varying float vKind;varying float vSeed;
+uniform float uTime;
+void main(){vec2 q=vUv*2.0-1.0;float a=0.0;vec3 col=vCol.rgb;
+ if(vKind<0.5){a=exp(-dot(q,q)*3.0);}                    /* radial glow */
+ else if(vKind<1.5){                                     /* AURORA curtain */
+  float x=vUv.x,y=vUv.y;                                 /* y:0 top 1 bottom */
+  float wave=sin(x*9.0+uTime*2.6+vSeed)*0.5+sin(x*17.0-uTime*3.7+vSeed*2.0)*0.3
+            +sin(x*4.0+uTime*1.3)*0.45;
+  float band=exp(-pow((x-0.5-wave*0.16)*2.6,2.0));
+  float rays=0.55+0.45*sin(x*46.0+wave*5.0-uTime*2.2);
+  float vert=pow(y,1.6)*(1.0-smoothstep(0.82,1.0,y)*0.35);
+  vec3 c1=vec3(0.25,1.0,0.75),c2=vec3(0.31,0.78,1.0),
+       c3=vec3(0.75,0.47,1.0),c4=vec3(1.0,0.47,0.86);
+  col=mix(c4,c3,smoothstep(0.0,0.38,y));
+  col=mix(col,c2,smoothstep(0.34,0.68,y));
+  col=mix(col,c1,smoothstep(0.64,0.97,y));
+  a=band*rays*vert;}
+ else if(vKind<2.5){a=exp(-dot(q,q)*2.4);}               /* ground pool */
+ else if(vKind<3.5){float d=length(q*vec2(0.72,1.0));    /* unique vignette */
+  a=smoothstep(0.42,1.05,d);}
+ else{float x=abs(q.x);a=exp(-x*x*3.4)*(0.35+0.65*vUv.y);} /* light pillar */
+ a*=vCol.a;if(a<0.004)discard;
+ gl_FragColor=vec4(col*a,a);}`;
+function glfx109Init(){
+ if(GLFX109.tried)return GLFX109.on;GLFX109.tried=true;
+ try{
+  if(/[?&]gl=0/.test(location.search)){glfx109Off('disabled ?gl=0');return false}
+  const cv=document.createElement('canvas');cv.id='glfx109';
+  cv.style.cssText='position:fixed;inset:0;z-index:1;pointer-events:none';
+  document.body.appendChild(cv);GLFX109.cv=cv;
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();
+   glfx109Off('context lost')});
+  cv.addEventListener('webglcontextrestored',()=>{GLFX109.tried=false;
+   GLFX109.gl=null;glfx109Init()});
+  const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,
+   antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
+  if(!gl){glfx109Off('no webgl');return false}
+  GLFX109.gl=gl;
+  const range=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);
+  if(range)GLFX109.maxPoint=range[1];
+  GLFX109.pProg=_glProg(gl,_GL_VS_P,_GL_FS_P);
+  GLFX109.qProg=_glProg(gl,_GL_VS_Q,_GL_FS_Q);
+  const mk=(prog,names)=>{const o={};for(const n of names)
+   o[n]=gl.getAttribLocation(prog,n);return o};
+  GLFX109.pLoc=mk(GLFX109.pProg,['aPos','aSize','aCol','aShape','aRot']);
+  GLFX109.qLoc=mk(GLFX109.qProg,['aPos','aUv','aCol','aKind','aSeed']);
+  GLFX109.pUni={uRes:gl.getUniformLocation(GLFX109.pProg,'uRes'),
+   uDpr:gl.getUniformLocation(GLFX109.pProg,'uDpr')};
+  GLFX109.qUni={uRes:gl.getUniformLocation(GLFX109.qProg,'uRes'),
+   uTime:gl.getUniformLocation(GLFX109.qProg,'uTime')};
+  GLFX109.pBuf=gl.createBuffer();GLFX109.qBuf=gl.createBuffer();
+  GLFX109.pData=new Float32Array(1600*9);
+  GLFX109.qData=new Float32Array(256*6*10);
+  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);
+  gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  GLFX109.on=true;GLFX109.reason='on';return true;
+ }catch(e){glfx109Off('init: '+(e&&e.message||e));return false}}
+const _GL_SHAPE={star:1,flame:2,shard:3,ice:4,wind:5,moon:6,wep:7,spark:1};
+function glfx109Draw(cx,cy,scale,shx,shy){
+ if(!glfx109Init())return false;
+ const gl=GLFX109.gl,t0=performance.now();
+ try{
+  const ql=(typeof QUALITY!=='undefined')?QUALITY.level:0;
+  const gdpr=Math.min(DPR||1,ql>=2?0.75:ql===1?1.0:1.25); // heat cap
+  const gw=Math.max(1,Math.round(W*gdpr)),gh=Math.max(1,Math.round(H*gdpr));
+  const cv=GLFX109.cv;
+  if(cv.width!==gw||cv.height!==gh){cv.width=gw;cv.height=gh;
+   cv.style.width=W+'px';cv.style.height=H+'px'}
+  cv.style.display='';
+  gl.viewport(0,0,gw,gh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  const SX=wx=>W/2+(wx-cx+shx)*scale,SY=wy=>H/2+(wy-cy+shy)*scale;
+  const pd=GLFX109.pData,qd=GLFX109.qData;let np=0,nq=0;
+  const point=(x,y,size,col,alpha,shape,rot)=>{
+   if(np>=1600||alpha<=0.004)return;const o=np*9,c=_glCol(col);
+   pd[o]=x;pd[o+1]=y;pd[o+2]=Math.min(size,GLFX109.maxPoint/gdpr);
+   pd[o+3]=c[0];pd[o+4]=c[1];pd[o+5]=c[2];pd[o+6]=alpha;
+   pd[o+7]=shape;pd[o+8]=rot||0;np++};
+  const quad=(x,y,w,h,col,alpha,kind,seed)=>{
+   if(nq>=256||alpha<=0.004)return;const c=_glCol(col);
+   const x0=x-w/2,x1=x+w/2,y0=y-h/2,y1=y+h/2;
+   const v=[[x0,y0,0,0],[x1,y0,1,0],[x0,y1,0,1],
+            [x1,y0,1,0],[x1,y1,1,1],[x0,y1,0,1]];
+   for(const t of v){const o=nq*60+(v.indexOf(t))*10;
+    qd[o]=t[0];qd[o+1]=t[1];qd[o+2]=t[2];qd[o+3]=t[3];
+    qd[o+4]=c[0];qd[o+5]=c[1];qd[o+6]=c[2];qd[o+7]=alpha;
+    qd[o+8]=kind;qd[o+9]=seed||0}
+   nq++};
+  const inGame=typeof G!=='undefined'&&!G.title&&!G.over;
+  if(inGame){
+   // rings: soft glow quad + rim motes (no circle line, Jun rule kept)
+   for(const r of rings){const rp=Math.min(1,r.t/r.dur),fade=(1-rp)*(1-rp);
+    const rx=SX(r.x),ry=SY(r.y);if(rx<-320||rx>W+320||ry<-320||ry>H+320)continue;
+    if(r.flash){quad(rx,ry,Math.min(r.r*1.7,90+240*QUALITY.fxScale)*2*scale,
+      Math.min(r.r*1.7,90+240*QUALITY.fxScale)*2*scale,
+      r.flash==='fire'?'255,170,70':'205,185,255',Math.max(0,fade)*.30,0,r.x*.01);
+     continue}
+    const rr=r.r*(.45+.55*QUALITY.fxScale);
+    quad(rx,ry,rr*2*scale,rr*1.24*scale,r.color,Math.max(0,fade)*.20,0,r.x*.01);
+    if(r.r>60){const n=Math.min(14,Math.floor(r.r/16));
+     for(let k=0;k<n;k++){const a=k/n*6.283+r.x*.01;
+      point(SX(r.x+Math.cos(a)*r.r),SY(r.y+Math.sin(a)*r.r*.62),
+       26*scale,r.color,Math.max(0,fade)*.55,1,a)}}}
+   // particles (smoke/drop stay on Canvas: dark/red, must not add light)
+   const dens=parts.length>120?.52:parts.length>70?.74:1;
+   for(const p of parts){if(p.shape==='smoke'||p.shape==='drop')continue;
+    const px=SX(p.x),py=SY(p.y);if(px<-90||px>W+90||py<-90||py>H+90)continue;
+    const life=Math.max(0,Math.min(1,p.t/(p.t0||p.t||1))),age=1-life,sz=p.sz||1;
+    const alpha=Math.min(1,life*2.4)*(.35+.65*Math.min(1,age*6+.25))*.66*dens;
+    const shape=_GL_SHAPE[p.shape]!==undefined?_GL_SHAPE[p.shape]:0;
+    let size=(20+age*14)*sz;
+    if(p.shape==='flame')size=(30+age*34)*sz;
+    else if(p.shape==='wind')size=52*sz;
+    else if(p.shape==='shard')size=40*sz;
+    else if(p.shape==='moon')size=34*sz;
+    else if(p.shape==='wep')size=30*sz;
+    const rot=(p.shape==='shard'||p.shape==='spark'||p.shape==='wind')
+     ?Math.atan2(p.vy,p.vx):(p.rot||0);
+    point(px,py,size*scale,p.shape==='wep'?p.col:p.color,alpha,shape,rot)}
+   // weapon aura: tip glow + aurora shader curtain (cast) / wisps + pool
+   const d=(typeof wepFxDef==='function')?wepFxDef():null;
+   if(d){const tip=wepFxTip(),tx=SX(tip.x),ty=SY(tip.y);
+    const cast=P.castT>0,now=performance.now()/1000;
+    const pulse=.75+.25*Math.sin(now*5.2);
+    point(tx,ty,(cast?128:100)*pulse*(.6+.4*QUALITY.fxScale)*scale,
+     d.cols[0],cast?.30:.10,0,0);
+    if(d.kind==='aurora'&&cast&&!REDUCED_MOTION){
+     // shader curtain anchored at the wand tip, erupting upward
+     quad(tx,ty-92*scale,190*scale,196*scale,d.cols[0],.85,1,now*.0);
+     point(tx,ty,72*scale,'255,246,210',.55,1,now*2);
+    }else if(d.kind==='aurora'&&cast){
+     point(tx,ty-60*scale,150*scale,d.cols[0],.35,0,0);
+    }else{
+     for(let b=0;b<3;b++){const ph=now*3.4+b*2.1;
+      const hgt=(cast?104:64)+14*Math.sin(now*4+b*1.9);
+      for(let k=0;k<=6;k++){const q=k/6;
+       point(SX(tip.x+Math.sin(ph+q*6)*(6+q*20)+(b-1)*16*q),
+        SY(tip.y+8-q*hgt),26*scale,d.cols[b%d.cols.length],
+        (cast?.30:.15)*(1-q*.6),7,0)}}}
+    quad(SX(P.x),SY(P.y+10),(cast?88:68)*scale,(cast?30:23)*scale,
+     d.cols[0],.10+.03*Math.sin(now*3.1),2,0)}
+   // unique glow: vignette + guardian pillar + eclipse halo
+   const u=(typeof uniqFx!=='undefined')?uniqFx:null;
+   if(u){const env=Math.min(1,u.t/.14)*Math.min(1,(u.dur-u.t)/.3);
+    if(env>0){quad(W/2,H/2,W,H,u.color,.30*env,3,0);
+     if(u.uid==='moonGuardian'){const sc2=viewScale81();
+      const sx=W/2+(P.x-camX)*sc2,sy=H/2+(P.y-camY)*sc2;
+      const pw=120*sc2*(.6+.4*Math.min(1,u.t/.2));
+      quad(sx,sy/2,pw*2,Math.max(1,sy),'255,240,200',.42*env,4,0)}
+     if(u.uid==='eclipseMon'){const er=Math.min(W,H)*.115*
+       (.7+.3*Math.min(1,u.t/.25));
+      quad(W/2,H*.335,er*5.2,er*5.2,'255,240,200',.55*env,0,0)}}}
+  }
+  // draw quads then points (2 draw calls)
+  const bind=(prog,loc,buf,data,count,stride,fields)=>{
+   gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+   gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,count*stride),
+    gl.DYNAMIC_DRAW);
+   let off=0;for(const[f,n]of fields){const l=loc[f];
+    if(l>=0){gl.enableVertexAttribArray(l);
+     gl.vertexAttribPointer(l,n,gl.FLOAT,false,stride*4,off*4)}
+    off+=n}};
+  if(nq>0){bind(GLFX109.qProg,GLFX109.qLoc,GLFX109.qBuf,qd,nq*6,10,
+    [['aPos',2],['aUv',2],['aCol',4],['aKind',1],['aSeed',1]]);
+   gl.uniform2f(GLFX109.qUni.uRes,W,H);
+   gl.uniform1f(GLFX109.qUni.uTime,performance.now()/1000%3600);
+   gl.drawArrays(gl.TRIANGLES,0,nq*6)}
+  if(np>0){bind(GLFX109.pProg,GLFX109.pLoc,GLFX109.pBuf,pd,np,9,
+    [['aPos',2],['aSize',1],['aCol',4],['aShape',1],['aRot',1]]);
+   gl.uniform2f(GLFX109.pUni.uRes,W,H);
+   gl.uniform1f(GLFX109.pUni.uDpr,gdpr);
+   gl.drawArrays(gl.POINTS,0,np)}
+  GLFX109.frames++;GLFX109.points=np;GLFX109.quads=nq;
+  GLFX109.drawMsEma=GLFX109.drawMsEma*.92+(performance.now()-t0)*.08;
+  return true;
+ }catch(e){glfx109Off('draw: '+(e&&e.message||e));return false}}
+
 // ===== WEPFX93: worn-weapon aura (epic/legendary) =====
 // Jun: equipping AURORA WAND must visibly erupt aurora around the weapon,
 // not sit as a static image. Each epic/legendary weapon gets its own living
@@ -1865,6 +2111,7 @@ function wepFxTick(dt){
  if(n>0)wepFxEmit(Math.min(n,6),P.castT>0?1.35:1)}
 function wepFxBurst(){if(wepFxDef())wepFxEmit(10,1.7)} // strike frame eruption
 function wepFxAuraDraw(){
+ if(glfx109On())return; /*GLFX109 shader aura*/
  const d=wepFxDef();if(!d||G.title||G.over)return;
  const tip=wepFxTip(),now=performance.now()/1000;
  const cast=P.castT>0,pulse=.75+.25*Math.sin(now*5.2);
@@ -2397,7 +2644,7 @@ function computePower(){let n=0;for(const id in G.skillLv)n+=G.skillLv[id];
 // and gear gained mid-run is not punished until the next run
 function powerRating(){return (G._powerSnap!=null&&!G.title)?G._powerSnap:computePower()}
 function powerHpMult(){const ramp=.35+.65*Math.min(1,G.time/240); // opening minute stays a power fantasy
- return 1+Math.min(curStage().n>1?.6:1.45,powerRating()*.032)*ramp} // STAGE89: stage mult replaces part of power scaling
+ return 1+Math.min(curStage().n>1?.5:1.1,powerRating()*.024) /*BALANCE108*/*ramp} // STAGE89: stage mult replaces part of power scaling
 function trimSkills(){const ids=Object.keys(G.skillLv);if(ids.length>5&&localStorage.getItem('op-all-skills')==='1'){G.unique={};for(const uid in UNIQUE_DEFS)if(UNIQUE_DEFS[uid].need.every(k=>G.skillLv[k]))G.unique[uid]=true;return}
  if(ids.length>5){const need=new Set(Object.values(UNIQUE_DEFS).flatMap(u=>u.need));
   ids.sort((a,b)=>(G.skillLv[b]+(need.has(b)?2:0))-(G.skillLv[a]+(need.has(a)?2:0)));
@@ -2420,7 +2667,7 @@ function spawnEnemy(type,px,py){
      y=Math.max(60,Math.min(WORLD-60,P.y+Math.sin(a)*r));
      if(Math.hypot(x-P.x,y-P.y)>=(_bossy?380:620)||tries===7)break}}
  const bossy=type==='miniboss'||type==='boss';
- const hp=Math.round(d.hp*curStage().hp*(bossy?(1+Math.min(.9,powerRating()*.022)):type==='brute'?Math.min(2.6*powerHpMult(),enemyHpScale()):enemyHpScale())); // STAGE89 stage HP mult
+ const hp=Math.round(d.hp*curStage().hp*(bossy?(1+Math.min(.75,powerRating()*.018) /*BALANCE108*/):type==='brute'?Math.min(2.6*powerHpMult(),enemyHpScale()):enemyHpScale())); // STAGE89 stage HP mult
  const e={type,x,y,hp,maxHp:hp,speed:d.speed*curStage().spd*(0.9+Math.random()*.2)*(G.time<15?.75:1),dir:0,frame:0,
    animT:Math.random(),flash:0,touchCd:0,state:'chase',stateT:0,cd:1+Math.random(),
    dx:0,dy:0,strafe:Math.random()<.5?1:-1,kbRes:d.kb,age:0,pat:null,patT:bossy?2.6:0,patIdx:0,patCount:0};
@@ -2590,15 +2837,15 @@ const SKILL_DEFS={
 // ===== Unique combos: own all 5 skills -> unique auto-unlocks (deterministic) =====
 const UNIQUE_DEFS={
  infernoKing:{name:'INFERNO KING',icon:'iconUniqInferno',need:['fire','multi','meteor','nova','lance'],
-   color:'255,90,30',cd:10,dmgMult:7,r:360,rec:'🪄',desc:'Meteor rain + flame nova'},
+   color:'255,90,30',cd:10,dmgMult:9 /*BALANCE108*/,r:360,rec:'🪄',desc:'Meteor rain + flame nova'},
  starfallSov:{name:'STARFALL SOVEREIGN',icon:'iconUniqStarfall',need:['lance','orbit','comet','starfall','eclipse'],
-   color:'168,120,255',cd:10,dmgMult:7,r:380,rec:'🏹🪄',desc:'Stars crash on nearby enemies'},
+   color:'168,120,255',cd:10,dmgMult:9 /*BALANCE108*/,r:380,rec:'🏹🪄',desc:'Stars crash on nearby enemies'},
  eclipseMon:{name:'ECLIPSE MONARCH',icon:'iconUniqEclipse',need:['moonblade','eclipse','frost','swift','orbit'],
-   color:'255,213,74',cd:10,dmgMult:7,r:360,rec:'⚔🏹',desc:'Beams + frost corona'},
+   color:'255,213,74',cd:10,dmgMult:9 /*BALANCE108*/,r:360,rec:'⚔🏹',desc:'Beams + frost corona'},
  tempest:{name:'CELESTIAL TEMPEST',icon:'iconUniqTempest',need:['comet','starfall','meteor','eclipse','multi'],
-   color:'255,140,60',cd:12,dmgMult:8,r:400,rec:'🏹🪄',desc:'Vortex shreds nearby'},
+   color:'255,140,60',cd:12,dmgMult:10 /*BALANCE108*/,r:400,rec:'🏹🪄',desc:'Vortex shreds nearby'},
  moonfire:{name:'MOONFIRE LEGEND',icon:'iconUniqMoonfire',need:['fire','moonblade','nova','orbit','swift'],
-   color:'150,205,255',cd:10,dmgMult:7,r:370,rec:'⚔🪄',desc:'Burning blade ring'},
+   color:'150,205,255',cd:10,dmgMult:9 /*BALANCE108*/,r:370,rec:'⚔🪄',desc:'Burning blade ring'},
  moonGuardian:{name:'MOON GUARDIAN',icon:'iconUniqGuardian',need:['moonblade','orbit','nova','frost','swift'],
    color:'255,213,74',cd:20,dmgMult:1.35,r:170,rec:'⚔',desc:'Summon the stone Palace Guardian for 12s — it hunts, charges and swings its greatsword'},
 };
@@ -2849,9 +3096,9 @@ function drawGuardianRig108(gd,H,now95){
  const sc=H/720,D=Math.PI/180;
  const draw=(name,ang,dx,dy)=>{
   const piv=RIG108_PIVOT[name];
-  ctx.save();ctx.scale(sc,sc);ctx.translate(dx,dy);
-  ctx.translate(piv[0],piv[1]);ctx.rotate(-ang*D);
-  ctx.drawImage(parts[name],-255,-720);
+  ctx.save();ctx.scale(sc,sc);
+  ctx.translate(dx+piv[0]-255,dy+piv[1]-720);ctx.rotate(-ang*D);
+  ctx.drawImage(parts[name],-piv[0],-piv[1]); // RIG108B pivot-correct
   ctx.restore()};
  // feet baseline at local origin, source centre x=255 -> local x=0
  draw('cape',pose.cape,pose.torsoX*.5,pose.bob*.6);
@@ -3177,21 +3424,21 @@ function uniqFxDraw(){
   W/2,H/2,Math.max(W,H)*.72);
  vg.addColorStop(0,'rgba('+u.color+',0)');
  vg.addColorStop(1,'rgba('+u.color+','+(.30*env).toFixed(3)+')');
- ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ if(!glfx109On()){ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)} /*GLFX109*/
  if(u.uid==='eclipseMon'){ // contrast dip: the world darkens under eclipse
   ctx.fillStyle='rgba(4,6,22,'+(.34*env).toFixed(3)+')';
   ctx.fillRect(0,0,W,H);
   const ex=W/2,ey=H*.335,er=Math.min(W,H)*.115*(0.7+0.3*Math.min(1,u.t/.25));
   ctx.globalCompositeOperation='lighter';
   ctx.globalAlpha=.75*env;
-  ctx.drawImage(GLOW_MOON,ex-er*2.6,ey-er*2.6,er*5.2,er*5.2);
+  if(!glfx109On())ctx.drawImage(GLOW_MOON,ex-er*2.6,ey-er*2.6,er*5.2,er*5.2); /*GLFX109*/
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=env;
   ctx.fillStyle='#070b1e';ctx.beginPath();ctx.arc(ex,ey,er,0,6.29);ctx.fill();
   ctx.strokeStyle='rgba(255,213,74,'+(.95*env).toFixed(3)+')';
   ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(ex,ey,er+2,0,6.29);ctx.stroke();
   ctx.globalAlpha=1;
  }
- if(u.uid==='moonGuardian'){ // summoning light pillar at the king
+ if(u.uid==='moonGuardian'&&!glfx109On()){ // summoning light pillar at the king /*GLFX109*/
   const sc=viewScale81();
   const sx=W/2+(P.x-camX)*sc,sy=H/2+(P.y-camY)*sc;
   const pw=120*sc*(0.6+0.4*Math.min(1,u.t/.2));
@@ -4125,7 +4372,7 @@ function step(dt){
  if(G.spawnT<=0&&enemies.length<cap&&G.time<RUN.bossAt+90){
    const batch=G.time>=360?3:G.time>=240?2:1;
    for(let i=0;i<batch&&enemies.length<cap;i++)spawnEnemy(pickEnemyType());
-   G.spawnT=(G.time<30?1.6:Math.max(.5,2.2-G.time*.0032))*curStage().spawn/(1+Math.min(.45,powerRating()*.01))} // STAGE89
+   G.spawnT=(G.time<30?1.6:Math.max(.5,2.2-G.time*.0032))*curStage().spawn/(1+Math.min(.32,powerRating()*.007)) /*BALANCE108*/} // STAGE89
  // basic attack by weapon group: STAFF fireball / BOW arrows / SWORD slash.
  // Motion first (windup), hit lands on the strike frame (castDur*.57 left).
  G.fireCd-=dt;G.swapCd=Math.max(0,(G.swapCd||0)-dt);
@@ -5323,6 +5570,7 @@ function render(){
     fxDraw(FXS.flareStar,0,0,30*os,a*2,.22);
     fxDraw(FXS.shardStar,0,0,34*os,a*2+Math.PI/2,.8); // CLARITY84 v3
     ctx.restore()}}
+ const _gl109=glfx109Draw(cx,cy,scale,shx,shy); /*GLFX109*/
  // smoke first, under the additive layer (dark puffs must not add light)
  ctx.save();
  for(const p of parts){if(p.shape!=='smoke'||_culled(p.x,p.y))continue;
@@ -5331,7 +5579,7 @@ function render(){
      Math.max(0,Math.min(1,p.t*1.4))*.34) /*AUDIT103D*/}
  ctx.restore();
  ctx.save();ctx.globalCompositeOperation='lighter';
- for(const r of rings){if(_culled(r.x,r.y))continue;const rp=Math.min(1,r.t/r.dur),fade=(1-rp)*(1-rp);
+ for(const r of rings){if(_gl109||_culled(r.x,r.y))continue; /*GLFX109*/const rp=Math.min(1,r.t/r.dur),fade=(1-rp)*(1-rp);
    if(r.flash){ // expanding white-hot core
      fxDraw(r.flash==='fire'?FXS.flareFire:FXS.flareStar,r.x,r.y,
        Math.min(r.r*1.7,90+240*QUALITY.fxScale),r.t*2.2,Math.max(0,fade)*.34);continue} /*AUDIT103*/
@@ -5342,7 +5590,7 @@ function render(){
      for(let k=0;k<n;k++){const a=k/n*6.283+r.x*.01;
        fxDraw(FXS.flareMoon,r.x+Math.cos(a)*r.r,r.y+Math.sin(a)*r.r*.62,
          26,a,Math.max(0,fade)*.7)}}}
- for(const p of parts){if(p.shape==='smoke'||_culled(p.x,p.y))continue;
+ for(const p of parts){if(p.shape==='smoke'||_culled(p.x,p.y)||(_gl109&&p.shape!=='drop'))continue; /*GLFX109*/
    const life=Math.max(0,Math.min(1,p.t/(p.t0||p.t||1))); // 1 -> 0
    const age=1-life,sz=p.sz||1;
    const alpha=Math.min(1,life*2.4)*(0.35+0.65*Math.min(1,age*6+0.25))*.72*(parts.length>120?.52:parts.length>70?.74:1); // AUDIT103 density fade
@@ -5516,7 +5764,7 @@ const LAYER_ORDER=['armor','boots','amulet','helmet','shield','weapon'];
 // under the hem they were hidden and enlarged blobs floated beside bare feet).
 const ROW_ORDER=[
  ['BASE','armor','boots','amulet','helmet','shield','weapon'],
- ['shield','amulet','BASE','armor','boots','helmet','weapon'], // grip54b grip56 grip56b grip54c back weapon visible
+ ['amulet','BASE','armor','boots','shield','helmet','weapon'], // WORN109 back shield on arm, not floating
  ['shield','BASE','armor','boots','amulet','helmet','weapon'],
  ['shield','BASE','armor','boots','amulet','helmet','weapon']];
 function wornLayers(){const out=[];
