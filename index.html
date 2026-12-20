@@ -1488,7 +1488,7 @@ function computePower(){let n=0;for(const id in G.skillLv)n+=G.skillLv[id];
 function powerRating(){return (G._powerSnap!=null&&!G.title)?G._powerSnap:computePower()}
 function powerHpMult(){const ramp=.35+.65*Math.min(1,G.time/240); // opening minute stays a power fantasy
  return 1+Math.min(1.45,powerRating()*.032)*ramp} // max build (49) ~x2.45 enemy HP
-function trimSkills(){const ids=Object.keys(G.skillLv);
+function trimSkills(){const ids=Object.keys(G.skillLv);if(ids.length>5&&localStorage.getItem('op-all-skills')==='1'){G.unique={};for(const uid in UNIQUE_DEFS)if(UNIQUE_DEFS[uid].need.every(k=>G.skillLv[k]))G.unique[uid]=true;return}
  if(ids.length>5){const need=new Set(Object.values(UNIQUE_DEFS).flatMap(u=>u.need));
   ids.sort((a,b)=>(G.skillLv[b]+(need.has(b)?2:0))-(G.skillLv[a]+(need.has(a)?2:0)));
   for(const id of ids.slice(5))delete G.skillLv[id]}
@@ -4314,6 +4314,11 @@ function mockClient(){
        return Promise.resolve({data:null,error:{message:'invalid code'}});
        st.role='stakeholder';st.redeemed=true;persist();
        return Promise.resolve({data:'stakeholder',error:null})}
+     if(fn==='som_operator_adjust'){if(st.role!=='operator')
+       return Promise.resolve({data:null,error:{message:'operator only'}});
+       if(!args.p_reason)return Promise.resolve({data:null,error:{message:'reason required'}});
+       st.balance=Math.max(0,st.balance+(args.p_delta||0));persist();
+       return Promise.resolve({data:st.balance,error:null})}
      if(fn==='poker_buyin'){if(st.balance<args.p_amount)
        return Promise.resolve({data:null,error:{message:'insufficient'}});
        st.balance-=args.p_amount;persist();
@@ -4505,6 +4510,140 @@ A.onChange=async function(){
   paint();
 };
 A.init();
+})();
+</script>
+
+<script>
+/* OP-PANEL-v1: operator-only controls. Panel exists in DOM only when
+   SB_ACCT.role==='operator'; every action re-checks the role, and SOM
+   changes go through the som_operator_adjust RPC (server rejects
+   non-operators) with a local fallback for offline/mock play. */
+(function(){
+'use strict';
+var A=window.SB_ACCT;if(!A)return;
+function isOp(){return A.role==='operator'}
+var god=false,built=false;
+var _hurt=(typeof hurtPlayer==='function')?hurtPlayer:null;
+if(_hurt)hurtPlayer=function(d,s){if(god&&isOp())return false;return _hurt(d,s)};
+function el(id){return document.getElementById(id)}
+function note(m){var n=el('opNote');if(n)n.textContent=m}
+function sync(){try{if(typeof saveGame==='function')saveGame()}catch(e){}
+  try{if(typeof renderSkillBar==='function')renderSkillBar()}catch(e){}
+  try{if(typeof renderKingdom==='function')renderKingdom()}catch(e){}
+  try{if(typeof updateQuick==='function')updateQuick()}catch(e){}
+  paintState()}
+function paintState(){var n=el('opState');if(!n||typeof G==='undefined')return;
+  n.textContent='SOM '+G.coins.toLocaleString()+' · Lv '+G.level+
+   ' · skills '+Object.keys(G.skillLv).length+
+   ' · items '+G.bag.length+'/'+Object.keys(ITEM_DEFS).length+
+   ' · kingdom '+kingdom.stage+'/'+KINGDOM_STAGES.length+
+   ' · HP '+Math.ceil(P.hp)+'/'+P.maxHp+(god?' · GOD ON':'')}
+async function somAdjust(delta){
+  if(!isOp())return note('Operator only');
+  var reason=(el('opReason').value||'').trim();
+  if(!reason)return note('Enter a reason first (recorded in ledger)');
+  if(!delta)return note('Enter an amount');
+  if(A.client&&A.uid&&!A.isGuest){
+    try{var r=await A.client.rpc('som_operator_adjust',
+      {p_target_user:A.uid,p_delta:delta,p_reason:reason,
+       p_idempotency_key:'op:'+A.uid+':'+Date.now()});
+      if(r.error)throw new Error(r.error.message||'rpc error');
+      G.coins=r.data;A.balance=r.data;sync();
+      return note('SOM '+(delta>0?'+':'')+delta+' → '+G.coins.toLocaleString()+' (server)')}
+    catch(e){note('Server rejected: '+e.message+' — applied locally only')}}
+  G.coins=Math.max(0,G.coins+delta);sync();
+  note('SOM '+(delta>0?'+':'')+delta+' → '+G.coins.toLocaleString()+' (local)')}
+function build(){
+  if(built||!isOp())return;built=true;
+  var btn=document.createElement('button');
+  btn.id='opBtn';btn.className='sideBtn';btn.textContent='♛';
+  btn.title='Operator';btn.setAttribute('aria-label','Operator panel');
+  btn.style.cssText='background:linear-gradient(180deg,#ffe9a8,#e8b93e);color:#241a00';
+  var side=el('sideBtns');if(side)side.appendChild(btn);
+  var skillOpts=Object.keys(SKILL_DEFS).map(function(k){
+    return '<option value="'+k+'">'+SKILL_DEFS[k].name+'</option>'}).join('');
+  var itemOpts=Object.keys(ITEM_DEFS).map(function(k){
+    return '<option value="'+k+'">'+ITEM_DEFS[k].name+'</option>'}).join('');
+  var d=document.createElement('div');d.id='opPanel';
+  d.style.cssText='position:fixed;inset:0;z-index:9998;display:none;align-items:center;'+
+   'justify-content:center;background:rgba(5,8,25,.82);padding:14px';
+  var B='padding:10px 12px;border-radius:10px;border:1px solid #8a6d2f;'+
+   'background:#16204d;color:#ffe9a8;font-weight:800;cursor:pointer;min-height:44px';
+  var I='padding:10px;border-radius:10px;border:1px solid #445;background:#0a0f2a;'+
+   'color:#fff;box-sizing:border-box;min-height:44px';
+  d.innerHTML='<div style="background:#101736;border:1px solid #8a6d2f;border-radius:16px;'+
+   'padding:18px;width:min(94vw,400px);max-height:92dvh;overflow:auto;color:#f5ead2">'+
+   '<h3 style="margin:0 0 4px">♛ OPERATOR</h3>'+
+   '<div id="opState" style="font-size:13px;opacity:.9;margin-bottom:12px"></div>'+
+   '<div style="font-weight:900;margin:10px 0 6px">SOM</div>'+
+   '<div style="display:flex;gap:8px"><input id="opAmt" type="number" value="1000" style="'+I+';flex:1;min-width:0">'+
+   '<button id="opSomPlus" style="'+B+'">+ ADD</button>'+
+   '<button id="opSomMinus" style="'+B+'">− SUB</button></div>'+
+   '<input id="opReason" placeholder="Reason (ledger)" style="'+I+';width:100%;margin-top:8px">'+
+   '<div style="font-weight:900;margin:14px 0 6px">SKILLS</div>'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+   '<button id="opSkillAll" style="'+B+'">UNLOCK ALL MAX</button>'+
+   '<button id="opSkillReset" style="'+B+'">RESET SKILLS</button></div>'+
+   '<div style="display:flex;gap:8px;margin-top:8px"><select id="opSkillSel" style="'+I+';flex:1;min-width:0">'+skillOpts+'</select>'+
+   '<input id="opSkillLv" type="number" value="5" min="0" max="5" style="'+I+';width:70px">'+
+   '<button id="opSkillSet" style="'+B+'">SET</button></div>'+
+   '<div style="font-weight:900;margin:14px 0 6px">ITEMS</div>'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+   '<button id="opItemAll" style="'+B+'">GRANT ALL ITEMS</button></div>'+
+   '<div style="display:flex;gap:8px;margin-top:8px"><select id="opItemSel" style="'+I+';flex:1;min-width:0">'+itemOpts+'</select>'+
+   '<button id="opItemOne" style="'+B+'">GRANT</button></div>'+
+   '<div style="font-weight:900;margin:14px 0 6px">WORLD</div>'+
+   '<div style="display:flex;gap:8px;align-items:center"><span style="font-size:13px">Kingdom stage</span>'+
+   '<input id="opKingdom" type="number" min="0" max="10" value="0" style="'+I+';width:70px">'+
+   '<button id="opKingdomSet" style="'+B+'">SET</button></div>'+
+   '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span style="font-size:13px">Level</span>'+
+   '<input id="opLevel" type="number" min="1" value="1" style="'+I+';width:70px">'+
+   '<button id="opLevelSet" style="'+B+'">SET</button>'+
+   '<button id="opHeal" style="'+B+'">FULL HEAL</button>'+
+   '<button id="opGod" style="'+B+'">GOD: OFF</button></div>'+
+   '<p id="opNote" style="color:#ffe9a8;font-size:13px;min-height:18px;margin:12px 0 4px"></p>'+
+   '<button id="opClose" style="'+B+';width:100%">CLOSE</button></div>';
+  document.body.appendChild(d);
+  btn.onclick=function(){if(!isOp())return;d.style.display='flex';paintState()};
+  el('opClose').onclick=function(){d.style.display='none'};
+  el('opSomPlus').onclick=function(){somAdjust(Math.abs(parseInt(el('opAmt').value)||0))};
+  el('opSomMinus').onclick=function(){somAdjust(-Math.abs(parseInt(el('opAmt').value)||0))};
+  el('opSkillAll').onclick=function(){if(!isOp())return;
+    try{localStorage.setItem('op-all-skills','1')}catch(e){}
+    for(var k in SKILL_DEFS)G.skillLv[k]=SKILL_DEFS[k].maxLv;
+    for(var u in UNIQUE_DEFS)G.unique[u]=true;sync();note('All skills maxed + uniques')};
+  el('opSkillReset').onclick=function(){if(!isOp())return;
+    try{localStorage.removeItem('op-all-skills')}catch(e){}
+    G.skillLv={};G.unique={};sync();note('Skills reset')};
+  el('opSkillSet').onclick=function(){if(!isOp())return;
+    var k=el('opSkillSel').value,lv=Math.max(0,Math.min(SKILL_DEFS[k].maxLv,parseInt(el('opSkillLv').value)||0));
+    if(lv===0)delete G.skillLv[k];else G.skillLv[k]=lv;
+    if(Object.keys(G.skillLv).length>5)try{localStorage.setItem('op-all-skills','1')}catch(e){}
+    for(var u in UNIQUE_DEFS)G.unique[u]=UNIQUE_DEFS[u].need.every(function(x){return G.skillLv[x]});
+    sync();note(SKILL_DEFS[k].name+' → Lv '+lv)};
+  el('opItemAll').onclick=function(){if(!isOp())return;
+    G.bag=Object.keys(ITEM_DEFS);sync();note('All '+G.bag.length+' items granted')};
+  el('opItemOne').onclick=function(){if(!isOp())return;
+    var k=el('opItemSel').value;
+    if(!G.bag.includes(k))G.bag.push(k);sync();note(ITEM_DEFS[k].name+' granted')};
+  el('opKingdomSet').onclick=function(){if(!isOp())return;
+    kingdom.stage=Math.max(0,Math.min(KINGDOM_STAGES.length,parseInt(el('opKingdom').value)||0));
+    kingdom.paid=0;sync();note('Kingdom stage '+kingdom.stage)};
+  el('opLevelSet').onclick=function(){if(!isOp())return;
+    G.level=Math.max(1,parseInt(el('opLevel').value)||1);G.xp=0;
+    if(typeof xpNeed==='function')G.xpNext=xpNeed(G.level);
+    sync();note('Level '+G.level)};
+  el('opHeal').onclick=function(){if(!isOp())return;P.hp=P.maxHp;sync();note('Full heal')};
+  el('opGod').onclick=function(){if(!isOp())return;god=!god;
+    el('opGod').textContent='GOD: '+(god?'ON':'OFF');sync();
+    note('God mode '+(god?'ON':'OFF'))};
+  paintState();
+}
+function watch(){if(isOp())build();
+  else{var b=el('opBtn');if(b)b.remove();
+    var p=el('opPanel');if(p)p.style.display='none';built=false;god=false}}
+var _oc=A.onChange;A.onChange=function(a){if(_oc)_oc(a);watch()};
+setInterval(watch,1500);watch();
 })();
 </script>
 </body></html>
