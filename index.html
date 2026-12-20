@@ -806,7 +806,7 @@ body.panelOn #uniqBar,body.overlayOn #uniqBar{display:none}
 .shopHead .bagPill.full .capMini i{background:linear-gradient(90deg,#b71c1c,#ff8a3d)}
 @media(max-width:380px){#panelBox .shopHead h2{font-size:16px}}
 @media(max-width:340px){.shopHead{gap:4px;padding-right:44px}#panelBox .shopHead h2{font-size:14px}.shopHead .coinPill{font-size:11px;padding:3px 6px}.shopHead .bagPill{font-size:10.5px;padding:3px 6px}}
-</style></head><body>
+.kGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.kCard{border:1px solid rgba(212,175,55,.45);border-radius:10px;padding:8px;background:rgba(16,23,54,.55)}.kCard.max{border-color:#ffd54a}.kCardTop{display:flex;justify-content:space-between;gap:6px;font-weight:800;font-size:12px;color:#ffe082}.kPips{color:#ffd54a;letter-spacing:2px;white-space:nowrap}.kBuff{font-size:12px;margin:3px 0}.kNextBuff{opacity:.7}.kStage{font-size:11px;opacity:.85;margin:2px 0 5px}.kBtn{width:100%;min-height:40px;border-radius:999px;border:1px solid #8a6d2f;background:rgba(212,175,55,.18);color:#ffe9a8;font-weight:800;cursor:pointer}.kBtn:disabled{opacity:.45}.kMax{text-align:center;color:#ffd54a;font-weight:900;padding:6px}@media(max-width:380px){.kCard{padding:6px}.kCardTop{font-size:11px}.kBuff{font-size:11px}.kStage{font-size:10px}}</style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="uniqBar"></div><div id="joyBase"><div id="joyKnob"></div></div>
 <div id="bottomHud"><div id="hpOrb" class="orb"><div class="fill" id="hpFill"></div><div class="num" title="HP"><b id="hpNum">50/50</b></div></div><div id="quickbar"></div><div id="xpOrb" class="orb"><div class="fill" id="xpFill"></div><div class="num" title="Level"><b id="xpNum">Lv 1</b></div></div></div>
@@ -1003,7 +1003,7 @@ function portalLoadSave(){portalSaveResolved=true;saveGuardUntil=0;
   if(v&&G.title){localStorage.setItem(SAVE_KEY,v);loadSave();paintMute();syncVolumeUI();
     P.hp=stats().maxHp;updateQuick();renderSkillBar();renderKingdom();
     const tb=document.getElementById('titleBest');
-    if(tb)tb.innerHTML=best.time?'🏆 '+fmtTime(best.time)+' · ☠'+best.kills+
+    if(tb)tb.innerHTML=best.time>0?'🏆 '+fmtTime(best.time)+' · ☠'+best.kills+
       ' · Lv'+best.level+' · ★'+best.wins+' · '+SOM_IMG+G.coins:''}
   else if(!v)saveGame(); // nothing on portal yet: persist current state there via mirror
  const m=PORTAL.sdk.game&&PORTAL.sdk.game.settings&&PORTAL.sdk.game.settings.muteAudio;
@@ -1077,7 +1077,7 @@ function teleFinish(outcome){if(!TELE_CUR)return null;
   kills:G.kills,level:G.level,runCoins:G.runCoins,wallet:G.coins,
   hpLeft:Math.max(0,Math.ceil(P.hp)),
   deathPoint:outcome==='death'?{x:Math.round(P.x),y:Math.round(P.y)}:null,
-  kingdomStage:typeof kingdom!=='undefined'?kingdom.stage:0});
+  kingdomStage:typeof kingdomTotalLv==='function'?kingdomTotalLv():0});
  TELE_CUR=null;TELE_RUNS.push(r);if(TELE_RUNS.length>20)TELE_RUNS=TELE_RUNS.slice(-20);
  try{localStorage.setItem(TELE_KEY,JSON.stringify(TELE_RUNS))}catch(e){}
  return r}
@@ -1325,80 +1325,114 @@ function bgmStart(){
  bgmTimer=setInterval(bgmSchedule,240);bgmSchedule();
  if(bgmTimer&&bgmTimer.unref)bgmTimer.unref();
 }
-// ===== ROADMAP456: kingdom restoration meta (long-term SOM sink) =====
-// 10 stages, deterministic: every SOM invested counts 1:1 (100%, no chance).
-// Each completed stage: +3 MAX HP permanently (max +30). Gear, skills and
-// kingdom all persist on the account (permanent progression, Jun 2026-12-20).
-const KINGDOM_STAGES=[
- {name:'Clear the Plaza',cost:60,desc:'remove the rubble'},{name:'Repair the Lamps',cost:150,desc:'light the plaza lamps'},
- {name:'Reopen the Market',cost:300,desc:'open the market stalls'},{name:'Restore the Fountain',cost:550,desc:'make the fountain flow'},
- {name:'Rebuild the Stalls',cost:900,desc:'rebuild the trade stalls'},{name:'Polish the Crystals',cost:1500,desc:'make the crystals glow'},
- {name:'Raise the Banners',cost:2300,desc:'hang the royal banners'},{name:'Repair the Palace Wall',cost:3400,desc:'fix the palace wall'},
- {name:'Light the Moon Gate',cost:4800,desc:'light the Moon Gate'},{name:'The Crown Restored',cost:7000,desc:'restore the Crown'}];
-const KINGDOM_TOTAL=KINGDOM_STAGES.reduce((a,s)=>a+s.cost,0);
-let kingdom={stage:0,paid:0};
-function kingdomNext(){return kingdom.stage<KINGDOM_STAGES.length?
- KINGDOM_STAGES[kingdom.stage]:null}
-function kingdomBonusHp(){return kingdom.stage*3}
-function kingdomInvested(){let t=kingdom.paid;
- for(let i=0;i<kingdom.stage;i++)t+=KINGDOM_STAGES[i].cost;return t}
+// ===== KINGDOM74: building restoration (Jun 2026-12-20: buffs + stage unlock) =====
+// 6 palace buildings x 3 levels. Total sink 20,960 SOM (same as old 10-stage
+// kingdom). Each level: building buff grows +2 MAX HP. Lv1 unlocks that
+// building's stage (map itself is roadmap; unlock state saved + shown locked/
+// unlocked). Old invested SOM migrates 1:1 into building levels in order.
+const KINGDOM_BUILDINGS=[
+ {id:'plaza',icon:'🏛',name:'MOON PLAZA',stage:'Stage 1 · Moon Plaza',buff:'Shop prices',unit:'% off',vals:[.03,.06,.10],costs:[60,250,800]},
+ {id:'garden',icon:'🌿',name:'PALACE GARDEN',stage:'Stage 2 · Palace Garden',buff:'HP regen',unit:'/s',vals:[.15,.30,.50],costs:[150,600,1500]},
+ {id:'library',icon:'📚',name:'ROYAL LIBRARY',stage:'Stage 3 · Royal Library',buff:'Unique cooldown',unit:'% faster',vals:[.08,.16,.25],costs:[250,900,2000]},
+ {id:'vault',icon:'💰',name:'TREASURE VAULT',stage:'Stage 4 · Treasure Vault',buff:'SOM gain',unit:'%',vals:[.05,.12,.20],costs:[350,1100,2400]},
+ {id:'throne',icon:'👑',name:'THRONE HALL',stage:'Stage 5 · Throne Hall',buff:'Attack',unit:'%',vals:[.04,.09,.15],costs:[500,1500,3000]},
+ {id:'observatory',icon:'🔭',name:'MOON OBSERVATORY',stage:'Stage 6 · Moon Observatory',buff:'XP gain',unit:'%',vals:[.06,.14,.24],costs:[600,1800,3200]}];
+const KINGDOM_TOTAL=KINGDOM_BUILDINGS.reduce((a,b)=>a+b.costs.reduce((x,y)=>x+y,0),0);
+const KINGDOM_OLD_COSTS=[60,150,300,550,900,1500,2300,3400,4800,7000];
+let kingdom={lv:{},paid:{},unlocked:['plaza']};
+for(const b of KINGDOM_BUILDINGS){kingdom.lv[b.id]=0;kingdom.paid[b.id]=0}
+function kingdomB(id){return KINGDOM_BUILDINGS.find(b=>b.id===id)}
+function kingdomLv(id){return kingdom.lv[id]||0}
+function kingdomTotalLv(){return KINGDOM_BUILDINGS.reduce((a,b)=>a+kingdomLv(b.id),0)}
+function kingdomBonusHp(){return kingdomTotalLv()*2}
+function kingdomBuff(id){const b=kingdomB(id),lv=kingdomLv(id);
+ return lv>0?b.vals[lv-1]:0}
+function kingdomInvested(){let t=0;for(const b of KINGDOM_BUILDINGS){
+ for(let i=0;i<kingdomLv(b.id);i++)t+=b.costs[i];t+=kingdom.paid[b.id]||0}return t}
+function kingdomSyncUnlocked(){kingdom.unlocked=KINGDOM_BUILDINGS
+ .filter(b=>b.id==='plaza'||kingdomLv(b.id)>=1).map(b=>b.id);return kingdom.unlocked}
+function kingdomStageUnlocked(id){return kingdomSyncUnlocked().includes(id)}
+function shopPrice(p){return Math.max(1,Math.ceil(p*(1-kingdomBuff('plaza'))))}
+function kingdomSetTotal(n){ // operator: distribute total levels 0..18 in order
+ n=Math.max(0,Math.min(18,Math.floor(n)||0));
+ for(const b of KINGDOM_BUILDINGS){kingdom.lv[b.id]=0;kingdom.paid[b.id]=0}
+ for(const b of KINGDOM_BUILDINGS){const take=Math.min(3,n);kingdom.lv[b.id]=take;n-=take;if(!n)break}
+ kingdomSyncUnlocked()}
+function kingdomAllocate(total){ // migration: old invested SOM -> levels in order
+ let left=Math.max(0,Math.floor(total)||0);
+ for(const b of KINGDOM_BUILDINGS){kingdom.lv[b.id]=0;kingdom.paid[b.id]=0}
+ for(const b of KINGDOM_BUILDINGS){for(let i=0;i<3&&left>0;i++){
+   if(left>=b.costs[i]){left-=b.costs[i];kingdom.lv[b.id]=i+1}
+   else{kingdom.paid[b.id]=left;left=0}}}
+ kingdomSyncUnlocked()}
+function kingdomLoad(d){if(!d)return;
+ if(d.lv){for(const b of KINGDOM_BUILDINGS){
+   kingdom.lv[b.id]=Math.max(0,Math.min(3,Math.floor(d.lv[b.id])||0));
+   const nx=kingdom.lv[b.id]<3?b.costs[kingdom.lv[b.id]]:0;
+   kingdom.paid[b.id]=nx?Math.max(0,Math.min(nx-1,Math.floor((d.paid||{})[b.id])||0)):0}
+  kingdomSyncUnlocked();return}
+ if(typeof d.stage==='number'){let t=d.paid||0;
+  for(let i=0;i<Math.min(10,d.stage);i++)t+=KINGDOM_OLD_COSTS[i];
+  kingdomAllocate(t)}}
+function kingdomMerge(d){if(!d)return;const before=kingdomInvested();
+ const keep=JSON.parse(JSON.stringify(kingdom));kingdomLoad(d);
+ if(kingdomInvested()<before)kingdom=keep;kingdomSyncUnlocked()}
+function kingdomBuffText(b,lv){if(lv<=0)return '—';
+ const v=b.vals[lv-1];
+ return b.id==='garden'?'+'+v.toFixed(2)+' HP/s':
+  (b.id==='plaza'||b.id==='library'?'−':'+')+Math.round(v*100)+'% '+b.buff}
 function kingdomHTML(){
- const nx=kingdomNext(),bonus=kingdomBonusHp();
- const tip='KINGDOM RESTORATION · +3 per stage MAX HP (max +30) · '+
-  '1 SOM invested = 1 SOM of progress (100%, no chance)';
- let h='<div class="kTitle" title="'+tip+'"><span>♛ RESTORE THE KINGDOM</span><span>'+
-  kingdom.stage+'/'+KINGDOM_STAGES.length+'</span><span>♥ +'+bonus+' MAX HP</span></div>'+
-  '<div class="kSub">Spend SOM to rebuild your kingdom — each stage +3 MAX HP</div>';
- if(!nx){h+='<div title="Kingdom fully restored!">♛ ✓ · '+SOM_IMG+kingdomInvested()+
-   '/'+KINGDOM_TOTAL+'</div>'+
-   '<div class="kBar"><i style="width:100%"></i></div>'+
-   (G._kingdomReward?'<div class="kReward">'+G._kingdomReward+'</div>':'');return h}
- const pct=Math.floor(kingdom.paid/nx.cost*100),left=nx.cost-kingdom.paid;
-  const totalLeft=KINGDOM_TOTAL-kingdomInvested(); // invest() rolls into later stages: label = actual spend
-  const capAll=Math.min(G.coins,totalLeft); // actual ALL spend, capped at kingdom total
-  h+='<div class="kNext" title="Next goal: '+nx.name+' · '+left+' SOM to go · wallet '+G.coins+' SOM">'+
-   'Next: <b>'+nx.name+'</b> ('+nx.desc+')<br>'+SOM_IMG+' '+kingdom.paid+' / '+nx.cost+
-   ' ('+pct+'%) · '+left+' to go</div>'+
-   '<div class="kBar"><i style="width:'+pct+'%"></i></div>'+
-   '<div class="kBtns"><button data-invest="50" title="Invest up to 50 SOM"'+(G.coins>0?'':' disabled')+
-   '>+'+(G.coins>0?Math.min(50,G.coins,totalLeft):50)+' '+SOM_IMG+'</button>'+
-   '<button data-invest="all" title="Invest all, up to '+capAll+' SOM"'+(G.coins>0?'':' disabled')+
-   '>ALL · '+SOM_IMG+' '+capAll+'</button></div>'+
-   (capAll>left?'<div class="kCap">ALL invests '+capAll+' SOM — it rolls into the next stages, capped at '+totalLeft+' left in total.</div>':'')+
-   (G._kingdomReward?'<div class="kReward">'+G._kingdomReward+'</div>':'');
+ kingdomSyncUnlocked();
+ let h='<div class="kTitle"><span>♛ RESTORE THE KINGDOM</span><span>'+
+  kingdomTotalLv()+'/18</span><span>♥ +'+kingdomBonusHp()+' MAX HP</span></div>'+
+  '<div class="kSub">Restore buildings for permanent buffs · Lv1 unlocks its stage</div>'+
+  '<div class="kGrid">';
+ for(const b of KINGDOM_BUILDINGS){const lv=kingdomLv(b.id),paid=kingdom.paid[b.id]||0;
+  const cost=lv<3?b.costs[lv]:0,left=cost-paid,pct=cost?Math.floor(paid/cost*100):100;
+  const unlocked=kingdom.unlocked.includes(b.id);
+  const pips='●'.repeat(lv)+'○'.repeat(3-lv);
+  h+='<div class="kCard'+(lv>=3?' max':'')+'"><div class="kCardTop"><span>'+b.icon+' '+b.name+'</span><span class="kPips">'+pips+'</span></div>'+
+   '<div class="kBuff">'+(lv?kingdomBuffText(b,lv):b.buff+' 0')+
+   (lv<3?' <span class="kNextBuff">→ '+kingdomBuffText(b,lv+1)+'</span>':'')+'</div>'+
+   '<div class="kStage">'+(unlocked?'✓ ':'🔒 ')+b.stage.split(' ·')[0]+(unlocked?' OPEN':' · restore Lv1')+'</div>'+
+   (lv<3?'<div class="kBar"><i style="width:'+pct+'%"></i></div>'+
+    '<button class="kBtn" data-building="'+b.id+'"'+(G.coins>0?'':' disabled')+'>'+
+    (G.coins>=left?'RESTORE · '+SOM_IMG+' '+fmtCoins(left):
+     '+'+fmtCoins(Math.min(50,G.coins,left))+' '+SOM_IMG+' · '+fmtCoins(paid)+'/'+fmtCoins(cost))+
+    '</button>':'<div class="kMax">MAX</div>')+'</div>'}
+ h+='</div>';
+ if(G._kingdomReward)h+='<div class="kReward">'+G._kingdomReward+'</div>';
  return h}
 function bindKingdom(box){if(!box||!box.querySelectorAll)return;
- box.querySelectorAll('button[data-invest]').forEach(b=>{
-   b.onclick=()=>{if(G.over&&performance.now()-(G._resultAt||0)<300)return;
-     investKingdom(b.dataset.invest==='all'?G.coins:50)}})}
+ box.querySelectorAll('button[data-building]').forEach(btn=>{
+   btn.onclick=()=>{if(G.over&&performance.now()-(G._resultAt||0)<300)return;
+     investKingdom(btn.dataset.building)}})}
 function renderKingdom(){const el=document.getElementById('titleKingdom');
  if(el){el.innerHTML=kingdomHTML();bindKingdom(el)}
  const ks=document.getElementById('kingdomSummary');
- if(ks)ks.innerHTML='♛ KINGDOM '+kingdom.stage+'/'+KINGDOM_STAGES.length+
-  ' · ♥+'+kingdomBonusHp()+(G.coins>0&&kingdomNext()?' · '+SOM_IMG+G.coins+' ●':'')}
-function investKingdom(amt){
- let budget=Math.min(Math.floor(amt)||0,G.coins),spent=0,completed=[];
- while(budget>0){const nx=kingdomNext();if(!nx)break;
-   const pay=Math.min(budget,nx.cost-kingdom.paid);
-   kingdom.paid+=pay;G.coins-=pay;budget-=pay;spent+=pay;
-   if(kingdom.paid>=nx.cost){kingdom.stage++;kingdom.paid=0;
-     completed.push(nx.name)}}
- if(!spent)return{spent:0,completed};
+ if(ks)ks.innerHTML='♛ KINGDOM '+kingdomTotalLv()+'/18 · 🔓'+kingdomSyncUnlocked().length+'/6'+
+  '';
+ const tb=document.getElementById('titleBest');
+ if(tb&&/^0$/.test((tb.textContent||'').trim()))tb.innerHTML=''}
+function investKingdom(id){const b=kingdomB(id);if(!b)return{spent:0,completed:[]};
+ const lv=kingdomLv(id);if(lv>=3||G.coins<=0)return{spent:0,completed:[]};
+ const left=b.costs[lv]-(kingdom.paid[id]||0);
+ const pay=G.coins>=left?left:Math.min(50,G.coins,left);
+ G.coins-=pay;kingdom.paid[id]=(kingdom.paid[id]||0)+pay;
+ const completed=[];
+ if(kingdom.paid[id]>=b.costs[lv]){kingdom.lv[id]=lv+1;kingdom.paid[id]=0;
+  completed.push(b.name+' Lv'+(lv+1));kingdomSyncUnlocked()}
  if(G.title)P.hp=stats().maxHp;
  saveGame();renderKingdom();
  if(completed.length){portalHappy();sfx('rare');
-   // auditfix: one free chest PER completed stage, reward shown in-box
-   // (msg pill is hidden under result/title overlays)
-   const _names=[];
-   for(let _i=0;_i<completed.length;_i++){const _cr=drawChest(null,true);
-     if(_cr)_names.push(ITEM_DEFS[_cr.id].name)}
-   G._kingdomReward='♛ '+completed.join(', ')+' ✓ ♥+'+kingdomBonusHp()+
-     ' MAX HP · 🌙 FREE CHEST ×'+completed.length+
-     (_names.length?' → '+_names.join(', ')+' (in your bag)':'');
-   msg(G._kingdomReward)}
- else msg('♛ +'+spent+' '+SOM_IMG);
+   const _cr=drawChest(null,true);
+   G._kingdomReward='♛ '+completed.join(', ')+' ✓ '+kingdomBuffText(b,kingdomLv(id))+
+    (kingdomLv(id)===1?' · ✓ '+b.stage+' unlocked':'')+
+    ' · 🌙 FREE CHEST'+(_cr?' → '+ITEM_DEFS[_cr.id].name+' (in your bag)':'');
+   msg(G._kingdomReward);renderKingdom()}
+ else msg('♛ '+b.name+' +'+pay+' '+SOM_IMG);
  if(G.over&&typeof renderResult==='function')renderResult();
- return{spent,completed}}
+ return{spent:pay,completed}}
 // ===== Permanent save (Jun 2026-12-20): wallet/bag/potions/deathDrop/best + skills/unique/equip all persist on the account =====
 const SAVE_KEY='moonrabbit-save-v1';let best={time:0,kills:0,level:1,wins:0};
 let saveFailed=false,saveGuardUntil=0,portalSaveResolved=false;
@@ -1452,10 +1486,7 @@ function loadSave(){let d=null;
      const _rx=d.runPos&&Number.isFinite(d.runPos.x)?d.runPos.x:1200;
      const _ry=d.runPos&&Number.isFinite(d.runPos.y)?d.runPos.y:1050;
      G.deathDrop={x:_rx,y:_ry,amt:(G.deathDrop?G.deathDrop.amt:0)+_drop,t:3}}}
- if(d.kingdom){kingdom.stage=Math.max(0,Math.min(KINGDOM_STAGES.length,
-   Math.floor(d.kingdom.stage)||0));
-  const nx=kingdomNext();
-  kingdom.paid=nx?Math.max(0,Math.min(nx.cost-1,Math.floor(d.kingdom.paid)||0)):0}
+ if(d.kingdom)kingdomLoad(d.kingdom);
  if(d.gacha){gacha.pity=Math.max(0,Math.min(CHEST.pity-1,Math.floor(fin(d.gacha.pity,0))));
    gacha.pulls=Math.max(0,Math.floor(fin(d.gacha.pulls,0)));
    gacha.streak=Math.max(0,Math.min(2,Math.floor(fin(d.gacha.streak,0))));
@@ -1772,7 +1803,7 @@ function fireUnique(uid){
  const U=UNIQUE_DEFS[uid];
  if(!U||!G.unique[uid]||G.title||G.over||G.paused||G.panel)return false;
  if((G.uniqueCd[uid]||0)>0)return false; // per-unique cooldown only; always fires, even with no enemy in range
- G.uniqueCd[uid]=U.cd;updateUniqBar(true);
+ G.uniqueCd[uid]=U.cd*stats().uniqCdMult;updateUniqBar(true);
  floater(P.x,P.y-175,'★ '+U.name+' ★','#ffd54a',2);
  ring(P.x,P.y-50,U.color,24,U.r,16);ring(P.x,P.y-50,'255,240,200',12,U.r*.7,9);
  ring(P.x,P.y-50,U.color,8,U.r*.45,7);
@@ -1971,7 +2002,7 @@ function chestLegendChance(){const pull=gacha.pity+1;
 function chestEV(){let ev=0;for(const r in CHEST.odds){const pool=chestPool(r);
   ev+=CHEST.odds[r]*pool.reduce((a,id)=>a+ITEM_DEFS[id].price,0)/pool.length}return ev}
 function drawChest(rng,free){rng=rng||Math.random;
-  const cost=(free||gacha.pulls===0)?0:CHEST.price; // first chest free (onboarding)
+  const cost=(free||gacha.pulls===0)?0:shopPrice(CHEST.price); // first chest free (onboarding)
   if(G.coins<cost)return null;
   G.coins-=cost;gacha.pulls++;
   const lc=chestLegendChance();let rarity;
@@ -2015,12 +2046,12 @@ function chestHTML(){
   const _rest=(1-_lcRaw)/(1-CHEST.odds.legendary);
   const _pct=r=>Math.round(CHEST.odds[r]*_rest*1000)/10;
   const left=CHEST.pity-gacha.pity;
-  let h='<button class="itemCard chestCard" id="buyChest" '+((gacha.pulls>0&&G.coins<CHEST.price)?'disabled':'')+
+  let h='<button class="itemCard chestCard" id="buyChest" '+((gacha.pulls>0&&G.coins<shopPrice(CHEST.price))?'disabled':'')+
     ' title="Random gear · duplicates refund sell price · legendary guaranteed within '+CHEST.pity+' pulls">'+
     '<span class="chestIcon">🌙</span><span class="mid"><b>MOON CHEST</b>'+
     '<span class="desc"><span style="color:'+RARITY.common.color+'">Common '+_pct('common')+'%</span> · <span style="color:'+RARITY.rare.color+'">Rare '+_pct('rare')+'%</span> · <span style="color:'+RARITY.epic.color+'">Epic '+_pct('epic')+'%</span> · <span style="color:'+RARITY.legendary.color+'">Legendary '+lc+'%</span><br>'+
     '★ Legendary within '+left+' pulls</span></span>'+
-    '<span class="act">'+(gacha.pulls===0?'FREE<br><small style="opacity:.7">then '+CHEST.price+'</small>':SOM_IMG+' '+CHEST.price)+'</span></button>';
+    '<span class="act">'+(gacha.pulls===0?'FREE<br><small style="opacity:.7">then '+shopPrice(CHEST.price)+'</small>':SOM_IMG+' '+shopPrice(CHEST.price))+'</span></button>';
   if(gacha.pending.length){
     const names=gacha.pending.map(id=>ITEM_DEFS[id].name).join(', ');
     const anyFit=gacha.pending.some(id=>bagFits(id));
@@ -2123,13 +2154,13 @@ function elemHit(e,baseDmg,st){
 
 function stats(eq){
  const lv=G.skillLv,fx=equipFx(eq);
- const st={dmg:BALANCE.baseDmg*(1+fx.dmgPct),
-   skillDmg:BALANCE.baseDmg*(1+fx.dmgPct), // FIREBALL boosts basic only, not every skill
+ const st={dmg:BALANCE.baseDmg*(1+fx.dmgPct+kingdomBuff('throne')),
+   skillDmg:BALANCE.baseDmg*(1+fx.dmgPct+kingdomBuff('throne')), // FIREBALL boosts basic only, not every skill
    interval:BALANCE.fireInterval*(1+fx.intervalPct),
    proj:1,projMult:1,lance:null,orbit:null,crit:Math.min(.6,fx.crit),blast:BALANCE.blast*(1+fx.blastPct),
    acc:Math.min(1,((ITEM_DEFS[(eq||G.equip).weapon]||{}).accBase||.92)+fx.acc),
    elem:{fire:fx.firePct,ice:fx.icePct,light:fx.lightPct},
-   speed:P.speed*(1+fx.speedPct+(lv.swift&&skillActive('swift')?SKILL_DEFS.swift.perLv.speedPct*lv.swift:0)),maxHp:P.maxHp+fx.maxHp+kingdomBonusHp(),coinMult:1+fx.coinPct,
+   speed:P.speed*(1+fx.speedPct+(lv.swift&&skillActive('swift')?SKILL_DEFS.swift.perLv.speedPct*lv.swift:0)),maxHp:P.maxHp+fx.maxHp+kingdomBonusHp(),coinMult:1+fx.coinPct+kingdomBuff('vault'),xpMult:1+kingdomBuff('observatory'),regen:kingdomBuff('garden'),shopDisc:kingdomBuff('plaza'),uniqCdMult:1-kingdomBuff('library'),
    fireLv:lv.fire||0,multiLv:lv.multi||0,orbitLv:lv.orbit||0};
  if(lv.fire&&skillActive('fire'))st.dmg*=1+SKILL_DEFS.fire.perLv.dmgPct*lv.fire;
  if(lv.multi&&skillActive('multi')){const L=SKILL_DEFS.multi.levels[lv.multi-1];st.proj=L.proj;st.projMult=L.mult}
@@ -2357,7 +2388,7 @@ function levelUp(){
  G.paused=true;G.level++;G.xp-=G.xpNext;G.xpNext=xpNeed(G.level);teleLevel();sfx('levelup');
  showCards();
 }
-function gainXp(n){G.xp+=n;const bar=document.getElementById('xpbar');
+function gainXp(n){G.xp+=n*stats().xpMult;const bar=document.getElementById('xpbar');
  bar.classList.add('pulse');setTimeout(()=>bar.classList.remove('pulse'),160);
  if(G.xp>=G.xpNext&&!G.paused){levelUp()}}
 function collide(o,r){
@@ -2482,7 +2513,7 @@ function restartRun(opening){
 }
 function step(dt){
  if(G.paused||G.over)return;
- G.time+=dt;runEvents();
+ G.time+=dt;{const _rg=kingdomBuff('garden');if(_rg>0&&P.hp>0)P.hp=Math.min(stats().maxHp,P.hp+_rg*dt)}runEvents();
  // PERF67: hard caps so full-skill FX can never grow unbounded
  if(lances.length>40)lances.splice(0,lances.length-40);
  if(fires.length>40)fires.splice(0,fires.length-40);
@@ -3179,7 +3210,7 @@ function render(){
  ctx.setLineDash([]);ctx.restore();
  // plaza medallion: compact diamond inlay, NOT ellipse rings (58 expert-fix:
  // the old rx300/225 gold ellipses read as a permanent skill orbit ring)
- const KS=kingdom.stage; // restoration stage drives the world picture
+ const KS=Math.round(kingdomTotalLv()/18*10); // restoration drives the world picture
  const diamond=(rx,ry)=>{ctx.beginPath();ctx.moveTo(1200,1050-ry);
    ctx.lineTo(1200+rx,1050);ctx.lineTo(1200,1050+ry);ctx.lineTo(1200-rx,1050);
    ctx.closePath();ctx.stroke()};
@@ -4106,8 +4137,8 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      '<div class="potionCard"><img src="'+POTION_ICON+'">'+
        '<span class="mid"><b>RED POTION</b>'+
        '<span class="desc">♥ +'+POTION.heal+' · owned ×'+G.potions+'</span></span>'+
-       '<span class="potionBtns"><button id="buyPotion" '+(G.coins<POTION.price||G.potions>=99?'disabled':'')+'>×1 · '+POTION.price+'</button>'+
-       '<button id="buyPotion5" '+(G.coins<POTION.price*5||G.potions>94?'disabled':'')+'>×5 · '+(POTION.price*5)+'</button></span></div>';
+       '<span class="potionBtns"><button id="buyPotion" '+(G.coins<shopPrice(POTION.price)||G.potions>=99?'disabled':'')+'>×1 · '+shopPrice(POTION.price)+'</button>'+
+       '<button id="buyPotion5" '+(G.coins<shopPrice(POTION.price)*5||G.potions>94?'disabled':'')+'>×5 · '+(shopPrice(POTION.price)*5)+'</button></span></div>';
    const selId=G._shopSel&&ITEM_DEFS[G._shopSel]&&!G.bag.includes(G._shopSel)?G._shopSel:null;
    let prevHTML=''; /*52 shopbuy: BUY bar under selected card, not grid top*/
    if(selId){const d=ITEM_DEFS[selId];
@@ -4128,11 +4159,11 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      chip('❄',cs.elem.ice,hs.elem.ice,x=>Math.round(x*100)+'%');
      chip('⚡︎',cs.elem.light,hs.elem.light,x=>Math.round(x*100)+'%');
      chip(SOM_IMG,cs.coinMult,hs.coinMult,x=>x.toFixed(2));
-     const fits=bagFits(selId),afford=G.coins>=d.price;
+     const fits=bagFits(selId),afford=G.coins>=shopPrice(d.price);
      prevHTML='<div class="prevBar"><b>'+d.name+'</b> <span style="opacity:.75">vs '+(G.equip[d.slot]?ITEM_DEFS[G.equip[d.slot]].name:'empty slot')+'</span>'+
        '<span class="prevDesc">'+itemDesc(selId)+'</span>'+compareHTML(selId)
        +' <button id="shopBuy"'+(fits&&afford?'':' disabled')+'>'
-       +(!fits?'🎒 FULL':!afford?'NEED '+SOM_IMG+' '+d.price:'BUY '+SOM_IMG+' '+d.price)
+       +(!fits?'🎒 FULL':!afford?'NEED '+SOM_IMG+' '+shopPrice(d.price):'BUY '+SOM_IMG+' '+shopPrice(d.price))
        +'</button></div>';
    }
    const _so={weapon:0,shield:1,helmet:2,armor:3,boots:4,amulet:5};
@@ -4141,9 +4172,9 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      if(d.starter)continue;
      if(G.shopTab!=='all'&&d.slot!==G.shopTab)continue;
      const owned=G.bag.includes(id),fits=owned||bagFits(id);
-     h+=shopCardHTML(id,owned?'✓ OWNED':!fits?'🎒 FULL':SOM_IMG+' '+d.price+'<span class="chev">›</span>',owned,false)
+     h+=shopCardHTML(id,owned?'✓ OWNED':!fits?'🎒 FULL':SOM_IMG+' '+shopPrice(d.price)+'<span class="chev">›</span>',owned,false)
        .replace('class="itemCard','class="itemCard'+(selId===id?' sel':''))
-       .replace('class="act"','class="act'+(!owned&&G.coins<d.price?' cant':'')+'"')+(selId===id?prevHTML:'')}
+       .replace('class="act"','class="act'+(!owned&&G.coins<shopPrice(d.price)?' cant':'')+'"')+(selId===id?prevHTML:'')}
    if(prevHTML&&!h.includes('prevBar'))h+=prevHTML; /*52: selected item filtered out by tab*/
    h+='</div>';
    box.innerHTML=h;
@@ -4155,7 +4186,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
    if(bc)bc.onclick=()=>{if(drawChest())openPanel('shop')};
    const cc=box.querySelector('#claimChest');
    if(cc)cc.onclick=()=>{if(claimPending())openPanel('shop')};
-   const buyPot=n=>{const cost=POTION.price*n;
+   const buyPot=n=>{const cost=shopPrice(POTION.price)*n;
      if(G.coins<cost||G.potions+n>99)return;
      G.coins-=cost;G.potions+=n;updateQuick();sfx('buy');saveGame();
      msg('🧪 ×'+G.potions);openPanel('shop')};
@@ -4169,9 +4200,9 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
    const sb2=box.querySelector('#shopBuy');
    if(sb2)sb2.onclick=()=>{
      const id=G._shopSel,d=ITEM_DEFS[id];if(!d)return;
-     if(G.bag.includes(id)||G.coins<d.price)return;
+     if(G.bag.includes(id)||G.coins<shopPrice(d.price))return;
      if(!bagFits(id)){msg('🎒 FULL — sell gear first');sfx('buy');return}
-     G.coins-=d.price;G.bag.push(id);
+     G.coins-=shopPrice(d.price);G.bag.push(id);
      if(d.rarity==='epic'||d.rarity==='legendary'){sfx('rare');
        pillars.push({x:P.x,y:P.y,t:1.2,col:d.rarity==='legendary'?'255,200,60':'176,107,255'})}
      else sfx('buy');
@@ -4444,7 +4475,7 @@ addEventListener('keydown',e=>{
 portalInit();
 loadSave();paintMute();syncVolumeUI();P.hp=stats().maxHp;updateQuick();renderSkillBar();renderKingdom();
 G.paused=true; // title screen: timer/enemies wait for PLAY
-document.getElementById('titleBest').innerHTML=best.time?
+document.getElementById('titleBest').innerHTML=best.time>0?
  '🏆 '+fmtTime(best.time)+' · ☠'+best.kills+' · Lv'+best.level+' · ★'+best.wins+' · '+SOM_IMG+G.coins:'';
 let saveT=0;const saveIv=setInterval(()=>{saveT++;if(saveT%2===0)saveGame()},1000);if(saveIv&&saveIv.unref)saveIv.unref();
 requestAnimationFrame(loop);
@@ -4735,7 +4766,7 @@ A.onChange=async function(){
     var s=A.serverSave;
     try{if(Array.isArray(s.bag)&&s.bag.length)G.bag=[...new Set(s.bag)];
       if(Number.isFinite(s.potions))G.potions=s.potions;
-      if(s.kingdom)kingdom.stage=Math.max(kingdom.stage,s.kingdom.stage||0);
+      if(s.kingdom&&typeof kingdomMerge==='function')kingdomMerge(s.kingdom);
       if(s.gacha)gacha=Object.assign(gacha,s.gacha);
       if(s.best)for(var k in best)best[k]=Math.max(best[k]||0,s.best[k]||0);
       if(s.deathDrop)G.deathDrop=Object.assign({t:3},s.deathDrop);
@@ -4787,7 +4818,7 @@ function paintState(){var n=el('opState');if(!n||typeof G==='undefined')return;
   n.textContent='SOM '+G.coins.toLocaleString()+' · Lv '+G.level+
    ' · skills '+Object.keys(G.skillLv).length+
    ' · items '+G.bag.length+'/'+Object.keys(ITEM_DEFS).length+
-   ' · kingdom '+kingdom.stage+'/'+KINGDOM_STAGES.length+
+   ' · kingdom '+(typeof kingdomTotalLv==='function'?kingdomTotalLv():0)+'/18'+
    ' · HP '+Math.ceil(P.hp)+'/'+P.maxHp+(god?' · GOD ON':'')}
 async function somAdjust(delta){
   if(!isOp())return note('Operator only');
@@ -4845,7 +4876,7 @@ function build(){
    '<button id="opItemOne" style="'+B+'">GRANT</button></div>'+
    '<div style="font-weight:900;margin:14px 0 6px">WORLD</div>'+
    '<div style="display:flex;gap:8px;align-items:center"><span style="font-size:13px">Kingdom stage</span>'+
-   '<input id="opKingdom" type="number" min="0" max="10" value="0" style="'+I+';width:70px">'+
+   '<input id="opKingdom" type="number" min="0" max="18" value="0" style="'+I+';width:70px">'+
    '<button id="opKingdomSet" style="'+B+'">SET</button></div>'+
    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span style="font-size:13px">Level</span>'+
    '<input id="opLevel" type="number" min="1" value="1" style="'+I+';width:70px">'+
@@ -4878,8 +4909,8 @@ function build(){
     var k=el('opItemSel').value;
     if(!G.bag.includes(k))G.bag.push(k);sync();note(ITEM_DEFS[k].name+' granted')};
   el('opKingdomSet').onclick=function(){if(!isOp())return;
-    kingdom.stage=Math.max(0,Math.min(KINGDOM_STAGES.length,parseInt(el('opKingdom').value)||0));
-    kingdom.paid=0;sync();note('Kingdom stage '+kingdom.stage)};
+    kingdomSetTotal(parseInt(el('opKingdom').value)||0);
+    sync();note('Kingdom levels '+kingdomTotalLv()+'/18')};
   el('opLevelSet').onclick=function(){if(!isOp())return;
     G.level=Math.max(1,parseInt(el('opLevel').value)||1);G.xp=0;
     if(typeof xpNeed==='function')G.xpNext=xpNeed(G.level);
