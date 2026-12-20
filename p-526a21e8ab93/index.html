@@ -708,7 +708,24 @@ body[data-theme="solomoon"] .table::after{content:"";inset:20px;bottom:auto;tran
 body[data-theme="solomoon"] .table::before{opacity:.45}
 #street{text-shadow:0 1px 4px #000,0 0 8px #000}
 @media(max-width:380px){#utilrow button{padding:0 8px;font-size:11px}#blindsbtn{font-size:10px}}
-</style></head><body>
+
+/* v16 pc logo center + sys toast */
+.table::before,body[data-theme="solomoon"] .table::before{content:"";position:absolute;left:50%!important;top:56%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(64%,780px)!important;aspect-ratio:720/228;background:var(--somlogo) center center/contain no-repeat!important;opacity:.42;pointer-events:none;z-index:0;border:none!important;border-radius:0!important}
+body[data-theme="solomoon"] .table::before{opacity:.48}
+#systoast{position:fixed;left:50%;top:14px;transform:translate(-50%,-16px);z-index:999;max-width:min(92vw,560px);background:#0b1d3add;color:#ffe9a8;border:1px solid #d9b45a88;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 10px 30px #0009}
+#systoast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.table::before,body[data-theme="solomoon"] .table::before{width:78%!important;top:57%!important}}
+
+/* v16b mobile logo/toolbar */
+@media(max-width:600px){
+ .table::before,body[data-theme="solomoon"] .table::before{width:68%!important;top:46%!important}
+ #table .seat.pos1{left:19%!important}#table .seat.pos5{left:81%!important}
+ #table .seat.pos2{left:23%!important}#table .seat.pos4{left:77%!important}
+ #utilrow{display:flex;flex-wrap:nowrap;overflow:hidden;gap:5px;max-width:100vw}
+ #utilrow button{flex:0 1 auto;min-width:0;padding:0 9px;font-size:11px;white-space:nowrap}
+}
+@media(min-width:1100px){.table{max-width:min(980px,calc((100dvh - 240px)*1.45));margin-left:auto;margin-right:auto;width:100%}}
+</style></head><body><div id="systoast" role="status"></div>
 <div id="gate"><div class="gatecard"><div style="font-size:44px">♠️</div><h1>SOL-O-MOON</h1><p class="sub">PRIVATE TABLE</p>
 <input id="nick" placeholder="Your nickname" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value=""><div style="height:9px"></div>
 <div style="display:flex;gap:8px"><input id="pw" type="password" placeholder="Password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="flex:1;width:auto;min-width:0"><button id="pwShow" type="button" aria-label="Show password" style="background:#0d241b;border:1px solid #8a6d2f;color:#f5ead2;padding:0 14px;flex:none;width:auto;margin-top:0;align-self:stretch">👁</button></div>
@@ -805,8 +822,8 @@ $("enter").onclick=async()=>{
   await initIdentity();
   enteredAt=Date.now();$("gate").style.display="none";$("app").style.display="block";
   render();initChat();renderOnline();msg("");startSeatWatch();
-  const rec=recoverEscrow();if(rec)addChat("",rec,false,true);
-  addChat("",secureOK?"🔒 Your hole cards are encrypted to your personal key — only you can open them. The host deals, so the host's device knows all cards.":"⚠ This browser can't do per-player encryption, so sitting is disabled here. Open the link in a current browser over HTTPS.",false,true);
+  const rec=recoverEscrow();if(rec)sysToast(rec,"escrow");
+  if(!secureOK)sysToast("⚠ This browser can't do per-player encryption, so sitting is disabled here. Open the link in a current browser over HTTPS.","enc");
 };
 $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("enter").click()});
 
@@ -1072,6 +1089,9 @@ document.addEventListener("keydown",e=>{
  else if(k==="r"&&!$("raise").disabled)$("raise").click();
  else if(k==="a"&&!$("allin").disabled)$("allin").click();
 });
+
+const _sysSeen=new Set();let _sysTimer=null;
+function sysToast(text,key){const k=key||text;if(_sysSeen.has(k))return;_sysSeen.add(k);const el=document.getElementById("systoast");if(!el)return;el.textContent=text;el.classList.add("show");clearTimeout(_sysTimer);_sysTimer=setTimeout(()=>el.classList.remove("show"),4200)}
 function msg(t){$("msg").textContent=t}
 function put(p,amt){amt=Math.min(amt,p.chips);p.chips-=amt;p.bet+=amt;p.contrib+=amt;pot+=amt;return amt}
 function nextSeated(i){for(let k=1;k<=6;k++){const n=(i+k)%6;if(players[n].seated&&!players[n].sitOut)return n}return -1}
