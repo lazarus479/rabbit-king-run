@@ -786,18 +786,25 @@ body.overlayOn #msg{display:none!important}
 .uniqBtn img{width:100%;height:100%;display:block;border-radius:50%}
 .uniqBtn .cdov{position:absolute;inset:0;border-radius:50%;pointer-events:none}
 .uniqBtn .cdNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:19px;text-shadow:0 2px 6px #000;pointer-events:none}
-.uniqBtn .star{position:absolute;right:1px;top:0;color:#ffd54a;font-size:15px;font-weight:900;text-shadow:0 1px 4px #000;pointer-events:none}
 .uniqBtn.ready{animation:uniqReady 1.1s ease-in-out 2;box-shadow:0 0 0 2px rgba(255,213,74,.7),0 0 14px rgba(255,213,74,.7)}
-.uniqBtn.shake{animation:uniqShake .3s ease-in-out}
-@keyframes uniqShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .uniqBtn .keyLab{display:none;position:absolute;left:3px;top:1px;color:#ffe082;font-size:11px;font-weight:900;text-shadow:0 1px 4px #000;pointer-events:none}
 @media(hover:hover) and (pointer:fine){.uniqBtn .keyLab{display:block}}
 @keyframes uniqReady{0%,100%{box-shadow:0 0 0 2px rgba(255,213,74,.55),0 0 10px rgba(255,213,74,.55)}50%{box-shadow:0 0 0 3px #ffd54a,0 0 22px rgba(255,213,74,.95)}}
-.uniqBtn.cooling{filter:grayscale(.45) brightness(.85);border-color:rgba(255,213,74,.4)}
+.uniqBtn.cooling{filter:grayscale(.25) brightness(.95);border-color:rgba(255,213,74,.4)}
 .uniqBtn:active{transform:scale(.93)}
 @media(max-width:360px){.uniqBtn{width:50px;height:50px}#uniqBar{gap:6px}}
 @media (prefers-reduced-motion:reduce){.uniqBtn.ready{animation:none;box-shadow:0 0 0 3px #ffd54a,0 0 16px rgba(255,213,74,.8)}}
 body.panelOn #uniqBar,body.overlayOn #uniqBar{display:none}
+
+/* shop73: header one line, big SOM abbreviated, capacity inside bag pill */
+.shopHead{flex-wrap:nowrap}
+.shopHead h2{padding-right:0;overflow-wrap:normal;word-break:keep-all;flex:0 0 auto}
+.shopHead .coinPill{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:0 1 auto;min-width:0}
+.shopHead .bagPill{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.shopHead .bagPill .capMini{display:inline-block;width:34px;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden;vertical-align:middle}
+.shopHead .bagPill .capMini i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#ffd54a)}
+.shopHead .bagPill.full .capMini i{background:linear-gradient(90deg,#b71c1c,#ff8a3d)}
+@media(max-width:340px){.shopHead h2{font-size:15px}.shopHead .bagPill .capMini{display:none}}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="uniqBar"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -1212,7 +1219,7 @@ function msg(t){const p=msgPrio(t);
 function msgTick(dt){if(G.msgT>0){G.msgT-=dt;if(G.msgT<=0)msgNext()}}
 function tutorialTick(){const el=document.getElementById('tutorial');if(!el)return;
  if(G.title||G.over||G.panel||G.userPause||G.menuPause||G.msgT>0||G.time>34||document.getElementById('cards').style.display==='flex'){el.style.display='none';return}
- const steps=[[0,'👆 Drag — auto-attack'],[7,'⚡ Dash through aliens'],[15,SOM_IMG+' Collect → 🛒 buy/sell gear'],[24,'★ Match 5 skills = UNIQUE — tap ★ to fire']];
+ const steps=[[0,'👆 Drag — auto-attack'],[7,'⚡ Dash through aliens'],[15,SOM_IMG+' Collect → 🛒 buy/sell gear'],[24,'★ Match 5 skills = UNIQUE — tap its gold button to fire']];
  let cur=null,ci=-1;steps.forEach(([t,txt],i)=>{if(G.time>=t){cur=txt;ci=i}});
  if(cur&&el._step!==ci){el._step=ci;el.innerHTML=cur}
  el.style.display=cur?'block':'none'}
@@ -1763,15 +1770,8 @@ function uniqAoe(x,y,r,amt,color,ringColor){let n=0;
 function fireUnique(uid){
  const U=UNIQUE_DEFS[uid];
  if(!U||!G.unique[uid]||G.title||G.over||G.paused||G.panel)return false;
- if((G.uniqueCd[uid]||0)>0)return false;
- if(performance.now()-(G._uniqLockAt||0)<1000)return false; // 1s shared lockout: no 5-dump
- const range=uid==='tempest'?U.r+160:uid==='starfallSov'?U.r+120:uid==='eclipseMon'?760:U.r;
- if(!enemies.some(e=>e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<range)){
-   msg('★ no enemy in range');
-   const _b=uniqBtnEls[uid]&&uniqBtnEls[uid].btn;
-   if(_b){_b.classList.remove('shake');void _b.offsetWidth;_b.classList.add('shake')}
-   return false} // no cd wasted
- G.uniqueCd[uid]=U.cd;G._uniqLockAt=performance.now();updateUniqBar(true);
+ if((G.uniqueCd[uid]||0)>0)return false; // per-unique cooldown only; always fires, even with no enemy in range
+ G.uniqueCd[uid]=U.cd;updateUniqBar(true);
  floater(P.x,P.y-175,'★ '+U.name+' ★','#ffd54a',2);
  ring(P.x,P.y-50,U.color,24,U.r,16);ring(P.x,P.y-50,'255,240,200',12,U.r*.7,9);
  ring(P.x,P.y-50,U.color,8,U.r*.45,7);
@@ -1798,12 +1798,17 @@ function fireUnique(uid){
  else if(uid==='starfallSov'){let k=0;
     const near=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<U.r+120)
      .sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,12);
-   for(const e of near)spawnFall(e.x,e.y-46,'star',amt*.8,70,(k++)*.05)}
+   if(near.length)for(const e of near)spawnFall(e.x,e.y-46,'star',amt*.8,70,(k++)*.05);
+   else for(let j=0;j<12;j++){const a=j*6.283/12,r=90+(j%3)*95;
+     spawnFall(P.x+Math.cos(a)*r,P.y-46+Math.sin(a)*r*.7,'star',amt*.8,70,j*.05)}}
   else if(uid==='eclipseMon'){const sorted=enemies.filter(e=>e.hp>0)
      .sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,5);
-   for(const t of sorted){G.beams.push({x1:P.x,y1:P.y-70,x2:t.x,y2:t.y-46,t:.42,color:'#ffe082',w:34});
+   if(sorted.length)for(const t of sorted){G.beams.push({x1:P.x,y1:P.y-70,x2:t.x,y2:t.y-46,t:.42,color:'#ffe082',w:34});
      uniqDmg(t,amt*.7,'#ffe082',2);
      impactFx(t.x,t.y-46,110,2,'star')}
+   else for(let j=0;j<5;j++){const a=j*6.283/5,tx=P.x+Math.cos(a)*240,ty=P.y-46+Math.sin(a)*170;
+     G.beams.push({x1:P.x,y1:P.y-70,x2:tx,y2:ty,t:.42,color:'#ffe082',w:34});
+     impactFx(tx,ty,110,2,'star')}
    schedule(.2,()=>{uniqAoe(P.x,P.y-46,U.r*.8,amt*.35,'#ffe082',U.color);
       for(const e of enemies)if(e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<U.r*.8){
        applyStatus(e,'freeze');applyStatus(e,'chill')}
@@ -1824,7 +1829,7 @@ function checkUniques(){
  for(const id in UNIQUE_DEFS){
    if(G.unique[id]||uniqueProgress(id)<5)continue;
    G.unique[id]=true;G.uniqueCd[id]=0;sfx('unique');portalHappy();
-   msg('★ UNIQUE! '+UNIQUE_DEFS[id].name+' — tap the ★ button!');
+   msg('★ UNIQUE! '+UNIQUE_DEFS[id].name+' — tap its gold button!');
    floater(P.x,P.y-170,'★ '+UNIQUE_DEFS[id].name+' ★','#ffd54a',2);
    ring(P.x,P.y-50,UNIQUE_DEFS[id].color,20,320,14);
    ring(P.x,P.y-50,'255,240,200',10,220,8);
@@ -2242,7 +2247,7 @@ function renderUniqBar(){
   const b=document.createElement('button');b.className='uniqBtn';b.dataset.uid=id;
   b.setAttribute('aria-label','Fire '+UNIQUE_DEFS[id].name);
   b.title=UNIQUE_DEFS[id].name+' — tap to fire';
-  b.innerHTML='<img src="'+ASSETS[UNIQUE_DEFS[id].icon]+'"><div class="cdov"></div><span class="cdNum"></span><span class="star">★</span><span class="keyLab">'+'QWERT'[Object.keys(UNIQUE_DEFS).indexOf(id)]+'</span>';
+  b.innerHTML='<img src="'+ASSETS[UNIQUE_DEFS[id].icon]+'"><div class="cdov"></div><span class="cdNum"></span><span class="keyLab">'+'QWERT'[Object.keys(UNIQUE_DEFS).indexOf(id)]+'</span>';
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
    const sx=e.clientX,sy=e.clientY,pid=e.pointerId;let moved=false;
    const mv=ev=>{if(ev.pointerId!==pid)return;
@@ -2262,7 +2267,7 @@ function updateUniqBar(force){
    o.btn.classList.toggle('ready',ready);o.btn.classList.toggle('cooling',!ready)}
   const deg=ready?0:Math.round(left/U.cd*36)*10;
   if(force||o._deg!==deg){o._deg=deg;
-   o.ov.style.background=deg>0?'conic-gradient(rgba(5,8,25,.55) '+deg+'deg,transparent '+deg+'deg)':'none'}
+   o.ov.style.background=deg>0?'conic-gradient(rgba(5,8,25,.38) '+deg+'deg,transparent '+deg+'deg)':'none'}
   const txt=ready?'':String(Math.ceil(left));
   if(force||o._txt!==txt){o._txt=txt;o.num.textContent=txt}}
 }
@@ -2379,6 +2384,7 @@ const RUN_EVENTS=[ // next-event ticker targets, in order
  [150,'RING'],[180,'ELITE'],[225,'RING'],[240,'COMMANDER'],
  [270,'ELITE'],[300,'RING'],[360,'ELITE'],[375,'RING'],
  [450,'RING+ELITE'],[480,'BOSS']];
+function fmtCoins(n){n=Math.floor(n||0);const a=Math.abs(n);if(a>=1e6)return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';if(a>=1e5)return Math.round(n/1e3)+'K';return n.toLocaleString()}
 function fmtTime(t){t=Math.max(0,Math.ceil(t));
  return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function nextGoal(){
@@ -4055,13 +4061,11 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
    const tabs=[['all','ALL'],['weapon','🪄'],['shield','🛡'],['helmet','👑'],
      ['armor','🥋'],['boots','👢'],['amulet','📿']];
    const vol=bagVol(),full=vol>=INV_CAP;
-   let h='<div class="shopHead"><h2>🛒 SHOP</h2><span class="coinPill">'+SOM_IMG+' '+G.coins+'</span>'+
-     '<span class="bagPill'+(full?' full':'')+'">🎒 '+vol+'/'+INV_CAP+'</span></div>';
+   let h='<div class="shopHead"><h2>🛒 SHOP</h2><span class="coinPill" title="'+G.coins.toLocaleString()+' SOM">'+SOM_IMG+'<span>'+fmtCoins(G.coins)+'</span></span>'+
+     '<span class="bagPill'+(full?' full':'')+'" title="Bag '+vol+'/'+INV_CAP+'">🎒 '+vol+'/'+INV_CAP+'<span class="capMini"><i style="width:'+Math.min(100,Math.round(vol/INV_CAP*100))+'%"></i></span></span></div>';
    h+='<div class="modeRow"><button class="modeBtn'+(G.shopMode==='buy'?' on':'')+
      '" data-mode="buy">BUY</button><button class="modeBtn'+
      (G.shopMode==='sell'?' sellOn':'')+'" data-mode="sell">SELL</button></div>';
-   h+='<div class="volBar'+(full?' full':'')+
-     '"><i style="width:'+Math.min(100,Math.round(vol/INV_CAP*100))+'%"></i></div>';
    if(G.shopMode==='sell'){
      h+='<div class="sub">Sell = 1/3 buy · unequip first</div><div class="shopGrid">';
      h+='<button class="itemCard" id="sellPotion" '+(G.potions>0?'':'disabled')+
@@ -4213,7 +4217,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
    box.querySelectorAll('.statCell2').forEach(el2=>el2.onclick=()=>{
      const t=box.querySelector('#statTip');if(t)t.textContent=el2.dataset.tip});
  }else if(kind==='guide'){
-   let h='<h2>★ UNIQUE</h2><div class="sub">Guide — own all 5 skills in a set to unlock its UNIQUE, then tap its gold ★ button to fire it. ✓ = owned.</div>'+
+   let h='<h2>★ UNIQUE</h2><div class="sub">Guide — own all 5 skills in a set to unlock its UNIQUE, then tap its gold button to fire it. ✓ = owned.</div>'+
      '<div class="sub">Skills & gear are kept on your account between runs. Enemy strength this run ×'+
      powerHpMult().toFixed(2)+'.</div>'+
      '<button id="respecBtn" style="margin:6px 0 10px;padding:10px 18px;border-radius:999px;'+
@@ -4224,7 +4228,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
    for(const uid in UNIQUE_DEFS){const U=UNIQUE_DEFS[uid],pr=uniqueProgress(uid);
      h+='<div class="uniqRow'+(G.unique[uid]?' active':'')+'"><img src="'+ASSETS[U.icon]+'">'+
        '<div class="mid"><b>'+U.name+'</b><div class="desc">'+U.desc+
-       ' · tap ★ · '+U.cd+'s cooldown · '+U.dmgMult+'× damage · best: '+
+       ' · tap to fire · '+U.cd+'s cooldown · '+U.dmgMult+'× damage · best: '+
        [...U.rec].map(ch=>({'🪄':'staff','🏹':'bow','⚔':'sword'}[ch]||'')).filter(Boolean).join('/')+
        '</div><div class="uniqNeed">';
      const SHORT={fire:'FIRE',multi:'TWIN',lance:'LANCE',orbit:'ORBIT',meteor:'METEOR',
@@ -4245,7 +4249,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      renderSkillBar();saveGame();msg('↺ skills reset');openPanel('guide')};
  }else{
    // Diablo-style paper doll: figure center, labelled tappable slots around
-   let h='<h2>🎒 BAG <span class="coinPill">'+SOM_IMG+' '+G.coins+'</span></h2>';
+   let h='<h2>🎒 BAG <span class="coinPill" title="'+G.coins.toLocaleString()+' SOM">'+SOM_IMG+' '+fmtCoins(G.coins)+'</span></h2>';
    h+='<div class="bagStats">'+statLine()+'</div>';
    h+='<div class="paperdoll">'+figureHTML();
    for(const sd of SLOT_DEFS){const id=G.equip[sd.slot];
