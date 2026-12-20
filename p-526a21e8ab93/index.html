@@ -1704,7 +1704,7 @@ $("deck4").onclick=()=>{document.body.classList.toggle("fourcolor");
 (function(){
 'use strict';
 var CFG={url:"https://osjmbukxtdjypsihowbr.supabase.co",key:"sb_publishable_FOPa2GH5YDL-aLJoelbT9w_fy3avIZ1"};
-var A=window.SB_ACCT={mode:'local',role:null,isGuest:true,uid:null,name:null,
+var A=window.SB_ACCT={mode:'local',role:null,isGuest:true,uid:null,name:null,email:null,
   balance:null,version:0,client:null,ready:false,note:'Local guest'};
 var mockM=(location.search.match(/[?&]sbmock=([a-z]+)/)||[])[1]||null;
 function $(id){return document.getElementById(id)}
@@ -1720,6 +1720,7 @@ function mockClient(){
     isGuest:mockM==='guest'||mockM==='1',
     role:mockM==='operator'?'operator':mockM==='stakeholder'?'stakeholder':'user',
     name:mockM==='operator'?'Jun':'Mock Player',balance:1234,
+    email:mockM==='operator'?'operator@example.com':'player@example.com',
     save:null,version:1,migrated:false,redeemed:false};persist()}
   function persist(){try{localStorage.setItem('sb-mock-v1',JSON.stringify(st))}catch(e){}}
   function q(table){var o={_t:table,
@@ -1731,14 +1732,22 @@ function mockClient(){
       return Promise.resolve({data:d,error:null})}};
     return o}
   return{auth:{
-    getSession:function(){return Promise.resolve({data:{session:{user:{id:st.uid,
+    getSession:function(){if(st.signedOut)return Promise.resolve({data:{session:null},error:null});
+      return Promise.resolve({data:{session:{user:{id:st.uid,email:st.isGuest?null:st.email,
       is_anonymous:st.isGuest,user_metadata:{full_name:st.name}}}},error:null})},
-    signInAnonymously:function(){return Promise.resolve({data:{user:{id:st.uid,is_anonymous:true}},error:null})},
+    signInAnonymously:function(){st.signedOut=false;st.isGuest=true;st.role='user';
+      st.uid='mock-guest-'+Date.now();st.balance=0;st.save=null;st.version=1;persist();
+      return Promise.resolve({data:{user:{id:st.uid,is_anonymous:true}},error:null})},
     linkIdentity:function(){st.isGuest=false;persist();
       return Promise.resolve({data:{},error:null})},
-    signInWithOAuth:function(){st.isGuest=false;persist();
+    signInWithOAuth:function(o){window.__sbLastOAuth=o;try{sessionStorage.setItem('sb-last-prompt',o.options.queryParams.prompt)}catch(e){}
+      if(st.signedOut||st.isGuest&&o&&o.options&&o.options.queryParams&&o.options.queryParams.prompt==='select_account'&&st.switched){
+        st.uid='mock-uid-2';st.name='Other Player';st.email='other@example.com';
+        st.role='user';st.balance=777;st.save=null;st.version=1;st.migrated=false}
+      st.switched=true;st.signedOut=false;st.isGuest=false;persist();
       return Promise.resolve({data:{},error:null})},
-    signOut:function(){return Promise.resolve({error:null})}},
+    signOut:function(){st.signedOut=true;persist();
+      return Promise.resolve({error:null})}},
    from:q,
    rpc:function(fn,args){args=args||{};
      if(fn==='save_game'){st.save=args.p_data;st.version++;persist();
@@ -1781,7 +1790,7 @@ A.refresh=async function(){
       .eq('user_id',A.uid).maybeSingle(),6000);
     if(g.data){A.serverSave=g.data.save_data;A.version=g.data.version}
     A.mode=A.isGuest?'guest':'user';
-    A.note=A.isGuest?'Guest account':((A.name||'Player')+' · '+(A.role==='user'?'Player':A.role==='stakeholder'?'Stakeholder ✓':'Operator'));
+    A.note=A.isGuest?'Guest account':(((A.email?A.email.split('@')[0]:(A.name||'Player')))+' · '+(A.role==='user'?'Player':A.role==='stakeholder'?'Stakeholder ✓':'Operator'));
   }catch(e){A.mode='local';A.note='Local guest (server unreachable)'}
   A.ready=true;if(A.onChange)A.onChange(A);
 };
@@ -1794,21 +1803,51 @@ A.init=async function(){
     var user=s&&s.data&&s.data.session&&s.data.session.user;
     if(!user){var r=await timeout(A.client.auth.signInAnonymously(),6000);
       if(r.error)throw r.error;user=r.data.user}
-    A.uid=user.id;A.isGuest=!!user.is_anonymous;
+    A.uid=user.id;A.isGuest=!!user.is_anonymous;A.email=user.email||null;
     A.name=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||null;
     await A.refresh();
   }catch(e){A.mode='local';A.ready=true;A.note='Local guest';
     if(A.onChange)A.onChange(A)}
 };
+function googleOpts(){return{provider:'google',options:{
+  redirectTo:location.href.split('#')[0],
+  queryParams:{prompt:'select_account'}}}}
 A.saveWithGoogle=async function(){
   if(!A.client){A.note='Login not ready yet — progress saved on this device';
     if(A.onChange)A.onChange(A);return}
   try{
-    var opts={provider:'google',options:{redirectTo:location.href.split('#')[0]}};
-    var r=A.isGuest&&A.uid?await A.client.auth.linkIdentity(opts)
-                          :await A.client.auth.signInWithOAuth(opts);
+    var r=A.isGuest&&A.uid?await A.client.auth.linkIdentity(googleOpts())
+                          :await A.client.auth.signInWithOAuth(googleOpts());
     if(r&&r.error)throw r.error;
-    if(mockM)await A.refresh(); /* real flow redirects to Google */
+    if(mockM){var s2=await A.client.auth.getSession();
+      var u2=s2&&s2.data&&s2.data.session&&s2.data.session.user;
+      if(u2){A.uid=u2.id;A.email=u2.email||null;A.isGuest=!!u2.is_anonymous}
+      A._applied=false;A.serverSave=null;await A.refresh()}
+  }catch(e){A.note='Google login not ready yet — progress saved on this device';
+    if(A.onChange)A.onChange(A)}
+};
+/* ACCT71: sign out / switch account. Local-save separation is handled by
+   the page layer (snapshot + clear) before calling these. */
+A.signOut=async function(){
+  if(!A.client)return;
+  try{await A.client.auth.signOut()}catch(e){}
+  A.uid=null;A.role=null;A.name=null;A.email=null;A.balance=null;
+  A.serverSave=null;A.version=0;A._applied=false;A.isGuest=true;
+  try{var r=await timeout(A.client.auth.signInAnonymously(),6000);
+    if(!r.error&&r.data&&r.data.user){A.uid=r.data.user.id}
+    await A.refresh()}catch(e){A.mode='local';A.note='Local guest';
+    A.ready=true;if(A.onChange)A.onChange(A)}
+};
+A.switchAccount=async function(){
+  if(!A.client){A.note='Login not ready yet';if(A.onChange)A.onChange(A);return}
+  try{await A.client.auth.signOut()}catch(e){}
+  A._applied=false;A.serverSave=null;
+  try{var r=await A.client.auth.signInWithOAuth(googleOpts());
+    if(r&&r.error)throw r.error;
+    if(mockM){var s2=await A.client.auth.getSession();
+      var u2=s2&&s2.data&&s2.data.session&&s2.data.session.user;
+      if(u2){A.uid=u2.id;A.email=u2.email||null;A.isGuest=!!u2.is_anonymous}
+      await A.refresh()}
   }catch(e){A.note='Google login not ready yet — progress saved on this device';
     if(A.onChange)A.onChange(A)}
 };
@@ -1882,7 +1921,12 @@ box.innerHTML='<div id="acctStatus">Local guest</div>'+
  '<button id="acctGoogle" style="flex:1;padding:10px;border-radius:10px;border:1px solid #8a6d2f;'+
  'background:#0d241b;color:#ffe9a8;font-weight:800;cursor:pointer">Save with Google</button>'+
  '<button id="acctInvite" style="display:none;flex:1;padding:10px;border-radius:10px;border:1px solid #445;'+
- 'background:#0d241b;color:#cdd6ff;font-weight:800;cursor:pointer">♠ Invite code</button></div>';
+ 'background:#0d241b;color:#cdd6ff;font-weight:800;cursor:pointer">♠ Invite code</button></div>'+
+ '<div style="display:flex;gap:8px;margin-top:8px">'+
+ '<button id="acctSwitch" style="display:none;flex:1;padding:10px;border-radius:10px;border:1px solid #8a6d2f;'+
+ 'background:#0d241b;color:#ffe9a8;font-weight:800;cursor:pointer">Switch account</button>'+
+ '<button id="acctOut" style="display:none;flex:1;padding:10px;border-radius:10px;border:1px solid #445;'+
+ 'background:#0d241b;color:#cdd6ff;font-weight:800;cursor:pointer">Sign out</button></div>';
 if(card)card.appendChild(box);
 function paint(){
   var st=document.getElementById('acctStatus'),g=document.getElementById('acctGoogle'),
@@ -1891,11 +1935,14 @@ function paint(){
   if(!A.isGuest&&A.role==='user')
     msg+='<br>Stakeholders only. Enter an invite code to join.';
   if(A.role==='stakeholder'||A.role==='operator')
-    msg+='<br>♠ Stakeholder verified'+(A.balance!=null?' · wallet '+A.balance+' SOM':'')+
+    msg+='<br>♠ Stakeholder verified'+(A.balance!=null?' · '+A.balance.toLocaleString()+' SOM':'')+
          '<br>Table password still needed for encrypted chat.';
   st.innerHTML=msg;
   g.style.display=A.isGuest?'':'none';
   iv.style.display=(!A.isGuest&&A.role==='user')?'':'none';
+  var sw=document.getElementById('acctSwitch'),out=document.getElementById('acctOut');
+  if(sw)sw.style.display=A.isGuest?'none':'';
+  if(out)out.style.display=A.isGuest?'none':'';
   if(!A.isGuest&&A.name){var n=document.getElementById('nick');
     if(n&&!n.value)n.value=A.name.slice(0,16);
     if(n&&(A.role==='stakeholder'||A.role==='operator'))n.readOnly=true}
@@ -1920,6 +1967,17 @@ function gateOperatorUI(){
 }
 document.getElementById('acctGoogle').onclick=function(){A.saveWithGoogle()};
 document.getElementById('acctInvite').onclick=function(){A.inviteUI(paint)};
+function acctSnapshotClear(){
+  try{var cur=localStorage.getItem('moonrabbit-save-v1');
+    if(cur&&A.uid)localStorage.setItem('moonrabbit-save-acct-'+A.uid,cur);
+    localStorage.removeItem('moonrabbit-save-v1')}catch(e){}}
+document.getElementById('acctSwitch').onclick=async function(){
+  if(!confirm('Switch Google account?\nYour progress stays saved to this account.'))return;
+  acctSnapshotClear();await A.switchAccount();
+  if(/[?&]sbmock=/.test(location.search))location.reload()};
+document.getElementById('acctOut').onclick=async function(){
+  if(!confirm('Sign out?\nProgress stays saved to your account.'))return;
+  acctSnapshotClear();await A.signOut();location.reload()};
 A.onChange=function(){paint();
   var w=document.getElementById('buyWallet');
   if(w&&A.balance!=null&&!A.isGuest)
