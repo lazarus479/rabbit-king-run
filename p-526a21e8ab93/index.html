@@ -2,6 +2,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <title>Sol-O-Moon · Private Table</title>
+<!-- GA79 Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-199SXB84FL"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','G-199SXB84FL');</script>
+<script>try{gtag('event','poker_enter',{})}catch(e){}</script>
+
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#07140f;color:#f5ead2}
 button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:800}
@@ -1265,7 +1271,7 @@ function toLobby(){cancelAuto();stage="idle";board=[];boardShown=0;pot=0;current
  sbIdx=bbIdx=-1;winCards=new Set();dealing=false;busy=false;
  players.forEach(p=>{p.hand=null;p.bet=0;p.contrib=0;p.result="";p.lastAction="";p.winner=false;p.wonAmt=0});
  msg("");render()}
-function startHand(){
+function startHand(){try{if(window.gtag)gtag('event','poker_hand_start',{})}catch(e){}
  if(busy||dealing||(stage!=="idle"&&stage!=="showdown"))return;
  if(!isHost())return;
  cancelAuto();
