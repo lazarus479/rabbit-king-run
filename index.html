@@ -5454,7 +5454,8 @@ requestAnimationFrame(loop);
 'use strict';
 var CFG={url:"https://osjmbukxtdjypsihowbr.supabase.co",key:"sb_publishable_FOPa2GH5YDL-aLJoelbT9w_fy3avIZ1"};
 var A=window.SB_ACCT={mode:'local',role:null,isGuest:true,uid:null,name:null,email:null,
-  balance:null,version:0,client:null,ready:false,note:'Local guest'};
+  balance:null,version:0,client:null,ready:false,note:'Local guest',
+  authError:null,linkConflict:false}; /* LOGIN91 */
 var mockM=(location.search.match(/[?&]sbmock=([a-z]+)/)||[])[1]||null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
@@ -5487,16 +5488,17 @@ function mockClient(){
     signInAnonymously:function(){st.signedOut=false;st.isGuest=true;st.role='user';
       st.uid='mock-guest-'+Date.now();st.balance=0;st.save=null;st.version=1;persist();
       return Promise.resolve({data:{user:{id:st.uid,is_anonymous:true}},error:null})},
-    linkIdentity:function(){st.isGuest=false;persist();
+    linkIdentity:function(){window.__sbAuthMethod='link';st.isGuest=false;persist();
       return Promise.resolve({data:{},error:null})},
-    signInWithOAuth:function(o){window.__sbLastOAuth=o;try{sessionStorage.setItem('sb-last-prompt',o.options.queryParams.prompt)}catch(e){}
+    signInWithOAuth:function(o){window.__sbAuthMethod='oauth';window.__sbLastOAuth=o;try{sessionStorage.setItem('sb-last-prompt',o.options.queryParams.prompt)}catch(e){}
       if(st.signedOut||st.isGuest&&o&&o.options&&o.options.queryParams&&o.options.queryParams.prompt==='select_account'&&st.switched){
         st.uid='mock-uid-2';st.name='Other Player';st.email='other@example.com';
         st.role='user';st.balance=777;st.save=null;st.version=1;st.migrated=false}
       st.switched=true;st.signedOut=false;st.isGuest=false;persist();
       return Promise.resolve({data:{},error:null})},
     signOut:function(){st.signedOut=true;persist();
-      return Promise.resolve({error:null})}},
+      return Promise.resolve({error:null})},
+    onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}}}},
    from:q,
    rpc:function(fn,args){args=args||{};
      if(fn==='save_game'){st.save=args.p_data;st.version++;persist();
@@ -5561,15 +5563,52 @@ A.refresh=async function(){
       .eq('user_id',A.uid).maybeSingle(),6000);
     if(g.data){A.serverSave=g.data.save_data;A.version=g.data.version}
     A.mode=A.isGuest?'guest':'user';
+    if(!A.isGuest){A.authError=null;A.linkConflict=false} /* LOGIN91 */
     A.note=A.isGuest?'Guest account':(((A.email?A.email.split('@')[0]:(A.name||'Player')))+' · '+(A.role==='user'?'Player':A.role==='stakeholder'?'Stakeholder ✓':'Operator'));
   }catch(e){A.mode='local';A.note='Local guest (server unreachable)'}
   A.ready=true;if(A.onChange)A.onChange(A);
 };
+/* LOGIN91: OAuth errors come back in hash/query; surface them. */
+function parseAuthError(){
+  try{
+    var raw=(location.hash||'').replace(/^#/,'')+'&'+(location.search||'').replace(/^\?/,'');
+    var q={};raw.split('&').forEach(function(kv){var i=kv.indexOf('=');
+      if(i>0)q[decodeURIComponent(kv.slice(0,i))]=decodeURIComponent(kv.slice(i+1).replace(/\+/g,' '))});
+    if(q.error||q.error_description){
+      var d=q.error_description||q.error||'';
+      if(/already.*(linked|exists)|identity.*exists/i.test(d)||q.error_code==='identity_already_exists'){
+        A.linkConflict=true;
+        A.authError='That Google account already exists — tap Sign in';
+      }else if(/access_denied/i.test(q.error||'')||/access denied/i.test(d)){
+        A.authError='Google sign-in was blocked or cancelled — try again';
+      }else{
+        A.authError='Google login failed: '+d.slice(0,90);
+      }
+      try{history.replaceState(null,'',location.pathname+
+        (mockM?'?sbmock='+mockM:''))}catch(e){}
+    }
+  }catch(e){}
+}
 A.init=async function(){
+  parseAuthError();
   try{
     if(mockM){A.client=mockClient()}
     else{await loadCDN();
       A.client=window.supabase.createClient(CFG.url,CFG.key)}
+    /* LOGIN91: session may land after init (OAuth redirect parsing) */
+    if(A.client.auth.onAuthStateChange&&!A._authSub){
+      A._authSub=A.client.auth.onAuthStateChange(function(ev,sess){
+        var u=sess&&sess.user;
+        if(!u||A._authBusy)return;
+        if(u.id===A.uid&&!!u.is_anonymous===A.isGuest&&A.ready)return;
+        A._authBusy=true;
+        A.uid=u.id;A.isGuest=!!u.is_anonymous;A.email=u.email||null;
+        A.name=(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||A.name;
+        A._applied=false;A.serverSave=null;
+        A.refresh().then(function(){A._authBusy=false},
+                         function(){A._authBusy=false});
+      });
+    }
     var s=await timeout(A.client.auth.getSession(),6000);
     var user=s&&s.data&&s.data.session&&s.data.session.user;
     if(!user){var r=await timeout(A.client.auth.signInAnonymously(),6000);
@@ -5581,20 +5620,24 @@ A.init=async function(){
     if(A.onChange)A.onChange(A)}
 };
 function googleOpts(){return{provider:'google',options:{
-  redirectTo:location.href.split('#')[0],
+  redirectTo:(location.protocol.indexOf('http')===0
+    ?location.origin+location.pathname
+    :location.href.split('#')[0].split('?')[0]), /* LOGIN91 */
   queryParams:{prompt:'select_account'}}}}
 A.saveWithGoogle=async function(){
   if(!A.client){A.note='Login not ready yet — progress saved on this device';
     if(A.onChange)A.onChange(A);return}
   try{
-    var r=A.isGuest&&A.uid?await A.client.auth.linkIdentity(googleOpts())
+    var r=(A.isGuest&&A.uid&&!A.linkConflict) /* LOGIN91 */
+                          ?await A.client.auth.linkIdentity(googleOpts())
                           :await A.client.auth.signInWithOAuth(googleOpts());
     if(r&&r.error)throw r.error;
     if(mockM){var s2=await A.client.auth.getSession();
       var u2=s2&&s2.data&&s2.data.session&&s2.data.session.user;
       if(u2){A.uid=u2.id;A.email=u2.email||null;A.isGuest=!!u2.is_anonymous}
       A._applied=false;A.serverSave=null;await A.refresh()}
-  }catch(e){A.note='Google login not ready yet — progress saved on this device';
+  }catch(e){A.authError='Google login failed: '+
+      String(e&&e.message||e).slice(0,90); /* LOGIN91 visible */
     if(A.onChange)A.onChange(A)}
 };
 /* ACCT71: sign out / switch account. Local-save separation is handled by
@@ -5700,7 +5743,8 @@ function localSave(){try{return JSON.parse(localStorage.getItem('moonrabbit-save
 function paint(){
   var st=document.getElementById('acctStatus'),g=document.getElementById('acctGoogle');
   if(!st)return;
-  st.textContent=(A.isGuest?'Guest — progress not saved yet':A.note)+(A.balance!=null&&!A.isGuest?' · '+A.balance.toLocaleString()+' SOM':'');
+  st.textContent=(A.isGuest?(A.authError||(A.mode==='local'&&A.ready?A.note:'Guest — progress not saved yet')):A.note)+(A.balance!=null&&!A.isGuest?' · '+A.balance.toLocaleString()+' SOM':''); /* LOGIN91 */
+  g.textContent=A.linkConflict?'Sign in with Google':'Save with Google';
   st.style.color=A.role==='operator'?'#ffd75e':A.isGuest?'#ffb3b3':'#e8ecff';
   g.style.display=A.isGuest?'':'none';
   var sw=document.getElementById('acctSwitch'),out=document.getElementById('acctOut');
