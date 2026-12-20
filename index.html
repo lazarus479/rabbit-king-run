@@ -1007,6 +1007,12 @@ body.bossOn.skillMany #merchPill{top:calc(193px + var(--safeT))}
  .invBtns button{font-size:12.5px;padding:8px 4px}
 }
 @media(max-width:340px){.shopHead{gap:3px}.shopHead .coinPill,.shopHead .bagPill{padding:3px 5px;gap:3px}.shopHead .bagPill .capMini{width:14px}}
+/* PRICE81 legendary price majesty */
+.itemCard.rar-legendary .act{font-size:15px;color:#ffe082;letter-spacing:.3px;background:linear-gradient(180deg,rgba(255,213,74,.34),rgba(255,150,50,.20));border:1.5px solid #ffd54a;box-shadow:0 0 12px rgba(255,200,60,.55);text-shadow:0 0 8px rgba(255,190,40,.8);padding:9px 13px}
+.itemCard.rar-epic .act{font-size:13px;color:#e3c2ff;border-color:rgba(200,150,255,.8)}
+.itemCard .act{white-space:nowrap}
+.itemCard.rar-legendary .grade{font-size:8px;letter-spacing:0}
+.itemCard.rar-legendary b{font-size:13px}
 </style></head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="uniqBar"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -1049,6 +1055,30 @@ if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
 let W=0,H=0,DPR=1;
 function resize(){let _qc=1.5;try{_qc=QUALITY.level>=2?1:QUALITY.level===1?1.25:1.5}catch(e){}DPR=Math.min(devicePixelRatio||1,_qc);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}
 addEventListener('resize',resize);resize();
+// ===== RANGE81 (Jun 2026-12-20): short base range, gear adds range =====
+// Acquisition = view rect (+margin) AND circular range. Margin grows only
+// with the gear range bonus (cap +120), so base gear never snipes off-screen
+// sideways (portrait half-width ~315) and legendary gear earns a wider net.
+// Total bonus cap +160, effective range hard cap 760: even a legendary set
+// cannot delete enemies it cannot see.
+const RANGE81={staff:540,bow:560,wand:520,sword:184,hammer:211,fangs:152,none:146,
+ lance:540,meteor:560,eclipse:560,comet:600,starfall:640};
+function viewScale81(){return H>W?Math.max(.62,W/760):Math.max(.72,Math.min(1.05,H/820))}
+function viewRect81(margin){const sc=viewScale81(),vw=W/sc,vh=H/sc;let cx=camX,cy=camY;
+ try{cx=Math.max(vw/2-160,Math.min(WORLD-vw/2+160,camX));
+     cy=Math.max(vh/2-160,Math.min(WORLD-vh/2+160,camY))}catch(e){}
+ const m=margin||0;return{x0:cx-vw/2-m,x1:cx+vw/2+m,y0:cy-vh/2-m,y1:cy+vh/2+m,vw,vh}}
+function onScreen81(x,y,margin){if(!W||!H)return true;
+ const r=viewRect81(margin==null?24:margin);
+ return x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1}
+function enemyOnScreen81(e,margin){return !!e&&onScreen81(e.x,e.y-46,margin)}
+function acqMargin81(st){return 24+Math.min(120,(st&&st.rangeBonus)||0)}
+function effRange81(base,st){return Math.min(760,base+((st&&st.rangeBonus)||0))}
+function weaponRange81(group,st){const bonus=(st&&st.rangeBonus)||0;
+ if(group==='hammer')return Math.round(175*((st&&st.blast)||BALANCE.blast)/BALANCE.blast+36+Math.min(50,bonus*.3));
+ const base=RANGE81[group]||RANGE81.staff;
+ const melee=group==='sword'||group==='fangs'||group==='none';
+ return Math.round(Math.min(760,base+(melee?Math.min(50,bonus*.35):bonus)))}
 const IMG={};
 // pre-rendered radial glow sprites: gradients are baked once, drawn cheap
 function glowSprite(stops){const c=document.createElement('canvas');c.width=c.height=128;
@@ -1375,12 +1405,12 @@ function tickStatus(e,dt){
  if(!e.st)return false;
  let stopped=false;
  // mark: amplify every damage source by watching hp drops between frames
- if(e.st.mark&&e.lastHp!==undefined&&e.hp<e.lastHp&&!e._dotTick){
+ if(e.st.mark&&e.lastHp!==undefined&&e.hp<e.lastHp&&!e._dotTick&&enemyOnScreen81(e,80)){
    const bonus=(e.lastHp-e.hp)*STATUS.mark.amp;e.hp-=bonus;
    if(bonus>=2)floater(e.x,e.y-118,'★'+Math.round(bonus),'#ce93d8');}
  for(const kind of['burn','bleed']){
    const st=e.st[kind];if(!st)continue;
-   st.t-=dt;e._dotTick=true;e.hp-=st.dps*dt;e._dotTick=false;
+   st.t-=dt;if(enemyOnScreen81(e,80)){e._dotTick=true;e.hp-=st.dps*dt;e._dotTick=false}
    st.tick-=dt;
    if(st.tick<=0){st.tick=.5;
      floater(e.x,e.y-95,Math.round(st.dps*.5),kind==='burn'?'#ff8a3d':'#e57373')}
@@ -1527,17 +1557,17 @@ function bgmStart(){
  if(bgmTimer&&bgmTimer.unref)bgmTimer.unref();
 }
 // ===== KINGDOM74: building restoration (Jun 2026-12-20: buffs + stage unlock) =====
-// 6 palace buildings x 3 levels. Total sink 20,960 SOM (same as old 10-stage
+// 6 palace buildings x 3 levels. Total sink 56,210 SOM (PRICE81; was 20,960
 // kingdom). Each level: building buff grows +2 MAX HP. Lv1 unlocks that
 // building's stage (map itself is roadmap; unlock state saved + shown locked/
 // unlocked). Old invested SOM migrates 1:1 into building levels in order.
 const KINGDOM_BUILDINGS=[
- {id:'plaza',icon:'🏛',name:'MOON PLAZA',stage:'Stage 1 · Moon Plaza',buff:'Shop prices',unit:'% off',vals:[.03,.06,.10],costs:[60,250,800]},
- {id:'garden',icon:'🌿',name:'PALACE GARDEN',stage:'Stage 2 · Palace Garden',buff:'HP regen',unit:'/s',vals:[.15,.30,.50],costs:[150,600,1500]},
- {id:'library',icon:'📚',name:'ROYAL LIBRARY',stage:'Stage 3 · Royal Library',buff:'Unique cooldown',unit:'% faster',vals:[.08,.16,.25],costs:[250,900,2000]},
- {id:'vault',icon:'💰',name:'TREASURE VAULT',stage:'Stage 4 · Treasure Vault',buff:'SOM gain',unit:'%',vals:[.05,.12,.20],costs:[350,1100,2400]},
- {id:'throne',icon:'👑',name:'THRONE HALL',stage:'Stage 5 · Throne Hall',buff:'Attack',unit:'%',vals:[.04,.09,.15],costs:[500,1500,3000]},
- {id:'observatory',icon:'🔭',name:'MOON OBSERVATORY',stage:'Stage 6 · Moon Observatory',buff:'XP gain',unit:'%',vals:[.06,.14,.24],costs:[600,1800,3200]}];
+ {id:'plaza',icon:'🏛',name:'MOON PLAZA',stage:'Stage 1 · Moon Plaza',buff:'Shop prices',unit:'% off',vals:[.03,.06,.10],costs:[60,400,1500]},
+ {id:'garden',icon:'🌿',name:'PALACE GARDEN',stage:'Stage 2 · Palace Garden',buff:'HP regen',unit:'/s',vals:[.15,.30,.50],costs:[150,900,2500]},
+ {id:'library',icon:'📚',name:'ROYAL LIBRARY',stage:'Stage 3 · Royal Library',buff:'Unique cooldown',unit:'% faster',vals:[.08,.16,.25],costs:[300,1500,4500]},
+ {id:'vault',icon:'💰',name:'TREASURE VAULT',stage:'Stage 4 · Treasure Vault',buff:'SOM gain',unit:'%',vals:[.05,.12,.20],costs:[600,3000,8000]},
+ {id:'throne',icon:'👑',name:'THRONE HALL',stage:'Stage 5 · Throne Hall',buff:'Attack',unit:'%',vals:[.04,.09,.15],costs:[800,4000,10000]},
+ {id:'observatory',icon:'🔭',name:'MOON OBSERVATORY',stage:'Stage 6 · Moon Observatory',buff:'XP gain',unit:'%',vals:[.06,.14,.24],costs:[1000,5000,12000]}];
 const KINGDOM_TOTAL=KINGDOM_BUILDINGS.reduce((a,b)=>a+b.costs.reduce((x,y)=>x+y,0),0);
 const KINGDOM_OLD_COSTS=[60,150,300,550,900,1500,2300,3400,4800,7000];
 let kingdom={lv:{},paid:{},unlocked:['plaza']};
@@ -1762,7 +1792,7 @@ function spawnFall(x,y,kind,dmg,r,delay){
  // telegraph lives exactly until impact and matches the ellipse judgement
  telegraphs.push({x,y,r,t:0,dur:(delay||0)+fallT,kind})}
 function aoeHit(x,y,r,amt,color,big){let n=0;
- for(const e of enemies){if(e.hp>0&&Math.hypot(e.x-x,(e.y-46)-y)<r){e.hp-=amt;e.flash=.16;
+ for(const e of enemies){if(e.hp>0&&enemyOnScreen81(e,80)&&Math.hypot(e.x-x,(e.y-46)-y)<r){e.hp-=amt;e.flash=.16;
    floater(e.x,e.y-95,Math.round(amt),color,big||(amt>=45?1:0));n++}}return n}
 function impactFx(x,y,r,tier,kind){
  const fire=kind==='meteor'||kind==='fire';
@@ -1994,7 +2024,7 @@ const UNIQUE_DEFS={
 function uniqueProgress(id){return UNIQUE_DEFS[id].need.filter(k=>G.skillLv[k]).length}
 function uniqueActive(id){return UNIQUE_DEFS[id].need.every(k=>skillActive(k))} // weapon swap turns it OFF
 
-function uniqDmg(e,amt,color,big){if(e.hp<=0)return;e.hp-=amt;e.flash=.14;
+function uniqDmg(e,amt,color,big){if(e.hp<=0||!enemyOnScreen81(e,90))return;e.hp-=amt;e.flash=.14;
  floater(e.x,e.y-95,Math.round(amt),color,big||(amt>=45?1:0))}
 function uniqAoe(x,y,r,amt,color,ringColor){let n=0;
  for(const e of enemies){if(e.hp>0&&Math.hypot(e.x-x,(e.y-46)-y)<r){uniqDmg(e,amt,color);n++}}
@@ -2011,7 +2041,7 @@ function fireUnique(uid){
  sparks(P.x,P.y-60,0xffd54a,56,560,'star');burst(P.x,P.y-60,0xff8a3d,36,520);
  screenFlash(U.color,.34);addTrauma(.62);doHitstop(.07);
  const amt=stats().skillDmg*U.dmgMult; // total per target stays ~dmgMult
-  if(uid==='tempest'){for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);
+  if(uid==='tempest'){for(const e of enemies){if(e.hp<=0||!enemyOnScreen81(e,90))continue;const d=Math.hypot(e.x-P.x,e.y-P.y);
      if(d<U.r+160){e.x+=(P.x-e.x)*.45;e.y+=(P.y-e.y)*.45}}
    for(let k=0;k<44;k++){const a=k*6.283/44*3,rr=40+k*8;
      addPart({x:P.x+Math.cos(a)*rr,y:P.y-50+Math.sin(a)*rr*.62,
@@ -2029,12 +2059,13 @@ function fireUnique(uid){
         applyStatus(e,'burn',amt*.06,3);
      impactFx(P.x,P.y-46,U.r*.85,3,'meteor')})}
  else if(uid==='starfallSov'){let k=0;
-    const near=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<U.r+120)
+    const near=enemies.filter(e=>e.hp>0&&enemyOnScreen81(e,90)&&Math.hypot(e.x-P.x,e.y-P.y)<U.r+120)
      .sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,12);
    if(near.length)for(const e of near)spawnFall(e.x,e.y-46,'star',amt*.8,70,(k++)*.05);
    else for(let j=0;j<12;j++){const a=j*6.283/12,r=90+(j%3)*95;
      spawnFall(P.x+Math.cos(a)*r,P.y-46+Math.sin(a)*r*.7,'star',amt*.8,70,j*.05)}}
-  else if(uid==='eclipseMon'){const sorted=enemies.filter(e=>e.hp>0)
+  else if(uid==='eclipseMon'){const _emR=effRange81(640,stats());
+   const sorted=enemies.filter(e=>e.hp>0&&enemyOnScreen81(e,90)&&Math.hypot(e.x-P.x,e.y-P.y)<_emR)
      .sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,5);
    if(sorted.length)for(const t of sorted){G.beams.push({x1:P.x,y1:P.y-70,x2:t.x,y2:t.y-46,t:.42,color:'#ffe082',w:34});
      uniqDmg(t,amt*.7,'#ffe082',2);
@@ -2085,53 +2116,53 @@ const ITEM_DEFS={
  basestaff:{name:'MOON STAFF',slot:'weapon',hands:1,icon:'itemMoonstaff',rarity:'common',price:0,starter:1,accBase:.92,fx:{icePct:.05}},
  baserobe:{name:'BLUE ROBE',slot:'armor',icon:'itemBluerobe',rarity:'common',price:0,starter:1,fx:{}},
  basiccrown:{name:'SOLOMON CROWN',slot:'helmet',icon:'itemSolomoncrown',rarity:'common',price:0,starter:1,fx:{}},
- ember:{name:'EMBER STAFF',slot:'weapon',hands:1,icon:'itemEmber',rarity:'common',price:50,accBase:.92,fx:{dmgPct:.08,acc:.02,firePct:.09}},
- starwand:{name:'STAR WAND',slot:'weapon',hands:1,icon:'itemStarwand',rarity:'rare',price:170,accBase:1,fx:{dmgPct:.16,intervalPct:-.10,crit:.04,lightPct:.11}},
- crescent:{name:'CRESCENT SWORD',slot:'weapon',hands:1,icon:'itemCrescent',rarity:'rare',price:170,accBase:.95,fx:{dmgPct:.13,acc:.03,icePct:.09,speedPct:-.03}},
- bow:{name:'MOON BOW',slot:'weapon',hands:2,icon:'itemBow',rarity:'epic',price:470,accBase:.90,fx:{dmgPct:.12,intervalPct:-.14,crit:.08,acc:.05,lightPct:.11}},
- hammer:{name:'MOON HAMMER',slot:'weapon',hands:2,icon:'itemHammer',rarity:'epic',price:470,accBase:.88,fx:{dmgPct:.34,intervalPct:.06,blastPct:.32,acc:.04,firePct:.13,speedPct:-.06}},
- fangs:{name:'TWIN FANGS',slot:'weapon',hands:2,icon:'itemFangs',rarity:'legendary',price:1500,accBase:.96,fx:{dmgPct:.20,intervalPct:-.12,crit:.07,acc:.03,lightPct:.12}},
- inferno:{name:'INFERNO STAFF',slot:'weapon',hands:1,icon:'itemInferno',rarity:'legendary',price:2000,accBase:.92,fx:{dmgPct:.26,intervalPct:-.04,blastPct:.55,acc:.05,firePct:.13}},
+ ember:{name:'EMBER STAFF',slot:'weapon',hands:1,icon:'itemEmber',rarity:'common',price:50,accBase:.92,fx:{rangeAdd:15,dmgPct:.08,acc:.02,firePct:.09}},
+ starwand:{name:'STAR WAND',slot:'weapon',hands:1,icon:'itemStarwand',rarity:'rare',price:490,accBase:1,fx:{rangeAdd:40,dmgPct:.16,intervalPct:-.10,crit:.04,lightPct:.11}},
+ crescent:{name:'CRESCENT SWORD',slot:'weapon',hands:1,icon:'itemCrescent',rarity:'rare',price:490,accBase:.95,fx:{rangeAdd:25,dmgPct:.13,acc:.03,icePct:.09,speedPct:-.03}},
+ bow:{name:'MOON BOW',slot:'weapon',hands:2,icon:'itemBow',rarity:'epic',price:3300,accBase:.90,fx:{rangeAdd:70,dmgPct:.12,intervalPct:-.14,crit:.08,acc:.05,lightPct:.11}},
+ hammer:{name:'MOON HAMMER',slot:'weapon',hands:2,icon:'itemHammer',rarity:'epic',price:3300,accBase:.88,fx:{rangeAdd:35,dmgPct:.34,intervalPct:.06,blastPct:.32,acc:.04,firePct:.13,speedPct:-.06}},
+ fangs:{name:'TWIN FANGS',slot:'weapon',hands:2,icon:'itemFangs',rarity:'legendary',price:31000,accBase:.96,fx:{rangeAdd:60,dmgPct:.20,intervalPct:-.12,crit:.07,acc:.03,lightPct:.12}},
+ inferno:{name:'INFERNO STAFF',slot:'weapon',hands:1,icon:'itemInferno',rarity:'legendary',price:49000,accBase:.92,fx:{rangeAdd:110,dmgPct:.26,intervalPct:-.04,blastPct:.55,acc:.05,firePct:.13}},
  robe:{name:'ROYAL ROBE',slot:'armor',icon:'itemRobe',rarity:'common',price:50,fx:{maxHp:10,acc:.02}},
- plate:{name:'GOLD PLATE',slot:'armor',icon:'itemPlate',rarity:'rare',price:180,fx:{maxHp:20,speedPct:-.04,acc:.03}},
- silk:{name:'MOON SILK',slot:'armor',icon:'itemSilk',rarity:'epic',price:440,fx:{maxHp:10,speedPct:.10,intervalPct:-.04,acc:.03}},
- moonamulet:{name:'MOON AMULET',slot:'amulet',icon:'itemMoonAmulet',rarity:'rare',price:160,fx:{intervalPct:-.08,acc:.04,icePct:.05}},
- staramulet:{name:'STAR AMULET',slot:'amulet',icon:'itemStarAmulet',rarity:'epic',price:420,fx:{crit:.11,acc:.03,lightPct:.08}},
- moonshield:{name:'MOON SHIELD',slot:'shield',icon:'itemMoonshield',rarity:'common',price:55,fx:{maxHp:10,acc:.02}},
- sapphireshield:{name:'SAPPHIRE SHIELD',slot:'shield',icon:'itemSapphireshield',rarity:'rare',price:190,fx:{maxHp:10,crit:.04,icePct:.05}},
- aegis:{name:'MOON AEGIS',slot:'shield',icon:'itemAegis',rarity:'epic',price:530,fx:{maxHp:20,intervalPct:-.05,acc:.04}},
+ plate:{name:'GOLD PLATE',slot:'armor',icon:'itemPlate',rarity:'rare',price:520,fx:{maxHp:20,speedPct:-.04,acc:.03}},
+ silk:{name:'MOON SILK',slot:'armor',icon:'itemSilk',rarity:'epic',price:3000,fx:{maxHp:10,speedPct:.10,intervalPct:-.04,acc:.03}},
+ moonamulet:{name:'MOON AMULET',slot:'amulet',icon:'itemMoonAmulet',rarity:'rare',price:450,fx:{rangeAdd:35,intervalPct:-.08,acc:.04,icePct:.05}},
+ staramulet:{name:'STAR AMULET',slot:'amulet',icon:'itemStarAmulet',rarity:'epic',price:2800,fx:{rangeAdd:60,crit:.11,acc:.03,lightPct:.08}},
+ moonshield:{name:'MOON SHIELD',slot:'shield',icon:'itemMoonshield',rarity:'common',price:60,fx:{maxHp:10,acc:.02}},
+ sapphireshield:{name:'SAPPHIRE SHIELD',slot:'shield',icon:'itemSapphireshield',rarity:'rare',price:560,fx:{maxHp:10,crit:.04,icePct:.05}},
+ aegis:{name:'MOON AEGIS',slot:'shield',icon:'itemAegis',rarity:'epic',price:3900,fx:{maxHp:20,intervalPct:-.05,acc:.04}},
  moonhood:{name:'MOON HOOD',slot:'helmet',icon:'itemMoonhood',rarity:'common',price:50,fx:{intervalPct:-.05,acc:.03}},
- earhelm:{name:'RABBIT HELM',slot:'helmet',icon:'itemEarhelm',rarity:'rare',price:180,fx:{crit:.05,dmgPct:.05,acc:.04}},
- crownhelm:{name:'CROWN OF SOLOMON',slot:'helmet',icon:'itemCrownhelm',rarity:'legendary',price:1650,fx:{dmgPct:.14,crit:.07,acc:.05,firePct:.07}},
+ earhelm:{name:'RABBIT HELM',slot:'helmet',icon:'itemEarhelm',rarity:'rare',price:520,fx:{crit:.05,dmgPct:.05,acc:.04}},
+ crownhelm:{name:'CROWN OF SOLOMON',slot:'helmet',icon:'itemCrownhelm',rarity:'legendary',price:37000,fx:{dmgPct:.14,crit:.07,acc:.05,firePct:.07}},
  stoneboots:{name:'MOONSTONE BOOTS',slot:'boots',icon:'itemStoneboots',rarity:'common',price:50,fx:{speedPct:.06,acc:.02}},
- windboots:{name:'WIND BOOTS',slot:'boots',icon:'itemWindboots',rarity:'rare',price:180,fx:{speedPct:.11,intervalPct:-.03,acc:.02}},
- wingboots:{name:'WINGED BOOTS',slot:'boots',icon:'itemWingboots',rarity:'legendary',price:1400,fx:{speedPct:.17,intervalPct:-.05,acc:.04}},
- coinamulet:{name:'COIN AMULET',slot:'amulet',icon:'itemCoinAmulet',rarity:'rare',price:160,fx:{coinPct:.50,acc:.02}}, // --- 50종 확장: 신규 25종 전용 아이콘/착용 레이어 (59회전, Jun: 형태 차별화) ---
- cometrod:{name:'COMET ROD',slot:'weapon',hands:1,icon:'itemCometrod',rarity:'common',price:70,accBase:.96,fx:{dmgPct:.06,crit:.03,lightPct:.07}},
- ashstaff:{name:'ASH STAFF',slot:'weapon',hands:1,icon:'itemAshstaff',rarity:'common',price:60,accBase:.90,fx:{dmgPct:.11,blastPct:.10,firePct:.07}},
- tidesword:{name:'TIDE SWORD',slot:'weapon',hands:1,icon:'itemTidesword',rarity:'rare',price:225,accBase:.94,fx:{dmgPct:.11,intervalPct:-.06,icePct:.11}},
- stormbow:{name:'STORM BOW',slot:'weapon',hands:2,icon:'itemStormbow',rarity:'rare',price:240,accBase:.92,fx:{dmgPct:.10,crit:.06,acc:.04,lightPct:.10}},
- voidstaff:{name:'VOID STAFF',slot:'weapon',hands:1,icon:'itemVoidstaff',rarity:'epic',price:600,accBase:.93,fx:{dmgPct:.19,blastPct:.30,acc:.04,icePct:.12}},
- sunhammer:{name:'SUN HAMMER',slot:'weapon',hands:2,icon:'itemSunhammer',rarity:'epic',price:580,accBase:.89,fx:{dmgPct:.30,intervalPct:.04,blastPct:.26,firePct:.15,speedPct:-.05}},
- eclipsefangs:{name:'ECLIPSE FANGS',slot:'weapon',hands:2,icon:'itemEclipsefangs',rarity:'legendary',price:1850,accBase:.95,fx:{dmgPct:.18,intervalPct:-.10,crit:.08,acc:.03,icePct:.14}},
- aurorawand:{name:'AURORA WAND',slot:'weapon',hands:1,icon:'itemAurorawand',rarity:'legendary',price:2100,accBase:1,fx:{dmgPct:.22,intervalPct:-.08,crit:.09,lightPct:.15}},
- embershield:{name:'EMBER SHIELD',slot:'shield',icon:'itemEmbershield',rarity:'common',price:70,fx:{maxHp:10,firePct:.05}},
- stormshield:{name:'STORM SHIELD',slot:'shield',icon:'itemStormshield',rarity:'rare',price:210,fx:{maxHp:10,intervalPct:-.03,lightPct:.06}},
- frostaegis:{name:'FROST AEGIS',slot:'shield',icon:'itemFrostaegis',rarity:'epic',price:560,fx:{maxHp:20,acc:.03,icePct:.08}},
- solaraegis:{name:'SOLAR AEGIS',slot:'shield',icon:'itemSolaraegis',rarity:'legendary',price:1750,fx:{maxHp:20,crit:.06,acc:.04,firePct:.09}},
- comethood:{name:'COMET HOOD',slot:'helmet',icon:'itemComethood',rarity:'common',price:60,fx:{crit:.03,acc:.03}},
- frosthelm:{name:'FROST HELM',slot:'helmet',icon:'itemFrosthelm',rarity:'rare',price:200,fx:{maxHp:10,dmgPct:.04,icePct:.06}},
- stormhelm:{name:'STORM HELM',slot:'helmet',icon:'itemStormhelm',rarity:'rare',price:210,fx:{intervalPct:-.04,crit:.04,lightPct:.06}},
- voidcrown:{name:'VOID CROWN',slot:'helmet',icon:'itemVoidcrown',rarity:'epic',price:620,fx:{dmgPct:.11,crit:.06,acc:.04,icePct:.08}},
- emberrobe:{name:'EMBER ROBE',slot:'armor',icon:'itemEmberrobe',rarity:'common',price:60,fx:{maxHp:10,firePct:.05}},
- frostplate:{name:'FROST PLATE',slot:'armor',icon:'itemFrostplate',rarity:'rare',price:225,fx:{maxHp:20,speedPct:-.03,icePct:.06}},
- stormsilk:{name:'STORM SILK',slot:'armor',icon:'itemStormsilk',rarity:'epic',price:510,fx:{maxHp:10,speedPct:.08,crit:.05,lightPct:.07}},
- auroraplate:{name:'AURORA PLATE',slot:'armor',icon:'itemAuroraplate',rarity:'legendary',price:1950,fx:{maxHp:30,speedPct:-.02,acc:.04,lightPct:.09}},
- emberamulet:{name:'EMBER AMULET',slot:'amulet',icon:'itemEmberamulet',rarity:'common',price:70,fx:{dmgPct:.05,firePct:.06}},
- frostamulet:{name:'FROST AMULET',slot:'amulet',icon:'itemFrostamulet',rarity:'rare',price:190,fx:{crit:.05,acc:.03,icePct:.08}},
- voidamulet:{name:'VOID AMULET',slot:'amulet',icon:'itemVoidamulet',rarity:'epic',price:490,fx:{dmgPct:.09,crit:.07,icePct:.09}},
- emberboots:{name:'EMBER BOOTS',slot:'boots',icon:'itemEmberboots',rarity:'rare',price:200,fx:{speedPct:.10,firePct:.06}},
- glacierboots:{name:'GLACIER BOOTS',slot:'boots',icon:'itemGlacierboots',rarity:'epic',price:550,fx:{speedPct:.15,acc:.04,icePct:.07}},
+ windboots:{name:'WIND BOOTS',slot:'boots',icon:'itemWindboots',rarity:'rare',price:520,fx:{speedPct:.11,intervalPct:-.03,acc:.02}},
+ wingboots:{name:'WINGED BOOTS',slot:'boots',icon:'itemWingboots',rarity:'legendary',price:28000,fx:{speedPct:.17,intervalPct:-.05,acc:.04}},
+ coinamulet:{name:'COIN AMULET',slot:'amulet',icon:'itemCoinAmulet',rarity:'rare',price:650,fx:{rangeAdd:25,coinPct:.15,acc:.02}}, // --- 50종 확장: 신규 25종 전용 아이콘/착용 레이어 (59회전, Jun: 형태 차별화) ---
+ cometrod:{name:'COMET ROD',slot:'weapon',hands:1,icon:'itemCometrod',rarity:'common',price:80,accBase:.96,fx:{rangeAdd:20,dmgPct:.06,crit:.03,lightPct:.07}},
+ ashstaff:{name:'ASH STAFF',slot:'weapon',hands:1,icon:'itemAshstaff',rarity:'common',price:65,accBase:.90,fx:{rangeAdd:10,dmgPct:.11,blastPct:.10,firePct:.07}},
+ tidesword:{name:'TIDE SWORD',slot:'weapon',hands:1,icon:'itemTidesword',rarity:'rare',price:690,accBase:.94,fx:{rangeAdd:30,dmgPct:.11,intervalPct:-.06,icePct:.11}},
+ stormbow:{name:'STORM BOW',slot:'weapon',hands:2,icon:'itemStormbow',rarity:'rare',price:750,accBase:.92,fx:{rangeAdd:45,dmgPct:.10,crit:.06,acc:.04,lightPct:.10}},
+ voidstaff:{name:'VOID STAFF',slot:'weapon',hands:1,icon:'itemVoidstaff',rarity:'epic',price:4600,accBase:.93,fx:{rangeAdd:65,dmgPct:.19,blastPct:.30,acc:.04,icePct:.12}},
+ sunhammer:{name:'SUN HAMMER',slot:'weapon',hands:2,icon:'itemSunhammer',rarity:'epic',price:4400,accBase:.89,fx:{rangeAdd:40,dmgPct:.30,intervalPct:.04,blastPct:.26,firePct:.15,speedPct:-.05}},
+ eclipsefangs:{name:'ECLIPSE FANGS',slot:'weapon',hands:2,icon:'itemEclipsefangs',rarity:'legendary',price:43000,accBase:.95,fx:{rangeAdd:65,dmgPct:.18,intervalPct:-.10,crit:.08,acc:.03,icePct:.14}},
+ aurorawand:{name:'AURORA WAND',slot:'weapon',hands:1,icon:'itemAurorawand',rarity:'legendary',price:52000,accBase:1,fx:{rangeAdd:120,dmgPct:.22,intervalPct:-.08,crit:.09,lightPct:.15}},
+ embershield:{name:'EMBER SHIELD',slot:'shield',icon:'itemEmbershield',rarity:'common',price:80,fx:{maxHp:10,firePct:.05}},
+ stormshield:{name:'STORM SHIELD',slot:'shield',icon:'itemStormshield',rarity:'rare',price:640,fx:{maxHp:10,intervalPct:-.03,lightPct:.06}},
+ frostaegis:{name:'FROST AEGIS',slot:'shield',icon:'itemFrostaegis',rarity:'epic',price:4200,fx:{maxHp:20,acc:.03,icePct:.08}},
+ solaraegis:{name:'SOLAR AEGIS',slot:'shield',icon:'itemSolaraegis',rarity:'legendary',price:40000,fx:{maxHp:20,crit:.06,acc:.04,firePct:.09}},
+ comethood:{name:'COMET HOOD',slot:'helmet',icon:'itemComethood',rarity:'common',price:65,fx:{crit:.03,acc:.03}},
+ frosthelm:{name:'FROST HELM',slot:'helmet',icon:'itemFrosthelm',rarity:'rare',price:600,fx:{maxHp:10,dmgPct:.04,icePct:.06}},
+ stormhelm:{name:'STORM HELM',slot:'helmet',icon:'itemStormhelm',rarity:'rare',price:640,fx:{intervalPct:-.04,crit:.04,lightPct:.06}},
+ voidcrown:{name:'VOID CROWN',slot:'helmet',icon:'itemVoidcrown',rarity:'epic',price:4800,fx:{dmgPct:.11,crit:.06,acc:.04,icePct:.08}},
+ emberrobe:{name:'EMBER ROBE',slot:'armor',icon:'itemEmberrobe',rarity:'common',price:65,fx:{maxHp:10,firePct:.05}},
+ frostplate:{name:'FROST PLATE',slot:'armor',icon:'itemFrostplate',rarity:'rare',price:690,fx:{maxHp:20,speedPct:-.03,icePct:.06}},
+ stormsilk:{name:'STORM SILK',slot:'armor',icon:'itemStormsilk',rarity:'epic',price:3700,fx:{maxHp:10,speedPct:.08,crit:.05,lightPct:.07}},
+ auroraplate:{name:'AURORA PLATE',slot:'armor',icon:'itemAuroraplate',rarity:'legendary',price:47000,fx:{maxHp:30,speedPct:-.02,acc:.04,lightPct:.09}},
+ emberamulet:{name:'EMBER AMULET',slot:'amulet',icon:'itemEmberamulet',rarity:'common',price:80,fx:{rangeAdd:15,dmgPct:.05,firePct:.06}},
+ frostamulet:{name:'FROST AMULET',slot:'amulet',icon:'itemFrostamulet',rarity:'rare',price:560,fx:{rangeAdd:35,crit:.05,acc:.03,icePct:.08}},
+ voidamulet:{name:'VOID AMULET',slot:'amulet',icon:'itemVoidamulet',rarity:'epic',price:3500,fx:{rangeAdd:55,dmgPct:.09,crit:.07,icePct:.09}},
+ emberboots:{name:'EMBER BOOTS',slot:'boots',icon:'itemEmberboots',rarity:'rare',price:600,fx:{speedPct:.10,firePct:.06}},
+ glacierboots:{name:'GLACIER BOOTS',slot:'boots',icon:'itemGlacierboots',rarity:'epic',price:4100,fx:{speedPct:.15,acc:.04,icePct:.07}},
 };
 
 // ===== ECO75 economy sinks (Jun A안 2026-12-20): enhance / dismantle / merchant / quests =====
@@ -2139,22 +2170,22 @@ const ITEM_DEFS={
 // + moon shards per level; stats x1.04^lv (+21.7% at +5). Dismantle yields
 // shards C1/R3/E8/L25 (+1 per enhance level). Sell = (price + 50% enhance
 // spend)/3, always below total spent: no arbitrage loop (eco_sim75.py).
-const ECO_RATES=[.20,.35,.55,.80,1.20];
+const ECO_RATES={common:[.20,.35,.55,.80,1.20],rare:[.103,.181,.284,.413,.619],epic:[.052,.090,.142,.206,.310],legendary:[.026,.045,.071,.103,.155]}; /* PRICE81 totals C310/R160/E80/L40% */
 const ECO_SHARD_COST={common:1,rare:2,epic:4,legendary:8};
 const ECO_SHARD_YIELD={common:1,rare:3,epic:8,legendary:25};
-let eco={shards:0,enh:{},dupMode:'som',quest:{date:'',ids:[],prog:{},claimed:{},week:'',weekProg:0,weekClaimed:false}};
+let eco={shards:0,enh:{},acq:{},dupMode:'som',quest:{date:'',ids:[],prog:{},claimed:{},week:'',weekProg:0,weekClaimed:false}};
 function enhLv(id){return Math.max(0,Math.min(5,((eco.enh||{})[id])|0))}
 function enhBase(id){const d=ITEM_DEFS[id];return d?Math.max(50,d.price):50}
 function enhCost(id){const lv=enhLv(id),d=ITEM_DEFS[id];if(!d||lv>=5)return null;
- return{som:Math.ceil(enhBase(id)*ECO_RATES[lv]),shards:ECO_SHARD_COST[d.rarity],to:lv+1}}
+ return{som:Math.ceil(enhBase(id)*ECO_RATES[d.rarity][lv]),shards:ECO_SHARD_COST[d.rarity],to:lv+1}}
 function enhSpent(id,lv){lv=lv==null?enhLv(id):lv;let t=0;
- for(let i=0;i<lv;i++)t+=Math.ceil(enhBase(id)*ECO_RATES[i]);return t}
+ const _r=ECO_RATES[ITEM_DEFS[id].rarity];for(let i=0;i<lv;i++)t+=Math.ceil(enhBase(id)*_r[i]);return t}
 function shardYield(id){const d=ITEM_DEFS[id];
  return d&&!d.starter?ECO_SHARD_YIELD[d.rarity]+enhLv(id):0}
 function ecoItemFx(id){const d=ITEM_DEFS[id],o={};if(!d)return o;
  const m=RARITY[d.rarity].mult,em=Math.pow(1.04,enhLv(id));
- for(const k in d.fx){let v=d.fx[k]*(k==='maxHp'?1:m);
-  if(k==='maxHp')v=Math.ceil(v*em);
+ for(const k in d.fx){let v=d.fx[k]*((k==='maxHp'||k==='rangeAdd')?1:m);
+  if(k==='maxHp'||k==='rangeAdd')v=Math.ceil(v*em);
   else v*=((v>0)!==(k==='intervalPct'))?em:1/em; // good stats grow, penalties shrink
   o[k]=v}return o}
 function ecoLvTag(id){const lv=enhLv(id);
@@ -2164,6 +2195,7 @@ function ecoLoad(d){if(!d||typeof d!=='object')return;
  eco.enh={};if(d.enh&&typeof d.enh==='object')
   for(const id in d.enh)if(ITEM_DEFS[id])
    eco.enh[id]=Math.max(0,Math.min(5,Math.floor(d.enh[id])||0));
+ eco.acq={};if(d.acq&&typeof d.acq==='object')for(const id in d.acq)if(ITEM_DEFS[id])eco.acq[id]=Math.max(0,Math.floor(d.acq[id])||0);
  eco.dupMode=d.dupMode==='shard'?'shard':'som';
  if(d.quest&&typeof d.quest==='object')eco.quest=Object.assign(eco.quest,d.quest);
  if(typeof ecoQuestRoll==='function')try{ecoQuestRoll()}catch(e){}}
@@ -2188,8 +2220,13 @@ function itemSize(id){const d=ITEM_DEFS[id];
  return[2,2]} // amulet
 function itemVol(id){const[w,h]=itemSize(id);return w*h}
 function bagVol(bag){return (bag||G.bag).reduce((a,id)=>a+itemVol(id),0)}
-function sellPrice(id){const d=ITEM_DEFS[id];
- return !d||d.starter?0:Math.floor((d.price+.5*enhSpent(id))/3)}
+const OLD_PRICE81={ember:50,robe:50,moonhood:50,stoneboots:50,moonshield:55,ashstaff:60,comethood:60,emberrobe:60,cometrod:70,embershield:70,emberamulet:70,moonamulet:160,coinamulet:160,starwand:170,crescent:170,plate:180,earhelm:180,windboots:180,sapphireshield:190,frostamulet:190,frosthelm:200,emberboots:200,stormshield:210,stormhelm:210,tidesword:225,frostplate:225,stormbow:240,staramulet:420,silk:440,bow:470,hammer:470,voidamulet:490,stormsilk:510,aegis:530,glacierboots:550,frostaegis:560,sunhammer:580,voidstaff:600,voidcrown:620,wingboots:1400,fangs:1500,crownhelm:1650,solaraegis:1750,eclipsefangs:1850,auroraplate:1950,inferno:2000,aurorawand:2100};
+function sellPrice(id){const d=ITEM_DEFS[id];if(!d||d.starter)return 0;
+ /* PRICE81B: no windfall from repricing - sell capped at acquisition price
+    (pre-patch holdings without a record use the old price table) */
+ const acq=(eco.acq&&eco.acq[id])||OLD_PRICE81[id]||d.price;
+ return Math.floor((Math.min(d.price,acq)+.5*enhSpent(id))/3)}
+function dupRefund(id){const d=ITEM_DEFS[id];return !d||d.starter?0:Math.floor(d.price/3)}
 function packBag(bag){ // deterministic first-fit; returns placements + rows used
  const order={weapon:0,shield:1,helmet:2,armor:3,boots:4,amulet:5};
  const rar={common:0,rare:1,epic:2,legendary:3};
@@ -2227,13 +2264,16 @@ function sellItem(id){const d=ITEM_DEFS[id];
 // guaranteed within 20 pulls, soft ramp from pull 15, carries over runs.
 // Duplicate = sell-price refund. Bag full = item waits in pending storage
 // (never lost), claim it from the chest card once space frees up.
-const CHEST={price:150,pity:20,odds:{common:.55,rare:.30,epic:.12,legendary:.03}};
+/* PRICE81 (Jun: legendary must be hugely expensive, Lineage-style scarcity):
+   bands C50-80/R450-750/E2800-4800/L28000-52000 vs income death~150/clear~800/stage6~4800.
+   Chest 800 = one full clear, EV 961 (1.20x), pity expected 35 pulls = 28,000 = cheapest legendary. */
+const CHEST={price:800,pity:50,odds:{common:.60,rare:.30,epic:.09,legendary:.01}};
 let gacha={pity:0,pending:[],pulls:0,streak:0};
 function chestPool(rarity){return Object.keys(ITEM_DEFS).filter(id=>
   !ITEM_DEFS[id].starter&&ITEM_DEFS[id].rarity===rarity)}
 function chestLegendChance(){const pull=gacha.pity+1;
   if(pull>=CHEST.pity)return 1;
-  return CHEST.odds.legendary+(pull>=15?.05*(pull-14):0)}
+  return CHEST.odds.legendary+(pull>=38?.04*(pull-37):0)}
 function chestEV(){let ev=0;for(const r in CHEST.odds){const pool=chestPool(r);
   ev+=CHEST.odds[r]*pool.reduce((a,id)=>a+ITEM_DEFS[id].price,0)/pool.length}return ev}
 function drawChest(rng,free){rng=rng||Math.random;
@@ -2244,7 +2284,7 @@ function drawChest(rng,free){rng=rng||Math.random;
   if(rng()<lc)rarity='legendary';
   else{const rest=1-CHEST.odds.legendary;let roll=rng()*rest;rarity='common';
     for(const r of['common','rare','epic']){if(roll<CHEST.odds[r]){rarity=r;break}roll-=CHEST.odds[r]}}
-  if(rarity==='common'&&gacha.streak>=2)rarity='rare'; // no 3 commons in a row
+  if(rarity==='common'&&(gacha.streak>=2||gacha.pulls===1))rarity='rare'; /* PRICE81B first chest rare+ */ // no 3 commons in a row
   gacha.streak=rarity==='common'?gacha.streak+1:0;
   let pool=chestPool(rarity);
   if(rarity==='legendary'){const un=pool.filter(x=>!G.bag.includes(x)&&!gacha.pending.includes(x));
@@ -2256,9 +2296,9 @@ function drawChest(rng,free){rng=rng||Math.random;
     outcome='dup';
     if(eco.dupMode==='shard'){const _y=shardYield(id);eco.shards+=_y;
       G._chestResult='🌙 '+d.name+' · duplicate → 🌙 +'+_y+' shards'}
-    else{const refund=sellPrice(id);G.coins+=refund;
+    else{const refund=dupRefund(id);G.coins+=refund;
       G._chestResult='🌙 '+d.name+' · duplicate → '+SOM_IMG+' +'+refund}
-  }else if(bagFits(id)){G.bag.push(id);outcome='bag';
+  }else if(bagFits(id)){G.bag.push(id);eco.acq[id]=CHEST.price;outcome='bag';
     const cur=G.equip[d.slot];
     if(!cur||ITEM_DEFS[cur].starter)toggleEquip(id);
     G._chestResult='🌙 '+d.name+' → 🎒';
@@ -2272,7 +2312,7 @@ function drawChest(rng,free){rng=rng||Math.random;
 function claimPending(){let claimed=0;
   for(let i=gacha.pending.length-1;i>=0;i--){const id=gacha.pending[i];
     if(G.bag.includes(id)){gacha.pending.splice(i,1);continue}
-    if(bagFits(id)){G.bag.push(id);gacha.pending.splice(i,1);claimed++;
+    if(bagFits(id)){G.bag.push(id);eco.acq[id]=CHEST.price;gacha.pending.splice(i,1);claimed++;
       const d=ITEM_DEFS[id],cur=G.equip[d.slot];
       if(!cur||ITEM_DEFS[cur].starter)toggleEquip(id)}}
   if(claimed){saveGame();msg('🌙 claimed ×'+claimed)}
@@ -2289,7 +2329,7 @@ function chestHTML(){
     '<span class="chestIcon">🌙</span><span class="mid"><b>MOON CHEST</b>'+
     '<span class="desc"><span style="color:'+RARITY.common.color+'">Common '+_pct('common')+'%</span> · <span style="color:'+RARITY.rare.color+'">Rare '+_pct('rare')+'%</span> · <span style="color:'+RARITY.epic.color+'">Epic '+_pct('epic')+'%</span> · <span style="color:'+RARITY.legendary.color+'">Legendary '+lc+'%</span><br>'+
     '★ Legendary within '+left+' pulls</span></span>'+
-    '<span class="act">'+(gacha.pulls===0?'FREE<br><small style="opacity:.7">then '+shopPrice(CHEST.price)+'</small>':SOM_IMG+' '+shopPrice(CHEST.price))+'</span></button>';
+    '<span class="act">'+(gacha.pulls===0?'FREE<br><small style="opacity:.7">then '+fmtCoins(shopPrice(CHEST.price))+'</small>':SOM_IMG+' '+fmtCoins(shopPrice(CHEST.price)))+'</span></button>';
   if(gacha.pending.length){
     const names=gacha.pending.map(id=>ITEM_DEFS[id].name).join(', ');
     const anyFit=gacha.pending.some(id=>bagFits(id));
@@ -2325,12 +2365,13 @@ function itemDesc(id,short){ // generated from the SAME numbers equipFx applies
    else if(k==='icePct')fxParts.push('❄ +'+pct(v));
    else if(k==='lightPct')fxParts.push('⚡︎ +'+pct(v));
    else if(k==='coinPct')fxParts.push(SOM_IMG+' +'+pct(v));
-   else if(k==='blastPct')fxParts.push('💥 +'+pct(v))}
+   else if(k==='blastPct')fxParts.push('💥 +'+pct(v));
+   else if(k==='rangeAdd')fxParts.push('🏹 +'+v+' RANGE')}
  if(short){parts.push(...fxParts.slice(0,2).map(x=>x.replace(' +','+')));const extra=fxParts.length-2+(d.slot==='weapon'&&d.fx.acc?1:0);if(extra>0)parts.push('+'+extra)}else parts.push(...fxParts);
  return parts.join(' · ')}
 function equipFx(eq){
  eq=eq||G.equip;
- const fx={dmgPct:0,intervalPct:0,maxHp:0,speedPct:0,crit:0,coinPct:0,blastPct:0,acc:0,firePct:0,icePct:0,lightPct:0};
+ const fx={dmgPct:0,intervalPct:0,maxHp:0,speedPct:0,crit:0,coinPct:0,blastPct:0,acc:0,firePct:0,icePct:0,lightPct:0,rangeAdd:0};
  for(const slot in eq){const id=eq[slot];if(!id)continue;
    const _ef=ecoItemFx(id);for(const k in _ef)fx[k]+=_ef[k]}
  return fx;
@@ -2383,7 +2424,7 @@ function elemHit(e,baseDmg,st){
    sparks(e.x,e.y-46,0xffe082,6,300,'spark');
    if(Math.random()<.12)applyStatus(e,'stun',0,.25);
    if(G.time-(G.chainT||-9)>.35){let best=null,bd=190;
-     for(const o of enemies){if(o===e||o.hp<=0)continue;
+     for(const o of enemies){if(o===e||o.hp<=0||!enemyOnScreen81(o,60))continue;
        const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<bd){bd=d;best=o}}
      if(best){G.chainT=G.time;const camt=amt*.6;best.hp-=camt;best.flash=.14;
        floater(best.x,best.y-112,'⚡'+Math.round(camt),'#ffe082');
@@ -2400,6 +2441,7 @@ function stats(eq){
    acc:Math.min(1,((ITEM_DEFS[(eq||G.equip).weapon]||{}).accBase||.92)+fx.acc),
    elem:{fire:fx.firePct,ice:fx.icePct,light:fx.lightPct},
    speed:P.speed*(1+fx.speedPct+(lv.swift&&skillActive('swift')?SKILL_DEFS.swift.perLv.speedPct*lv.swift:0)),maxHp:P.maxHp+fx.maxHp+kingdomBonusHp(),coinMult:1+fx.coinPct+kingdomBuff('vault'),xpMult:1+kingdomBuff('observatory'),regen:kingdomBuff('garden'),shopDisc:kingdomBuff('plaza'),uniqCdMult:1-kingdomBuff('library'),
+   rangeBonus:Math.min(160,Math.round(fx.rangeAdd||0)), // RANGE81 cap
    fireLv:lv.fire||0,multiLv:lv.multi||0,orbitLv:lv.orbit||0};
  if(lv.fire&&skillActive('fire'))st.dmg*=1+SKILL_DEFS.fire.perLv.dmgPct*lv.fire;
  if(lv.multi&&skillActive('multi')){const L=SKILL_DEFS.multi.levels[lv.multi-1];st.proj=L.proj;st.projMult=L.mult}
@@ -2802,12 +2844,12 @@ function step(dt){
      vx:-120,vy:-30,t:.42,color:f.kind==='meteor'?0xff8a3d:f.kind==='ice'?0xa8d8ff:0xd1c4e9,
      shape:f.kind==='meteor'?'flame':f.kind==='ice'?'ice':'star'});
    if(f.h<=0){falls.splice(i,1);
-      {let hitN=0;for(const e of enemies){if(e.hp<=0)continue;
+      {let hitN=0;for(const e of enemies){if(e.hp<=0||!enemyOnScreen81(e,80))continue;
        const ex=(e.x-f.x)/f.r,ey=((e.y-46)-f.y)/(f.r*.62);
        if(ex*ex+ey*ey<1){e.hp-=f.dmg;e.flash=.16;hitN++;
          floater(e.x,e.y-95,Math.round(f.dmg),
            f.kind==='meteor'?'#ffb74d':f.kind==='ice'?'#b3e5fc':'#e6d9ff',f.r>130?2:1)}}}
-      for(const e of enemies){if(e.hp<=0)continue;const ex=(e.x-f.x)/f.r,ey=((e.y-46)-f.y)/(f.r*.62);
+      for(const e of enemies){if(e.hp<=0||!enemyOnScreen81(e,80))continue;const ex=(e.x-f.x)/f.r,ey=((e.y-46)-f.y)/(f.r*.62);
         if(ex*ex+ey*ey>=1)continue;
        if(f.kind==='meteor')applyStatus(e,'burn',f.dmg*.09,3);
        else if(f.kind==='ice')applyStatus(e,'chill');
@@ -2848,7 +2890,7 @@ function step(dt){
      vy:-170-Math.random()*120,t:.5,
      color:Math.random()<.5?0xff8a3d:0xffd54a,shape:'flame'});
    for(const e of enemies)
-     if(e.hp>0&&((e.x-g.x)/g.r)**2+(((e.y-20)-g.y)/(g.r*.55))**2<1){ // ellipse = drawn scorch
+     if(e.hp>0&&enemyOnScreen81(e,80)&&((e.x-g.x)/g.r)**2+(((e.y-20)-g.y)/(g.r*.55))**2<1){ // ellipse = drawn scorch
        e._dotTick=true;e.hp-=g.dps*dt;e._dotTick=false;
        applyStatus(e,'burn',g.dps*.8,1.6)}}
  if(parts.length>Math.floor(PART_CAP*QUALITY.partScale))parts.splice(0,parts.length-Math.floor(PART_CAP*QUALITY.partScale));
@@ -2882,7 +2924,7 @@ function step(dt){
      // Aim from the actual spawn point at the target's led position instead.
      if(f.kind==='bow'||f.kind==='wand'||f.kind==='staff'){
        let tgt=(f.target&&f.target.hp>0&&enemies.includes(f.target))?f.target:null;
-        if(!tgt){let bd=1e9;for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-P.x,e.y-P.y)*((e.type==='boss'||e.type==='miniboss')?.45:e.type==='brute'?.7:1);
+        if(!tgt){let bd=1e9;const _am2=acqMargin81(stats());for(const e of enemies){if(e.hp<=0||!enemyOnScreen81(e,_am2))continue;const d=Math.hypot(e.x-P.x,e.y-P.y)*((e.type==='boss'||e.type==='miniboss')?.45:e.type==='brute'?.7:1);
          if(d<bd){bd=d;tgt=e}}}
        if(tgt){f.target=tgt;
          const spd=f.kind==='bow'?980:f.kind==='wand'?560:860;
@@ -2923,7 +2965,7 @@ function step(dt){
       }else if(f.kind==='hammer'){
         // circular quake: full ring, strong knockback, slow heavy hit.
         // TWIN FLAME: proj pulses at projMult each (was ranged-only)
-        const R=175*stA.blast/BALANCE.blast;
+        const R=175*stA.blast/BALANCE.blast+Math.min(50,stA.rangeBonus*.3); // RANGE81
         ring(P.x,P.y-40,'255,190,90',20,R,15);
         ring(P.x,P.y-40,'255,240,200',10,R*.62,8);
         if(stA.proj>1)ring(P.x,P.y-40,'255,120,40',8,R*.82,9);
@@ -2943,7 +2985,7 @@ function step(dt){
       }else if(f.kind==='sword'||f.kind==='fangs'||f.kind==='none'){
         // front arc slash: radius 150, 120 degrees, knockback; melee DPS +25-40%.
         // TWIN FLAME: proj strikes at projMult each, fanned (was ranged-only)
-        const R=f.kind==='sword'?150:f.kind==='fangs'?118:112;
+        const R=(f.kind==='sword'?150:f.kind==='fangs'?118:112)+Math.min(50,stA.rangeBonus*.35); // RANGE81
         const half=f.kind==='fangs'?.78:1.05;
         P.stabSide=-(P.stabSide||1);
         for(let k=0;k<stA.proj;k++){
@@ -3003,9 +3045,10 @@ function step(dt){
        G.fireCd=(wgroup==='hammer'?1.4:wgroup==='fangs'?.35:.7)*ratio;
      }
    }else{
+     const stB=stats(),_am=acqMargin81(stB);
      let best=null,bd=1e9;
-      for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
-      const range=wgroup==='wand'?690:720;
+      for(const e of enemies){if(e.hp<=0||!enemyOnScreen81(e,_am))continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
+      const range=weaponRange81(wgroup,stB); // RANGE81 short base + gear bonus
      if(best&&bd<range){const dx=best.x-P.x,dy=(best.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
        P.atkKind=wgroup;
        P.castDur=wgroup==='bow'?.34:wgroup==='wand'?.36:.42;P.castT=P.castDur;
@@ -3020,9 +3063,9 @@ function step(dt){
    for(let q=0;q<2;q++)parts.push({x:b.x+(Math.random()-.5)*20*b.size,y:b.y+(Math.random()-.5)*20*b.size,
      vx:-b.vx*.1+(Math.random()-.5)*70,vy:-b.vy*.1-70,t:.4,color:Math.random()<.5?0xff8a3d:0xffd54a,shape:'ember'});
    let hit=null;
-    for(const e of enemies){if(e.hp>0&&Math.hypot(e.x-b.x,(e.y-46)-b.y)<40+14*b.size){hit=e;break}}
+    for(const e of enemies){if(e.hp>0&&enemyOnScreen81(e,acqMargin81(st)+40)&&Math.hypot(e.x-b.x,(e.y-46)-b.y)<40+14*b.size){hit=e;break}}
    if(hit){const crit=Math.random()<st.crit,dmg=b.dmg*(crit?2:1);
-      for(const e of enemies){if(e.hp<=0)continue;const dd=Math.hypot(e.x-b.x,(e.y-46)-b.y);
+      for(const e of enemies){if(e.hp<=0||!enemyOnScreen81(e,acqMargin81(st)+60))continue;const dd=Math.hypot(e.x-b.x,(e.y-46)-b.y);
         if(dd<b.blast){const hm=basicHitMult(e,st);e.hp-=dmg*hm;e.flash=.14;
          if(hm===1){applyStatus(e,'burn',dmg*.10);elemHit(e,dmg,st)}
          const kb=130*(1-dd/b.blast)+40,ka=Math.atan2(e.y-46-b.y,e.x-b.x);
@@ -3037,27 +3080,27 @@ function step(dt){
        vx:(Math.random()-.5)*70,vy:-210-Math.random()*140,t:.45,color:0xff8a3d,shape:'flame'});
      scorch(b.x,b.y+14,b.blast*.62);addTrauma(.1);sfx('boom');
      fires.splice(i,1);continue}
-   if(b.t>1.1)fires.splice(i,1);
+   if(b.t>.85||!onScreen81(b.x,b.y,200)||Math.hypot(b.x-P.x,b.y-P.y)>820)fires.splice(i,1); // RANGE81
  }
  // star lance: periodic piercing projectile
  const stNow=stats();
  if(stNow.lance){G.lanceCd-=dt;
-    if(G.lanceCd<=0&&enemies.length){let best=null,bd=1e9;
-      for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
-     if(best&&bd<700){const dx=best.x-P.x,dy=(best.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
+    if(G.lanceCd<=0&&enemies.length){let best=null,bd=1e9;const _amL=acqMargin81(stNow);
+      for(const e of enemies){if(e.hp<=0||!enemyOnScreen81(e,_amL))continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
+     if(best&&bd<effRange81(RANGE81.lance,stNow)){const dx=best.x-P.x,dy=(best.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
        lances.push({x:P.x,y:P.y-70,vx:dx/d*920,vy:dy/d*920,t:0,dmg:stNow.lance.dmg,hit:[]});
        G.lanceCd=stNow.lance.interval}}}
  for(let i=lances.length-1;i>=0;i--){const l=lances[i];l.t+=dt;
    if(l.kind==='wandbolt'){
-      if(!l.target||l.target.hp<=0){let bd2=1e9;l.target=null;
-        for(const e of enemies){if(e.hp<=0)continue;const d2=Math.hypot(e.x-l.x,e.y-l.y);
+      if(!l.target||l.target.hp<=0){let bd2=700;l.target=null;
+        for(const e of enemies){if(e.hp<=0||!enemyOnScreen81(e,acqMargin81(stNow)))continue;const d2=Math.hypot(e.x-l.x,e.y-l.y);
          if(d2<bd2){bd2=d2;l.target=e}}}
      if(l.target){const dx=l.target.x-l.x,dy=(l.target.y-46)-l.y,d=Math.hypot(dx,dy)||1;
        l.vx+=dx/d*3400*dt;l.vy+=dy/d*3400*dt;
        const sp2=Math.hypot(l.vx,l.vy),cap2=700;
        if(sp2>cap2){l.vx*=cap2/sp2;l.vy*=cap2/sp2}}}
-    if(l.kind==='comet'&&(!l.target||l.target.hp<=0)){let bd3=1e9;l.target=null;
-      for(const e of enemies){if(e.hp<=0)continue;const d3=Math.hypot(e.x-l.x,e.y-l.y);
+    if(l.kind==='comet'&&(!l.target||l.target.hp<=0)){let bd3=760;l.target=null;
+      for(const e of enemies){if(e.hp<=0||!enemyOnScreen81(e,acqMargin81(stNow)))continue;const d3=Math.hypot(e.x-l.x,e.y-l.y);
         if(d3<bd3){bd3=d3;l.target=e}}}
     if(l.kind==='comet'&&l.target&&l.target.hp>0){
      const dx=l.target.x-l.x,dy=(l.target.y-46)-l.y,d=Math.hypot(dx,dy)||1;
@@ -3072,7 +3115,7 @@ function step(dt){
    else if(l.kind!=='arrow')addPart({x:l.x,y:l.y,vx:-l.vx*.05,vy:-l.vy*.05-20,t:.34,color:0xb39ddb,shape:'star'});
    else if(Math.random()<.7)addPart({x:l.x,y:l.y,vx:0,vy:0,t:.18,color:0xffd54a,shape:'spark'});
    addPart({x:l.x+(Math.random()-.5)*16,y:l.y+(Math.random()-.5)*16,vx:0,vy:-40,t:.35,color:0xd1c4e9,shape:'spark'});
-   for(const e of enemies){if(l.hit.includes(e)||e.hp<=0)continue;
+   for(const e of enemies){if(l.hit.includes(e)||e.hp<=0||!enemyOnScreen81(e,acqMargin81(stNow)+40))continue;
      if(Math.hypot(e.x-l.x,(e.y-46)-l.y)<44){l.hit.push(e);
        const crit=Math.random()<stNow.crit;
        const basic=l.kind==='arrow'||l.kind==='wandbolt';
@@ -3092,7 +3135,7 @@ function step(dt){
    if(l.kind==='arrow'&&l.hit.length>=2){lances.splice(i,1);continue}
    if(l.kind==='wandbolt'&&l.hit.length>=1){lances.splice(i,1);continue}
    if(l.kind==='comet'&&l.hit.length>=1){lances.splice(i,1);continue}
-   if(l.t>(l.kind==='comet'||l.kind==='wandbolt'?2.2:l.kind==='arrow'?.9:1.2))lances.splice(i,1)}
+   if(l.t>(l.kind==='comet'||l.kind==='wandbolt'?1.8:l.kind==='arrow'?.75:l.kind==='blade'?.66:.85)||!onScreen81(l.x,l.y,200)||Math.hypot(l.x-P.x,l.y-P.y)>860)lances.splice(i,1)} // RANGE81
  // star orbit: shards circle the king, contact damage with per-enemy cooldown
  if(stNow.orbit){G.orbitA+=dt*2.7;
    if(Math.random()<.8){const a0=G.orbitA;
@@ -3111,10 +3154,13 @@ function step(dt){
          ring(ox,oy,'179,157,219',4,44,4);sparks(ox,oy,0xb39ddb,8,240,'star')}}}}
 
  // ===== expanded skills (12 pool) + unique combos =====
- const dmgE=(e,amt,color,big)=>{if(e.hp<=0)return;e.hp-=amt;e.flash=.14;
+ const dmgE=(e,amt,color,big)=>{if(e.hp<=0||!enemyOnScreen81(e,80))return;e.hp-=amt;e.flash=.14;
    floater(e.x,e.y-95,Math.round(amt),color,big||(amt>=45?1:0))};
- const nearest=(maxD)=>{let best=null,bd=maxD;
-    for(const e of enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}return best};
+ const nearest=(maxD)=>{ // RANGE81: visible enemies first, then gear-margin
+   for(const _m of[24,acqMargin81(stNow)]){let best=null,bd=maxD;
+    for(const e of enemies){if(e.hp<=0||!enemyOnScreen81(e,_m))continue;
+     const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
+    if(best)return best}return null};
  const aoe=(x,y,r,amt,color,ringColor)=>{let n=0;
    for(const e of enemies){if(e.hp>0&&Math.hypot(e.x-x,(e.y-46)-y)<r){dmgE(e,amt,color);n++}}
    ring(x,y,ringColor,16,r,10);ring(x,y,'255,240,200',8,r*.6,6);
@@ -3122,7 +3168,7 @@ function step(dt){
   const cdReady=(k,iv)=>{G.cd[k]=(G.cd[k]||0)-dt;return G.cd[k]<=0}; // peek only
   const cdStart=(k,iv)=>{G.cd[k]=iv*(stNow.interval/BALANCE.fireInterval)}; // commit on confirmed cast
   if(G.skillLv.meteor&&skillActive('meteor')&&enemies.length){const L=SKILL_DEFS.meteor.levels[G.skillLv.meteor-1];
-    if(cdReady('meteor',L.interval)){const t=nearest(760);
+    if(cdReady('meteor',L.interval)){const t=nearest(effRange81(RANGE81.meteor,stNow));
       if(t){cdStart('meteor',L.interval);spawnFall(t.x,t.y-46,'meteor',stNow.skillDmg*L.dmgPct,L.r,0)}}}
   if(G.skillLv.nova&&skillActive('nova')){const L=SKILL_DEFS.nova.levels[G.skillLv.nova-1];
     if(cdReady('nova',L.interval)&&enemies.some(e=>e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<L.r+30)){
@@ -3139,11 +3185,12 @@ function step(dt){
      sparks(P.x,P.y-46,0xff8a3d,26,440,'ember');
      scorch(P.x,P.y-30,L.r*.8);addTrauma(.3)}}
   if(G.skillLv.comet&&skillActive('comet')&&enemies.length){const L=SKILL_DEFS.comet.levels[G.skillLv.comet-1];
-    if(cdReady('comet',L.interval)){const t=nearest(820);
+    if(cdReady('comet',L.interval)){const t=nearest(effRange81(RANGE81.comet,stNow));
       if(t){cdStart('comet',L.interval);lances.push({kind:'comet',x:P.x,y:P.y-90,vx:0,vy:-420,t:0,dmg:stNow.skillDmg*L.dmgPct,target:t,hit:[]})}}}
   if(G.skillLv.starfall&&skillActive('starfall')&&enemies.length){const L=SKILL_DEFS.starfall.levels[G.skillLv.starfall-1];
     if(cdReady('starfall',L.interval)){
-      const sorted=enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,L.n);
+      const _sfR=effRange81(RANGE81.starfall,stNow),_sfM=acqMargin81(stNow);
+      const sorted=enemies.filter(e=>e.hp>0&&enemyOnScreen81(e,_sfM)&&Math.hypot(e.x-P.x,e.y-P.y)<_sfR).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,L.n);
       if(sorted.length){cdStart('starfall',L.interval);
         sorted.forEach((t,k)=>spawnFall(t.x,t.y-46,'star',stNow.skillDmg*L.dmgPct,86,k*.09))}}}
   if(G.skillLv.moonblade&&skillActive('moonblade')){const L=SKILL_DEFS.moonblade.levels[G.skillLv.moonblade-1];
@@ -3155,29 +3202,29 @@ function step(dt){
      ring(P.x,P.y-60,'255,213,74',6,84,4);
      sparks(P.x,P.y-60,0xdfeaff,18,320,'star')}}
   if(G.skillLv.eclipse&&skillActive('eclipse')&&enemies.length){const L=SKILL_DEFS.eclipse.levels[G.skillLv.eclipse-1];
-    if(cdReady('eclipse',L.interval)){const t=nearest(760);
+    if(cdReady('eclipse',L.interval)){const _er=effRange81(RANGE81.eclipse,stNow);const t=nearest(_er);
       if(t){cdStart('eclipse',L.interval);const dx=t.x-P.x,dy=(t.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
-       const ex=P.x+dx/d*760,ey=(P.y-70)+dy/d*760;
+       const ex=P.x+dx/d*_er,ey=(P.y-70)+dy/d*_er;
        G.beams.push({x1:P.x,y1:P.y-70,x2:ex,y2:ey,t:.34,color:'#ffd54a',w:26});
        for(let k=1;k<=8;k++)addPart({x:P.x+dx/d*90*k,y:P.y-70+dy/d*90*k,
          vx:(Math.random()-.5)*120,vy:-60-Math.random()*80,t:.4,color:0xffd54a,shape:'star'});
        ring(P.x,P.y-70,'255,213,74',8,74,7);addTrauma(.22);
         for(const e of enemies){if(e.hp<=0)continue;const px=e.x-P.x,py=(e.y-46)-(P.y-70);
          const proj=(px*dx+py*dy)/d,perp=Math.abs(px*dy-py*dx)/d;
-         if(proj>0&&proj<760&&perp<52){dmgE(e,stNow.skillDmg*L.dmgPct,'#ffe082',1);
+         if(proj>0&&proj<_er&&perp<52&&enemyOnScreen81(e,80)){dmgE(e,stNow.skillDmg*L.dmgPct,'#ffe082',1);
            applyStatus(e,'stun',0,.25)}}
        sparks(t.x,t.y-46,0xffd54a,22,380,'star')}}}
  if(G.skillLv.frost&&skillActive('frost')){const L=SKILL_DEFS.frost.levels[G.skillLv.frost-1];
    if(Math.random()<.85){const a=Math.random()*6.28,rr=Math.sqrt(Math.random())*L.r;
      addPart({x:P.x+Math.cos(a)*rr,y:P.y-70+Math.sin(a)*rr*.62,
        vx:(Math.random()-.5)*36,vy:26+Math.random()*36,t:.8,color:0xa8d8ff,shape:'ice'})}
-   for(const e of enemies)if(e.hp>0&&((e.x-P.x)/L.r)**2+((e.y-P.y)/(L.r*.62))**2<1){
+   for(const e of enemies)if(e.hp>0&&enemyOnScreen81(e,80)&&((e.x-P.x)/L.r)**2+((e.y-P.y)/(L.r*.62))**2<1){
      e._dotTick=true;e.hp-=stNow.skillDmg*L.dpsPct*dt;e._dotTick=false;
      applyStatus(e,'chill',L.slow,1.2)}
    // blizzard: ice shards rain on aliens inside the aura (D2-style)
     G.cd.frostRain=(G.cd.frostRain||0)-dt;
     if(G.cd.frostRain<=0){
-      const inside=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-P.x,e.y-P.y)<L.r+120);
+      const inside=enemies.filter(e=>e.hp>0&&enemyOnScreen81(e,acqMargin81(stNow))&&Math.hypot(e.x-P.x,e.y-P.y)<L.r+120);
       if(inside.length){G.cd.frostRain=1.2; // commit only with a target inside
         inside.sort(()=>Math.random()-.5);
         inside.slice(0,2+Math.ceil(G.skillLv.frost/2)).forEach((t,k)=>
@@ -3449,8 +3496,7 @@ function drawMarkFx(e,size,now){
 function render(){
  if(pillars.length>10)pillars.splice(0,pillars.length-10); // PERF67
  if(decals.length>24)decals.splice(0,decals.length-24);
- const portrait=H>W;
- const scale=portrait?Math.max(.62,W/760):Math.max(.72,Math.min(1.05,H/820));
+ const scale=viewScale81(); // RANGE81 single source
  camX+=(P.x-camX)*.12;camY+=(P.y-camY)*.12;
  const vw=W/scale,vh=H/scale;
  const cx=Math.max(vw/2-160,Math.min(WORLD-vw/2+160,camX));
@@ -4264,7 +4310,7 @@ function compareHTML(id,summary){ // vs currently equipped in the same slot
  const LBL={dmgPct:['⚔',100,'%'],intervalPct:['⏩',-100,'%'],maxHp:['♥',1,''],
    speedPct:['👟',100,'%'],crit:['★',100,'%'],coinPct:[SOM_IMG,100,'%'],
    blastPct:['💥',100,'%'],acc:['🎯',100,'%'],firePct:['🔥',100,'%'],
-   icePct:['❄',100,'%'],lightPct:['⚡︎',100,'%']};
+   icePct:['❄',100,'%'],lightPct:['⚡︎',100,'%'],rangeAdd:['🏹',1,'']};
  const rows=[];
  for(const k in LBL){const dv=((a[k]||0)-(b[k]||0))*LBL[k][1];
    if(Math.abs(dv)<.5)continue;
@@ -4291,7 +4337,7 @@ function coreStat(id){const d=ITEM_DEFS[id],m=RARITY[d.rarity].mult;
  const L={dmgPct:'⚔ +',crit:'★ +',firePct:'🔥 +',icePct:'❄ +',lightPct:'⚡︎ +',
   coinPct:SOM_IMG+' +',blastPct:'💥 +',acc:'🎯 +',speedPct:'👟 +'};
  let best=null,bv=-1;
- const _cfx=ecoItemFx(id);for(const k in d.fx){if(k==='intervalPct'||k==='maxHp')continue;
+ const _cfx=ecoItemFx(id);for(const k in d.fx){if(k==='intervalPct'||k==='maxHp'||k==='rangeAdd')continue;
    const v=_cfx[k];if(v>bv){bv=v;best=L[k]+pct(v)}}
  if(d.fx.maxHp&&(!best||d.slot!=='weapon'))best='♥ +'+ecoItemFx(id).maxHp;
  return best||d.slot.toUpperCase()}
@@ -4323,7 +4369,7 @@ function statLine(){
  const nb=t=>'<span class="nb">'+t+'</span>';
  return nb(WEAPON_LABEL[weaponGroup()])+' '+nb('⚔'+st.dmg.toFixed(0))+' '+nb('⏱'+st.interval.toFixed(2)+'s')+' '+
   nb('♥'+Math.ceil(P.hp)+'/'+st.maxHp)+' '+nb('👟'+st.speed.toFixed(0))+' '+nb('★'+Math.round(st.crit*100)+'%')+' '+
-  nb('🎯'+Math.round(st.acc*100)+'%')+(el?' '+nb(el.trim()):'')+' '+nb(SOM_IMG+'×'+st.coinMult.toFixed(2));
+  nb('🎯'+Math.round(st.acc*100)+'%')+' '+nb('🏹'+weaponRange81(weaponGroup(),st))+(el?' '+nb(el.trim()):'')+' '+nb(SOM_IMG+'×'+st.coinMult.toFixed(2));
 }
 const SLOT_DEFS=[ // 58 expert-fix: two side columns, never over face/feet
  {slot:'helmet',label:'HELMET',ghost:'👑',pos:'left:6px;top:10px'},
@@ -4382,7 +4428,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
        if(d.starter){h+=shopCardHTML(id,'STARTER',true,eq);continue}
        if(eq){h+=shopCardHTML(id,'✓ ON',true,true);continue}
        const armed=G._sellArm===id;
-       h+=shopCardHTML(id,(armed?'SURE? ':'SELL ')+SOM_IMG+' +'+sellPrice(id),false,false)
+       h+=shopCardHTML(id,(armed?'SURE? ':'SELL ')+SOM_IMG+' +'+fmtCoins(sellPrice(id)),false,false)
          .replace('class="act"','class="act sellAct'+(armed?' armed':'')+'"')}
      h+='</div>';
      box.innerHTML=h;
@@ -4432,7 +4478,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      prevHTML='<div class="prevBar"><b>'+d.name+'</b> <span style="opacity:.75">vs '+(G.equip[d.slot]?ITEM_DEFS[G.equip[d.slot]].name:'empty slot')+'</span>'+
        '<span class="prevDesc">'+itemDesc(selId)+'</span>'+compareHTML(selId)
        +' <button id="shopBuy"'+(fits&&afford?'':' disabled')+'>'
-       +(!fits?'🎒 FULL':!afford?'NEED '+SOM_IMG+' '+shopPrice(d.price):'BUY '+SOM_IMG+' '+shopPrice(d.price))
+       +(!fits?'🎒 FULL':!afford?'NEED '+SOM_IMG+' '+fmtCoins(shopPrice(d.price)):'BUY '+SOM_IMG+' '+fmtCoins(shopPrice(d.price)))
        +'</button></div>';
    }
    const _so={weapon:0,shield:1,helmet:2,armor:3,boots:4,amulet:5};
@@ -4441,7 +4487,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      if(d.starter)continue;
      if(G.shopTab!=='all'&&d.slot!==G.shopTab)continue;
      const owned=G.bag.includes(id),fits=owned||bagFits(id);
-     h+=shopCardHTML(id,owned?'✓ OWNED':!fits?'🎒 FULL':SOM_IMG+' '+shopPrice(d.price)+'<span class="chev">›</span>',owned,false)
+     h+=shopCardHTML(id,owned?'✓ OWNED':!fits?'🎒 FULL':SOM_IMG+' '+fmtCoins(shopPrice(d.price))+'<span class="chev">›</span>',owned,false)
        .replace('class="itemCard','class="itemCard'+(selId===id?' sel':''))
        .replace('class="act"','class="act'+(!owned&&G.coins<shopPrice(d.price)?' cant':'')+'"')+(selId===id?prevHTML:'')}
    if(prevHTML&&!h.includes('prevBar'))h+=prevHTML; /*52: selected item filtered out by tab*/
@@ -4472,7 +4518,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      const id=G._shopSel,d=ITEM_DEFS[id];if(!d)return;
      if(G.bag.includes(id)||G.coins<shopPrice(d.price))return;
      if(!bagFits(id)){msg('🎒 FULL — sell gear first');sfx('buy');return}
-     G.coins-=shopPrice(d.price);G.bag.push(id);if(window.MR_ANALYTICS)MR_ANALYTICS.track('shop_buy',{item:id,rarity:d.rarity,price:shopPrice(d.price)});
+     G.coins-=shopPrice(d.price);G.bag.push(id);eco.acq[id]=shopPrice(d.price);if(window.MR_ANALYTICS)MR_ANALYTICS.track('shop_buy',{item:id,rarity:d.rarity,price:shopPrice(d.price)});
      if(d.rarity==='epic'||d.rarity==='legendary'){sfx('rare');
        pillars.push({x:P.x,y:P.y,t:1.2,col:d.rarity==='legendary'?'255,200,60':'176,107,255'})}
      else sfx('buy');
@@ -4506,6 +4552,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
    h+=cell('⏩',(1/spdOf(st,G.equip)).toFixed(2)+'/s',statDeltaHTML(1/spdOf(st,G.equip),1/spdOf(bs,baseEq),d=>d.toFixed(2)+'/s'),'Attacks per second','ATK SPD');
    h+=cell('★',pct(st.crit),statDeltaHTML(st.crit,bs.crit,dpct),'Crit chance · crit damage x2','CRIT');
    h+=cell('💥',st.blast.toFixed(0),statDeltaHTML(st.blast,bs.blast,d=>d.toFixed(0)),'Blast radius','BLAST');
+   h+=cell('🏹',weaponRange81(grpOf(G.equip),st),statDeltaHTML(weaponRange81(grpOf(G.equip),st),weaponRange81(grpOf(baseEq),bs),d=>Math.round(d)),'Attack range · gear adds range (bonus cap +160)','RANGE');
    h+='</div>';
    const el=[];
    if(st.elem.fire>0)el.push(cell('🔥',pct(st.elem.fire),statDeltaHTML(st.elem.fire,bs.elem.fire,dpct),'Fire add on hit','FIRE'));
@@ -4581,7 +4628,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
        '<button id="invSell" class="sellBtn'+(armed?' armed':'')+'"'+
        (d.starter||eq?' disabled':'')+'>'+
        (d.starter?'STARTER · NO SELL':eq?'✓ ON · NO SELL':
-         armed?'SURE? SELL '+SOM_IMG+' +'+sellPrice(selId):'SELL TO SHOP '+SOM_IMG+' +'+sellPrice(selId))+
+         armed?'SURE? SELL '+SOM_IMG+' +'+fmtCoins(sellPrice(selId)):'SELL TO SHOP '+SOM_IMG+' +'+fmtCoins(sellPrice(selId)))+
         '</button></div>'+ecoBagBtnsHTML(selId)+'</div>'}
    const vol=bagVol(),full=vol>=INV_CAP*.9,pack=packBag();
    const gridRows=Math.max(INV_ROWS,pack.rows);
@@ -4751,17 +4798,17 @@ portalInit();
 
 // ===== ECO75 late module: quests, wandering merchant, panels =====
 const ECO_QUESTS=[
- {id:'kills',label:'Defeat 150 foes',goal:150,reward:50},
- {id:'elite',label:'Defeat 3 elites',goal:3,reward:80},
- {id:'survive',label:'Survive 4:00 in one run',goal:240,reward:80,fmt:'time'},
- {id:'nopotion',label:'Reach 4:00 without a potion',goal:240,reward:120,fmt:'time'},
- {id:'unique',label:'Fire a UNIQUE 5 times',goal:5,reward:120,needUnique:1},
- {id:'chest',label:'Open 2 Moon Chests',goal:2,reward:50},
- {id:'enhance',label:'Enhance gear 1 time',goal:1,reward:80},
- {id:'merchant',label:'Buy from the wandering merchant',goal:1,reward:80},
- {id:'coins',label:'Earn 400 SOM in runs',goal:400,reward:80},
- {id:'dismantle',label:'Dismantle 2 gear',goal:2,reward:50}];
-const ECO_WEEKLY={label:'Defeat 1,000 foes this week',goal:1000,reward:500};
+ {id:'kills',label:'Defeat 150 foes',goal:150,reward:80},
+ {id:'elite',label:'Defeat 3 elites',goal:3,reward:130},
+ {id:'survive',label:'Survive 4:00 in one run',goal:240,reward:130,fmt:'time'},
+ {id:'nopotion',label:'Reach 4:00 without a potion',goal:240,reward:190,fmt:'time'},
+ {id:'unique',label:'Fire a UNIQUE 5 times',goal:5,reward:190,needUnique:1},
+ {id:'chest',label:'Open 1 Moon Chest',goal:1,reward:150},
+ {id:'enhance',label:'Enhance gear 1 time',goal:1,reward:100},
+ {id:'merchant',label:'Buy from the wandering merchant',goal:1,reward:100},
+ {id:'coins',label:'Earn 800 SOM in runs',goal:800,reward:130},
+ {id:'dismantle',label:'Dismantle 2 gear',goal:2,reward:80}];
+const ECO_WEEKLY={label:'Defeat 1,000 foes this week',goal:1000,reward:1200};
 function ecoKstDate(ms){return new Date((ms||Date.now())+9*3600e3).toISOString().slice(0,10)}
 function ecoKstWeek(){const d=new Date(Date.now()+9*3600e3);
  d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)}
@@ -4819,7 +4866,7 @@ function ecoMergeServer(sEco){ // server truth, but never lose unsynced enhance/
 // ----- enhance / dismantle actions -----
 function ecoEnhance(id){const d=ITEM_DEFS[id],c=enhCost(id);
  if(!d||!c||!G.bag.includes(id))return false;
- if(G.coins<c.som){msg('Need '+SOM_IMG+' '+c.som);return false}
+ if(G.coins<c.som){msg('Need '+SOM_IMG+' '+fmtCoins(c.som));return false}
  if(eco.shards<c.shards){msg('Need 🌙 '+c.shards+' shards — dismantle gear');return false}
  G.coins-=c.som;eco.shards-=c.shards;eco.enh[id]=c.to;
  sfx(c.to>=4?'rare':'buy');msg('⬆ '+d.name+' +'+c.to+' · stats +'+Math.round((Math.pow(1.04,c.to)-1)*100)+'%');
@@ -4833,7 +4880,7 @@ function ecoDismantle(id){const d=ITEM_DEFS[id];
 function ecoBagBtnsHTML(selId){const d=ITEM_DEFS[selId],eq=G.equip[d.slot]===selId;
  const c=enhCost(selId);
  const enhBtn=c?'<button id="invEnh"'+(G.coins>=c.som&&eco.shards>=c.shards?'':' disabled')+
-   '>⬆ +'+c.to+' · '+SOM_IMG+c.som+' 🌙'+c.shards+'</button>'
+   '>⬆ +'+c.to+' · '+SOM_IMG+fmtCoins(c.som)+' 🌙'+c.shards+'</button>'
   :'<button id="invEnh" disabled>⬆ MAX +5</button>';
  const armed=G._disArm===selId;
  const disBtn='<button id="invDis" class="'+(armed?'armed':'')+'"'+
@@ -4854,18 +4901,18 @@ function ecoBindShop(box){const t=box.querySelector('#dupToggle');
 let ecoMerchant=null;
 function ecoMerchantSpawn(){const pool=Object.keys(ITEM_DEFS).filter(id=>
   !ITEM_DEFS[id].starter&&!G.bag.includes(id)&&!gacha.pending.includes(id));
- const w={common:1,rare:2,epic:4,legendary:3},offers=[],usedSlot=new Set();
+ const w={common:1,rare:2,epic:4,legendary:.3},offers=[],usedSlot=new Set(); /* PRICE81B legendary rarely offered */
  for(let k=0;k<3&&pool.length;k++){
   let tot=0;for(const id of pool)tot+=w[ITEM_DEFS[id].rarity]*(usedSlot.has(ITEM_DEFS[id].slot)?.35:1);
   let r=Math.random()*tot,pick=pool[0];
   for(const id of pool){r-=w[ITEM_DEFS[id].rarity]*(usedSlot.has(ITEM_DEFS[id].slot)?.35:1);
    if(r<=0){pick=id;break}}
   pool.splice(pool.indexOf(pick),1);usedSlot.add(ITEM_DEFS[pick].slot);
-  const disc=[.25,.30,.35,.40][Math.floor(Math.random()*4)];
+  const _cap=ITEM_DEFS[pick].rarity==='legendary'?.10:ITEM_DEFS[pick].rarity==='epic'?.25:.40;const disc=Math.min(_cap,[.25,.30,.35,.40][Math.floor(Math.random()*4)]);
   offers.push({kind:'gear',id:pick,disc,
    price:shopPrice(Math.ceil(ITEM_DEFS[pick].price*(1-disc)))})}
  offers.push({kind:'potion',n:3,price:shopPrice(50)});
- if(offers.length<4)offers.push({kind:'shards',n:5,price:60});
+ offers.push({kind:'shards',n:5,price:400});
  const a=Math.random()*6.283;
  ecoMerchant={x:Math.max(140,Math.min(WORLD-140,P.x+Math.cos(a)*240)),
   y:Math.max(140,Math.min(WORLD-140,P.y+Math.sin(a)*240)),
@@ -4873,11 +4920,11 @@ function ecoMerchantSpawn(){const pool=Object.keys(ITEM_DEFS).filter(id=>
  msg('🧙 Wandering merchant nearby! Good gear -25~40% · 30s');sfx('rare')}
 function ecoMerchantBuy(i){const m=ecoMerchant;if(!m)return false;
  const o=m.offers[i];if(!o||m.bought[i])return false;
- if(G.coins<o.price){msg('Need '+SOM_IMG+' '+o.price);return false}
+ if(G.coins<o.price){msg('Need '+SOM_IMG+' '+fmtCoins(o.price));return false}
  if(o.kind==='gear'&&!bagFits(o.id)){msg('🎒 FULL — sell gear first');return false}
  if(o.kind==='potion'&&G.potions+o.n>99){msg('🧪 FULL');return false}
  G.coins-=o.price;m.bought[i]=true;
- if(o.kind==='gear'){G.bag.push(o.id);const d=ITEM_DEFS[o.id],cur=G.equip[d.slot];
+ if(o.kind==='gear'){G.bag.push(o.id);eco.acq[o.id]=o.price;const d=ITEM_DEFS[o.id],cur=G.equip[d.slot];
   if(!cur||ITEM_DEFS[cur].starter)toggleEquip(o.id);
   msg('🧙 '+d.name+' → 🎒')}
  else if(o.kind==='potion'){G.potions+=o.n;updateQuick();msg('🧪 ×'+G.potions)}
@@ -4950,12 +4997,12 @@ function ecoOpenPanel(kind){enforceHandRule();G.panel=kind;G.paused=true;
   else{const left=Math.max(0,Math.ceil(m.until-G.time));
    let h='<div class="ecoHead"><h2>🧙 MERCHANT</h2><span class="coinPill">'+SOM_IMG+' '+fmtCoins(G.coins)+
     '</span></div>'+
-    '<div class="sub">Good gear, -25~40% · leaves in '+left+
+    '<div class="sub">Good gear, up to -40% (legendary -10%) · leaves in '+left+
     's (timer pauses while you shop) · sell-back is 1/3, no flip profit</div><div class="shopGrid">';
    m.offers.forEach((o,i)=>{
     if(o.kind==='gear'){const d=ITEM_DEFS[o.id];
      h+=shopCardHTML(o.id,m.bought[i]?'✓ SOLD':
-       '<span class="discBadge">-'+Math.round(o.disc*100)+'%</span> '+SOM_IMG+' '+o.price+
+       '<span class="discBadge">-'+Math.round(o.disc*100)+'%</span> '+SOM_IMG+' '+fmtCoins(o.price)+
        '<br><small style="opacity:.65;text-decoration:line-through">'+d.price+'</small>',
        !!m.bought[i],false).replace('data-item="'+o.id+'"','data-offer="'+i+'"')}
     else if(o.kind==='potion'){
