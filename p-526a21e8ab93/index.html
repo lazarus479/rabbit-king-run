@@ -707,6 +707,31 @@ body[data-theme="solomoon"] .table::after{content:"";inset:20px;bottom:auto;tran
 .table::before{top:58%;opacity:.4}
 body[data-theme="solomoon"] .table::before{opacity:.45}
 #street{text-shadow:0 1px 4px #000,0 0 8px #000}
+
+  /* v19b seat/card separation */
+  #rakeInfo{display:none!important}
+  .board .slot{opacity:.16}
+  #table .seat.pos1{left:19%}#table .seat.pos5{left:81%}
+  #table .seat.pos2{left:24%}#table .seat.pos4{left:76%}
+  #table .seat:not(.me) .hole{margin-bottom:-3px;gap:3px}
+  #table .seat:not(.me) .hole .card{width:27px;height:38px}
+  #table .seat.me .hole{margin-bottom:-5px;transform:translateX(-50px)}
+  #table .seat.me .hole .card{width:46px;height:64px}
+}
+
+  /* v19c expert FAIL fixes: actions only when actionable, stable toolbar */
+  #timerwrap{background:#ffffff1c!important}#timerbar{background:linear-gradient(90deg,#e8c96a,#fff0b3)!important}
+  .table::before,body[data-theme="solomoon"] .table::before{opacity:.26!important}
+  #pot{font-size:17px}
+  .seat.empty .box{opacity:.52}
+  .actbadge{bottom:-7px;right:8px}
+  #table .seat.me .hole{margin-bottom:7px}
+  #table .seat.pos1 .betfloat{left:calc(100% + 8px);top:18px}
+  #table .seat.pos5 .betfloat{left:auto;right:calc(100% + 8px);top:18px}
+  #table .seat.pos0 .betfloat{top:-30px;left:calc(50% + 58px)}
+  body.idlehand #mainrow,body.idlehand #betrow{display:none!important}
+  #allin{display:none!important}
+}
 @media(max-width:380px){#utilrow button{padding:0 8px;font-size:11px}#blindsbtn{font-size:10px}}
 
 /* v16 pc logo center + sys toast */
@@ -735,6 +760,64 @@ body[data-theme="solomoon"] .table::before{opacity:.48}
  padding:14px 26px;font-size:16px;font-weight:900;letter-spacing:.04em;box-shadow:0 8px 26px #000a;cursor:pointer}
 #inviteCta.show{display:block;animation:pulse 1.6s infinite}
 @media(max-width:600px){#inviteCta{top:67%;padding:12px 20px;font-size:14px}}
+
+/* v19 clean mobile table: PokerStars/GGPoker-style hierarchy.
+   Table first, one status line, big actions, secondary tools in a fixed
+   5-column icon+label grid (never squeezed/clipped), quiet empty seats. */
+#opBar>span{display:none!important}
+#opBar{width:100%;justify-content:center}
+#utilrow button{overflow:visible;text-overflow:clip}
+.actbadge.out{background:#39424d;color:#d7dee8;font-size:10px;padding:2px 7px;letter-spacing:.08em}
+.seat.empty .box{border:1px dashed #ffffff2e;background:rgba(4,18,28,.34);box-shadow:none}
+.seat.empty .name{font-size:10px;letter-spacing:.14em;opacity:.62;font-weight:800}
+#inviteCta{white-space:nowrap}
+@media(max-width:600px){
+  #app{padding:4px 6px calc(6px + env(safe-area-inset-bottom))}
+  .top{min-height:28px}
+  .top h1{font-size:13px;margin:2px 0;letter-spacing:.02em}
+  .badge{font-size:9px;padding:4px 8px}
+  .controls{gap:5px;padding:6px 6px 7px;border-radius:16px;background:rgba(3,12,24,.96)}
+  #turnhint{height:19px;line-height:19px;font-size:13px}
+  #mainrow{height:50px;gap:5px}
+  .controls .main button{height:50px;font-size:13px;border-radius:12px;padding:0 2px}
+  #betrow{height:32px;gap:5px}
+  #betrow button{height:32px;padding:0 10px;font-size:11.5px}
+  /* secondary tools: stable 5 x 2 grid, short labels, zero clipping */
+  #utilrow{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-auto-rows:36px;gap:5px;height:auto;overflow:visible;flex-wrap:initial}
+  #utilrow button{width:100%;min-width:0;height:36px;padding:0 2px;font-size:10.5px;
+    font-weight:850;letter-spacing:0;border-radius:10px;white-space:nowrap;
+    overflow:visible;text-overflow:clip;flex:none}
+  #inviteai,#inviteai.ready{font-size:11px;padding:0 2px}
+  #themebtn{width:100%}
+  #opBar{padding:0!important;min-height:34px}
+  #opToggle{min-height:34px;padding:5px 14px!important;border-radius:99px}
+  /* quieter table furniture */
+  #table .seat{width:104px}
+  #table .seat.empty{width:82px}
+  #table .seat.empty .box{padding:5px 4px;border-radius:12px}
+  #table .seat.me{width:158px}
+  #table .seat.pos1{left:17%;top:64%}
+  #table .seat.pos5{left:83%;top:64%}
+  #table .seat.pos2{left:20%;top:23%}
+  #table .seat.pos4{left:80%;top:23%}
+  #table .seat.pos3{top:11.5%}
+  #table .seat.pos0{top:83%}
+  .hole{margin-bottom:-8px}
+  #table .seat.me .hole{margin-bottom:-12px}
+  .actbadge{top:auto;bottom:-10px;right:-5px;font-size:10.5px;padding:2px 8px}
+  /* invite prompt sits in open felt, clear of side seats and hero plate */
+  #inviteCta{top:57%;max-width:178px;padding:10px 13px;font-size:12.5px}
+  .center{top:39%}
+}
+@media(max-width:380px){
+  #utilrow button{font-size:10px;padding:0 1px}
+  #inviteai,#inviteai.ready{font-size:9.5px;padding:0 1px}
+  #table .seat{width:98px}
+  #table .seat.empty{width:76px}
+  #table .seat.me{width:150px}
+  #inviteCta{max-width:168px;font-size:12px;padding:9px 11px}
+}
 </style></head><body><div id="systoast" role="status"></div>
 <div id="gate"><div class="gatecard"><div style="font-size:44px">♠️</div><h1>SOL-O-MOON</h1><p class="sub">PRIVATE TABLE</p>
 <input id="nick" placeholder="Your nickname" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value=""><div style="height:9px"></div>
@@ -764,7 +847,7 @@ body[data-theme="solomoon"] .table::before{opacity:.48}
 <div class="layout"><main>
 <div class="table" id="table">
 <div class="center"><div id="pot">POT 0</div><span id="street"></span><div class="board" id="board"></div><div id="msg"></div></div>
-<div id="deck" aria-hidden="true"><div class="layer"></div><div class="layer"></div><div class="layer">♠</div></div><div class="seat" id="seat0"></div><div class="seat" id="seat1"></div><div class="seat" id="seat2"></div><div class="seat" id="seat3"></div><div class="seat" id="seat4"></div><div class="seat" id="seat5"></div><button id="inviteCta">🤖 INVITE AI LORD</button>
+<div id="deck" aria-hidden="true"><div class="layer"></div><div class="layer"></div><div class="layer">♠</div></div><div class="seat" id="seat0"></div><div class="seat" id="seat1"></div><div class="seat" id="seat2"></div><div class="seat" id="seat3"></div><div class="seat" id="seat4"></div><div class="seat" id="seat5"></div><button id="inviteCta">+ INVITE AI LORD</button>
 </div>
 <div class="controls">
 <div id="timerwrap"><div id="timerbar"></div></div><div id="turnhint"></div><div id="online">● …</div><div id="rakeInfo"></div><div id="syncnote"></div><div id="herohand"></div>
@@ -778,11 +861,11 @@ body[data-theme="solomoon"] .table::before{opacity:.48}
 <input id="raiseAmt" type="range" min="40" max="1000" step="10" value="60">
 </div>
 <div class="row sub" id="utilrow">
-<button id="inviteai" class="primary">🤖 INVITE AI</button>
-<button id="removeai" title="Send AI away">✕ AI</button>
-<button id="copylink" title="Copy invite link">🔗</button>
-<button id="stand" title="Leave your seat">STAND</button><button id="chatbtn" title="Chat">💬</button>
-<button id="rebuy" title="Rebuy with SOM from your wallet">REBUY</button><button id="sound" title="Sound">🔊</button><button id="deck4" title="4-color deck">🎨</button><button id="blindsbtn" title="Host sets blinds" disabled>BLINDS 10/20</button><button id="themebtn" title="Table theme">♠ FELT</button>
+<button id="inviteai" class="primary" title="Invite an AI lord">+ AI 0/5</button>
+<button id="removeai" title="Send AI away">− AI</button>
+<button id="copylink" title="Copy invite link">🔗 LINK</button>
+<button id="stand" title="Leave your seat">STAND</button><button id="chatbtn" title="Chat">💬 CHAT</button>
+<button id="rebuy" title="Rebuy with SOM from your wallet">REBUY</button><button id="sound" title="Sound">🔊 SND</button><button id="deck4" title="4-color deck">🎨 DECK</button><button id="blindsbtn" title="Blinds — host sets" disabled>10/20</button><button id="themebtn" title="Table theme">♠ FELT</button>
 </div>
 </div><div id="log"></div><button id="chattoggle" title="Chat">💬</button>
 </main>
@@ -866,7 +949,7 @@ const minBuyin=()=>5*blinds.bb;
 const blindsLabel=()=>blinds.sb+"/"+blinds.bb;
 function updateBlindsBtn(){const b=$("blindsbtn");if(!b)return;
  const pend=inHand()&&(blinds.sb!==handBlinds.sb||blinds.bb!==handBlinds.bb);
- b.textContent=(isHost()?"":"🔒 ")+"BLINDS "+(inHand()?handBlinds.sb+"/"+handBlinds.bb:blindsLabel())+(pend?" → NEXT "+blindsLabel():"")+(isHost()?" ⚙":"");
+ b.textContent=(isHost()?"":"🔒 ")+(inHand()?handBlinds.sb+"/"+handBlinds.bb:blindsLabel())+(pend?"→"+blindsLabel():"")+(isHost()?" ⚙":"");
  b.disabled=!isHost();
  b.title=isHost()?"Set blinds (applies next hand)":mySeat>=0?"Host sets blinds":"Sit first — the host sets blinds"}
 
@@ -993,7 +1076,7 @@ function peerClaim(i){for(const[cid,v]of onlinePeers)
 function render(){
  $("pot").textContent="🪙 POT "+pot.toLocaleString();
  $ ("pot").classList.toggle("empty",stage==="showdown");
- document.body.classList.toggle("showdown",stage==="showdown");
+ document.body.classList.toggle("showdown",stage==="showdown");document.body.classList.toggle("idlehand",stage==="idle"||stage==="showdown");
  const _ri=$("rakeInfo");if(_ri)_ri.textContent=stage==="idle"?"":rakeNote();
   $("street").textContent=stage==="idle"?"BLINDS "+blindsLabel():stage==="showdown"?"":stage.toUpperCase()+" · "+handBlinds.sb+"/"+handBlinds.bb;
  updateBlindsBtn();if(mySeat>=0&&hostCid()===myCid)prevIsHost=true;
@@ -1014,7 +1097,7 @@ function render(){
   const show=i===mySeat||(p.hand&&!p.folded&&!muck&&(stage==="showdown"||(p.result||"").includes("% to win")));
   const posb=stage==="idle"?"":dealer===i?' <span class="dealerbtn">D</span>':sbIdx===i?' <span class="posbadge">SB</span>':bbIdx===i?' <span class="posbadge">BB</span>':"";
   const act=p.winner&&p.wonAmt?`<span class="actbadge winbadge">🏆 +${p.wonAmt.toLocaleString()}</span>`
-   :p.lastAction?`<span class="actbadge ${p.lastActionCls||""}">${p.lastAction}</span>`:"";
+   :(p.lastAction==="SITTING OUT"||p.lastAction==="LEFT")?`<span class="actbadge out">OUT</span>`:p.lastAction?`<span class="actbadge ${p.lastActionCls||""}">${p.lastAction}</span>`:"";
   const holeCards=p.hand?p.hand:(p.handCount?[{r:0,s:"♠"},{r:0,s:"♠"}]:null);
   el.innerHTML=`<div class="hole">${holeCards?holeCards.map((c,ci)=>dealOrder[i]&&dealOrder[i][ci]>holeShown?`<div class="slot"></div>`:cardHTML(c,!show,"h"+i+"-"+ci)).join(""):""}</div>
    ${p.bet?`<div class="betfloat">🪙 ${p.bet}</div>`:""}
@@ -1033,7 +1116,7 @@ function render(){
  $("raise").disabled=!canRaise;
  $("allin").disabled=!myTurn||!me||me.chips===0||(toCall>0&&me.chips>toCall&&me.canRaiseFlag===false);
  $("allin").textContent="ALL-IN";
- vis("fold",true);vis("check",true);vis("call",true);vis("raise",true);
+ vis("fold",true);vis("check",toCall===0);vis("call",toCall>0);vis("raise",true);
  const r=$("raiseAmt"),minTo=currentBet+lastRaiseSize,maxTo=me?(me.bet||0)+me.chips:minTo;
  r.min=minTo;r.max=Math.max(minTo,maxTo);r.step=chipStep();r.disabled=!canRaise;
  if(+r.value<minTo)r.value=minTo;if(+r.value>maxTo)r.value=Math.max(minTo,maxTo);
@@ -1048,8 +1131,8 @@ function render(){
  const emptyFree=players.some((p,i)=>!p.seated&&!peerClaim(i));
  const inv=$("inviteai");
  inv.disabled=mySeat<0||!emptyFree;
- inv.textContent="🤖 INVITE AI "+aiSeated()+"/5";inv.title="Invite an AI lord";
- const disp=(id,on)=>{$(id).style.display=on?"":"none"};
+ inv.textContent="+ AI "+aiSeated()+"/5";inv.title="Invite an AI lord";
+ const disp=(id,on)=>{$(id).style.display="";$(id).style.visibility=on?"visible":"hidden"};
  disp("inviteai",mySeat>=0&&emptyFree);
  $("inviteCta").classList.toggle("show",mySeat>=0&&seatedCount()===1&&(stage==="idle"||stage==="showdown"));
  inv.classList.toggle("ready",mySeat>=0&&aiSeated()===0&&(stage==="idle"||stage==="showdown"));
@@ -1063,7 +1146,7 @@ function render(){
   :(stage==="showdown"||stage==="idle")&&autoEndsAt>Date.now()?"Next hand in "+Math.ceil((autoEndsAt-Date.now())/1000)+"…"
   :mySeat<0?"👀 Tap SIT to join the table"
   :(turn>=0&&stage!=="idle"&&stage!=="showdown"?(players[turn].ai?(players[turn].short||players[turn].name):seatName(players[turn],turn))+" is thinking…"
-  :hh?hh:stage==="idle"||stage==="showdown"?$("online").textContent:"");
+  :hh?hh:stage==="idle"||stage==="showdown"?"Waiting for players":"");
  document.body.classList.toggle("dealing",dealing);
  turnTimer(myTurn);updateChatPause(myTurn);
  syncEscrow();
@@ -1083,7 +1166,7 @@ function preset(kind){const me=hero();if(!me)return;const r=$("raiseAmt"),toCall
  r.value=Math.min(Math.max(target,+r.min),+r.max);render()}
 $("presetMin").onclick=()=>preset("min");$("presetHalf").onclick=()=>preset("half");
 $("presetPot").onclick=()=>preset("pot");$("preset75").onclick=()=>preset("75");
-$("sound").onclick=()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"🔊":"🔇"};
+$("sound").onclick=()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"🔊 SND":"🔇 SND"};
 function chatOpen(){return document.querySelector(".chat").classList.contains("open")}
 function updateChatPause(myTurn){const el=$("chatpause");
  if(el)el.style.display=(chatOpen()&&myTurn)?"block":"none"}
@@ -1371,8 +1454,8 @@ document.getElementById("table").addEventListener("click",e=>{
 $("copylink").onclick=async()=>{
  const url=location.origin+location.pathname+"?v=12",b=$("copylink");
  try{await navigator.clipboard.writeText(url);
-  b.textContent="✓ COPIED";b.classList.add("copied");msg("Link copied 🔗");
-  setTimeout(()=>{b.textContent="🔗";b.classList.remove("copied")},1800)}
+  b.textContent="✓ LINK";b.classList.add("copied");msg("Link copied 🔗");
+  setTimeout(()=>{b.textContent="🔗 LINK";b.classList.remove("copied")},1800)}
  catch(e){prompt("Invite link:",url)}};
 function nextIdx(i){for(let k=1;k<=6;k++){const n=(i+k)%6;if(players[n].seated&&!players[n].folded&&players[n].chips>0)return n}return -1}
 function roundDone(){
@@ -2183,7 +2266,7 @@ function build(){
   var B='padding:9px 12px;border-radius:10px;border:1px solid #8a6d2f;'+
    'background:linear-gradient(180deg,#ffe9a8,#e8b93e);color:#241a00;'+
    'font-weight:900;cursor:pointer;min-height:44px';
-  bar.innerHTML='<span style="font-weight:900;color:#ffe9a8">♛ OPERATOR</span>'+
+  bar.innerHTML='' +
    '<select id="opKickSel" style="padding:9px;border-radius:10px;min-height:44px"></select>'+
    '<button id="opKick" style="'+B+'">KICK</button>'+
    '<button id="opReset" style="'+B+'">RESET TABLE</button>';
