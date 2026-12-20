@@ -754,7 +754,7 @@ body.overlayOn #msg{display:none!important}
 
 /* shop70: expert audit - hierarchy, scan, thumb */
 .shopHead{display:flex;align-items:center;gap:8px;padding-right:52px;margin:0 0 8px}
-.shopHead h2{margin:0;font-size:18px}
+.shopHead h2{margin:0;font-size:18px;white-space:nowrap;flex:none}
 .shopHead .coinPill{margin-left:auto}
 .bagPill{font-size:12px;font-weight:800;color:#cdd6ff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 9px;white-space:nowrap}
 .bagPill.full{color:#ffb3ab;border-color:rgba(255,138,128,.6)}
@@ -767,7 +767,7 @@ body.overlayOn #msg{display:none!important}
 .shopGrid .itemCard .act{border:0;background:none;padding:4px 2px;min-width:0;font-size:15px}
 .shopGrid .itemCard .act .chev{color:#8fa0cc;font-weight:800;margin-left:2px}
 .shopGrid .itemCard .act.cant{color:#ff9d94}
-.shopGrid .chestCard .desc{white-space:normal;-webkit-line-clamp:2;line-height:1.45}
+.shopGrid .chestCard .desc{white-space:normal;-webkit-line-clamp:3;line-height:1.45;font-size:12px}
 .potionCard{display:grid;grid-template-columns:52px 1fr auto;gap:9px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(229,57,53,.55);border-left:4px solid #e53935;border-radius:12px;padding:8px 10px;min-height:64px;box-sizing:border-box}
 .potionCard img{width:52px;height:52px}
 .potionCard b{font-size:15px;display:block;line-height:1.25}
@@ -777,6 +777,7 @@ body.overlayOn #msg{display:none!important}
 .potionBtns button:disabled{opacity:.4;cursor:default}
 .prevBar .prevDesc{display:block;font-size:12.5px;color:#c9d2f2;margin:2px 0}
 .prevBar .cmp{display:block;font-size:12.5px;margin:2px 0}
+@media(max-width:380px){.shopHead{gap:5px;padding-right:48px}.shopHead h2{font-size:16px}.shopHead .coinPill{font-size:12px;padding:3px 7px}.bagPill{font-size:11px;padding:3px 7px}.shopGrid .itemCard b{font-size:14px}.shopGrid .itemCard .grade{font-size:9px;margin-left:4px}.potionCard{grid-template-columns:44px 1fr auto}.potionCard img{width:44px;height:44px}.potionBtns button{padding:6px 8px;font-size:12px}}
 
 /* 70 unique manual fire: skill window bottom-center, thumb reach */
 #uniqBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--orb) + var(--safeB));display:flex;gap:8px;z-index:16}
@@ -1395,7 +1396,7 @@ const SAVE_KEY='moonrabbit-save-v1';let best={time:0,kills:0,level:1,wins:0};
 let saveFailed=false,saveGuardUntil=0,portalSaveResolved=false;
 function validSaveStr(str){try{const d=JSON.parse(str||'null');
   return !!(d&&typeof d==='object'&&d.v===1)}catch(e){return false}}
-function saveGame(){
+function saveGame(){if(window.__acctClearing)return;
   if(!portalSaveResolved&&Date.now()<saveGuardUntil)return; // portal data still in flight
   try{const prev=localStorage.getItem(SAVE_KEY);
   const str=JSON.stringify({v:1,coins:Math.max(0,Math.floor(G.coins)||0),bag:[...new Set(G.bag)],
@@ -4003,7 +4004,8 @@ function shopCardHTML(id,actHTML,disabled,equipped){
   if(Math.abs(dd)>=2)verdict=' <span class="verdict '+(dd>0?'up':'dn')+'">'+(dd>0?'▲ DPS +':'▼ DPS ')+dd+'%</span>';
   else if(dh)verdict=' <span class="verdict '+(dh>0?'up':'dn')+'">'+(dh>0?'▲ ♥ +':'▼ ♥ ')+dh+'</span>';
   else verdict=' <span class="verdict" style="color:#8fa0cc">— DPS</span>'}
- const core=d.slot==='weapon'?'DPS '+dpsNew.toFixed(0)+' · '+coreStat(id):coreStat(id);
+ const elIco=d.fx.firePct?'🔥 ':d.fx.icePct?'❄ ':d.fx.lightPct?'⚡︎ ':'';
+ const core=d.slot==='weapon'?elIco+'DPS '+dpsNew.toFixed(0):coreStat(id);
  return '<button class="itemCard rar-'+d.rarity+(equipped?' equipped':'')+(disabled&&!equipped?' locked':'')+'" data-item="'+id+'" '+(disabled?'disabled':'')+
   ' aria-label="'+d.name+', '+r.label+' '+d.slot+'" title="'+r.label+' · '+d.slot+'" style="border-color:'+r.color+'"><img alt="" src="'+ASSETS[d.icon]+'">'+
   '<span class="mid"><b>'+d.name+'<span class="grade" style="color:'+r.color+'">'+r.label+'</span></b>'+
@@ -4123,8 +4125,7 @@ function openPanel(kind){const _pb=document.getElementById('panelBox');
      chip(SOM_IMG,cs.coinMult,hs.coinMult,x=>x.toFixed(2));
      const fits=bagFits(selId),afford=G.coins>=d.price;
      prevHTML='<div class="prevBar"><b>'+d.name+'</b> <span style="opacity:.75">vs '+(G.equip[d.slot]?ITEM_DEFS[G.equip[d.slot]].name:'empty slot')+'</span>'+
-       '<span class="prevDesc">'+itemDesc(selId)+'</span>'+compareHTML(selId)+
-       (chips.length?chips.join(' '):'—')
+       '<span class="prevDesc">'+itemDesc(selId)+'</span>'+compareHTML(selId)
        +' <button id="shopBuy"'+(fits&&afford?'':' disabled')+'>'
        +(!fits?'🎒 FULL':!afford?'NEED '+SOM_IMG+' '+d.price:'BUY '+SOM_IMG+' '+d.price)
        +'</button></div>';
@@ -4659,11 +4660,11 @@ var A=window.SB_ACCT;if(!A)return;
 var row=document.createElement('div');row.id='acctRow';
 row.style.cssText='margin:12px auto;width:min(92vw,380px);box-sizing:border-box;'+
  'display:flex;gap:6px;align-items:center;justify-content:center;'+
- 'flex-wrap:wrap;font-size:13px;color:#e8ecff;padding:6px 8px;'+
+ 'flex-wrap:wrap;font-size:14px;color:#e8ecff;padding:6px 8px;'+
  'background:rgba(5,8,25,.55);border-radius:18px;text-shadow:0 1px 6px #000';
-var _ab='padding:8px 12px;border-radius:999px;border:1px solid #8a6d2f;'+
- 'background:rgba(16,23,54,.85);color:#ffe9a8;font-weight:800;cursor:pointer;min-height:44px';
-row.innerHTML='<span id="acctStatus" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">Local guest</span>'+
+var _ab='flex:1;padding:8px 12px;border-radius:999px;border:1px solid #8a6d2f;'+
+ 'background:rgba(16,23,54,.85);color:#ffe9a8;font-weight:800;cursor:pointer;min-height:48px';
+row.innerHTML='<span id="acctStatus" style="flex-basis:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:700">Local guest</span>'+
  '<button id="acctGoogle" style="'+_ab+'">Save with Google</button>'+
  '<button id="acctSwitch" style="'+_ab+';display:none">Switch account</button>'+
  '<button id="acctOut" style="'+_ab+';display:none;color:#cdd6ff">Sign out</button>';
@@ -4673,7 +4674,8 @@ function localSave(){try{return JSON.parse(localStorage.getItem('moonrabbit-save
 function paint(){
   var st=document.getElementById('acctStatus'),g=document.getElementById('acctGoogle');
   if(!st)return;
-  st.textContent=A.note+(A.balance!=null&&!A.isGuest?' · '+A.balance.toLocaleString()+' SOM':'');
+  st.textContent=(A.isGuest?'Guest — progress not saved yet':A.note)+(A.balance!=null&&!A.isGuest?' · '+A.balance.toLocaleString()+' SOM':'');
+  st.style.color=A.role==='operator'?'#ffd75e':A.isGuest?'#ffb3b3':'#e8ecff';
   g.style.display=A.isGuest?'':'none';
   var sw=document.getElementById('acctSwitch'),out=document.getElementById('acctOut');
   if(sw)sw.style.display=A.isGuest?'none':'';
