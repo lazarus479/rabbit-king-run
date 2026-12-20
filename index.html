@@ -910,6 +910,10 @@ body.panelOn #uniqBar,body.overlayOn #uniqBar{display:none}
  #reroll button{min-height:46px}
 }
 
+/*cardoverlap83 fallback SOM coin inline (Jun 15:38 overlap)*/
+.card img.somCoin{display:inline-block;margin:0;border:0;vertical-align:-.24em}
+.card .cardDesc .stat{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.card .cardDesc .stat img.somCoin{flex:none}
 /*auditfix76 full-screen audit P0/P1*/
 #merchPill{left:50%;transform:translateX(-50%);bottom:auto;top:calc(112px + var(--safeT));max-width:calc(100vw - 24px);z-index:17}
 body.skillMany #msg,body.skillMany #tutorial{top:calc(112px + var(--safeT))}
