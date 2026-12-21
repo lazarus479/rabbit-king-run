@@ -6104,7 +6104,7 @@ function render(){
   const msg=G.msgT>0?G.msg:'';
   if(msg!==render._msg){render._msg=msg;document.getElementById('msg').innerHTML=msg}
   document.getElementById('msg').style.opacity=G.msgT>0?Math.min(1,G.msgT/.6):0;
- const timerTxt=fmtTime(Math.min(G.time,RUN.dur));
+ const timerTxt=(typeof window!=='undefined'&&window.__hybrid136&&window.__hybrid136.contractActive())?('📜 '+fmtTime(Math.max(0,RUN.dur-G.time))+' left'):fmtTime(Math.min(G.time,RUN.dur));
  if(timerTxt!==render._timer){render._timer=timerTxt;
    document.getElementById('runTimer').textContent=timerTxt}
  const nextTxt=G.over?'':nextGoal();
@@ -8050,7 +8050,7 @@ const ZELDA135_DATA={
   ['npc',1580,1200,'TOOL RENTAL','rental'],['npc',1200,1500,'CITIZEN','citizen'],
   ['portal',700,1050,1],['portal',1200,1050,2],['portal',1700,1050,3],
   ['grass',620,1620],['grass',1780,1620],['pot',980,1760],['pot',1420,1760],
-  ['torch',1040,620],['torch',1360,620],['water',1200,1980],
+  ['torch',1040,620],['torch',1360,620],['water',700,1980],
   ['gate',1200,2240]]
 };
 // ===== ZELDA135 (Jun 2026-12-21 20:18 KST "다 해야 다 다 해야지 뭘") =====
@@ -8459,10 +8459,23 @@ function z135Draw(p){const now=performance.now()/1000;
    ctx.ellipse(0,-70,16+k*13,(16+k*13)*1.45,0,
     now*1.4+k*2.1,now*1.4+k*2.1+3.6);ctx.stroke()}
   ctx.restore();
-  const label=p.kind==='portal'?p.label:Z135.mode==='field'?'KINGDOM':'EXIT';
-  ctx.font='900 19px system-ui';ctx.textAlign='center';
-  ctx.fillStyle='#ffe082';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=4;
-  ctx.strokeText(label,0,-182);ctx.fillText(label,0,-182)}
+  const locked=p.kind==='portal'&&!stageUnlocked(p.stageN);
+  const label=p.kind==='portal'?('▶ STAGE '+p.stageN+(locked?' 🔒':''))
+   :Z135.mode==='field'?'♛ KINGDOM':'▶ HUNTING GROUNDS';
+  const sub=p.kind==='portal'?(locked?'LOCKED':'FREE HUNT · NO TIMER')
+   :Z135.mode==='field'?'RETREAT · NO PENALTY':'FREE HUNT · NO TIMER';
+  ctx.textAlign='center';
+  ctx.font='900 21px system-ui';
+  const tw=Math.max(ctx.measureText(label).width,150)+30;
+  ctx.fillStyle='rgba(10,14,38,.88)';ctx.strokeStyle='#d4af37';ctx.lineWidth=3;
+  ctx.beginPath();ctx.roundRect(-tw/2,16,tw,58,14);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffe082';ctx.fillText(label,0,42);
+  ctx.font='800 14px system-ui';ctx.fillStyle='#fff3d6';
+  ctx.fillText(sub,0,64);
+  const bob2=Math.sin(now*3+p.seed)*5;
+  ctx.fillStyle='#ffd54a';ctx.beginPath();
+  ctx.moveTo(-11,-14+bob2);ctx.lineTo(11,-14+bob2);ctx.lineTo(0,2+bob2);
+  ctx.closePath();ctx.fill()}
  else if(p.kind==='building'){const im=p.img&&IMG[p.img];
   if(im&&im.complete&&im.naturalWidth){const h=340*im.naturalHeight/im.naturalWidth;
    shadow(0,8,150);ctx.drawImage(im,-170,-h+18,340,h)}
@@ -8604,7 +8617,7 @@ z135Ui();
 // and the 8-minute timer/waves exist only inside an optional bounty
 // contract taken at the kingdom board. No new image assets.
 const HYBRID136_DATA={
- board:{x:1200,y:820,label:'BOUNTY BOARD'},
+ board:{x:1200,y:820,label:'ROYAL DECREE'},
  contract:{dur:480, // seconds; mirrors RUN.dur, shown on the board
   note:'8:00 waves · elite · commander · boss · victory bonus + stage clear'},
  zones:{
@@ -8615,7 +8628,7 @@ const HYBRID136_DATA={
   3:{name:'ROYAL LIBRARY',cap:14,respawn:2.2,types:['grey','scribe','scribe','lobber','golem','dasher'],
    anchors:[[420,520],[1980,520],[420,1700],[1980,1700],[1200,420],[700,1180],[1700,1180]]}},
  entry:{x:1200,y:2020}, // zone entry beside the retreat gate
- hubSpawn:{x:1200,y:1400}
+ hubSpawn:{x:700,y:1320}
 };
 // ===== HYBRID136 (Jun 2026-12-21 20:50 KST "A 하이브리드로 가" +
 // "선택형 현상금 계약으로 바꿔") =====
@@ -8666,7 +8679,7 @@ function h136EnsureBoard(){const hub=z135HubProps();
   b.label=HYBRID136_DATA.board.label;b.rx=90;b.ry=30;hub.push(b)}}
 const _h136Label=z135Label;
 z135Label=function(p){if(p&&p.kind==='board')
-  return '📜 Bounty contract · Stage '+curStage().n+' (8:00)';
+  return '📜 Royal decree · Stage '+curStage().n+' contract (8:00)';
  if(p&&p.kind==='portal')
   return '▶ Free hunt · Stage '+p.stageN+(stageUnlocked(p.stageN)?'':' 🔒');
  if(p&&p.kind==='gate'&&Z135.mode==='field')
@@ -8695,9 +8708,25 @@ drawStageDecor=function(p){if(p.decor==='z135'&&p.kind==='board'){
   ctx.fillStyle='#8a2f2f';
   for(const [x,y] of [[-52,-172],[14,-172],[68,-172],[-52,-134],[14,-134],[68,-134]]){
    ctx.beginPath();ctx.arc(x,y,5,0,6.29);ctx.fill()}
-  ctx.font='900 20px system-ui';ctx.textAlign='center';
-  ctx.fillStyle='#ffe082';ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=5;
-  ctx.strokeText(p.label,0,34);ctx.fillText(p.label,0,34);
+  // royal seal stamped on the decree
+  ctx.save();ctx.translate(66,-112);ctx.rotate(-.18);
+  ctx.fillStyle='#a31621';ctx.strokeStyle='#ffd54a';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(0,0,27,0,6.29);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffe082';ctx.font='900 24px system-ui';ctx.textAlign='center';
+  ctx.fillText('♛',0,9);ctx.restore();
+  // crown finial above the board
+  ctx.fillStyle='#ffd54a';ctx.strokeStyle='#8a6d1f';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(-34,-196);ctx.lineTo(-34,-226);ctx.lineTo(-14,-208);
+  ctx.lineTo(0,-234);ctx.lineTo(14,-208);ctx.lineTo(34,-226);ctx.lineTo(34,-196);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.textAlign='center';
+  ctx.font='900 23px system-ui';
+  const dw=Math.max(ctx.measureText('♛ '+p.label).width,190)+34;
+  ctx.fillStyle='rgba(10,14,38,.9)';ctx.strokeStyle='#d4af37';ctx.lineWidth=3;
+  ctx.beginPath();ctx.roundRect(-dw/2,8,dw,62,14);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffe082';ctx.fillText('♛ '+p.label,0,36);
+  ctx.font='800 15px system-ui';ctx.fillStyle='#fff3d6';
+  ctx.fillText('Bounty contracts · 8:00',0,58);
   ctx.restore();return}
  return _h136Draw(p)};
 // ---- PLAY starts in the kingdom, not in a timed stage -------------------
@@ -8713,7 +8742,7 @@ startGame=function(){if(!G.title||!assetsReady)return;
  h136ClearField();h136EnsureBoard();
  z135Enter('hub',HYBRID136_DATA.hubSpawn.x,HYBRID136_DATA.hubSpawn.y);
  P.invuln=Math.max(P.invuln,3);audioInit();bgmStart();sfx('levelup');
- msg('♛ SOL-O-MOON KINGDOM — portals hunt freely, the board posts 8:00 contracts.')};
+ msg('♛ SOL-O-MOON KINGDOM — portals hunt freely, the Royal Decree posts 8:00 contracts.')};
 // ui.js bound the original startGame to PLAY before this module loaded;
 // rebind so PLAY enters the kingdom (clone drops old listeners).
 (function(){const b=document.getElementById('playBtn');if(!b)return;
@@ -8743,7 +8772,7 @@ const _h136ShowResult=showResult;
 showResult=function(won,penalty){const was=H136.contract;
  H136.contract=null;const r=_h136ShowResult(won,penalty);
  if(was)msg(won?'📜 Contract complete — bounty paid at the palace.'
-  :'📜 Contract failed. The board will post another.');
+  :'📜 Contract failed. A new Royal Decree will be posted.');
  return r};
 h136EnsureBoard();
 if(typeof window!=='undefined')window.__hybrid136={H:H136,
