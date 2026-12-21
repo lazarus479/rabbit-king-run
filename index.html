@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
 <title>Sol-O-Moon</title>
+<meta name="description" content="Sol-O-Moon: a moon-rabbit kingdom action game. Hunt, earn $SOM, gear up and restore the kingdom.">
+<meta property="og:title" content="Sol-O-Moon">
+<meta property="og:description" content="Moon-rabbit kingdom action game. Hunt, earn $SOM, gear up and restore the kingdom.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <!-- GA79 Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-199SXB84FL"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
@@ -1542,7 +1547,7 @@ const ESSENTIAL_ASSETS=['kingBase','kingBaseCast','floor','lay_robe_walk',
 function unlockPlay(){if(!assetsReady)portalCall('game.loadingStop');assetsReady=true;
  const btn=document.getElementById('playBtn');
  if(btn){btn.disabled=false;btn.style.opacity='';btn.textContent='▶ PLAY'}if(typeof renderStageSel==='function')renderStageSel()} // STAGE89
-function refreshLoadGate(){const ks=Object.keys(ASSETS);
+function refreshLoadGate(){const ks=Object.keys(ASSETS).filter(k=>IMG[k]&&IMG[k]._l128); /*FIX128 deferred excluded*/
  const settled=ks.filter(k=>IMG[k]&&IMG[k].complete).length;
  const essentialOk=ESSENTIAL_ASSETS.every(k=>IMG[k]&&IMG[k].complete&&
    IMG[k].naturalWidth>0&&!ASSET_FAILED.has(k));
@@ -1550,14 +1555,44 @@ function refreshLoadGate(){const ks=Object.keys(ASSETS);
  else{const btn=document.getElementById('playBtn');
    if(btn)btn.textContent='LOADING '+Math.floor(settled/ks.length*100)+'%'}}
 /*INTEGRATE122 title bg by aspect: mobile<0.8 tablet<1.45 pc else (Jun mixed v3)*/
+let _titleKey128='';
 function applyTitleBg122(){try{const a=innerWidth/Math.max(1,innerHeight);
  const key=a<0.8?'titleBgMobile':a<1.45?'titleBgTablet':'titleBg';
- const v=ASSETS[key];if(!v||v.indexOf('data:')!==0)return;
+ const v=ASSETS[key];if(!v)return;
+ if(v.indexOf('data:')!==0){if(typeof loadAsset128==='function')loadAsset128(key);return} /*FIX128 lazy variant*/
+ if(key===_titleKey128)return;_titleKey128=key;
  const t=document.getElementById('title');
  if(t&&t.style.setProperty)t.style.setProperty('--keyart','url('+v+')')}catch(e){}}
+/*FIX128 boot perf (no image change): stage2/3 + boss/miniboss + haetae layers
+  (~1.13MB txt) defer until PLAY/stage-pick; title bg loads only the matching
+  aspect variant (~1.0-1.1MB saved); identical URLs fetched once (merchant).*/
+const DEFERRED128=new Set(['stage2tile','stage2hedge','stage2pond','stage3tile',
+ 'stage3shelf','stage3table','enemyBoss','enemyMiniboss','guardianSheet','haetaeFront','haetaeCape',
+ 'haetaeLegL','haetaeLegR','haetaeTorso','haetaeArmL','haetaeArmR','haetaeSword']);
+const _assetFetch128={};
+function titleKey128(){const a=innerWidth/Math.max(1,innerHeight);
+ return a<0.8?'titleBgMobile':a<1.45?'titleBgTablet':'titleBg'}
+function loadAsset128(k){const im=IMG[k];if(!im||im._l128)return;im._l128=1;
+ const v=ASSETS[k];if(!v)return;
+ if(v.indexOf('lay/')===0){const p=v;
+  (_assetFetch128[p]||(_assetFetch128[p]=fetch(p).then(r=>{if(!r.ok)throw 0;return r.text()})
+   .catch(()=>fetch(p.replace(/\?v=\d+$/,'')).then(r=>{if(!r.ok)throw 0;return r.text()}))))
+  .then(t=>{ASSETS[k]='data:image/webp;base64,'+t.trim();im.src=ASSETS[k]})
+  .catch(()=>{im.src=p.replace(/\.txt(\?v=\d+)?$/,'')})}
+ else im.src=v}
+function loadDeferred128(){for(const k of DEFERRED128)loadAsset128(k)}
+/*FIX128b equipped items' 192 fallback sheets only (~10MB all-items avoided)*/
+function ensureEquipLay128(){try{for(const sl in G.equip){const id=G.equip[sl];
+  const lay=id&&typeof ITEM_LAYER!=='undefined'&&ITEM_LAYER[id];if(!lay)continue;
+  for(const kd of['walk','cast','fig','atk'])loadAsset128('lay_'+lay+'_'+kd)}}catch(e){}}
 for(const k in ASSETS){const im=new Image();
  im.onload=()=>{if(im.decode)im.decode().catch(()=>{});refreshLoadGate();lookCache.key=null;if(k.indexOf('titleBg')===0&&typeof applyTitleBg122==='function')applyTitleBg122()};/*INTEGRATE122*/im.onerror=()=>{ASSET_FAILED.add(k);refreshLoadGate()};
- if(ASSETS[k].indexOf('lay/')===0){const p=ASSETS[k];fetch(p).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{ASSETS[k]='data:image/webp;base64,'+t.trim();im.src=ASSETS[k]}).catch(()=>fetch(p.replace(/\?v=\d+$/,'')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{ASSETS[k]='data:image/webp;base64,'+t.trim();im.src=ASSETS[k]}).catch(()=>{im.src=p.replace(/\.txt(\?v=\d+)?$/,'')}))}else im.src=ASSETS[k];IMG[k]=im}
+ IMG[k]=im;
+ if(DEFERRED128.has(k))continue;
+ if(k.indexOf('lay_')===0&&ESSENTIAL_ASSETS.indexOf(k)<0)continue; /*FIX128b 192 fallback sheets on demand*/
+ if(k.indexOf('titleBg')===0&&k!==titleKey128())continue;
+ loadAsset128(k)}
+addEventListener('resize',applyTitleBg122); /*FIX128 orientation/resize title variant*/
 refreshLoadGate(); // cached/data-URI sprites may already be complete
 const _tEl=document.getElementById('title');if(_tEl.style.setProperty)_tEl.style.setProperty('--keyart','url('+ASSETS.posterMoon+')'); // ROADMAP3 title key art
 setTimeout(()=>{if(!assetsReady)unlockPlay()},8000); // never lock the player out
@@ -1837,7 +1872,7 @@ function renderStageSel(){const el=document.getElementById('stageSel');if(!el)re
      (stageSave.cleared.includes(st.n)?' · ✓ cleared':''))
    :('Clear Stage '+(st.n-1)+' boss or restore Lv1'))+'</div></div>'+
   '<button class="stBtn" id="stNext" aria-label="Next stage">▶</button>';
- const go=d=>{stageSave.sel=((stageSave.sel-1+d+3)%3)+1;renderStageSel();saveGame();sfx('click')};
+ const go=d=>{stageSave.sel=((stageSave.sel-1+d+3)%3)+1;renderStageSel();saveGame();sfx('click');try{loadDeferred128()}catch(e){}}; /*FIX128 prefetch on stage pick*/
  document.getElementById('stPrev').onclick=()=>go(-1);
  document.getElementById('stNext').onclick=()=>go(1);
  const btn=document.getElementById('playBtn');
@@ -4581,7 +4616,7 @@ function step(dt){
          if(d<bd){bd=d;tgt=e}}}
        if(tgt){f.target=tgt;
          const spd=f.kind==='bow'?980:f.kind==='wand'?560:860;
-         const src=f.kind==='bow'?{x:P.x,y:P.y-70}:wandTip();
+         const src=f.kind==='bow'?bowGripWorld127(P.castDir,3):wandTip(); /*MOTION127*/
          let evx=tgt.vx||0,evy=tgt.vy||0;const ev=Math.hypot(evx,evy);
          if(ev>700){evx*=700/ev;evy*=700/ev}
          const dist=Math.hypot(tgt.x-src.x,(tgt.y-46)-src.y);
@@ -4601,11 +4636,12 @@ function step(dt){
      sfx(f.kind==='bow'?'bow':(f.kind==='sword'||f.kind==='fangs'||f.kind==='hammer'||f.kind==='none')?'slash':'shoot');
      if(f.kind==='bow'){
        // fast piercing arrows (pierce 1 = up to 2 hits), TWIN FLAME adds arrows
+       const _bo127=bowGripWorld127(P.castDir,3); /*MOTION127 발사 위치=활 그립*/
        for(let k=0;k<stA.proj;k++){const a=baseA+(k-(stA.proj-1)/2)*.13;
-         lances.push({kind:'arrow',x:P.x+Math.cos(a)*30,y:P.y-70+Math.sin(a)*30,
+         lances.push({kind:'arrow',x:_bo127.x+Math.cos(a)*30,y:_bo127.y+Math.sin(a)*30,
            vx:Math.cos(a)*980,vy:Math.sin(a)*980,t:0,
            dmg:stA.dmg*.57*stA.projMult,hit:[]})}
-       sparks(P.x+Math.cos(baseA)*44,P.y-70+Math.sin(baseA)*44,0xffd54a,7,240,'spark');
+       sparks(_bo127.x+Math.cos(baseA)*44,_bo127.y+Math.sin(baseA)*44,0xffd54a,7,240,'spark'); /*MOTION127*/
      }else if(f.kind==='wand'){
        // homing star bolts: guaranteed hit, lower damage, TWIN adds bolts
        const tip=wandTip();
@@ -4690,8 +4726,8 @@ function step(dt){
           const front=enemies.some(e=>{if(e.hp<=0)return false;const dx=e.x-P.x,dy=e.y-P.y;
            return Math.hypot(dx,dy)<120&&dx*Math.cos(ma)+dy*Math.sin(ma)>0});
          if(Math.abs(da)>1.75&&!front)a=ma}
-       P.atkKind=wgroup;
-       P.castDur=wgroup==='hammer'?.62:wgroup==='fangs'?.32:wgroup==='sword'?.46:.34; // ATKMOTION101
+       P.atkKind=wgroup;P.atkSide=P.stabSide||1; /*MOTION127*/
+       P.castDur=wgroup==='hammer'?.64:wgroup==='fangs'?.34:wgroup==='sword'?.46:.34; // ATKMOTION101 MOTION127
        P.castT=P.castDur;
        P.castDir=Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)<0?2:3):(Math.sin(a)<0?1:0);
        P.pendingFire={kind:wgroup,dx:Math.cos(a),dy:Math.sin(a)};
@@ -4703,8 +4739,8 @@ function step(dt){
       for(const e of enemies){if(e.hp<=0||!enemyOnScreen81(e,_am))continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;best=e}}
       const range=weaponRange81(wgroup,stB); // RANGE81 short base + gear bonus
      if(best&&bd<range){const dx=best.x-P.x,dy=(best.y-46)-(P.y-70),d=Math.hypot(dx,dy)||1;
-       P.atkKind=wgroup;
-       P.castDur=wgroup==='bow'?.46:wgroup==='wand'?.40:.48;P.castT=P.castDur; // ATKMOTION101 draw/raise readable
+       P.atkKind=wgroup;P.atkSide=P.stabSide||1; /*MOTION127*/
+       P.castDur=wgroup==='bow'?.50:wgroup==='wand'?.40:.48;P.castT=P.castDur; // ATKMOTION101 MOTION127 draw readable
        P.castDir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);
        P.pendingFire={kind:wgroup,dx:dx/d,dy:dy/d,target:best};
        G.fireCd=(wgroup==='bow'?.68:wgroup==='wand'?.7:BALANCE.fireInterval)*ratio}
@@ -5800,11 +5836,11 @@ function render(){
   // weapon and gear stay identifiable even at full skills.
   {const _lk=buildLook();
    const _casting=P.castT>0;
-   const _sh=_casting?(_lk.cast||IMG.kingBaseCast) // WEPSWING96
+   const _sh=_casting?(((P.atkSide||1)<0&&_lk.castAlt)?_lk.castAlt:(_lk.cast||IMG.kingBaseCast)) // WEPSWING96 MOTION127
                      :(_lk.walk||IMG.kingBase);
    const _base=_casting?IMG.kingBaseCast:IMG.kingBase;
    const _ph=_casting?(1-P.castT/P.castDur):0;
-   const _fr=_casting?(_ph<.43?0:_ph<.8?1:2):(((P.frame|0)%4+4)%4);
+   const _fr=_casting?(_lk.is512?castFrame127(_ph):(_ph<.43?0:_ph<.8?1:2)):(((P.frame|0)%4+4)%4); /*MOTION127*/
    const _dir=Math.max(0,Math.min(3,(_casting?P.castDir:P.dir)|0));
    const _ok=im=>im&&(im.complete===undefined||(im.complete&&im.naturalWidth!==0));
    /*SHARP115 shadow already drawn in the sorted pass; duplicate darkened feet*/
@@ -5812,13 +5848,13 @@ function render(){
    if(_ok(_sh)){
     /*SHARP115 single crisp draw: 2x composite with baked outline/gold rim,
       no 185px rim halo, no per-frame ctx.filter (contrast baked at build)*/
-    const _cell115=_sh.width/(_casting?3:4);
+    const _cell115=_sh.width/(_casting?(_lk.is512?6:3):4); /*MOTION127*/
     ctx.save();ctx.globalAlpha=P.invuln>0&&Math.floor(performance.now()/90)%2===0?.78:1;
     if(!_casting){const _idle115=P.frame===0&&!keys.KeyA&&!keys.KeyD&&!keys.KeyW&&!keys.KeyS&&!keys.ArrowLeft&&!keys.ArrowRight&&!keys.ArrowUp&&!keys.ArrowDown&&!joy;
      const _low115=P.hp<=stats().maxHp*.3;
      const _br115=(_idle115?Math.sin(performance.now()/(_low115?300:620))*(_low115?.025:.013):0)+(P.hurtT>0?-.06:0);
      ctx.translate(P.x,P.y+8);ctx.scale(1-_br115*.6,1+_br115);ctx.translate(-P.x,-(P.y+8))}
-    const _fb116=(_casting&&!_lk.cast)?castStab116(_dir,_fr):[0,0];ctx.drawImage(_sh,_fr*_cell115,_dir*_cell115,_cell115,_cell115,P.x-87.5+_fb116[0]*.91,P.y+8-157+_fb116[1]*.91,175,175);/*CASTSTAB116 fallback*/
+    const _fb116=(_casting&&!_lk.cast)?castStab116(_dir,_fr):[0,0];const _ds127=_lk.is512?175*_cell115/512:175,_pd127=(_casting&&_lk.is512)?64*175/512:0;ctx.drawImage(_sh,_fr*_cell115,_dir*_cell115,_cell115,_cell115,P.x-87.5-_pd127+_fb116[0]*.91,P.y+8-157-_pd127+_fb116[1]*.91,_ds127,_ds127);/*CASTSTAB116 MOTION127 패딩 셀*/
     if(_casting)drawWeaponSwing96(_dir,_fr); // WEPSWING96
     ctx.restore()};motionEnd();sparkles115()} // MOTION95 SHARP115 legendary twinkle over player
  if(typeof ecoDrawMerchant==='function')ecoDrawMerchant();
@@ -6068,8 +6104,41 @@ function drawBow101(px,py,pose){
 }
 // Draw the equipped weapon layer for the current cast frame, grip anchored to
 // the hand of that arm frame, rotated by the per-group attack pose.
+function drawBow512127(dir,frame){
+ const pose=swingPose96(),ph=pose.ph;
+ const f=P.pendingFire;let ax=f?f.dx:1,ay=f?f.dy:0;const d=Math.hypot(ax,ay)||1;ax/=d;ay/=d;
+ const g=bowGripWorld127(dir,frame);
+ const tipOff=[[[-23,-93],[-23,64]],[[18,-93],[16,65]],[[6,-89],[19,64]],[[-9,-89],[-21,63]]][dir];
+ const tipA=[g.x+tipOff[0][0],g.y+tipOff[0][1]],tipB=[g.x+tipOff[1][0],g.y+tipOff[1][1]];
+ ctx.save();ctx.lineCap='round';
+ if(ph<.43){ /* draw: string+arrow, pull grows to full draw at release */
+   const ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+   const pull=6+30*ss(ph/.43),nock=[g.x-ax*pull,g.y-ay*pull];
+   ctx.strokeStyle='rgba(240,235,220,.95)';ctx.lineWidth=1.8;
+   ctx.beginPath();ctx.moveTo(tipA[0],tipA[1]);ctx.lineTo(nock[0],nock[1]);
+   ctx.lineTo(tipB[0],tipB[1]);ctx.stroke();
+   const head=[g.x+ax*44,g.y+ay*44],perp=[-ay,ax];
+   ctx.strokeStyle='#e8d9b0';ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(nock[0],nock[1]);ctx.lineTo(head[0],head[1]);ctx.stroke();
+   ctx.fillStyle='#ffe9a8';ctx.beginPath();
+   ctx.moveTo(head[0]+ax*11,head[1]+ay*11);
+   ctx.lineTo(head[0]+perp[0]*5,head[1]+perp[1]*5);
+   ctx.lineTo(head[0]-perp[0]*5,head[1]-perp[1]*5);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#ff8a5c';ctx.beginPath();
+   ctx.moveTo(nock[0],nock[1]);
+   ctx.lineTo(nock[0]-ax*12+perp[0]*6,nock[1]-ay*12+perp[1]*6);
+   ctx.lineTo(nock[0]-ax*12-perp[0]*6,nock[1]-ay*12-perp[1]*6);
+   ctx.closePath();ctx.fill();
+ }else if(ph<.62){ /* released: string snaps straight and vibrates */
+   const vib=Math.sin((ph-.43)*90)*3*(1-(ph-.43)/.19);
+   ctx.strokeStyle='rgba(240,235,220,.8)';ctx.lineWidth=1.8;
+   ctx.beginPath();ctx.moveTo(tipA[0],tipA[1]);
+   ctx.lineTo(g.x+ax*vib,g.y+ay*vib);ctx.lineTo(tipB[0],tipB[1]);ctx.stroke()}
+ ctx.restore()}
 function drawWeaponSwing96(dir,frame){
- const look=buildLook();const im=look.wepImg;
+ const look=buildLook();
+ if(look.is512){if(P.atkKind==='bow')drawBow512127(dir,frame);return} /*MOTION127*/
+ const im=look.wepImg;
  if(!im||!(im.naturalWidth||im.width))return; /*SHARP115 sharpened canvas sheet*/
  const pose=swingPose96(),sc=175/192;
  const hand=handAt108(dir,pose.ph),grip=GRIP105[dir]; // RIG108 continuous grip
@@ -6247,7 +6316,7 @@ function sparkles115(){const leg=legCount115(),epic=epicCount115();
   갑옷 소스에 박힌 방패 구역은 미러/전면 소스로 채워 잔재를 없앤다.
   미장착 슬롯은 몸 소스(갑옷>헬름>무기) 구역으로 채워 대표 세트
   잔재(윙부츠 등)가 새지 않게 한다.*/
-const LAY512={},LAY512_LOADING=new Set(),LAY512_FAILED={};
+const LAY512={},LAY512_LOADING=new Set(),LAY512_FAILED={};let _webpMissing128=false; /*FIX128*/
 const TWOHAND124=new Set(['crescent','bow','hammer','fangs','tidesword','stormbow','sunhammer','eclipsefangs']);
 const Z125={
  helmet:[[92,0,420,234],[92,0,420,234],[148,0,368,234],[142,0,362,234]],
@@ -6255,6 +6324,36 @@ const Z125={
  boots:[[98,404,414,490],[98,404,414,490],[162,404,362,490],[152,404,358,490]],
  shield:[[298,228,478,490],[32,228,218,490],[208,250,368,478],[102,228,232,478]]};
 const GRIP124=[[150,300],[362,300],[178,300],[345,300]];
+/*MOTION127 (Jun 2026-12-21 활 모션 지적): 512 시전은 전 무기 공통
+  rot[-.34,.52,.14] 3프레임이었고 활/쌍검 스트립은 GRIP124 반대쪽이라
+  무기가 몸 주위를 공전했다. 무기군별 6프레임(예비/챔버/풀드로우/
+  접촉 .43/팔로스루/회복) + 스트립별 실제 그립 피벗으로 교체.
+  활은 휘두르지 않고 시위/화살 오버레이, 쌍검은 주도 손 교대+가드.*/
+const GRIP_BOW127=[[410,285],[102,285],[118,285],[394,285]];
+function grip512(item,dir,strip){
+ if(item==='bow'||item==='stormbow')return GRIP_BOW127[dir];
+ if(item==='fangs'||item==='eclipsefangs'){
+   if(dir===0||dir===1)return strip? [412,302]:[100,302];
+   return dir===2?[150,302]:[362,302]}
+ if(item==='hammer'||item==='sunhammer')
+   return [[110,325],[402,325],[150,325],[362,325]][dir];
+ return [[100,302],[412,302],[150,302],[362,302]][dir]}
+const POSE127={ /* [rotDeg, alongFacing, dy] x6 frames */
+ bow:  [[3,-8,8],[1,-4,3],[-1,0,0],[2,10,-2],[3,6,0],[2,0,5]],
+ sword:[[-22,-10,-8],[-36,-16,-14],[-42,-18,-16],[52,24,10],[72,30,16],[24,8,2]],
+ hammer:[[-18,-8,-16],[-38,-14,-28],[-48,-16,-34],[48,20,20],[68,28,30],[26,8,6]],
+ fangs:[[-14,-6,-4],[-26,-12,-8],[-32,-14,-10],[44,38,4],[56,42,6],[16,10,0]],
+ fangsOff:[[10,-2,-2],[16,-6,-4],[20,-8,-4],[-8,6,2],[-14,10,4],[4,0,0]],
+ staff:[[-10,-6,-10],[-22,-10,-16],[-28,-12,-18],[24,16,2],[32,18,4],[8,4,-2]],
+ wand: [[-8,-4,-8],[-18,-8,-14],[-24,-10,-16],[20,14,2],[26,16,4],[6,2,-2]],
+ none: [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]};
+const LEAN127=[-5,-9,-10,11,13,4];
+function castFrame127(ph){return ph<.16?0:ph<.34?1:ph<.43?2:ph<.58?3:ph<.8?4:5}
+function bowGripWorld127(dir,frame){
+ const gr=GRIP_BOW127[dir],fwd=[[0,1],[0,-1],[-1,0],[1,0]][dir];
+ const pose=POSE127.bow[frame],lean=LEAN127[frame],sc=175/512;
+ return{x:P.x-87.5+(gr[0]+fwd[0]*(lean+pose[1]))*sc,
+        y:P.y+8-157+(gr[1]+fwd[1]*(lean+pose[1])*.4+pose[2])*sc}}
 let _panelRefresh125=0;
 function load512(name){
  if(LAY512[name]||LAY512_LOADING.has(name))return;
@@ -6270,11 +6369,14 @@ function load512(name){
    if(G.panel==='bag'||G.panel==='shop'){clearTimeout(_panelRefresh125);
     _panelRefresh125=setTimeout(()=>{if(G.panel==='bag'||G.panel==='shop')openPanel(G.panel)},400)}}; /*FIX126 실패 시에도 패널 갱신*/
  const im=new Image();im.onload=()=>done(im);
- im.onerror=()=>{const url='lay512/'+name+'.webp.txt?v=126';
+ const viaTxt=()=>{const url='lay512/'+name+'.webp.txt?v=126';
   fetch(url).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
    const im2=new Image();im2.onload=()=>done(im2);im2.onerror=fail;
    im2.src='data:image/webp;base64,'+t.trim()}).catch(fail)};
- im.src='lay512/'+name+'.webp?v=126'}
+ /*FIX128 live repo has txt only: after first webp 404, go straight to txt
+   for the rest of the session (next session re-probes webp once)*/
+ im.onerror=()=>{_webpMissing128=true;viaTxt()};
+ if(_webpMissing128)viaTxt();else im.src='lay512/'+name+'.webp?v=126'}
 function preload512(){load512('base-none');
  for(const sl of['armor','boots','amulet','helmet','shield','weapon'])
   if(G.equip[sl])load512(G.equip[sl])}
@@ -6485,34 +6587,63 @@ function buildLook512(key){
    wg.translate(f*512+256+sway[f],d*512+470+bob[f]);
    wg.rotate(tilt[f]);wg.scale(1,1+(f%2? .012:-.008));
    wg.drawImage(stills[d],-256,-470);wg.restore()}
- /*cast sheet 3frame x 4dir: weapon strips masked, rotate around grip*/
- const cast=document.createElement('canvas');cast.width=1536;cast.height=2048;
- const cg=cast.getContext('2d');cg.imageSmoothingEnabled=true;cg.imageSmoothingQuality='high';
- const rot=[-.34,.52,.14],lean=[-6,10,3],sign=[-1,1,-1,1];
- const fwd=[[0,1],[0,-1],[-1,0],[1,0]];
- const wepMask=[null,null,null,null];const none0=()=>LAY512['base-none'];
- if(G.equip.weapon&&LAY512[G.equip.weapon])for(let d=0;d<4;d++){
-   const mc=document.createElement('canvas');mc.width=mc.height=512;
-   const mg=mc.getContext('2d');
-   for(const s of weaponStrips125(G.equip.weapon,d)){
-     mg.save();mg.beginPath();mg.rect(s[0],s[1],s[2]-s[0],s[3]-s[1]);mg.clip();
-     mg.drawImage(LAY512[G.equip.weapon],d*512,0,512,512,0,0,512,512);mg.restore()}
-   /*FIX125 시전 회전은 무기 실루엣만: 몸통/팔 영역을 빼서 팔 중복 방지*/
-   mg.save();mg.globalCompositeOperation='destination-out';
-   for(const[ox,oy]of[[0,0],[-14,0],[14,0],[0,-14],[0,14],[-10,-10],[10,10],[-10,10],[10,-10]])
-     mg.drawImage(none0(),d*512,0,512,512,ox,oy,512,512);
-   mg.restore();
-   wepMask[d]=mc}
- for(let d=0;d<4;d++)for(let f=0;f<3;f++){
-   cg.save();cg.beginPath();cg.rect(f*512,d*512,512,512);cg.clip();
-   cg.translate(f*512+256+fwd[d][0]*lean[f],d*512+470+fwd[d][1]*lean[f]*.4);
-   cg.rotate(sign[d]*lean[f]*.0016);cg.scale(f===1?1.035:1,f===1?1.035:1);
-   cg.drawImage(noWep[d],-256,-470);
-   if(wepMask[d]){const gr=GRIP124[d];
-     cg.translate(gr[0]-256,gr[1]-470);cg.rotate(sign[d]*rot[f]);
-     cg.drawImage(wepMask[d],-gr[0],-gr[1])}
-   cg.restore()}
- return{key,walk,cast,atk:cast,wepImg:null,wepKind:'cast',complete:true,is512:true,stills}}
+ /*MOTION127 cast sheet 6frame x 4dir: 무기군별 포즈, 스트립별 그립*/
+ const kind127=weaponGroup();
+ const mkCast127=leadSide=>{
+  const cast=document.createElement('canvas');cast.width=3840;cast.height=2560; /*MOTION127 셀640 패딩: 휘두른 무기 끝 잘림 방지*/
+  const cg=cast.getContext('2d');cg.imageSmoothingEnabled=true;cg.imageSmoothingQuality='high';
+  const sign=[-1,1,-1,1],fwd=[[0,1],[0,-1],[-1,0],[1,0]];
+  const masks=[[],[],[],[]];const none0=()=>LAY512['base-none'];
+  if(G.equip.weapon&&LAY512[G.equip.weapon])for(let d=0;d<4;d++)
+    for(const strip of weaponStrips125(G.equip.weapon,d)){
+      const mc=document.createElement('canvas');mc.width=mc.height=512;
+      const mg=mc.getContext('2d');
+      mg.save();mg.beginPath();mg.rect(strip[0],strip[1],strip[2]-strip[0],strip[3]-strip[1]);mg.clip();
+      mg.drawImage(LAY512[G.equip.weapon],d*512,0,512,512,0,0,512,512);mg.restore();
+      /*무기 실루엣만: 몸통/팔 영역을 빼서 팔 중복 방지*/
+      mg.save();mg.globalCompositeOperation='destination-out';
+      for(const[ox,oy]of[[0,0],[-14,0],[14,0],[0,-14],[0,14],[-10,-10],[10,10],[-10,10],[10,-10]])
+        mg.drawImage(none0(),d*512,0,512,512,ox,oy,512,512);
+      mg.restore();masks[d].push(mc)}
+  const drawMask=(d,f,si,alpha,poseOverride)=>{
+    const item=G.equip.weapon,gr=grip512(item,d,si);
+    const isFangs=kind127==='fangs';
+    const lead=isFangs?(masks[d].length>1?(leadSide>0?si===0:si===1):true):true;
+    const pose=poseOverride||(isFangs?(lead?POSE127.fangs[f]:POSE127.fangsOff[f])
+                                   :(POSE127[kind127]||POSE127.none)[f]);
+    cg.save();cg.globalAlpha=alpha;
+    cg.translate(gr[0]-256+fwd[d][0]*pose[1],gr[1]-470+fwd[d][1]*pose[1]*.55+pose[2]);
+    cg.rotate(sign[d]*pose[0]*Math.PI/180*(d<2?.55:1));
+     /*MOTION127 정면/뒷면은 화면 회전만으로 탑다운 호를 못 만든다:
+       타격 프레임에서 무기 축을 압축해 카메라 쪽으로 뻗는 원근으로*/
+     if(d<2&&(kind127==='sword'||kind127==='hammer'||kind127==='fangs'))
+       cg.scale(1,[1,.92,.85,.45,.35,.8][f]);
+     else if(d<2&&(kind127==='staff'||kind127==='wand'))
+       cg.scale(1,[1,.95,.9,.65,.6,.9][f]);
+    cg.drawImage(masks[d][si],-gr[0],-gr[1]);cg.restore()};
+  for(let d=0;d<4;d++)for(let f=0;f<6;f++){
+    cg.save();cg.beginPath();cg.rect(f*640,d*640,640,640);cg.clip();
+    cg.translate(f*640+320+fwd[d][0]*LEAN127[f],d*640+534+fwd[d][1]*LEAN127[f]*.4);
+    cg.rotate(sign[d]*LEAN127[f]*.0012);
+    cg.drawImage(noWep[d],-256,-470);
+    /*타격 스미어: 칼/망치/쌍검 주도 칼만, 접촉 프레임에 중간 각도 잔상*/
+    if((kind127==='sword'||kind127==='hammer'||kind127==='fangs')&&f===3)
+      for(const[k,al]of[[.45,.16],[.75,.08]]){
+        const a=(POSE127[kind127]||POSE127.fangs)[2],b=(POSE127[kind127]||POSE127.fangs)[3];
+        const mid=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+        for(let si=0;si<masks[d].length;si++)
+          if(kind127!=='fangs'||masks[d].length<2||(leadSide>0?si===0:si===1))
+            drawMask(d,f,si,al,mid)}
+    if((kind127==='sword'||kind127==='hammer'||kind127==='fangs')&&f===4)
+      for(let si=0;si<masks[d].length;si++)
+        if(kind127!=='fangs'||masks[d].length<2||(leadSide>0?si===0:si===1))
+          drawMask(d,f,si,.07,(POSE127[kind127]||POSE127.fangs)[3]);
+    for(let si=0;si<masks[d].length;si++)drawMask(d,f,si,1);
+    cg.restore()}
+  return cast};
+ const cast=mkCast127(1);
+ const castAlt=kind127==='fangs'?mkCast127(-1):cast;
+ return{key,walk,cast,castAlt,atk:cast,wepImg:null,wepKind:'cast',complete:true,is512:true,stills}}
 /*FIX125 equip-change watcher: preload + 실패 재시도 + 폴백 무효화*/
 setInterval(()=>{try{preload512();
  let miss=false;
@@ -6524,7 +6655,7 @@ function fig512(){
  const c=composite512(0,true);if(!c)return '';
  try{return c.toDataURL('image/png')}catch(e){return ''}}
 
-function buildLook(){
+function buildLook(){ensureEquipLay128(); /*FIX128b*/
  const key=LAYER_ORDER.map(sl=>G.equip[sl]||'-').join('+');
   if(lookCache.key===key&&(lookCache.complete||Date.now()<lookRetryAt))return lookCache; // partial/failure cached too
   const _l512=buildLook512(key); /*INTEGRATE124*/
@@ -6792,7 +6923,7 @@ const SLOT_DEFS=[ // 58 expert-fix: two side columns, never over face/feet
  {slot:'armor',label:'ARMOR',ghost:'🥋',pos:'left:6px;top:78px'},
  {slot:'boots',label:'BOOTS',ghost:'👢',pos:'right:6px;top:150px'},
 ];
-function toggleEquip(id){
+function toggleEquip(id){try{const _l=ITEM_LAYER[id];if(_l)for(const kd of['walk','cast','fig','atk'])loadAsset128('lay_'+_l+'_'+kd)}catch(e){} /*FIX128b*/
  const d=ITEM_DEFS[id],before=stats().maxHp;
  if(d.slot==='weapon'&&G.equip.weapon!==id&&(G.swapCd||0)>0){
    msg('⏳ '+Math.ceil(G.swapCd)+'s');return false}
@@ -6811,7 +6942,7 @@ function toggleEquip(id){
  msg(shieldOff?'🛡 SHIELD OFF · 2H':(G.equip[d.slot]?'✓ ':'✕ ')+d.name);
  return true;
 }
-function openPanel(kind){/*GATE88*/const _cd=document.getElementById('cards');if(_cd&&_cd.style.display==='flex'&&kind!=='merchant')return;const _pb=document.getElementById('panelBox');
+function openPanel(kind){ensureEquipLay128(); /*FIX128b*//*GATE88*/const _cd=document.getElementById('cards');if(_cd&&_cd.style.display==='flex'&&kind!=='merchant')return;const _pb=document.getElementById('panelBox');
   const _st=(_pb&&G.panel===kind&&!G._panelScrollReset)?_pb.scrollTop:0;G._panelScrollReset=false;
  enforceHandRule();
  G.panel=kind;G.paused=true;portalGameplay(false);
@@ -7142,7 +7273,7 @@ function loop(now){
   PERF.renderMs=PERF.renderMs*.9+(nowMs()-_r0)*.1}
  perfFrame(now,nowMs()-_w0);
 }
-function startGame(){if(!G.title||!assetsReady)return;try{ecoMerchant=null;const _mp=document.getElementById('merchPill');if(_mp)_mp.style.display='none'}catch(e){}/*AUDIT113 no merchant leftover*/if(!stageUnlocked(curStage().n)){renderStageSel();return} /*STAGE89 locked*/lookCache.key=null;lookRetryAt=0;teleStart('play');portalGameplay(true);P.invuln=Math.max(P.invuln,5);G.title=false;G.paused=false;G.menuPause=false;
+function startGame(){if(!G.title||!assetsReady)return;try{loadDeferred128()}catch(e){} /*FIX128*/try{ecoMerchant=null;const _mp=document.getElementById('merchPill');if(_mp)_mp.style.display='none'}catch(e){}/*AUDIT113 no merchant leftover*/if(!stageUnlocked(curStage().n)){renderStageSel();return} /*STAGE89 locked*/lookCache.key=null;lookRetryAt=0;teleStart('play');portalGameplay(true);P.invuln=Math.max(P.invuln,5);G.title=false;G.paused=false;G.menuPause=false;
   document.getElementById('sideBtns').classList.remove('open');
  document.getElementById('title').style.display='none';
  audioInit();bgmStart();sfx('levelup');
