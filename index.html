@@ -6169,8 +6169,9 @@ function outline115(c,cols,cell,mode){try{
  og.drawImage(c,0,0);const g=c.getContext('2d');
  g.save();try{g.filter='none'}catch(e){}g.clearRect(0,0,w,h);g.drawImage(oc,0,0);g.restore()}catch(e){}}
 let _figCache115={key:'',url:''};
-function figSharp115(){try{const key='inv117:'+LAYER_ORDER.map(sl=>G.equip[sl]||'-').join('+'); /*INV117*/
+function figSharp115(){try{const key='inv124:'+LAYER_ORDER.map(sl=>G.equip[sl]||'-').join('+'); /*INTEGRATE124*/
  if(_figCache115.key===key&&_figCache115.url)return _figCache115.url;
+ const _f512=fig512();if(_f512){_figCache115={key,url:_f512};return _f512}
  const base=IMG.baseFig;if(!base||!base.complete||!base.naturalWidth)return '';
  const S=768,c=document.createElement('canvas');c.width=S;c.height=S;const g=c.getContext('2d');
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -6216,9 +6217,125 @@ function sparkles115(){const leg=legCount115(),epic=epicCount115();
   ctx.beginPath();ctx.arc(x,y,1.2,0,6.29);ctx.fill();
   ctx.fillStyle=leg>0?'#fff3c4':'#e3c8ff'}
  ctx.restore()} /*SHARP115 crisp 4-point twinkles, no blur glow*/
+
+/*INTEGRATE124 512 character: per-item worn layers (lay512, lazy-loaded),
+  zone composite per direction, procedural walk/cast frames baked into
+  sheets. Falls back to the 192 look while layers load. Jun 2026-12-21:
+  apply generated assets incl. walk/cast/layer-swap structure.*/
+const LAY512={},LAY512_LOADING=new Set(),LAY512_FAILED=new Set();
+const TWOHAND124=new Set(['crescent','bow','hammer','fangs','tidesword','stormbow','sunhammer','eclipsefangs']);
+const ZONES124=[
+ {weapon:[15,15,182,485],shield:[300,230,475,485],armor:[125,230,395,480],helmet:[140,5,380,220],boots:[150,400,375,485],amulet:[215,245,305,345]},
+ {weapon:[330,15,497,485],shield:[35,230,215,485],armor:[125,230,395,480],helmet:[140,5,380,220],boots:[150,400,375,485],amulet:[215,245,305,345]},
+ {weapon:[120,15,218,485],shield:[212,255,365,475],armor:[180,230,350,480],helmet:[170,5,350,220],boots:[180,400,350,485],amulet:[210,245,295,345]},
+ {weapon:[300,15,420,485],shield:[105,230,230,475],armor:[170,230,345,480],helmet:[170,5,350,220],boots:[170,400,345,485],amulet:[255,245,335,345]}];
+const ZONES2_124=[[55,15,310,485],[200,15,457,485],[110,15,320,485],[190,15,430,485]];
+const GRIP124=[[150,300],[362,300],[178,300],[345,300]];
+function load512(name){
+ if(LAY512[name]||LAY512_LOADING.has(name)||LAY512_FAILED.has(name))return;
+ LAY512_LOADING.add(name);
+ const url='lay512/'+name+'.webp.txt?v=124';
+ const go=t=>{const im=new Image();im.onload=()=>{LAY512[name]=im;LAY512_LOADING.delete(name);
+   lookCache.key=null;try{_figCache115.key=''}catch(e){}};
+  im.onerror=()=>{LAY512_LOADING.delete(name);LAY512_FAILED.add(name)};
+  im.src='data:image/webp;base64,'+t.trim()};
+ fetch(url).then(r=>{if(!r.ok)throw 0;return r.text()}).then(go)
+ .catch(()=>fetch(url.replace(/\?v=\d+$/,'')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(go)
+ .catch(()=>{LAY512_LOADING.delete(name);LAY512_FAILED.add(name)}))}
+function zone124(dir,slot){
+ if(slot==='weapon'&&TWOHAND124.has(G.equip.weapon))return ZONES2_124[dir];
+ return ZONES124[dir][slot]}
+function eraseZone124(g,z){
+ g.save();g.globalCompositeOperation='destination-out';
+ for(let i=0;i<6;i++){g.globalAlpha=.28;g.fillRect(z[0]+i,z[1]+i,(z[2]-z[0])-2*i,(z[3]-z[1])-2*i)}
+ g.restore()}
+function drawCell124(g,im,dir){g.drawImage(im,dir*512,0,512,512,0,0,512,512)}
+function clearZone124(g,dir,z){
+ eraseZone124(g,z);
+ const none=LAY512['base-none'];if(!none)return;
+ g.save();g.beginPath();g.rect(z[0],z[1],z[2]-z[0],z[3]-z[1]);g.clip();
+ drawCell124(g,none,dir);g.restore()}
+function composite512(dir,withWeapon){
+ const full=LAY512['base-full'],none=LAY512['base-none'];
+ if(!full||!none)return null;
+ const need=['armor','boots','amulet','helmet','shield','weapon']
+   .map(sl=>G.equip[sl]).filter(Boolean);
+ let _miss=false;for(const id of need)if(!LAY512[id]){load512(id);_miss=true}if(_miss)return null
+ const c=document.createElement('canvas');c.width=c.height=512;
+ const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ drawCell124(g,full,dir);
+ clearZone124(g,dir,zone124(dir,'weapon'));
+ clearZone124(g,dir,zone124(dir,'shield'));
+ if(G.equip.armor){eraseZone124(g,ZONES124[dir].armor);
+   drawCell124(g,LAY512[G.equip.armor],dir);
+   if(!G.equip.boots){const bz=ZONES124[dir].boots;
+     g.save();g.beginPath();g.rect(bz[0],415,bz[2]-bz[0],70);g.clip();
+     drawCell124(g,none,dir);g.restore()}}
+ if(G.equip.boots)drawCell124(g,LAY512[G.equip.boots],dir);
+ if(G.equip.amulet&&dir!==1)drawCell124(g,LAY512[G.equip.amulet],dir);
+ if(G.equip.helmet)drawCell124(g,LAY512[G.equip.helmet],dir);
+ clearZone124(g,dir,ZONES124[dir].weapon);
+ eraseZone124(g,ZONES124[dir].shield);
+ if(!G.equip.shield||TWOHAND124.has(G.equip.weapon)){
+   const sz=ZONES124[dir].shield;
+   g.save();g.beginPath();g.rect(sz[0],sz[1],Math.min(62,sz[2]-sz[0]),170);g.clip();
+   drawCell124(g,none,dir);g.restore()}
+ if(G.equip.shield&&!TWOHAND124.has(G.equip.weapon))
+   drawCell124(g,LAY512[G.equip.shield],dir);
+ if(withWeapon&&G.equip.weapon)drawCell124(g,LAY512[G.equip.weapon],dir);
+ return c}
+let _retry512At=0;
+function buildLook512(key){
+ load512('base-full');load512('base-none');
+ for(const sl of['armor','boots','amulet','helmet','shield','weapon'])
+   if(G.equip[sl])load512(G.equip[sl]);
+ const stills=[],noWep=[];
+ for(let d=0;d<4;d++){const a=composite512(d,true),b=composite512(d,false);
+   if(!a||!b){if(Date.now()>_retry512At){_retry512At=Date.now()+700;
+     setTimeout(()=>{lookCache.key=null;try{_figCache115.key=''}catch(e){}},750)}return null}
+   stills.push(a);noWep.push(b)}
+ /*walk sheet 4frame x 4dir cell512: procedural stride (bob/tilt/squash)
+   from the worn still; opposite-phase frames 0/2, passing 1/3*/
+ const walk=document.createElement('canvas');walk.width=2048;walk.height=2048;
+ const wg=walk.getContext('2d');wg.imageSmoothingEnabled=true;wg.imageSmoothingQuality='high';
+ const bob=[3,-6,3,-6],tilt=[-.028,0,.028,0],sway=[-5,0,5,0];
+ for(let d=0;d<4;d++)for(let f=0;f<4;f++){
+   wg.save();wg.beginPath();wg.rect(f*512,d*512,512,512);wg.clip();
+   wg.translate(f*512+256+sway[f],d*512+470+bob[f]);
+   wg.rotate(tilt[f]);wg.scale(1,1+(f%2? .012:-.008));
+   wg.drawImage(stills[d],-256,-470);wg.restore()}
+ /*cast sheet 3frame x 4dir: weapon layer rotates around grip
+   (windup -> strike -> recover), body leans with phase*/
+ const cast=document.createElement('canvas');cast.width=1536;cast.height=2048;
+ const cg=cast.getContext('2d');cg.imageSmoothingEnabled=true;cg.imageSmoothingQuality='high';
+ const rot=[-.34,.52,.14],lean=[-6,10,3],sign=[-1,1,-1,1];
+ const fwd=[[0,1],[0,-1],[-1,0],[1,0]];
+ for(let d=0;d<4;d++)for(let f=0;f<3;f++){
+   cg.save();cg.beginPath();cg.rect(f*512,d*512,512,512);cg.clip();
+   cg.translate(f*512+256+fwd[d][0]*lean[f],d*512+470+fwd[d][1]*lean[f]*.4);
+   cg.rotate(sign[d]*lean[f]*.0016);cg.scale(f===1?1.035:1,f===1?1.035:1);
+   cg.drawImage(noWep[d],-256,-470);
+   if(G.equip.weapon&&LAY512[G.equip.weapon]){
+     const gr=GRIP124[d];
+     cg.translate(gr[0]-256,gr[1]-470);cg.rotate(sign[d]*rot[f]);
+     cg.drawImage(LAY512[G.equip.weapon],d*512,0,512,512,-gr[0],-gr[1],512,512)}
+   cg.restore()}
+ return{key,walk,cast,atk:cast,wepImg:null,wepKind:'cast',complete:true,is512:true,stills}}
+/*INTEGRATE124 equip-change watcher: preload layers even while paused in BAG*/
+setInterval(()=>{try{let miss=false;
+ for(const sl of['armor','boots','amulet','helmet','shield','weapon']){
+   const id=G.equip[sl];if(id&&!LAY512[id]){load512(id);miss=true}}
+ if(!miss&&lookCache.key&&!lookCache.is512)lookCache.key=null}catch(e){}},900);
+function fig512(){
+ load512('base-full');load512('base-none');
+ const c=composite512(0,true);if(!c)return '';
+ try{return c.toDataURL('image/png')}catch(e){return ''}}
+
 function buildLook(){
  const key=LAYER_ORDER.map(sl=>G.equip[sl]||'-').join('+');
   if(lookCache.key===key&&(lookCache.complete||Date.now()<lookRetryAt))return lookCache; // partial/failure cached too
+  const _l512=buildLook512(key); /*INTEGRATE124*/
+  if(_l512){lookCache=_l512;return lookCache}
  const layers=wornLayers(),slots=slotLayers();
  const CELL=384; /*SHARP115 2x supersampled composite: downscale at draw, not upscale*/
  const mk=(cols,baseKey,kind,weaponSheet,skipWeapon)=>{ // WEPSWING96
