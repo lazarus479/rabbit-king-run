@@ -6169,7 +6169,7 @@ function outline115(c,cols,cell,mode){try{
  og.drawImage(c,0,0);const g=c.getContext('2d');
  g.save();try{g.filter='none'}catch(e){}g.clearRect(0,0,w,h);g.drawImage(oc,0,0);g.restore()}catch(e){}}
 let _figCache115={key:'',url:''};
-function figSharp115(){try{const key='inv124:'+LAYER_ORDER.map(sl=>G.equip[sl]||'-').join('+'); /*INTEGRATE124*/
+function figSharp115(){try{const key='inv125:'+LAYER_ORDER.map(sl=>G.equip[sl]||'-').join('+'); /*INTEGRATE124*/
  if(_figCache115.key===key&&_figCache115.url)return _figCache115.url;
  const _f512=fig512();if(_f512){_figCache115={key,url:_f512};return _f512}
  const base=IMG.baseFig;if(!base||!base.complete||!base.naturalWidth)return '';
@@ -6218,84 +6218,143 @@ function sparkles115(){const leg=legCount115(),epic=epicCount115();
   ctx.fillStyle=leg>0?'#fff3c4':'#e3c8ff'}
  ctx.restore()} /*SHARP115 crisp 4-point twinkles, no blur glow*/
 
-/*INTEGRATE124 512 character: per-item worn layers (lay512, lazy-loaded),
-  zone composite per direction, procedural walk/cast frames baked into
-  sheets. Falls back to the 192 look while layers load. Jun 2026-12-21:
-  apply generated assets incl. walk/cast/layer-swap structure.*/
-const LAY512={},LAY512_LOADING=new Set(),LAY512_FAILED=new Set();
+/*FIX125 512 character partition composite (Jun 2026-12-21 15:37 실기기:
+  "캐릭터가 겹쳐보이고 아이템 변경도 제대로 반영되지 않음").
+  v124 결함: 베이스=대표 풀셋(금 갑옷) 위에 존 크롭 슬라이스를 반투명
+  지우기(.28x6=잔재 14%)로 얹어 금/은 갑옷이 겹쳤고, 존 밖 팔·왕관이
+  베이스 것으로 남았다. 각 아이템 풀셋은 몸이 서로 달라 슬라이스를
+  섞으면 이중 장비가 된다.
+  FIX125: 레이어=전신 셀, 런타임 소유 구역 분할. 슬롯마다 구역을
+  완전히 지우고(alpha 1) 그 슬롯 소스로만 채운다. 방패 미장착 시
+  갑옷 소스에 박힌 방패 구역은 미러/전면 소스로 채워 잔재를 없앤다.
+  미장착 슬롯은 몸 소스(갑옷>헬름>무기) 구역으로 채워 대표 세트
+  잔재(윙부츠 등)가 새지 않게 한다.*/
+const LAY512={},LAY512_LOADING=new Set(),LAY512_FAILED={};
 const TWOHAND124=new Set(['crescent','bow','hammer','fangs','tidesword','stormbow','sunhammer','eclipsefangs']);
-const ZONES124=[
- {weapon:[15,15,182,485],shield:[300,230,475,485],armor:[125,230,395,480],helmet:[140,5,380,220],boots:[150,400,375,485],amulet:[215,245,305,345]},
- {weapon:[330,15,497,485],shield:[35,230,215,485],armor:[125,230,395,480],helmet:[140,5,380,220],boots:[150,400,375,485],amulet:[215,245,305,345]},
- {weapon:[120,15,218,485],shield:[212,255,365,475],armor:[180,230,350,480],helmet:[170,5,350,220],boots:[180,400,350,485],amulet:[210,245,295,345]},
- {weapon:[300,15,420,485],shield:[105,230,230,475],armor:[170,230,345,480],helmet:[170,5,350,220],boots:[170,400,345,485],amulet:[255,245,335,345]}];
-const ZONES2_124=[[55,15,310,485],[200,15,457,485],[110,15,320,485],[190,15,430,485]];
+const Z125={
+ helmet:[[92,0,420,234],[92,0,420,234],[148,0,368,234],[142,0,362,234]],
+ armor:[[98,228,414,414],[98,228,414,414],[162,228,362,414],[152,228,358,414]],
+ boots:[[98,404,414,490],[98,404,414,490],[162,404,362,490],[152,404,358,490]],
+ shield:[[298,228,478,490],[32,228,218,490],[208,250,368,478],[102,228,232,478]]};
 const GRIP124=[[150,300],[362,300],[178,300],[345,300]];
+let _panelRefresh125=0;
 function load512(name){
- if(LAY512[name]||LAY512_LOADING.has(name)||LAY512_FAILED.has(name))return;
+ if(LAY512[name]||LAY512_LOADING.has(name))return;
+ if(LAY512_FAILED[name]&&Date.now()-LAY512_FAILED[name]<4000)return;
  LAY512_LOADING.add(name);
- const url='lay512/'+name+'.webp.txt?v=124';
- const go=t=>{const im=new Image();im.onload=()=>{LAY512[name]=im;LAY512_LOADING.delete(name);
-   lookCache.key=null;try{_figCache115.key=''}catch(e){}};
-  im.onerror=()=>{LAY512_LOADING.delete(name);LAY512_FAILED.add(name)};
-  im.src='data:image/webp;base64,'+t.trim()};
- fetch(url).then(r=>{if(!r.ok)throw 0;return r.text()}).then(go)
- .catch(()=>fetch(url.replace(/\?v=\d+$/,'')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(go)
- .catch(()=>{LAY512_LOADING.delete(name);LAY512_FAILED.add(name)}))}
-function zone124(dir,slot){
- if(slot==='weapon'&&TWOHAND124.has(G.equip.weapon))return ZONES2_124[dir];
- return ZONES124[dir][slot]}
-function eraseZone124(g,z){
- g.save();g.globalCompositeOperation='destination-out';
- for(let i=0;i<6;i++){g.globalAlpha=.28;g.fillRect(z[0]+i,z[1]+i,(z[2]-z[0])-2*i,(z[3]-z[1])-2*i)}
- g.restore()}
-function drawCell124(g,im,dir){g.drawImage(im,dir*512,0,512,512,0,0,512,512)}
-function clearZone124(g,dir,z){
- eraseZone124(g,z);
- const none=LAY512['base-none'];if(!none)return;
- g.save();g.beginPath();g.rect(z[0],z[1],z[2]-z[0],z[3]-z[1]);g.clip();
- drawCell124(g,none,dir);g.restore()}
+ /*FIX125 바이너리 webp 직접 로드(base64 txt보다 작고 디코드 빠름),
+   실패 시 txt 폴백*/
+ const done=im=>{LAY512[name]=im;LAY512_LOADING.delete(name);
+   delete LAY512_FAILED[name];lookCache.key=null;try{_figCache115.key=''}catch(e){}
+   if(G.panel==='bag'||G.panel==='shop'){clearTimeout(_panelRefresh125);
+    _panelRefresh125=setTimeout(()=>{if(G.panel==='bag'||G.panel==='shop')openPanel(G.panel)},350)}};
+ const fail=()=>{LAY512_LOADING.delete(name);LAY512_FAILED[name]=Date.now()};
+ const im=new Image();im.onload=()=>done(im);
+ im.onerror=()=>{const url='lay512/'+name+'.webp.txt?v=125';
+  fetch(url).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+   const im2=new Image();im2.onload=()=>done(im2);im2.onerror=fail;
+   im2.src='data:image/webp;base64,'+t.trim()}).catch(fail)};
+ im.src='lay512/'+name+'.webp?v=125'}
+function preload512(){load512('base-none');
+ for(const sl of['armor','boots','amulet','helmet','shield','weapon'])
+  if(G.equip[sl])load512(G.equip[sl])}
+function weaponStrips125(item,dir){
+ if(item==='bow'||item==='stormbow')
+  return[[[340,10,472,490]],[[40,10,185,490]],[[104,10,222,490]],[[305,10,432,490]]][dir];
+ if(item==='fangs'||item==='eclipsefangs')
+  return[[[40,10,175,490],[337,10,472,490]],[[40,10,175,490],[337,10,472,490]],
+   [[104,10,222,490]],[[305,10,432,490]]][dir];
+ if(TWOHAND124.has(item))
+  return[[[25,10,180,490]],[[332,10,487,490]],[[104,10,222,490]],[[305,10,432,490]]][dir];
+ return[[[12,10,175,490]],[[337,10,500,490]],[[112,10,215,490]],[[305,10,426,490]]][dir]}
+function minusRect125(a,b){const ix0=Math.max(a[0],b[0]),iy0=Math.max(a[1],b[1]),
+ ix1=Math.min(a[2],b[2]),iy1=Math.min(a[3],b[3]);
+ if(ix0>=ix1||iy0>=iy1)return[a];const out=[];
+ if(a[0]<ix0)out.push([a[0],a[1],ix0,a[3]]);
+ if(ix1<a[2])out.push([ix1,a[1],a[2],a[3]]);
+ if(a[1]<iy0)out.push([ix0,a[1],ix1,iy0]);
+ if(iy1<a[3])out.push([ix0,iy1,ix1,a[3]]);return out}
+function erase125(g,z){g.save();g.globalCompositeOperation='destination-out';
+ g.fillStyle='rgba(0,0,0,1)';g.fillRect(z[0]+2,z[1]+2,(z[2]-z[0])-4,(z[3]-z[1])-4);
+ g.fillStyle='rgba(0,0,0,.55)';g.fillRect(z[0],z[1],z[2]-z[0],2);
+ g.fillRect(z[0],z[3]-2,z[2]-z[0],2);g.fillRect(z[0],z[1],2,z[3]-z[1]);
+ g.fillRect(z[2]-2,z[1],2,z[3]-z[1]);g.restore()}
+function drawSlice125(g,im,dir,z){erase125(g,z);g.save();g.beginPath();
+ g.rect(z[0],z[1],z[2]-z[0],z[3]-z[1]);g.clip();
+ g.drawImage(im,dir*512,0,512,512,0,0,512,512);g.restore()}
+function drawRects125(g,im,dir,rects){for(const z of rects)drawSlice125(g,im,dir,z)}
+function drawMirror125(g,im,dir,dest){erase125(g,dest);g.save();g.beginPath();
+ g.rect(dest[0],dest[1],dest[2]-dest[0],dest[3]-dest[1]);g.clip();
+ g.translate(512,0);g.scale(-1,1);
+ g.drawImage(im,dir*512,0,512,512,0,0,512,512);g.restore()}
+function drawStretch125(g,im,srcDir,sr,dest){erase125(g,dest);g.save();g.beginPath();
+ g.rect(dest[0],dest[1],dest[2]-dest[0],dest[3]-dest[1]);g.clip();
+ g.drawImage(im,srcDir*512+sr[0],sr[1],sr[2]-sr[0],sr[3]-sr[1],
+  dest[0],dest[1],dest[2]-dest[0],dest[3]-dest[1]);g.restore()}
 function composite512(dir,withWeapon){
- const full=LAY512['base-full'],none=LAY512['base-none'];
- if(!full||!none)return null;
+ const none=LAY512['base-none'];if(!none)return null;
  const need=['armor','boots','amulet','helmet','shield','weapon']
    .map(sl=>G.equip[sl]).filter(Boolean);
- let _miss=false;for(const id of need)if(!LAY512[id]){load512(id);_miss=true}if(_miss)return null
+ let _miss=false;for(const id of need)if(!LAY512[id]){load512(id);_miss=true}
+ if(_miss)return null;
+ const bodyItem=G.equip.armor||G.equip.helmet||G.equip.weapon;
+ const sliceImg=sl=>{const id=G.equip[sl]||bodyItem;
+   return id?LAY512[id]:none};
+ const two=TWOHAND124.has(G.equip.weapon);
+ const shieldOn=!!G.equip.shield&&!two;
  const c=document.createElement('canvas');c.width=c.height=512;
  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- drawCell124(g,full,dir);
- clearZone124(g,dir,zone124(dir,'weapon'));
- clearZone124(g,dir,zone124(dir,'shield'));
- if(G.equip.armor){eraseZone124(g,ZONES124[dir].armor);
-   drawCell124(g,LAY512[G.equip.armor],dir);
-   if(!G.equip.boots){const bz=ZONES124[dir].boots;
-     g.save();g.beginPath();g.rect(bz[0],415,bz[2]-bz[0],70);g.clip();
-     drawCell124(g,none,dir);g.restore()}}
- if(G.equip.boots)drawCell124(g,LAY512[G.equip.boots],dir);
- if(G.equip.amulet&&dir!==1)drawCell124(g,LAY512[G.equip.amulet],dir);
- if(G.equip.helmet)drawCell124(g,LAY512[G.equip.helmet],dir);
- clearZone124(g,dir,ZONES124[dir].weapon);
- eraseZone124(g,ZONES124[dir].shield);
- if(!G.equip.shield||TWOHAND124.has(G.equip.weapon)){
-   const sz=ZONES124[dir].shield;
-   g.save();g.beginPath();g.rect(sz[0],sz[1],Math.min(62,sz[2]-sz[0]),170);g.clip();
-   drawCell124(g,none,dir);g.restore()}
- if(G.equip.shield&&!TWOHAND124.has(G.equip.weapon))
-   drawCell124(g,LAY512[G.equip.shield],dir);
- if(withWeapon&&G.equip.weapon)drawCell124(g,LAY512[G.equip.weapon],dir);
+ g.drawImage(none,dir*512,0,512,512,0,0,512,512);
+ if(shieldOn&&(dir===1||dir===3))
+   drawSlice125(g,LAY512[G.equip.shield],dir,Z125.shield[dir]);
+ /*armor: 방패 구역 제외(소스에 박힌 방패 잔재 차단)*/
+ let arects=[Z125.armor[dir]];
+ if(dir!==3)arects=minusRect125(Z125.armor[dir],Z125.shield[dir]);
+ drawRects125(g,sliceImg('armor'),dir,arects);
+ if(true){
+  if(dir===0)drawMirror125(g,sliceImg('armor'),dir,[298,228,362,414]);
+  else if(dir===1)drawMirror125(g,sliceImg('armor'),dir,[140,228,218,414]);
+  else if(dir===2)drawStretch125(g,sliceImg('armor'),0,[185,228,325,414],[215,228,355,414]);
+  else if(!shieldOn)drawSlice125(g,none,dir,[102,228,195,490])}
+ /*boots*/
+ let brects=[Z125.boots[dir]];
+ if(dir!==3)brects=minusRect125(Z125.boots[dir],Z125.shield[dir]);
+ const corner=[[98,404,150,490],[362,404,414,490],[162,404,210,490],[315,404,358,490]][dir];
+ let btmp=[];for(const r of brects)btmp=btmp.concat(minusRect125(r,corner));
+ drawRects125(g,sliceImg('boots'),dir,btmp);
+ if(true){
+  if(dir===0)drawMirror125(g,sliceImg('boots'),dir,[298,404,414,490]);
+  else if(dir===1)drawMirror125(g,sliceImg('boots'),dir,[98,404,218,490]);
+  else if(dir===2)drawStretch125(g,sliceImg('boots'),0,[185,404,325,490],[215,404,355,490])}
+ /*helmet*/
+ drawSlice125(g,sliceImg('helmet'),dir,Z125.helmet[dir]);
+ /*amulet ellipse*/
+ if(G.equip.amulet&&dir!==1){
+  const e=[[256,292,25,34],[256,292,25,34],[252,292,22,32],[292,292,22,32]][dir];
+  g.save();g.beginPath();g.ellipse(e[0],e[1],e[2],e[3],0,0,6.29);g.clip();
+  g.drawImage(LAY512[G.equip.amulet],dir*512,0,512,512,0,0,512,512);g.restore()}
+ if(shieldOn&&(dir===0||dir===2))
+   drawSlice125(g,LAY512[G.equip.shield],dir,Z125.shield[dir]);
+ /*갑옷 소스에 박힌 반대쪽 완드 샤프트 제거(손 구간 제외, 무기 재그림)*/
+ /*FIX125 샤프트 지우기는 방패/무기가 덮는 쪽은 건너뛴다(방패 파먹음 방지).
+   무기 쪽은 무기 슬라이스가 다시 그리므로 지워도 된다.*/
+ if(dir===0){erase125(g,[88,40,168,210]);erase125(g,[128,210,168,460]);
+  if(!shieldOn){erase125(g,[344,40,424,210]);erase125(g,[344,320,384,460])}}
+ if(dir===1){erase125(g,[344,40,424,210]);erase125(g,[344,210,384,460]);
+  if(!shieldOn){erase125(g,[88,40,168,210]);erase125(g,[128,320,168,460])}}
+ if(withWeapon&&G.equip.weapon)
+  for(const s of weaponStrips125(G.equip.weapon,dir))
+   drawSlice125(g,LAY512[G.equip.weapon],dir,s);
  return c}
 let _retry512At=0;
 function buildLook512(key){
- load512('base-full');load512('base-none');
- for(const sl of['armor','boots','amulet','helmet','shield','weapon'])
-   if(G.equip[sl])load512(G.equip[sl]);
+ preload512();
  const stills=[],noWep=[];
  for(let d=0;d<4;d++){const a=composite512(d,true),b=composite512(d,false);
    if(!a||!b){if(Date.now()>_retry512At){_retry512At=Date.now()+700;
      setTimeout(()=>{lookCache.key=null;try{_figCache115.key=''}catch(e){}},750)}return null}
    stills.push(a);noWep.push(b)}
- /*walk sheet 4frame x 4dir cell512: procedural stride (bob/tilt/squash)
-   from the worn still; opposite-phase frames 0/2, passing 1/3*/
+ /*walk sheet 4frame x 4dir cell512: procedural stride (bob/tilt/squash)*/
  const walk=document.createElement('canvas');walk.width=2048;walk.height=2048;
  const wg=walk.getContext('2d');wg.imageSmoothingEnabled=true;wg.imageSmoothingQuality='high';
  const bob=[3,-6,3,-6],tilt=[-.028,0,.028,0],sway=[-5,0,5,0];
@@ -6304,30 +6363,42 @@ function buildLook512(key){
    wg.translate(f*512+256+sway[f],d*512+470+bob[f]);
    wg.rotate(tilt[f]);wg.scale(1,1+(f%2? .012:-.008));
    wg.drawImage(stills[d],-256,-470);wg.restore()}
- /*cast sheet 3frame x 4dir: weapon layer rotates around grip
-   (windup -> strike -> recover), body leans with phase*/
+ /*cast sheet 3frame x 4dir: weapon strips masked, rotate around grip*/
  const cast=document.createElement('canvas');cast.width=1536;cast.height=2048;
  const cg=cast.getContext('2d');cg.imageSmoothingEnabled=true;cg.imageSmoothingQuality='high';
  const rot=[-.34,.52,.14],lean=[-6,10,3],sign=[-1,1,-1,1];
  const fwd=[[0,1],[0,-1],[-1,0],[1,0]];
+ const wepMask=[null,null,null,null];const none0=()=>LAY512['base-none'];
+ if(G.equip.weapon&&LAY512[G.equip.weapon])for(let d=0;d<4;d++){
+   const mc=document.createElement('canvas');mc.width=mc.height=512;
+   const mg=mc.getContext('2d');
+   for(const s of weaponStrips125(G.equip.weapon,d)){
+     mg.save();mg.beginPath();mg.rect(s[0],s[1],s[2]-s[0],s[3]-s[1]);mg.clip();
+     mg.drawImage(LAY512[G.equip.weapon],d*512,0,512,512,0,0,512,512);mg.restore()}
+   /*FIX125 시전 회전은 무기 실루엣만: 몸통/팔 영역을 빼서 팔 중복 방지*/
+   mg.save();mg.globalCompositeOperation='destination-out';
+   for(const[ox,oy]of[[0,0],[-14,0],[14,0],[0,-14],[0,14],[-10,-10],[10,10],[-10,10],[10,-10]])
+     mg.drawImage(none0(),d*512,0,512,512,ox,oy,512,512);
+   mg.restore();
+   wepMask[d]=mc}
  for(let d=0;d<4;d++)for(let f=0;f<3;f++){
    cg.save();cg.beginPath();cg.rect(f*512,d*512,512,512);cg.clip();
    cg.translate(f*512+256+fwd[d][0]*lean[f],d*512+470+fwd[d][1]*lean[f]*.4);
    cg.rotate(sign[d]*lean[f]*.0016);cg.scale(f===1?1.035:1,f===1?1.035:1);
    cg.drawImage(noWep[d],-256,-470);
-   if(G.equip.weapon&&LAY512[G.equip.weapon]){
-     const gr=GRIP124[d];
+   if(wepMask[d]){const gr=GRIP124[d];
      cg.translate(gr[0]-256,gr[1]-470);cg.rotate(sign[d]*rot[f]);
-     cg.drawImage(LAY512[G.equip.weapon],d*512,0,512,512,-gr[0],-gr[1],512,512)}
+     cg.drawImage(wepMask[d],-gr[0],-gr[1])}
    cg.restore()}
  return{key,walk,cast,atk:cast,wepImg:null,wepKind:'cast',complete:true,is512:true,stills}}
-/*INTEGRATE124 equip-change watcher: preload layers even while paused in BAG*/
-setInterval(()=>{try{let miss=false;
+/*FIX125 equip-change watcher: preload + 실패 재시도 + 폴백 무효화*/
+setInterval(()=>{try{preload512();
+ let miss=false;
  for(const sl of['armor','boots','amulet','helmet','shield','weapon']){
-   const id=G.equip[sl];if(id&&!LAY512[id]){load512(id);miss=true}}
- if(!miss&&lookCache.key&&!lookCache.is512)lookCache.key=null}catch(e){}},900);
+   const id=G.equip[sl];if(id&&!LAY512[id])miss=true}
+ if(!miss&&lookCache.key&&!lookCache.is512)lookCache.key=null}catch(e){}},500);
 function fig512(){
- load512('base-full');load512('base-none');
+ preload512();
  const c=composite512(0,true);if(!c)return '';
  try{return c.toDataURL('image/png')}catch(e){return ''}}
 
@@ -6457,6 +6528,9 @@ function buildLook(){
    if(wepImg&&wepImg.width===1152){sharpen115(wepImg,1.25)/*SHARP116*/;outline115(wepImg,3,384,'weapon')}}
   /*SHARP115 bake once per equip, only when every layer is in*/
   lookCache={key,walk,cast,atk,wepImg,wepKind,complete};
+  /*FIX125 폴백(192)은 1회만 빌드해 캐시한다. 512 도착 시 onload/워처가
+    lookCache를 무효화해 교체되므로 고정되지 않는다. 미완성 표시로
+    600ms마다 재빌드하면 메인 스레드가 막혀 로드 자체가 늦어진다.*/
   if(!complete)lookRetryAt=Date.now()+((walk&&cast)?600:2000); // no per-frame canvas rebuild
   return lookCache;
 }
@@ -6601,6 +6675,7 @@ function toggleEquip(id){
    msg('🛡 NO SHIELD · 2H');sfx('buy');return false}
  const shieldOff=d.slot==='weapon'&&G.equip.weapon!==id&&isTwoHanded(id)&&!!G.equip.shield;
  G.equip[d.slot]=G.equip[d.slot]===id?null:id;lookCache.key=null;
+ try{_figCache115.key='';preload512()}catch(e){} /*FIX125 즉시 프리로드*/
  if(shieldOff)G.equip.shield=null;
  if(d.slot==='weapon'){G.swapCd=3;P.castT=0;P.pendingFire=null;
    G.fireCd=Math.max(G.fireCd,.25);renderSkillBar()}
