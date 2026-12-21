@@ -495,6 +495,14 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .titleFold .guideRows{margin:8px 0 0;max-width:none}
 .titleFold .guideRows div{background:rgba(10,16,40,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #title .titleBox::-webkit-scrollbar{display:none}/* EMERGENCY87 */
+/* PRIVACY132 A안: 타이틀 하단 푸터 한 줄 (Jun 2026-12-21) */
+#title .titleBox.titleBox{padding-bottom:calc(54px + var(--safeB,0px))}
+.titleLegal{position:absolute;left:0;right:0;bottom:calc(4px + var(--safeB,0px));
+ text-align:center;font-size:12px;color:rgba(232,236,255,.55);
+ text-shadow:0 1px 6px #000;z-index:2;pointer-events:none}
+.titleLegal a{color:rgba(232,236,255,.78);text-decoration:underline;
+ text-underline-offset:2px;pointer-events:auto;display:inline-block;
+ padding:12px 6px;-webkit-tap-highlight-color:transparent}
 @media (max-aspect-ratio:3/4){#title{background-position:center,18% center}}
 @media (max-height:560px){.titleSpacer{min-height:6vh}#title .titleBox h1{font-size:26px}
  #title #playBtn{min-height:60px;font-size:20px;padding:12px 20px}}
@@ -716,6 +724,11 @@ body.panelOn #msg,body.panelOn #tutorial,body.panelOn #runHud{display:none!impor
 .uniqNeed .nd.owned .ndName{color:#ffe082}
 .uniqRow .desc{-webkit-line-clamp:3}
 .chestCard .desc{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.chestOddsNote{border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:8px 10px;margin:0 0 2px;background:rgba(212,175,55,.07);font-size:11.5px;line-height:1.45;color:#e8ecff}
+.chestOddsNote b{display:block;color:#ffe9a8;font-size:12px;margin-bottom:2px}
+.chestOddsNote span{display:block}
+.chestOddsNote .longRun{opacity:.85;margin-top:2px}
+.shopGrid .itemCard.chestCard .desc{-webkit-line-clamp:5}
 body.overlayOn #msg{display:none!important}
 @media(max-width:360px){.card .recBadge{font-size:8.5px;padding:2px 4px}
  .assignRow{flex-wrap:nowrap;gap:5px}
@@ -1235,7 +1248,7 @@ body.bossOn #tutorial{display:none!important}
 <div><b>🎒</b><span>Bag is 12×12 · sell gear for 1/3 price · 🌙 Moon Chest in the shop</span></div><div><b>📜</b><span>Daily quests pay SOM · dismantle gear for 🌙 shards, enhance gear to +5 in the bag · a rare secret shop may appear for 30s mid-run with random exclusive gear</span></div>
 </div></details>
 </div>
-</div></div>
+</div><div class="titleLegal">v1.0.0 · <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></div></div>
 <div id="pauseOv"><div class="titleBox">
 <h1 style="font-size:26px">❚❚ PAUSED</h1>
 <button class="bigBtn" id="resumeBtn">▶ RESUME</button>
@@ -4005,8 +4018,16 @@ function chestHTML(){
     ' title="Random gear · duplicates refund sell price · legendary guaranteed within '+CHEST.pity+' pulls">'+
     '<span class="chestIcon">🌙</span><span class="mid"><b>MOON CHEST</b>'+
     '<span class="desc"><span style="color:'+RARITY.common.color+'">Common '+_pct('common')+'%</span> · <span style="color:'+RARITY.rare.color+'">Rare '+_pct('rare')+'%</span> · <span style="color:'+RARITY.epic.color+'">Epic '+_pct('epic')+'%</span> · <span style="color:'+RARITY.legendary.color+'">Legendary '+lc+'%</span><br>'+
-    '★ Legendary within '+left+' pulls</span></span>'+
+    '★ Legendary within '+left+' pulls'+
+    (gacha.pulls===0?'<br>Next chest: Rare or better (first chest)':
+     gacha.streak>=2?'<br>Next chest: Rare or better (streak protection)':'')+
+    '</span></span>'+
     '<span class="act">'+(gacha.pulls===0?'FREE<br><small style="opacity:.7">then '+fmtCoins(shopPrice(CHEST.price))+'</small>':SOM_IMG+' '+fmtCoins(shopPrice(CHEST.price)))+'</span></button>';
+  h+='<div class="chestOddsNote"><b>Base odds: Common 68% · Rare 24% · Epic 7.5% · Legendary 0.5%. Guarantees:</b>'+
+    '<span>· First chest is Rare or better.</span>'+
+    '<span>· Common never appears 3 times in a row — the 3rd becomes Rare.</span>'+
+    '<span>· Legendary chance rises from pull 70 (+3%p per pull), guaranteed by pull 90.</span>'+
+    '<span class="longRun">Long-run average: Common 52.9% · Rare 38.1% · Epic 7.4% · Legendary 1.6%.</span></div>';
   if(gacha.pending.length){
     const names=gacha.pending.map(id=>ITEM_DEFS[id].name).join(', ');
     const anyFit=gacha.pending.some(id=>bagFits(id));
