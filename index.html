@@ -7381,7 +7381,12 @@ function render(){
      ctx.drawImage(ghostBase,((gh.frame|0)%4)*192,Math.max(0,Math.min(3,gh.dir|0))*192,
        192,192,gh.x-87.5,gh.y+8-157,175,175);
    if(sheetG&&sheetG!==ghostBase&&(sheetG.complete===undefined||sheetG.complete)){
-     const _gc115=sheetG.width/9;ctx.drawImage(sheetG,(1+(((gh.frame|0)%8)+8)%8)*_gc115, /*WALK150*/Math.max(0,Math.min(3,gh.dir|0))*_gc115,
+     /*MOBILE161 fallback sheet has 4 cols, 512 sheet has 9: crop by the
+       sheet actually in hand, not by the 512 layout unconditionally.*/
+     const _g512=lookG.is512&&sheetG===lookG.walk;
+     const _gc115=sheetG.width/(_g512?9:4);
+     const _gfr=_g512?1+(((gh.frame|0)%8)+8)%8:(((gh.frame|0)%4)+4)%4;
+     ctx.drawImage(sheetG,_gfr*_gc115,Math.max(0,Math.min(3,gh.dir|0))*_gc115,
        _gc115,_gc115,gh.x-87.5,gh.y+8-157,175,175)}/*SHARP115 2x composite cell*/
    ctx.restore()}
  // falling meteors / stars: body above its telegraph, diagonal trail
@@ -7579,24 +7584,42 @@ function render(){
    /*FRAME143 실프레임 walk 시트: col0 idle, col1-4 walk f0-f3*/
    const _moving143=INPUT.anyMoveKey||(INPUT.joyPresent&&Math.abs(INPUT.joyDx)+Math.abs(INPUT.joyDy)>.18)||P.dashT>0; /*R2CORE1222 snapshot*/
    const _fr=_casting?(_lk.is512?castFrame127(_ph):(_ph<.43?0:_ph<.8?1:2))
-     :(_moving143?1+(((P.frame|0)%8)+8)%8:0); /*WALK150 8위상*/
+     :(_lk.is512?(_moving143?1+(((P.frame|0)%8)+8)%8:0)
+                :(((P.frame|0)%4)+4)%4); /*WALK150 8위상 / MOBILE161 fallback 4 cols*/
    const _dir=Math.max(0,Math.min(3,(_casting?P.castDir:P.dir)|0));
    const _ok=im=>im&&(im.complete===undefined||(im.complete&&im.naturalWidth!==0));
+   /*MOBILE161: crop by the sheet actually in hand. 512 walk=9 cols,
+     512 cast=6 cols, 192 fallback/base walk=4 cols, cast=3 cols. The old
+     code always divided walk by 9, so on a phone still waiting for the
+     512 layers (or after a load failure) only a fragment was drawn.
+     A blank composite canvas (iOS eviction) falls back to the base
+     sheet and schedules a rebake instead of drawing nothing.*/
+   const _lookSheet161=_casting?(_sh===_lk.cast||_sh===_lk.castAlt):_sh===_lk.walk;
+   const _cols161=_casting?(_lookSheet161&&_lk.is512?6:3)
+                           :(_lookSheet161&&_lk.is512?9:4);
+   const _blank161=_lookSheet161&&_ok(_sh)&&
+     !sheetCellHasPixels161(_sh,_sh.width/_cols161,_fr,_dir);
+   if(_blank161){lookCache.key=null;_lookBuiltKey140=null;
+     _look512BlankUntil161=Date.now()+10000}
+   const _drawSheet161=(_blank161||!_ok(_sh))?_base:_sh;
+   const _drawCols161=_drawSheet161===_base?(_casting?3:4):_cols161;
+   const _drawFr161=_drawSheet161===_base
+     ?(_casting?Math.min(2,_fr):(((P.frame|0)%4)+4)%4):_fr;
    /*SHARP115 shadow already drawn in the sorted pass; duplicate darkened feet*/
     motionApply(); // MOTION95
-   if(_ok(_sh)){
+   if(_ok(_drawSheet161)){ /*MOBILE161 base-sheet guarantee*/
     /*SHARP115 single crisp draw: 2x composite with baked outline/gold rim,
       no 185px rim halo, no per-frame ctx.filter (contrast baked at build)*/
-    const _cell115=_sh.width/(_casting?(_lk.is512?6:3):9); /*WALK150*/
+    const _cell115=_drawSheet161.width/_drawCols161; /*MOBILE161 actual sheet geometry*/
     ctx.save();ctx.globalAlpha=P.invuln>0&&Math.floor(performance.now()/90)%2===0?.78:1;
     if(!_casting){const _idle115=P.frame===0&&!INPUT.anyMoveKey&&!INPUT.joyPresent; /*R2CORE1222 snapshot*/
      const _low115=P.hp<=stats().maxHp*.3;
      const _br115=(_idle115?Math.sin(performance.now()/(_low115?300:620))*(_low115?.025:.013):0)+(P.hurtT>0?-.06:0);
      ctx.translate(P.x,P.y+8);ctx.scale(1-_br115*.6,1+_br115);ctx.translate(-P.x,-(P.y+8))}
-    const _fb116=(_casting&&!_lk.cast)?castStab116(_dir,_fr):[0,0];const _ds127=_lk.is512?175*_cell115/512:175,_pd127=(_casting&&_lk.is512)?64*175/512:0;
+    const _fb116=(_casting&&!_lk.cast)?castStab116(_dir,_fr):[0,0];const _ds127=(_lookSheet161&&!_blank161&&_lk.is512)?175*_cell115/512:175,_pd127=(_casting&&_lookSheet161&&!_blank161&&_lk.is512)?64*175/512:0;
     /*ANIM143 이동+시전 분리: 상체는 시전 셀, 하체(엉덩이 아래)는 걷기
       실프레임 셀을 클립해 겹친다. 전투 중 다리 정지 슬라이딩 제거.*/
-    if(_casting&&_moving143&&_lk.real143&&_lk.walk){
+    if(_casting&&_moving143&&_lk.real143&&_lk.walk&&!_blank161){
      let _ix143=INPUT.rawIx,_iy143=INPUT.rawIy; /*R2CORE1222 snapshot*/
      if(INPUT.joyPresent&&Math.abs(INPUT.joyDx)+Math.abs(INPUT.joyDy)>.18){_ix143=INPUT.joyDx;_iy143=INPUT.joyDy}
      const _mdir143=Math.abs(_ix143)>Math.abs(_iy143)?(_ix143<0?2:3):(_iy143<0?1:0);
@@ -7607,7 +7630,7 @@ function render(){
      ctx.save();ctx.beginPath();ctx.rect(P.x-170,P.y-260,340,_hip143-(P.y-260));ctx.clip();
      ctx.drawImage(_sh,_fr*_cell115,_dir*_cell115,_cell115,_cell115,P.x-87.5-_pd127,P.y+8-157-_pd127,_ds127,_ds127);
      ctx.restore();
-    }else ctx.drawImage(_sh,_fr*_cell115,_dir*_cell115,_cell115,_cell115,P.x-87.5-_pd127+_fb116[0]*.91,P.y+8-157-_pd127+_fb116[1]*.91,_ds127,_ds127);/*CASTSTAB116 MOTION127 패딩 셀*/
+    }else ctx.drawImage(_drawSheet161,_drawFr161*_cell115,_dir*_cell115,_cell115,_cell115,P.x-87.5-_pd127+_fb116[0]*.91,P.y+8-157-_pd127+_fb116[1]*.91,_ds127,_ds127);/*CASTSTAB116 MOTION127 패딩 셀*/
     if(_casting)drawWeaponSwing96(_dir,_fr); // WEPSWING96
     ctx.restore()};motionEnd();sparkles115()} // MOTION95 SHARP115 legendary twinkle over player
  /*QAFIXC y-sort occluder replay: the CLARITY84 player-over-FX redraw also
@@ -8802,7 +8825,34 @@ function bakeRealCast143(stills,masks,kind){
    g.scale(1,[_seq143===2?.97:1.01][0]);
    g.drawImage(cell,-256,-470);g.restore()}}
  return cast}
+/*MOBILE161 (Jun 2026-12-23 phone: character not visible): the 512 look
+  sheets are huge canvases (walk 4608x2048, cast 3840x2560). On iOS their
+  backing store can come back blank (memory eviction), and before the 512
+  layers arrive the 192 fallback sheet (4 cols) was cropped as if it were
+  the 512 sheet (9 cols), leaving only a fragment of the character.
+  Validate composite pixels, cool down rebakes after a blank sheet, and
+  let the player redraw fall back to the base sheet instead of nothing.*/
+let _look512BlankUntil161=0;
+const _sheetPx161=new Map();
+function sheetCellHasPixels161(sheet,cell,fr,dir){
+ if(!sheet||!sheet.width||!sheet.height||sheet.tagName!=='CANVAS')return true;
+ const now=Date.now(),rec=_sheetPx161.get(sheet);
+ if(rec&&now-rec.at<1000)return rec.ok; /*whole-canvas eviction check, 1/s max*/
+ let ok=true;
+ try{const g=sheet.getContext('2d');
+  const x=Math.floor(fr*cell+cell*.34),y=Math.floor(dir*cell+cell*.30);
+  const w=Math.max(8,Math.floor(cell*.32)),h=Math.max(8,Math.floor(cell*.42));
+  const d=g.getImageData(x,y,w,h).data;let a=0;
+  for(let i=3;i<d.length;i+=16){a+=d[i];if(a>2000)break}
+  ok=a>2000}catch(e){ok=true}
+ _sheetPx161.set(sheet,{at:now,ok});return ok}
+function lookSheetsVisible161(walk,cast){
+ for(let d=0;d<4;d++)
+  if(!sheetCellHasPixels161(walk,512,0,d)||
+     !sheetCellHasPixels161(cast,640,2,d))return false;
+ return true}
 function buildLook512(key){
+ if(Date.now()<_look512BlankUntil161)return null; /*MOBILE161 rebake cooldown*/
  preload512();
  const stills=[],noWep=[];
  for(let d=0;d<4;d++){const a=composite512(d,true),b=composite512(d,false);
@@ -8956,15 +9006,16 @@ function buildLook512(key){
  if(_realWalk143)walk=bakeRealWalk143(stills,masks,kind127); /*FRAME143*/
  if(_realCast143){cast=bakeRealCast143(stills,masks,kind127);castAlt=cast}
  else{cast=mkCast127(1);castAlt=kind127==='fangs'?mkCast127(-1):cast}
+ if(!lookSheetsVisible161(walk,cast)){_look512BlankUntil161=Date.now()+10000;return null} /*MOBILE161 blank composite -> 192 fallback*/
  return{key,walk,cast,castAlt,atk:cast,wepImg:null,wepKind:'cast',complete:true,is512:true,stills,
   real143:_realWalk143,realCast143:_realCast143,
   bowMasks:kind127==='bow'?masks:null}}
 /*FIX125 equip-change watcher: preload + 실패 재시도 + 폴백 무효화*/
 setInterval(()=>{try{preload512();
- let miss=false;
+ let miss=!LAY512['base-none']; /*MOBILE161 base layer counts as missing too*/
  for(const sl of['armor','boots','amulet','helmet','shield','weapon']){
    const id=G.equip[sl];if(id&&!LAY512[id])miss=true}
- if(!miss&&lookCache.key&&!lookCache.is512)lookCache.key=null}catch(e){}},500);
+ if(!miss&&lookCache.key&&!lookCache.is512&&Date.now()>=_look512BlankUntil161)lookCache.key=null}catch(e){}},500);
 function fig512(){
  preload512();
  const c=composite512(0,true);if(!c)return '';
@@ -9419,7 +9470,9 @@ function rig148Build(key){
 if(RIG148_ON&&typeof buildLook512==='function'){
  const _rig148OrigBuild=buildLook512;
  buildLook512=function(key){
-  try{if(rig148Eligible()){const r=rig148Build(key);if(r)return r}}
+  try{if(rig148Eligible()&&Date.now()>=_look512BlankUntil161){const r=rig148Build(key);
+   if(r&&lookSheetsVisible161(r.walk,r.cast))return r; /*MOBILE161 blank rig sheet*/
+   if(r)_look512BlankUntil161=Date.now()+10000}}
   catch(e){console.warn('RIG148 fallback',e)}
   return _rig148OrigBuild(key)}}
 // QA/증명용 노출 (8위상 샘플링, 부위 검사)
