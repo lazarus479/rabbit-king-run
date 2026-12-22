@@ -1567,6 +1567,9 @@ body.panelOn #atkBtn,body.overlayOn #atkBtn{display:none}
 @media (pointer:coarse){
  #skillFan .skillBtn144.empty{display:none!important}
  #skillFan .key144,#atkBtn .atkKey{display:none!important}
+ /*HUD157 expert budget: icon-only on touch - ATK/side words deleted,
+   numbers stay. 8px side labels were unreadable text = clutter.*/
+ #atkBtn .atkLab,.sideLab{display:none!important}
 }
 #title #stageSel{margin-top:10px;opacity:.92}
 #title #playBtn{margin-top:2px}
@@ -3288,13 +3291,13 @@ function msg(t){const p=msgPrio(t);
  if(G.msgT<=0)msgNext()}
 function msgTick(dt){if(G.msgT>0){G.msgT-=dt;if(G.msgT<=0)msgNext()}}
 function tutorialTick(){const el=tutorialTick._el||(tutorialTick._el=document.getElementById('tutorial'));if(!el)return;
- if(G.title||G.over||G.panel||G.userPause||G.menuPause||G.msgT>0||G.time>30||uniqFx||enemies.length>24||/*AUDIT118*/document.getElementById('cards').style.display==='flex'){el.style.display='none';return}
+ if(G.title||G.over||G.panel||G.userPause||G.menuPause||G.msgT>0||G.time>30||(G.kills>0&&G.time>12)||uniqFx||enemies.length>24||/*AUDIT118*/document.getElementById('cards').style.display==='flex'){el.style.display='none';return}
  /*V156 input context: touch devices get drag/tap wording, keyboard
    devices get WASD/J - never the other way round. First step also
    routes new players SOUTH (Lv 1) instead of east/west (Lv 6/14).*/
  const _touch=typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches;
  const steps=_touch
-  ?[[0,'👆 Drag · tap ⚔ ATK · SOUTH ▼ Lv 1+ hunt'],[7,'⚡ Dash through aliens'],[15,SOM_IMG+' Collect → 🛒 buy/sell gear'],[24,'★ Match 5 skills = UNIQUE — assign it in SKILLS, tap to fire']]
+  ?[[0,'👆 Drag · ⚔ tap · SOUTH ▼'],[7,'⚡ Dash'],[15,SOM_IMG+' → 🛒 gear'],[24,'★ 5 skills = UNIQUE']]
   :[[0,'⌨ WASD to move · hold J to attack · head SOUTH ▼ to hunt (Lv 1+)'],[7,'⚡ Space to dash through aliens'],[15,SOM_IMG+' Collect → 🛒 buy/sell gear'],[24,'★ Match 5 skills = UNIQUE — assign it in SKILLS, QERTYU to fire']];
  let cur=null,ci=-1;steps.forEach(([t,txt],i)=>{if(G.time>=t){cur=txt;ci=i}});
  if(cur&&el._step!==ci){el._step=ci;el.innerHTML=cur}
@@ -5781,27 +5784,37 @@ function nextGoal(){
    if(G.time<at){G.nextIn=at-G.time;return '⚠ '+label+' '+fmtTime(at-G.time)}
  G.nextIn=1e9;return '';
 }
+/* CONTRACT1222: every contract spawn goes through the hybrid gate -
+   destination-zone anchor, never a ring around the player, and never
+   past the simultaneous cap (14). Returns null when the field is full.
+   Fallback keeps partial-load sims (no hybrid module) spawning. */
+function contractSpawn(type){const h=window.__hybrid136;
+ if(h&&h.spawnContract)return h.spawnContract(type);
+ if(enemies.length>=14)return null;return spawnEnemy(type)}
 function runEvents(){
  const t=G.time,ev=G.ev;
  const once=(key,at,fn)=>{if(!ev[key]&&t>=at){ev[key]=1;fn()}};
  once('dash',45,()=>msg('⚠ DASHERS!'));
  once('lob',105,()=>msg('⚠ SPITTERS!'));
+ /* CONTRACT1222: the old SURROUNDED ring (12 at 430 around the player)
+    is now a destination surge - up to 12 fresh aliens at the hunting
+    zone anchors, still under the cap, so it cannot ambush the player
+    in the kingdom or wherever they happen to stand. */
  for(let k=1;k<=6;k++)once('ring'+k,RUN.ringEvery*k,()=>{
-   msg('⚠ SURROUNDED!');
-   for(let i=0;i<12;i++){const a=i/12*6.283;
-     // auditfix: reflect at world bounds instead of clamping onto the player
-     const _rf=(v,lim)=>{v=((v-60)%(lim-120)+(lim-120))%(lim-120);
-       return 60+(v>lim-120-v?(lim-120)*2-v:v)};
-     spawnEnemy(i%4===0&&t>=45?pickEnemyType():'grey',
-       _rf(P.x+Math.cos(a)*430,MAP_W),_rf(P.y+Math.sin(a)*430,MAP_H))}});
+   let spawned=0;
+   for(let i=0;i<12;i++)
+     if(contractSpawn(i%4===0&&t>=45?pickEnemyType():'grey'))spawned++;
+     else break;
+   if(spawned)msg('⚠ The decree zone stirs — more aliens!')});
  for(let k=1;k<=6;k++)once('elite'+k,curStage().elite*k,()=>{ // STAGE89
    if(t>=RUN.minibossAt&&t<RUN.minibossAt+20)return;
-   msg('★ ELITE!');
-   spawnEnemy('brute')});
- once('mini',RUN.minibossAt,()=>{
-   G.boss=spawnEnemy('miniboss');msg('⚠ '+curStage().mini+'!')});
- once('boss',RUN.bossAt,()=>{
-   G.boss=spawnEnemy('boss');msg('⚠ '+curStage().boss+'!')});
+   if(contractSpawn('brute'))msg('★ ELITE!')}); /* full field: elite skipped */
+ /* CONTRACT1222: commander/boss are never lost to a full field - the
+    event stays pending and retries each tick until a slot frees. */
+ if(!ev.mini&&t>=RUN.minibossAt){const b=contractSpawn('miniboss');
+   if(b){ev.mini=1;G.boss=b;msg('⚠ '+curStage().mini+'!')}}
+ if(!ev.boss&&t>=RUN.bossAt){const b=contractSpawn('boss');
+   if(b){ev.boss=1;G.boss=b;msg('⚠ '+curStage().boss+'!')}}
 }
 let lastResult=null;
 function showResult(won,penalty){
@@ -5863,8 +5876,10 @@ function restartRun(opening){
  document.getElementById('panel').style.display='none';
  if(document.body&&document.body.classList){document.body.classList.remove('panelOn');document.body.classList.remove('overlayOn')}
  renderSkillBar();updateQuick();bgmStart();
- if(opening)for(let i=0;i<6;i++){const a=i/6*6.283+.4;
-   spawnEnemy('grey',P.x+Math.cos(a)*860,P.y+Math.sin(a)*860)}
+ /* CONTRACT1222: opening aliens wait at the destination anchors
+    (was: a ring at 860 around the player, i.e. outside the kingdom
+    wall). This path is only reached from a confirmed contract start. */
+ if(opening)for(let i=0;i<6;i++)contractSpawn('grey');
  msg('📜 TIER '+curStage().n+' · '+curStage().name+' — defeat '+curStage().boss+'!');
 }
 /*MANUAL144: the ONLY way an active skill fires is fireSkill144, called
@@ -6110,10 +6125,10 @@ function step(dt){
   G.potionCd=Math.max(0,(G.potionCd||0)-dt);
  // spawn
  G.spawnT-=dt;
- const cap=Math.min(curStage().cap,40+Math.floor(G.time/28)+(curStage().cap-52)); // STAGE89
+ const cap=(window.__hybrid136&&__hybrid136.cap)||14; /*CONTRACT1222 simultaneous cap 14 (was stage cap 52-56)*/
  if(G.spawnT<=0&&enemies.length<cap&&G.time<RUN.bossAt+90&&(!window.__hybrid136||__hybrid136.contractActive())){ /*HYBRID136 free hunt uses zone respawn*/
    const batch=G.time>=360?3:G.time>=240?2:1;
-   for(let i=0;i<batch&&enemies.length<cap;i++)spawnEnemy(pickEnemyType());
+   for(let i=0;i<batch&&enemies.length<cap;i++)contractSpawn(pickEnemyType());
    G.spawnT=(G.time<30?1.6:Math.max(.5,2.2-G.time*.0032))*curStage().spawn/(1+Math.min(.32,powerRating()*.007)) /*BALANCE108*/} // STAGE89
  // basic attack by weapon group: STAFF fireball / BOW arrows / SWORD slash.
  // Motion first (windup), hit lands on the strike frame (castDur*.57 left).
@@ -6399,7 +6414,19 @@ function step(dt){
    let esp=e.speed*(1-chillSlow(e));
    if(G.skillLv.frost&&(G.skillActiveT||{}).frost>0){const FL=SKILL_DEFS.frost.levels[G.skillLv.frost-1];
      if(((e.x-P.x)/FL.r)**2+((e.y-P.y)/(FL.r*.62))**2<1)esp=Math.min(esp,e.speed*(1-FL.slow))}
-   if(stopped){/* frozen/stunned: no move, no attack */}
+   /* CONTRACT1222 leash: contract aliens (zoneId null) hold their
+      destination anchor until the player walks within aggro range -
+      without this they globally chase and pile up outside the kingdom
+      wall, and the anchor spawn changes nothing. Kiting past aggro
+      sends them home instead of dragging them across the map. The
+      boss/miniboss far-teleport below is likewise unreachable while
+      leashed, so the 8:00 fight happens in the decree zone. */
+   if(!stopped&&window.__hybrid136&&__hybrid136.contractActive()&&
+     !e.zoneId&&e.homeX!==undefined&&d>(__hybrid136.aggro||1150)){
+     const hx=e.homeX-e.x,hy=e.homeY-e.y,hd=Math.hypot(hx,hy);
+     if(hd>24){e.x+=hx/hd*esp*dt;e.y+=hy/hd*esp*dt;collide(e,22*def.scale)}
+     e.state='chase';if(e.pat){e.pat=null;e.patT=Math.max(e.patT||0,1)}}
+   else if(stopped){/* frozen/stunned: no move, no attack */}
    else if((e.type==='boss'||e.type==='miniboss')&&
      bossAct(e,def,dt,dx,dy,d,esp)){/* pattern owns movement */}
    else if(e.type==='dasher'){
@@ -10206,7 +10233,11 @@ function ecoOpenPanel(kind){enforceHandRule();G.panel=kind;G.paused=true;
  portalGameplay(false);
  if(document.body&&document.body.classList)document.body.classList.add('panelOn');
  const box=document.getElementById('panelBox');ecoQuestRoll();
- if(kind==='quest'){const q=eco.quest;
+ if(kind==='contract'){ /* CONTRACT1222: hybrid fills the box, owner keeps panel state */
+  const _h=window.__hybrid136;
+  if(_h&&_h.renderContractPanel)_h.renderContractPanel(box);
+  else box.innerHTML='<h2>📜 ROYAL DECREE</h2><div class="sub">No decree is posted right now.</div>';
+ }else if(kind==='quest'){const q=eco.quest;
   let h='<div class="ecoHead"><h2>📜 QUESTS</h2><span class="shardPill">🌙 '+eco.shards+'</span></div>'+
    '<div class="sub">Resets at midnight (KST) · claim SOM here</div>';
   const fmt=(d,v)=>d.fmt==='time'?fmtTime(Math.min(v,d.goal))+' / '+fmtTime(d.goal)
@@ -10273,7 +10304,7 @@ function ecoOpenPanel(kind){enforceHandRule();G.panel=kind;G.paused=true;
  close.onclick=closePanel;box.prepend(close);
  document.getElementById('panel').style.display='flex';box.scrollTop=0}
 const _ecoOpenPanelOrig=openPanel;
-openPanel=function(kind){if(kind==='quest'||kind==='merchant')return ecoOpenPanel(kind);
+openPanel=function(kind){if(kind==='quest'||kind==='merchant'||kind==='contract')return ecoOpenPanel(kind);
  return _ecoOpenPanelOrig(kind)};
 function ecoMerchantTap(e){if(e){e.preventDefault();e.stopPropagation()}
  if(!ecoMerchant)return;
@@ -10726,7 +10757,6 @@ function z135DrawSprite(p,now,sway){
   if(p.kind==='mortar'||p.kind==='rock'){shadow(0,6,p.rx);
    ctx.fillStyle=p.kind==='mortar'?'#b8860b':'#5d6478';ctx.beginPath();
    ctx.ellipse(0,-34,p.rx*.8,38,0,0,6.29);ctx.fill();
-   if(p.kind==='mortar')z135NameTag('GOLDEN MORTAR',p);
    return true}
   return false}
  const bob=0; /*ANIM147 NPC feet planted: whole-sprite bob read as floating*/
@@ -10775,9 +10805,8 @@ function z135DrawSprite(p,now,sway){
    :'RETREAT · NO PENALTY';
   z135LabelPlate(label,sub,now,p)}
  else if(p.kind==='npc'){z135NameTag(p.label,p)} /*NPC-UNIQUE1222 herb basket is in the sprite now; grass tuft overlay removed*/
- else if(p.kind==='mortar')z135NameTag('GOLDEN MORTAR',p);
  return true}
-function z135NameTag(text,p){ctx.font='900 17px system-ui';
+function z135NameTag(text,p){/*HUD157: world labels only near player (<=280px), max clutter budget*/if(p&&Math.hypot(P.x-p.x,P.y-p.y)>280)return;ctx.font='900 17px system-ui';
  ctx.textAlign='center';
  /*QAFIXC fade when the player stands over the tag*/
  const _ov=p&&Math.abs(P.x-p.x)<110&&P.y>p.y-60&&P.y<p.y+200;
@@ -11069,6 +11098,43 @@ const HYBRID136_DATA={
 // contract guards. No shrine, no new image assets.
 const H136={contract:null,spawnT:0,starting:false};
 function h136ContractActive(){return !!H136.contract}
+/* CONTRACT1222 (expert review priority 5): a decree is a trip, not an
+   arena. (1) The board opens a confirm panel first - no instant start
+   or reset. (2) At most H136_CAP contract aliens alive at once, every
+   spawn path included (waves, ring, elite, commander, boss, opening).
+   (3) Contract aliens spawn at anchors in the destination hunting
+   zone and wait there (leash in run-logic) until the player walks
+   within H136_AGGRO, so the contract makes the player cross the map
+   instead of ringing the player wherever they stand. */
+const H136_CAP=14,H136_AGGRO=1150;
+const H136_DEST={
+ 1:{zones:['wildS'],label:'SOUTH FIELDS',dir:'SOUTH ▼'},
+ 2:{zones:['garden'],label:'ROYAL GARDEN',dir:'WEST ◀'},
+ 3:{zones:['library'],label:'ROYAL LIBRARY',dir:'EAST ▶'}};
+function h136Tier(){return H136.contract?H136.contract.stage
+ :Math.max(1,Math.min(3,stageSave.sel||1))}
+function h136Dest(n){return H136_DEST[Math.max(1,Math.min(3,n||h136Tier()))]}
+function h136AnchorPos(){const dest=h136Dest();let best=null,bd=1e18;
+ for(const zid of dest.zones)for(const a of (FM_ANCHORS[zid]||[])){
+  const d=Math.hypot(a[0]-P.x,a[1]-P.y);
+  /* prefer an anchor ~1050 away (pressure without pop-in, same band as
+     the free-hunt director); from the kingdom every anchor is far, so
+     the nearest destination edge wins and the aliens wait there.
+     Crowding penalty spreads a surge across anchors instead of
+     stacking it on one point (separation would shove the pile). */
+  let crowd=0;for(const e of enemies)
+   if(Math.hypot(e.x-a[0],e.y-a[1])<320)crowd++;
+  const score=Math.abs(d-1050)+Math.random()*260+(d<620?900:0)+crowd*220;
+  if(score<bd){bd=score;best=a}}
+ if(!best)return{x:P.x,y:P.y}; /* data guard: anchors always exist */
+ const jx=best[0]+(Math.random()-.5)*180,jy=best[1]+(Math.random()-.5)*180;
+ /* jitter must not spill out of the destination (e.g. the library
+    anchor at x=5550 sits 50px from the libraryEdge border) */
+ return dest.zones.includes(zoneAt(jx,jy).id)?{x:jx,y:jy}
+  :{x:best[0],y:best[1]}}
+function h136SpawnContract(type){ /* the one contract spawn gate */
+ if(enemies.length>=H136_CAP)return null;
+ const p=h136AnchorPos();return spawnEnemy(type,p.x,p.y)}
 function h136Zone(){return HYBRID136_DATA.zones[curStage().n]}
 function h136ClearField(){enemies=[];fires=[];lances=[];zones=[];
  falls=[];telegraphs=[];G.boss=null;P.castT=0;P.pendingFire=null}
@@ -11091,16 +11157,61 @@ function h136Retreat(){const wasContract=!!H136.contract;
 function h136StartContract(){const n=Math.max(1,Math.min(3,stageSave.sel||1)); // FREEMAP140 contract tier from title selector
  H136.starting=true;G.time=0; // board start is not abandoning a run
  try{restartRun(true)}finally{H136.starting=false}
- H136.contract={stage:n,startedAt:Date.now()};
+ const dest=h136Dest(n);
+ H136.contract={stage:n,startedAt:Date.now(),dest:dest.label};
  G._contractKillPaid=0; /* P0 A-2: fresh decree budget per contract */
- msg('📜 ROYAL DECREE · TIER '+n+' '+curStage().name+
-  ' — survive 8:00 and defeat '+curStage().boss+'! Bounty budget '+
-  RUN.contractBudget[n-1]+' SOM. Aliens wait outside the walls.'); // EXPERT1222 F3 + P0 A-2
+ msg('📜 TIER '+n+' — head '+dest.dir+' to the '+dest.label+
+  '! 8:00 · budget '+RUN.contractBudget[n-1]+' SOM.'); // CONTRACT1222 destination, not the walls
  return true}
-function h136Board(){if(H136.contract){ // FREEMAP140 board cancels the contract
-  H136.contract=null;h136ClearField();
-  msg('📜 Contract cancelled — no reward, no penalty.');saveGame();return true}
- return h136StartContract()}
+function h136CancelContract(){H136.contract=null;h136ClearField();
+ msg('📜 Contract cancelled — no reward, no penalty.');saveGame();return true}
+/* CONTRACT1222 confirm panel. Board interaction never starts or
+   resets anything by itself: the player reads tier / 8:00 / bounty
+   budget / destination, then taps ACCEPT (or CANCEL CONTRACT while
+   one is running). The ✕, the dimmed backdrop and CANCEL all leave
+   the game exactly as it was. Panel mechanics (G.panel, pause, close
+   button) stay with the owner: ecoOpenPanel in panels.js dispatches
+   kind 'contract' here to fill #panelBox (R1: no new wrapper, no new
+   state writer). */
+function h136RenderContractPanel(box){
+ const n=h136Tier(),dest=h136Dest(n),st=STAGE_DEFS[n-1];
+ const row=(a,b)=>'<div class="questRow"><div><b>'+a+'</b>'+
+  '<div class="qsub">'+b+'</div></div></div>';
+ let h;
+ if(H136.contract){
+  const left=fmtTime(Math.max(0,RUN.dur-G.time));
+  h='<div class="ecoHead"><h2>📜 CONTRACT · TIER '+n+'</h2></div>'+
+   '<div class="sub">'+dest.label+' · '+left+' left · bounty budget '+
+   RUN.contractBudget[n-1]+' '+SOM_IMG+'</div>'+
+   row('Cancel this contract?','No reward, no penalty. The aliens in the '+
+    dest.label+' are cleared and the 8:00 timer stops.')+
+   '<div style="display:flex;gap:8px;margin-top:10px">'+
+   '<button class="modeBtn on" id="contractKeep">KEEP HUNTING</button>'+
+   '<button class="modeBtn" id="contractCancel">CANCEL CONTRACT</button></div>';
+ }else{
+  h='<div class="ecoHead"><h2>📜 ROYAL DECREE · TIER '+n+'</h2></div>'+
+   '<div class="sub">Read the decree, then decide. Nothing starts yet.</div>'+
+   row('🎯 Destination: '+dest.label+' ('+dest.dir+')',
+    'The aliens wait there, not in the kingdom. Walk out and hunt them on their ground.')+
+   row('⏱ 8:00 contract','Elites along the way · '+st.mini+' at 4:00 · '+
+    st.boss+' at 8:00. At most '+H136_CAP+' aliens at once.')+
+   row('💰 Bounty budget: '+RUN.contractBudget[n-1]+' '+SOM_IMG,
+    'Kill bounty up to '+RUN.contractKillBudget[n-1]+' '+SOM_IMG+
+    ' + victory bonus '+RUN.contractVictory[n-1]+' '+SOM_IMG+'.')+
+   row('↻ Accepting resets the outing','Timer and level restart at the board. '+
+    'Wallet, gear and skills are kept.')+
+   '<div style="display:flex;gap:8px;margin-top:10px">'+
+   '<button class="modeBtn" id="contractDecline">✕ CANCEL</button>'+
+   '<button class="modeBtn on" id="contractAccept">📜 ACCEPT CONTRACT</button></div>';
+ }
+ box.innerHTML=h;
+ const bind=(id,fn)=>{const el=box.querySelector('#'+id);if(el)el.onclick=fn};
+ bind('contractDecline',()=>closePanel());
+ bind('contractKeep',()=>closePanel());
+ bind('contractAccept',()=>{closePanel();h136StartContract()});
+ bind('contractCancel',()=>{closePanel();h136CancelContract()});
+ return true}
+function h136Board(){openPanel('contract');return true} /* CONTRACT1222 confirm first */
 // ---- board prop in the hub ----------------------------------------------
 function h136EnsureBoard(){const hub=z135HubProps();
  if(!hub.some(p=>p.kind==='board')){
@@ -11115,7 +11226,9 @@ function h136EnsureBoard(){const hub=z135HubProps();
    "walk through"). Board handling is the only live hybrid branch. */
 const _h136Label=z135Label;
 z135Label=function(p){if(p&&p.kind==='board')
-  return H136.contract?'📜 Cancel contract':'📜 Royal decree · Tier '+(stageSave.sel||1)+' contract (8:00)';
+  return H136.contract?'📜 Contract · Tier '+H136.contract.stage+' — '+
+   (H136.contract.dest||h136Dest(H136.contract.stage).label)
+   :'📜 Royal decree · Tier '+(stageSave.sel||1)+' contract (8:00)';
  return _h136Label(p)};
 const _h136Act=z135Act;
 z135Act=function(){const p=Z135.near;
@@ -11209,6 +11322,9 @@ h136EnsureBoard();
 if(typeof window!=='undefined')window.__hybrid136={H:H136,
  contractActive:h136ContractActive,enterZone:h136EnterZone,
  retreat:h136Retreat,startContract:h136StartContract,board:h136Board,
+ cancelContract:h136CancelContract,spawnContract:h136SpawnContract,
+ renderContractPanel:h136RenderContractPanel,
+ anchorPos:h136AnchorPos,cap:H136_CAP,aggro:H136_AGGRO,dest:H136_DEST,
  data:HYBRID136_DATA};
 // ===== FREEMAP v2 CORE (Jun 2026-12-22) =====================================
 // v2 new structure: ONE 7200x4800 world. This module is the world authority:
