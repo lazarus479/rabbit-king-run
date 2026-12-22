@@ -1627,6 +1627,58 @@ body.panelOn #atkBtn,body.overlayOn #atkBtn{display:none}
  #panelBox .tabBtn,#panelBox .tabBtn:first-child{font-size:0;padding:0 1px}
  #panelBox .tabBtn .tabLbl{font-size:8px;letter-spacing:0;margin-top:0}}
 </style>
+<style>/*V159 (2026-12-22) tier selector in board panel, death 3-part,
+  modal exclusivity (P1-16), 44px targets + 11px labels (P1-18)*/
+/* contract tier cards: destination / recommended Lv / budget, then ACCEPT */
+.tierSel159{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.tierCard159{display:flex;flex-direction:column;gap:3px;align-items:center;
+ min-height:44px;padding:10px 4px;border-radius:14px;cursor:pointer;
+ border:1px solid rgba(212,175,55,.45);background:rgba(10,16,40,.66);
+ color:#cfd8ff;font-family:inherit;text-align:center}
+.tierCard159 b{font-size:14px;font-weight:900;color:#ffe082;letter-spacing:.5px}
+.tierCard159 span{font-size:11.5px;font-weight:700;line-height:1.3}
+.tierCard159.on{background:rgba(255,213,74,.16);border-color:#ffd54a;
+ box-shadow:0 0 0 1px #ffd54a,0 4px 14px rgba(0,0,0,.4)}
+.tierCard159:active{transform:scale(.97)}
+/* death screen: lost / kept / next */
+.death159{display:flex;flex-direction:column;gap:6px;margin:8px 0;text-align:left}
+.death159>div{display:flex;gap:10px;align-items:flex-start;
+ background:rgba(10,16,40,.55);border:1px solid rgba(212,175,55,.3);
+ border-radius:12px;padding:8px 12px;font-size:13.5px;line-height:1.45}
+.death159 b{flex:0 0 62px;font-size:12px;font-weight:900;letter-spacing:.5px;padding-top:2px}
+.death159 .dLost{color:#ff9d94}.death159 .dKept{color:#7ee787}
+.death159 .dNext{color:#ffe082}
+/* P1-16 modal exclusivity: level-up cards / result / pause / panels own
+   the screen - menu rail, pause/menu buttons and combat HUD step aside */
+body.overlayOn #menuWrap,body.overlayOn #dashBtn,body.overlayOn #bottomHud,
+body.overlayOn #hud,body.overlayOn #tutorial,body.overlayOn #runHud,
+body.overlayOn #bossBar,body.overlayOn #xpbar,body.overlayOn #skillbar,
+body.panelOn #menuWrap,body.panelOn #dashBtn,body.panelOn #bottomHud,
+body.panelOn #hud,body.panelOn #tutorial,body.panelOn #bossBar,
+body.panelOn #xpbar,body.panelOn #skillbar,
+body.overlayOn #z135Btn,body.panelOn #z135Btn{display:none!important}
+/* P1-18: no touch target under 44px, no label under 11px */
+#menuBtn,#pauseBtn,.sideBtn{min-width:44px;min-height:44px}
+@media(orientation:landscape) and (max-height:540px){
+ #menuBtn,#pauseBtn,.sideBtn{width:44px;height:44px}
+ #sideBtns.open{grid-template-columns:44px 44px}}
+.sideLab{font-size:11px;letter-spacing:.2px}
+.tabBtn .tabLbl{font-size:11px}
+@media(max-width:480px){#panelBox .tabBtn .tabLbl{font-size:11px}
+ /* 7 tabs in one row clipped WEAPON/HELMET/AMULET at 11px: two rows */
+ #panelBox .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+ #panelBox .tabBtn{min-height:44px}}
+#panelClose{width:44px;height:44px;min-width:44px;min-height:44px}
+.skillPageBtn151{width:44px;height:44px}
+@media(max-width:420px){.skillPageBtn151{width:44px;height:44px}}
+@media(orientation:landscape) and (max-height:540px){
+ .skillPageBtn151{width:44px;height:44px}}
+.slotToolBtn151{min-height:44px}
+.chip151.clear151{min-width:44px}
+@media(max-width:480px){.slotCell151{width:44px;height:44px}
+ .slotCell151 .plus151{line-height:40px}
+ .slotPageLbl151{font-size:11px}}
+</style>
 </head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="uniqBar"></div><div id="skillFan" aria-label="Skills"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -2418,12 +2470,21 @@ function bakeSprite142(key,w,h,ox,oy,drawFn){
 // ===== STAGE89: stages 1-3 (Jun 2026-12-20; plan STAGE-PLAN-2026-12-20)
 // Stage = contract tier / hunting-zone data. No locks: every zone is
 // open from the start (risk slope only). SOM/XP/HP/dmg per plan table.
+/* V159 contract survival (2026-12-22): no-god bot died on every tier
+   (T1 502s / T2 309s / T3 216s baseline). Within Jun's testing rule
+   (balance table ±10%, confirmed values excluded) the contract-only
+   stage multipliers move one step: hp x0.9, dmg x0.9, spd x0.9.
+   Free hunt reads FM_ZONES, not this table, so it is untouched.
+   Boss/miniboss base HP also x0.9 in data/enemies.js. Result with a
+   telegraph-dodging bot: 9/9 completions, wallet 95-108 / 117-130 /
+   129-144 vs budgets 108/130/144 (cap, no overpay). See
+   V159-CANDIDATE-2026-12-22.md. */
 const STAGE_DEFS=[
- {n:1,id:'plaza',name:'MOONLIT PLAZA',building:'plaza',hp:1,dmg:1,spd:1,spawn:1,cap:52,elite:90,som:1,xp:1,rec:0,
+ {n:1,id:'plaza',name:'MOONLIT PLAZA',building:'plaza',hp:.9,dmg:.9,spd:.9,spawn:1,cap:52,elite:90,som:1,xp:1,rec:0,
   mini:'COMMANDER',boss:'MOTHERSHIP CORE',tint:null},
- {n:2,id:'garden',name:'ROYAL GARDEN',building:'garden',hp:1.8,dmg:1.25,spd:1.04,spawn:.92,cap:54,elite:85,som:1.7,xp:1.2 /*BALANCE108*/,rec:12,
+ {n:2,id:'garden',name:'ROYAL GARDEN',building:'garden',hp:1.62,dmg:1.125,spd:.936,spawn:.92,cap:54,elite:85,som:1.7,xp:1.2 /*BALANCE108*/,rec:12,
   mini:'GARDEN WARDEN',boss:'THORN MOTHERSHIP',tint:'rgba(46,125,80,.20)'},
- {n:3,id:'library',name:'ROYAL LIBRARY',building:'library',hp:3,dmg:1.5,spd:1.07,spawn:.86,cap:56,elite:80,som:2.7,xp:1.45 /*BALANCE108*/,rec:24,
+ {n:3,id:'library',name:'ROYAL LIBRARY',building:'library',hp:2.7,dmg:1.35,spd:.963,spawn:.86,cap:56,elite:80,som:2.7,xp:1.45 /*BALANCE108*/,rec:24,
   mini:'HEAD LIBRARIAN',boss:'ARCHIVE CORE',tint:'rgba(121,72,32,.24)'}];
 // FREEMAP140 data (Jun 2026-12-22): one 7200x4800 world, C east-west layout.
 // Kingdom centre cell (2400,1200)-(4800,3600), garden west, library east,
@@ -4000,8 +4061,8 @@ const ENEMY_DEFS={
  dasher:{hp:26,speed:122,dmg:1.2,scale:1.12,xp:.7,kb:.8,sheet:'enemyDasher'},
  lobber:{hp:28,speed:92,dmg:.8,scale:1.12,xp:.7,kb:1,sheet:'enemyLobber'},
  brute:{hp:300,speed:64,dmg:1.6,scale:1.42,xp:3,kb:.25,sheet:'enemyBrute',name:'ELITE'},
- miniboss:{hp:950,speed:70,dmg:1.8,scale:1.62,xp:8,kb:.08,sheet:'enemyMiniboss',name:'COMMANDER'}/*INTEGRATE122*/,
- boss:{hp:2400,speed:66,dmg:2.2,scale:1.95,xp:0,kb:.04,sheet:'enemyBoss',name:'MOTHERSHIP CORE'},
+ miniboss:{hp:855,speed:70,dmg:1.8,scale:1.62,xp:8,kb:.08,sheet:'enemyMiniboss',name:'COMMANDER'}/*INTEGRATE122 V159 hp 950->855 (-10%, contract survival)*/,
+ boss:{hp:2160,speed:66,dmg:2.2,scale:1.95,xp:0,kb:.04,sheet:'enemyBoss',name:'MOTHERSHIP CORE'},/*V159 hp 2400->2160 (-10%)*/
  // RETUNE131 dedicated 512 sheet per type (tint/mark variants retired)
  sprout:{hp:95,speed:0,dmg:1,scale:1.34,xp:1.2,kb:0,sheet:'enemySprout',name:'SPROUT',mark:'sprout'},
  hopper:{hp:36,speed:100,dmg:1.1,scale:1.3,xp:.8,kb:.8,sheet:'enemyHopper'},
@@ -5913,10 +5974,23 @@ function renderResult(){
   '<div class="statGrid" title="Wallet, bag, potions, kingdom, gear & skills all kept">'+
   '<div>⏱ <b>'+fmtTime(Math.min(G.time,RUN.dur))+'</b>'+(G._contractResult?' / 8:00':'')+'</div><div>☠ <b>'+G.kills.toLocaleString()+'</b> kills</div>'+
   '<div>★ Level <b>'+G.level+'</b></div><div><span class="nb">'+SOM_IMG+' <b>+'+fmtCoins(G.runCoins)+'</b> earned</span> · <span class="nb">wallet '+fmtCoins(G.coins)+' left</span></div>'+
-  (penalty?'<div style="color:#ff8a80;grid-column:1/-1"><span class="nb">'+SOM_IMG+' -'+fmtCoins(penalty)+'</span> ▼ dropped where you fell (10–30% of carried SOM) — step on the gold pile to recover it</div>':'')+
   (won?'<div style="color:#ffe082">🏆 victory bonus +'+fmtCoins(contractVictoryBonus())+' '+SOM_IMG+' (included above)</div>':'')+
    (G._stageReward?'<div style="color:#ffe082;grid-column:1/-1">'+G._stageReward+'</div>':'')+
-  '</div><div class="bestLine">🏆 '+fmtTime(best.time)+' · ☠'+best.kills.toLocaleString()+
+  '</div>'+
+  /* V159 P1-17: death screen answers three questions in order -
+     what was lost, what was kept, what to do next. */
+  (won?'':'<div class="death159">'+
+   '<div><b class="dLost">▼ LOST</b><span>'+(penalty
+     ?'<span class="nb">'+SOM_IMG+' -'+fmtCoins(penalty)+'</span> dropped where you fell (10–30% of carried SOM)'
+     :'No SOM dropped this time — lucky.')+
+     (G._contractResult?' The contract ends with no victory bonus.':'')+'</span></div>'+
+   '<div><b class="dKept">✓ KEPT</b><span>Wallet <span class="nb">'+fmtCoins(G.coins)+' '+SOM_IMG+
+     '</span> · gear, bag, potions &amp; skills all stay yours. Banked SOM is always safe.</span></div>'+
+   '<div><b class="dNext">➜ NEXT</b><span>You wake in the kingdom. '+(penalty
+     ?'Head back and step on the gold pile to recover your SOM, then hunt SOUTH or take a new decree at the board.'
+     :'Hunt SOUTH to rebuild, or take a new decree at the board.')+'</span></div>'+
+   '</div>')+
+  '<div class="bestLine">🏆 '+fmtTime(best.time)+' · ☠'+best.kills.toLocaleString()+
   ' · Lv'+best.level+' · ★'+best.wins+'</div>'+
   '<div class="kingdomBox" id="resultKingdom">'+kingdomHTML()+'</div>'+
   '<button id="restartBtn">↻ PLAY AGAIN</button>';
@@ -9487,11 +9561,26 @@ function shopCardHTML(id,actHTML,disabled,equipped){
  const dpsNow=atkDps(cs),dpsNew=atkDps(hs,hypo);
  const dd=dpsNow>0?Math.round((dpsNew/dpsNow-1)*100):0;
  const dh=hs.maxHp-cs.maxHp;
+ /* V159 P1-12: the old verdict compared every slot by DPS alone, so
+    a shield read "▼ DPS -5%" and, against strong equipped gear, the
+    whole shop was a wall of red with no named baseline. Now: weapons
+    compare DPS (plus HP if it moves), other slots compare their own
+    stats via compareHTML (best gain + worst loss), an empty/starter
+    slot reads as the upgrade it is, and the shop header names the
+    baseline ("▲▼ vs equipped"). */
  let verdict='';
- if(G.equip[d.slot]!==id){
-  if(Math.abs(dd)>=2)verdict=' <span class="verdict '+(dd>0?'up':'dn')+'">'+(dd>0?'▲ DPS +':'▼ DPS ')+dd+'%</span>';
-  else if(dh)verdict=' <span class="verdict '+(dh>0?'up':'dn')+'">'+(dh>0?'▲ ♥ +':'▼ ♥ ')+dh+'</span>';
-  else verdict=' <span class="verdict" style="color:#8fa0cc">— DPS</span>'}
+ const curId=G.equip[d.slot];
+ if(curId!==id){
+  if(!curId||(ITEM_DEFS[curId].starter&&d.slot!=='weapon'))
+   verdict=' <span class="verdict up">▲ '+(curId?'UPGRADE':'NEW SLOT')+'</span>';
+  else if(d.slot==='weapon'){
+   verdict=' <span class="verdict '+(Math.abs(dd)<2?'':dd>0?'up':'dn')+'"'+
+    (Math.abs(dd)<2?' style="color:#8fa0cc"':'')+'>'+
+    (Math.abs(dd)<2?'— DPS':(dd>0?'▲ DPS +':'▼ DPS ')+dd+'%')+'</span>';
+   if(dh)verdict+=' <span class="verdict '+(dh>0?'up':'dn')+'">'+
+    (dh>0?'▲ ♥ +':'▼ ♥ ')+dh+'</span>'}
+  else{const cmp=compareHTML(id,1);
+   verdict=cmp?' '+cmp:' <span class="verdict" style="color:#8fa0cc">— SAME</span>'}}
  const elIco=d.fx.firePct?'🔥 ':d.fx.icePct?'❄ ':d.fx.lightPct?'⚡︎ ':'';
  const core=d.slot==='weapon'?elIco+'DPS '+dpsNew.toFixed(0):coreStat(id);
  return '<button class="itemCard rar-'+d.rarity+(equipped?' equipped':'')+(disabled&&!equipped?' locked':'')+'" data-item="'+id+'" '+(disabled?'disabled':'')+
@@ -9558,6 +9647,7 @@ function openPanel(kind){ensureEquipLay128();try{preloadIcons143()}catch(e){} /*
      '" data-mode="buy">BUY</button><button class="modeBtn'+
      (G.shopMode==='sell'?' sellOn':'')+'" data-mode="sell">SELL</button>'+
       '<span class="shardPill" title="Moon shards: dismantle gear in the bag, spend on enhancing">🌙 '+eco.shards+'</span></div>';
+   h+='<div class="sub">▲▼ = vs your equipped gear in that slot</div>'; /*V159 P1-12 baseline*/
    if(G.shopMode==='sell'){
      h+='<div class="sub">Sell = 1/3 buy · unequip first</div><div class="shopGrid">';
      h+='<button class="itemCard" id="sellPotion" '+(G.potions>0?'':'disabled')+
@@ -11341,15 +11431,33 @@ function h136RenderContractPanel(box){
    '<button class="modeBtn on" id="contractKeep">KEEP HUNTING</button>'+
    '<button class="modeBtn" id="contractCancel">CANCEL CONTRACT</button></div>';
  }else{
-  h='<div class="ecoHead"><h2>📜 ROYAL DECREE · TIER '+n+'</h2></div>'+
-   '<div class="sub">Read the decree, then decide. Nothing starts yet.</div>'+
+  /* V159: tier choice lives here, not on the title (expert P0-3 /
+     MOBILE-HUD §2.3). Each tier card shows destination, recommended
+     level (destination zone rec) and bounty budget before ACCEPT;
+     picking a card only re-renders this panel, nothing starts. */
+  let tierCards='<div class="tierSel159" role="radiogroup" aria-label="Contract tier">';
+  for(let t=1;t<=3;t++){const td=h136Dest(t);
+   const rec=(typeof FM_ZONES!=='undefined'&&FM_ZONES[td.zones[0]])
+    ?FM_ZONES[td.zones[0]].rec:STAGE_DEFS[t-1].rec;
+   tierCards+='<button class="tierCard159'+(t===n?' on':'')+'" data-tier="'+t+
+    '" role="radio" aria-checked="'+(t===n)+'" aria-label="Tier '+t+', '+
+    td.label+', level '+rec+' or higher recommended, bounty budget '+
+    RUN.contractBudget[t-1]+' SOM">'+
+    '<b>TIER '+t+(stageSave.cleared.includes(t)?' ✓':'')+'</b>'+
+    '<span>'+td.label+' '+td.dir+'</span>'+
+    '<span>Lv '+rec+'+ · 💰 '+RUN.contractBudget[t-1]+' '+SOM_IMG+'</span></button>'}
+  tierCards+='</div>';
+  h='<div class="ecoHead"><h2>📜 ROYAL DECREE</h2></div>'+
+   '<div class="sub">Pick a tier, read the decree, then decide. Nothing starts yet.</div>'+
+   tierCards+
    row('🎯 Destination: '+dest.label+' ('+dest.dir+')',
     'The aliens wait there, not in the kingdom. Walk out and hunt them on their ground.')+
    row('⏱ 8:00 contract','Elites along the way · '+st.mini+' at 4:00 · '+
     st.boss+' at 8:00. At most '+H136_CAP+' aliens at once.')+
    row('💰 Bounty budget: '+RUN.contractBudget[n-1]+' '+SOM_IMG,
     'Kill bounty up to '+RUN.contractKillBudget[n-1]+' '+SOM_IMG+
-    ' + victory bonus '+RUN.contractVictory[n-1]+' '+SOM_IMG+'.')+
+    ' + victory bonus '+RUN.contractVictory[n-1]+' '+SOM_IMG+
+    '. Pots &amp; grass pay no SOM during a contract.')+
    row('↻ Accepting resets the outing','Timer and level restart at the board. '+
     'Wallet, gear and skills are kept.')+
    '<div style="display:flex;gap:8px;margin-top:10px">'+
@@ -11357,6 +11465,10 @@ function h136RenderContractPanel(box){
    '<button class="modeBtn on" id="contractAccept">📜 ACCEPT CONTRACT</button></div>';
  }
  box.innerHTML=h;
+ box.querySelectorAll('.tierCard159').forEach(el=>el.onclick=()=>{
+  const t=+el.dataset.tier;if(!t||t===stageSave.sel)return;
+  stageSave.sel=t;renderStageSel();saveGame();sfx('click');
+  h136RenderContractPanel(box)}); /* V159 tier pick re-renders in place */
  const bind=(id,fn)=>{const el=box.querySelector('#'+id);if(el)el.onclick=fn};
  bind('contractDecline',()=>closePanel());
  bind('contractKeep',()=>closePanel());
