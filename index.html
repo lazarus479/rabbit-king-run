@@ -1686,12 +1686,101 @@ body.overlayOn #z135Btn,body.panelOn #z135Btn{display:none!important}
  .slotCell151 .plus151{line-height:40px}
  .slotPageLbl151{font-size:11px}}
 </style>
+<style>/*UI168 mobile interface re-layout (2026-12-23 Jun: skill buttons
+  overlap on phone). One geometry system for the right-thumb cluster:
+  fan buttons on an arc with center spacing > diameter (no pair overlap),
+  page-flip button in the fan's empty center (was on top of dash in
+  landscape), every touch target >=44px, top-center pills stacked in
+  separate rows (tutorial/merch/msg shared one row), side menu open
+  hides combat cluster in portrait too (landscape already did).
+  Verified by tools/qa-ui/ui-overlap-audit.js across 7 phone viewports. */
+/* portrait / default fan arc */
+#skillFan{width:198px;height:212px;right:calc(2px + var(--safeR,0px));
+ bottom:calc(92px + var(--safeB,0px))}
+.skillBtn144{width:52px;height:52px}
+.skillBtn144:nth-child(1){left:0;bottom:44px}
+.skillBtn144:nth-child(2){left:6px;bottom:104px}
+.skillBtn144:nth-child(3){left:44px;bottom:148px}
+.skillBtn144:nth-child(4){left:100px;bottom:160px}
+.skillBtn144:nth-child(5){left:146px;bottom:128px}
+.skillBtn144:nth-child(6){left:146px;bottom:68px}
+.skillPageBtn151{left:72px;bottom:44px;width:44px;height:44px}
+/* top-center stack: runHud / tutorial / merch / msg never share a row */
+#tutorial{top:calc(76px + var(--safeT,0px))}
+#merchPill{top:calc(114px + var(--safeT,0px))}
+#msg{top:calc(170px + var(--safeT,0px))}
+body.bossOn #msg{top:calc(170px + var(--safeT,0px))}
+body.bossOn #tutorial{display:none!important}
+/* side menu open: combat cluster steps aside (all orientations) */
+body:has(#sideBtns.open) #skillFan,
+body:has(#sideBtns.open) #atkBtn,
+body:has(#sideBtns.open) #dashBtn{display:none}
+@media(max-width:340px){
+ #skillFan{width:176px;height:186px;bottom:calc(100px + var(--safeB,0px))}
+ .skillBtn144{width:46px;height:46px}
+ .skillBtn144:nth-child(1){left:0;bottom:38px}
+ .skillBtn144:nth-child(2){left:6px;bottom:92px}
+ .skillBtn144:nth-child(3){left:40px;bottom:130px}
+ .skillBtn144:nth-child(4){left:90px;bottom:140px}
+ .skillBtn144:nth-child(5){left:130px;bottom:112px}
+ .skillBtn144:nth-child(6){left:130px;bottom:58px}
+ .skillPageBtn151{left:64px;bottom:38px}}
+@media(orientation:landscape) and (max-height:540px){
+ #skillFan{width:190px;height:146px;right:calc(2px + var(--safeR,0px));
+  bottom:calc(94px + var(--safeB,0px))}
+ .skillBtn144{width:46px;height:46px}
+ .skillBtn144:nth-child(1){left:0;bottom:2px}
+ .skillBtn144:nth-child(2){left:8px;bottom:52px}
+ .skillBtn144:nth-child(3){left:40px;bottom:90px}
+ .skillBtn144:nth-child(4){left:88px;bottom:100px}
+ .skillBtn144:nth-child(5){left:136px;bottom:82px}
+ .skillBtn144:nth-child(6){left:144px;bottom:32px}
+ .skillPageBtn151{left:64px;bottom:48px;width:44px;height:44px}
+ #tutorial{top:calc(44px + var(--safeT,0px))}
+ #merchPill{top:calc(84px + var(--safeT,0px))}
+ #msg{top:calc(140px + var(--safeT,0px))}
+ body.bossOn #msg{top:calc(140px + var(--safeT,0px))}}
+@media(orientation:landscape) and (max-height:400px){
+ #skillFan{width:180px;height:136px;bottom:calc(90px + var(--safeB,0px))}
+ .skillBtn144{width:44px;height:44px}
+ .skillBtn144:nth-child(1){left:0;bottom:0}
+ .skillBtn144:nth-child(2){left:8px;bottom:48px}
+ .skillBtn144:nth-child(3){left:38px;bottom:84px}
+ .skillBtn144:nth-child(4){left:84px;bottom:92px}
+ .skillBtn144:nth-child(5){left:128px;bottom:74px}
+ .skillBtn144:nth-child(6){left:136px;bottom:26px}
+ .skillPageBtn151{left:60px;bottom:40px}}
+</style>
+<style>/*AUTOATK1223 (Jun 2026-12-23): basic-attack auto toggle pill in the
+  right-thumb cluster. Portrait sits above dash (fan arc starts higher);
+  landscape phones sit left of dash (fan arc drops lower there).
+  Geometry verified by ui-geometry-check across 7 phones + PC. */
+#autoAtkBtn{position:fixed;right:calc(112px + var(--safeR,0px));
+ bottom:calc(90px + var(--safeB,0px));width:64px;height:44px;border-radius:999px;
+ border:2px solid rgba(255,213,74,.55);background:rgba(16,23,54,.72);
+ color:rgba(255,224,130,.75);font-size:12px;font-weight:900;letter-spacing:1px;
+ z-index:18;cursor:pointer;touch-action:none;padding:0;
+ -webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#autoAtkBtn.on{background:rgba(255,170,40,.92);color:#2a1802;border-color:#ffe082;
+ box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 18px rgba(255,190,60,.8)}
+#autoAtkBtn:active{transform:scale(.96)}
+body.panelOn #autoAtkBtn,body.overlayOn #autoAtkBtn{display:none!important}
+body:has(#sideBtns.open) #autoAtkBtn{display:none}
+@media(max-width:420px){
+ #autoAtkBtn{right:calc(100px + var(--safeR,0px));
+  bottom:calc(84px + var(--safeB,0px));width:60px}}
+@media(orientation:landscape) and (max-height:540px){
+ #autoAtkBtn{right:calc(162px + var(--safeR,0px));
+  bottom:calc(14px + var(--safeB,0px))}}
+@media(orientation:landscape) and (max-height:400px){
+ #autoAtkBtn{right:calc(154px + var(--safeR,0px))}}
+</style>
 </head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="uniqBar"></div><div id="skillFan" aria-label="Skills"></div><div id="joyBase"><div id="joyKnob"></div></div>
 <div id="bottomHud"><div id="hpOrb" class="orb"><div class="fill" id="hpFill"></div><div class="num" title="HP"><b id="hpNum">50/50</b></div></div><div id="quickbar"></div><div id="xpOrb" class="orb"><div class="fill" id="xpFill"></div><div class="num" title="Level"><b id="xpNum">Lv 1</b></div></div></div>
 <div id="menuWrap"><button id="pauseBtn" aria-label="Pause">❚❚</button><button id="menuBtn" aria-label="Menu" title="Menu">☰</button><div id="sideBtns"><button class="sideBtn" id="shopBtn" aria-label="Shop" title="Shop">🛒<span class="sideLab">SHOP</span></button><button class="sideBtn" id="bagBtn" aria-label="Bag" title="Bag">🎒<span class="sideLab">BAG</span></button><button class="sideBtn" id="statsBtn" aria-label="Character stats" title="Stats">📊<span class="sideLab">STATS</span></button><button class="sideBtn" id="questBtn" aria-label="Daily quests" title="Daily quests">📜<span class="sideLab">QUEST</span></button><button class="sideBtn" id="skillsBtn" aria-label="Skills" title="Skills">✨<span class="sideLab">SKILLS</span></button><button class="sideBtn" id="guideBtn" aria-label="Unique guide" title="Unique guide">📖<span class="sideLab">UNIQUE</span></button><button class="sideBtn" id="muteBtn" aria-label="Sound on or off" title="Sound">🔊<span class="sideLab">SOUND</span></button></div></div>
-<button id="merchPill" aria-label="Wandering merchant"></button><button id="dashBtn" aria-label="Dash">⚡</button><button id="atkBtn" aria-label="Attack. Tap to attack, hold to keep attacking, hold and drag to aim. PC key J"><span class="atkIco">⚔</span><span class="atkLab">ATK</span><span class="atkKey">J</span><span class="atkCd"></span></button>
+<button id="merchPill" aria-label="Wandering merchant"></button><button id="dashBtn" aria-label="Dash">⚡</button><button id="autoAtkBtn" aria-label="Auto basic attack on or off. PC key B" aria-pressed="false" title="Auto basic attack (B)">AUTO</button><button id="atkBtn" aria-label="Attack. Tap to attack, hold to keep attacking, hold and drag to aim. PC key J"><span class="atkIco">⚔</span><span class="atkLab">ATK</span><span class="atkKey">J</span><span class="atkCd"></span></button>
 <div id="perfHud"></div><div id="runHud"><div id="runTimer">0:00</div><div id="runNext"></div></div><div id="bossBar"><div id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div></div><div id="result"><div id="resultBox"></div></div><div id="panel"><div id="panelBox"></div></div>
 <div id="cards"></div>
 <div id="title"><div class="titleBox">
@@ -1711,7 +1800,7 @@ body.overlayOn #z135Btn,body.panelOn #z135Btn{display:none!important}
 <div><b>🎒</b><span>Bag 12×12 · sell 1/3 · enhance +5</span></div><div><b>📜</b><span>Quests pay SOM · dismantle for 🌙 shards</span></div>
 </div></details>
 </div>
-</div><div class="titleLegal"><span id="buildVer">v2.162</span> · <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></div></div>
+</div><div class="titleLegal"><span id="buildVer">v2.169</span> · <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></div></div>
 <div id="pauseOv"><div class="titleBox">
 <h1 style="font-size:26px">❚❚ PAUSED</h1>
 <button class="bigBtn" id="resumeBtn">▶ RESUME</button>
@@ -1728,7 +1817,7 @@ const SOM_IMG='<img class="somCoin" src="'+ASSETS.coin+'" alt="SOM">';if(documen
    on lay/*.webp.txt URLs): bump ONLY when asset file contents change —
    raising it with unchanged assets just forces 344 re-downloads.
    NOTE: FM.version in src/freemap.js must be kept equal to MR_BUILD. */
-var MR_BUILD='v2.166',MR_ASSET_V='155';
+var MR_BUILD='v2.169',MR_ASSET_V='155';
 const cv=document.createElement('canvas');document.body.appendChild(cv);
 const ctx=cv.getContext('2d',{alpha:false});/*HEAT108 opaque: cheaper compositing*/
 if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
@@ -2105,6 +2194,12 @@ Object.assign(ASSETS,{
    on PLAY like PROP131, procedural shapes stay as loading fallback.*/
  fmCastleGate:'lay/fm-castle-gate.webp.txt?v=155',
  fmCastleWall:'lay/fm-castle-wall.webp.txt?v=155',
+ /*MAP169 directional castle wall/gate (Jun: wall was a rotated diagonal
+   slab): EW segment, NS segment, open-portcullis front gate. Published
+   by tools/map169-assets.py from art-512-expand/map169-2026-12-23/. */
+ fmWallEW:'lay/fm-wall-ew.webp.txt?v=169',
+ fmWallNS:'lay/fm-wall-ns.webp.txt?v=169',
+ fmGateOpen:'lay/fm-gate-open.webp.txt?v=169',
  fmMoonStatue:'lay/fm-moon-statue.webp.txt?v=155',
  fmTreeBroadleaf:'lay/fm-tree-broadleaf.webp.txt?v=155',
  fmTreeCherry:'lay/fm-tree-cherry.webp.txt?v=155',
@@ -2207,7 +2302,7 @@ const DEFERRED128=new Set(['enemySprout','enemyHopper','enemyScribe','enemyGolem
  'propPortal3','propPushBlock','propRockBroken',
  'propRockFrozen','propRock','propSecretCracked','propSecretGoldenGrass',
  'propSignpost','propTorch','propVines','propWater',
- 'fmCastleGate','fmCastleWall','fmMoonStatue','fmTreeBroadleaf','fmTreeCherry',
+ 'fmCastleGate','fmCastleWall','fmWallEW','fmWallNS','fmGateOpen','fmMoonStatue','fmTreeBroadleaf','fmTreeCherry',
  'fmTreePine','fmTileGrass','fmTileGrassB','fmTileGrassDark','fmTileForestFloor',
  'fmTileFlowerMeadow','fmTileDirt','fmBushBerry','fmGrassTuft','fmFlowerRed',
  'fmFlowerViolet','fmFlowerYellow','fmMushroom','fmRockMossy','fmRockSpire',
@@ -2293,10 +2388,10 @@ const PROPS=[
  {img:'bldParliament',x:4380,y:3180,w:540,r:232,rx:232,ry:62,cy:-34},/*sync hub (skipped dup)*/
  /*billboards: gate pair + south-border pair on the wall columns
    x=2520/4680 and 2560/4640, one size, mirrored tilt*/
- {img:'posterMoon',x:2520,y:2620,w:150,r:34,sign:'TO THE MOON',rot:-.03},
- {img:'posterAlien',x:4680,y:2620,w:150,r:34,sign:'WELCOME',rot:.03},
- {img:'posterSom',x:2560,y:3400,w:150,r:34,sign:'ONLY SOM.',rot:-.03},
- {img:'posterEarth',x:4640,y:3400,w:150,r:34,sign:'EARTH VIEW',rot:.03},
+ {img:'posterMoon',x:2660,y:2780,w:150,r:34,sign:'TO THE MOON',rot:-.03},
+ {img:'posterAlien',x:4540,y:2780,w:150,r:34,sign:'WELCOME',rot:.03},
+ {img:'posterSom',x:3180,y:3480,w:150,r:34,sign:'ONLY SOM.',rot:-.03},
+ {img:'posterEarth',x:4020,y:3480,w:150,r:34,sign:'EARTH VIEW',rot:.03},
 ];
 
 // FREEMAP140 object pools: frame loop reuses particle/floater/coin/projectile
@@ -2914,7 +3009,7 @@ function motionTick(dt,ix,iy,moving){
  if(cph>=.43&&m.castPrev<.43&&m.castPrev>0)m.sqV-=.32; // SHARP116 cast pop cut (was 1.1: body bounced every cast)
  m.dashPrev=P.dashT;m.hurtPrev=P.hurtT||0;m.castPrev=cph;
  m.sqV+=(-m.sq*150-m.sqV*13)*dt;m.sq+=m.sqV*dt;
- m.sq=Math.max(-.16,Math.min(.16,m.sq));
+ m.sq=Math.max(-.07,Math.min(.07,m.sq)); /*PROP169 스쿼시 상한 16%->7%: 머리 크기 출렁임 방지*/
 }
 let _poseCache={t:-1,p:null};
 function motionPose(){
@@ -2932,11 +3027,11 @@ function motionPose(){
    if(P.dir<2){dx+=-2.2*Math.sin(Math.PI*ph/4)*mv; // 체중이동(정면/뒷면)
     rot+=.018*Math.sin(Math.PI*ph/4)*mv}
    const land=Math.pow(Math.max(0,Math.sin(Math.PI*ph/2)),4); // 다운에서 착지 스쿼시
-   sy-=land*.025*mv;sx+=land*.016*mv; /*ANIM143 squash*/                  // AUDIT120 footfall squash halved
+   sy-=land*.010*mv;sx+=land*.006*mv; /*PROP169 착지 스쿼시 2.5%->1% (Jun 부분 크기 지적)*/                  // AUDIT120 footfall squash halved
  }else{rot+=Math.sin(now*1.05)*.007;dy+=Math.sin(now*2.1)*.7} // idle life
- if(m.turnT>0){const tp=1-m.turnT/.13;sx*=1-.17*Math.sin(Math.PI*tp)} // turn
+ if(m.turnT>0){const tp=1-m.turnT/.13;sx*=1-.05*Math.sin(Math.PI*tp)} // PROP169 turn 17%->5% 가로 압축
  if(P.dashT>0){const dp=1-P.dashT/.18;                 // dash stretch curve
-   const st=Math.sin(Math.PI*Math.min(1,dp))*.10;
+   const st=Math.sin(Math.PI*Math.min(1,dp))*.045; /*PROP169 dash stretch 10%->4.5%*/
    if(Math.abs(m.vx)>=Math.abs(m.vy))sx+=st;else sy+=st;
    dy-=Math.sin(Math.PI*Math.min(1,dp))*2.5}
  if(P.castT>0){const cp=1-P.castT/P.castDur;           // anticipation/thrust
@@ -3816,7 +3911,7 @@ function saveGame(){if(window.__acctClearing)return;
   potions:Math.max(0,Math.floor(G.potions)||0),quick:G.quick,volMusic,volSfx,
   deathDrop:G.deathDrop?{x:G.deathDrop.x,y:G.deathDrop.y,amt:G.deathDrop.amt}:null,
   runActive:(!G.title&&!G.over&&G.time>0&&(!zoneAt(P.x,P.y).safe||(window.__hybrid136&&window.__hybrid136.contractActive()))), // FREEMAP140 kingdom is saferunPos:{x:Math.round(P.x),y:Math.round(P.y)}, // auditfix abandon=death
-  muted,best,kingdom,gacha,eco,stage:stageSave,skillLv:G.skillLv,unique:G.unique,equip:G.equip,skillSlots:G.skillSlots,skillOptOut:G.skillOptOut||[],skillPage:G.skillPage||0}); // STAGE89 SKILL151
+  muted,autoAtk:!!G.autoAtk,best,kingdom,gacha,eco,stage:stageSave,skillLv:G.skillLv,unique:G.unique,equip:G.equip,skillSlots:G.skillSlots,skillOptOut:G.skillOptOut||[],skillPage:G.skillPage||0}); // STAGE89 SKILL151 AUTOATK1223 device pref like muted
   localStorage.setItem(SAVE_KEY,str);saveFailed=false;portalSaveMirror(str);
   tabLockWrite(); // TABLOCK1222 saving proves this tab is the live owner
   // backup only a VALIDATED previous save: a corrupt main must never
@@ -3855,7 +3950,9 @@ function loadSave(){let d=null;
  if(d.deathDrop&&Number.isFinite(d.deathDrop.amt)&&d.deathDrop.amt>0&&Number.isFinite(d.deathDrop.x)&&Number.isFinite(d.deathDrop.y)){
    const _dd=_fmOff(d.deathDrop.x,d.deathDrop.y);
    G.deathDrop={x:_dd.x,y:_dd.y,amt:d.deathDrop.amt,t:3}}
- muted=!!d.muted;if(d.best)for(const k in best)best[k]=Math.max(0,fin(d.best[k],best[k])); if(!G.quick.includes('potion'))G.quick[0]='potion';
+ muted=!!d.muted;G.autoAtk=!!d.autoAtk; /*AUTOATK1223*/
+ if(typeof paintAutoAtkBtn==='function')paintAutoAtkBtn();
+ if(d.best)for(const k in best)best[k]=Math.max(0,fin(d.best[k],best[k])); if(!G.quick.includes('potion'))G.quick[0]='potion';
  if(d.runActive&&G.coins>0&&!tabBlocked&&!_tabSuppressAbandon){ // auditfix: tab closed mid-run = death penalty, once (TABLOCK1222: not while another tab owns that run)
    const _drop=deathDropRoll(G.coins); // DEATHDROP1222 80% x 10-30%
    if(_drop>0){G.coins-=_drop;if(window.SOM_TX)SOM_TX('game_death_drop',_drop,'run',null);G._abandoned=_drop;
@@ -3896,8 +3993,11 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventD
      SKILL_AIM144.dx=_aim.dx;SKILL_AIM144.dy=_aim.dy}}};
   const _up=ev=>{if(ev.code!==e.code)return;
    removeEventListener('mousemove',_mv);removeEventListener('keyup',_up);
+   /*QA-C 16.4: if blur/visibility reset the aim mid-hold, the release
+     that arrives after refocus must not fire the skill. */
+   const _aimAlive=typeof SKILL_AIM144!=='undefined'&&!!SKILL_AIM144;
    if(typeof SKILL_AIM144!=='undefined')SKILL_AIM144=null;
-   fireSkillSlot144(_uq,performance.now()-_t0<220?null:_aim)};
+   if(_aimAlive)fireSkillSlot144(_uq,performance.now()-_t0<220?null:_aim)};
   addEventListener('mousemove',_mv);addEventListener('keyup',_up)}
  if(e.code==='Escape'){const p=document.getElementById('panel');
    if(p&&p.style.display!=='none'&&typeof closePanel==='function')closePanel();
@@ -3970,6 +4070,23 @@ document.getElementById('dashBtn').addEventListener('pointerdown',e=>{e.preventD
  addEventListener('keyup',e=>{
   if(e.code==='KeyJ'){G.atkHeld146=false;G.atkAim146=null;
    b.classList.remove('held')}})})();
+/*AUTOATK1223 (Jun 2026-12-23): basic attack auto toggle. ON = step()
+  fires the basic attack by itself whenever a mob is inside weapon
+  reach (skills stay manual, MANUAL144 unchanged). OFF = MANUAL146
+  exactly as before. Device preference persisted in the save like
+  muted; not part of the account-sync payload. PC key B. */
+function paintAutoAtkBtn(){const b=document.getElementById('autoAtkBtn');
+ if(!b)return;b.classList.toggle('on',!!G.autoAtk);
+ b.setAttribute('aria-pressed',G.autoAtk?'true':'false')}
+function setAutoAtk(on){G.autoAtk=!!on;paintAutoAtkBtn();
+ if(typeof msg==='function')msg(G.autoAtk?'AUTO ATK ON':'AUTO ATK OFF');
+ if(typeof sfx==='function')sfx('buy');saveGame()}
+(function(){const b=document.getElementById('autoAtkBtn');if(!b)return;
+ paintAutoAtkBtn();
+ b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});
+ b.addEventListener('click',e=>{e.preventDefault();setAutoAtk(!G.autoAtk)});
+ addEventListener('keydown',e=>{
+  if(e.code==='KeyB'&&!e.repeat&&!G.title&&!G.panel)setAutoAtk(!G.autoAtk)})})();
 addEventListener('contextmenu',e=>e.preventDefault());
 function tryDash(){if(G.paused||P.dashCd>0)return;
  if(!joy&&!keys.KeyW&&!keys.KeyA&&!keys.KeyS&&!keys.KeyD&&!keys.ArrowUp&&!keys.ArrowDown&&!keys.ArrowLeft&&!keys.ArrowRight){
@@ -4061,7 +4178,8 @@ const INPUT={
  joyDx:0,joyDy:0,     // raw joystick deflection -1..1
  atkHeld:false,       // ATK button / J held (MANUAL146 repeat)
  atkAim:null,         // {dx,dy} drag aim or null (copied by reference, read-only)
- override:null,       // QA/replay: {ix,iy,atkHeld,atkAim} replaces live read
+ autoAtk:false,       // AUTOATK1223 basic-attack auto toggle (Jun 2026-12-23)
+ override:null,       // QA/replay: {ix,iy,atkHeld,atkAim,autoAtk} replaces live read
 };
 function inputPoll(){
  const o=INPUT.override;
@@ -4074,6 +4192,7 @@ function inputPoll(){
   INPUT.anyMoveKey=INPUT.moving;
   INPUT.joyPresent=false;INPUT.joyDx=0;INPUT.joyDy=0;
   INPUT.atkHeld=!!o.atkHeld;INPUT.atkAim=o.atkAim||null;
+  INPUT.autoAtk=!!o.autoAtk; /*AUTOATK1223 replay carries the toggle*/
   return INPUT}
  // digital axis (exact pre-R2 step() math)
  let ix=0,iy=0;
@@ -4100,6 +4219,7 @@ function inputPoll(){
     Normalizing il here would silently change that feel. */
  INPUT.il=il;INPUT.moving=il>.1;
  INPUT.atkHeld=!!G.atkHeld146;INPUT.atkAim=G.atkAim146||null;
+ INPUT.autoAtk=!!G.autoAtk; /*AUTOATK1223*/
  return INPUT}
 if(typeof window!=='undefined')window.__input={INPUT,poll:inputPoll};
 // ===== Enemy variety: dedicated silhouette sheet per role (ROADMAP3).
@@ -5054,9 +5174,10 @@ function uniqFxDraw(){
 function fireUnique(uid,aim){ /*MANUAL144 aim offsets the effect centre*/
  const U=UNIQUE_DEFS[uid];
  if(!U||!G.unique[uid]||G.title||G.over||G.paused||G.panel)return false;
- if(P.safeZone){msg('♛ Safe kingdom — no fighting inside the walls. Head SOUTH to hunt.');return false} /*V156*/
+ /*NPC-LIVING1223 uniques also work in town (see fireSkill144)*/
  if((G.uniqueCd[uid]||0)>0)return false; // per-unique cooldown only; always fires, even with no enemy in range
- G.uniqueCd[uid]=U.cd*stats().uniqCdMult;updateSkillCd(true);const _ax=aim?aim.dx*130:0,_ay=aim?aim.dy*130:0;if(typeof ecoQuestAdd==='function')ecoQuestAdd('unique',1);
+ G.uniqueCd[uid]=U.cd*stats().uniqCdMult;updateSkillCd(true);
+ if(typeof npcReactToAttack==='function')npcReactToAttack(P.x,P.y,360); /*NPC-LIVING1223*/const _ax=aim?aim.dx*130:0,_ay=aim?aim.dy*130:0;if(typeof ecoQuestAdd==='function')ecoQuestAdd('unique',1);
  /* UNIQ99C banner is the title; no duplicate floater */
  ring(P.x+_ax,P.y-50+_ay,U.color,24,U.r,11);ring(P.x,P.y-50,'255,240,200',12,U.r*.7,6);/*OVERNIGHT114B*/
  ring(P.x,P.y-50,U.color,8,U.r*.45,7);
@@ -5350,7 +5471,13 @@ function drawChest(rng,free){rng=rng||Math.random;
   return{id,rarity,outcome}}
 function claimPending(){let claimed=0;
   for(let i=gacha.pending.length-1;i>=0;i--){const id=gacha.pending[i];
-    if(G.bag.includes(id)){gacha.pending.splice(i,1);continue}
+    if(G.bag.includes(id)){/* QA-B 13-7c: pending item bought meanwhile
+        = duplicate; refund like a chest dup instead of silent loss */
+      gacha.pending.splice(i,1);
+      const refund=dupRefund(id);
+      if(refund>0){G.coins+=refund;if(window.SOM_TX)SOM_TX('gacha_refund',refund,'item',id);
+        msg('🌙 '+ITEM_DEFS[id].name+' duplicate → '+SOM_IMG+' +'+refund)}
+      claimed++;continue}
     if(bagFits(id)){G.bag.push(id);eco.acq[id]=CHEST.price;gacha.pending.splice(i,1);claimed++;
       const d=ITEM_DEFS[id],cur=G.equip[d.slot];
       if(!cur||ITEM_DEFS[cur].starter)toggleEquip(id)}}
@@ -5738,7 +5865,7 @@ function renderSkillBar(){
    const mv=ev=>{if(ev.pointerId!==pid)return;
     dx=ev.clientX-cx;dy=ev.clientY-cy;
     const d=Math.hypot(dx,dy);
-    if(d>14){dragged=true;SKILL_AIM144.dx=dx/d;SKILL_AIM144.dy=dy/d;
+    if(d>14){dragged=true;if(SKILL_AIM144){SKILL_AIM144.dx=dx/d;SKILL_AIM144.dy=dy/d} /*QA-C 16.4 aim may be reset mid-hold*/
      b.style.setProperty('--ax',Math.max(-16,Math.min(16,dx*.35))+'px');
      b.style.setProperty('--ay',Math.max(-16,Math.min(16,dy*.35))+'px')}};
    const done=fire=>ev=>{if(ev.pointerId!==pid)return;
@@ -5746,9 +5873,12 @@ function renderSkillBar(){
     removeEventListener('pointerup',up);removeEventListener('pointercancel',cancel);
     b.classList.remove('aiming');
     b.style.setProperty('--ax','0px');b.style.setProperty('--ay','0px');
-    const aim=dragged?{dx:SKILL_AIM144.dx,dy:SKILL_AIM144.dy}:null;
+    /*QA-C 16.4: blur/visibility resetInputState() nulls SKILL_AIM144
+      mid-hold; releasing afterwards must neither throw on .dx nor fire. */
+    const _aimAlive=!!SKILL_AIM144;
+    const aim=dragged&&_aimAlive?{dx:SKILL_AIM144.dx,dy:SKILL_AIM144.dy}:null;
     SKILL_AIM144=null;
-    if(fire)fireSkillSlot144(i,aim)};
+    if(fire&&_aimAlive)fireSkillSlot144(i,aim)};
    const up=done(true),cancel=done(false);
    addEventListener('pointermove',mv);
    addEventListener('pointerup',up);addEventListener('pointercancel',cancel)});
@@ -6121,10 +6251,11 @@ function skillAimTarget144(aim,maxD){
 function fireSkill144(id,aim){
  const def=SKILL_DEFS[id],lv=G.skillLv[id];
  if(!def||!def.active||!lv||G.title||G.paused||G.over)return false;
- /*V156 safe kingdom: no attacking from inside the walls (the player is
-   invulnerable there, so firing out was a risk-free farm). Cooldown is
-   not consumed; the message is throttled by msg() de-duplication.*/
- if(P.safeZone){msg('♛ Safe kingdom — no fighting inside the walls. Head SOUTH to hunt.');return false}
+ /*NPC-LIVING1223 (Jun 2026-12-23): skills work in town like Zelda.
+   NPCs take no damage but startle/flee/speak (zelda135 npcReactToAttack);
+   the old V156 risk-free-farm hole is closed on the enemy side instead:
+   while the player is inside the walls every alien retreats out of range
+   (ward leash in the enemy loop), so there is nothing to farm. */
  const st=stats(),L=def.levels&&def.levels[lv-1];
  const cd=skillInterval(id)*(st.interval/BALANCE.fireInterval);
  const left=id==='lance'?Math.max(0,G.lanceCd||0):Math.max(0,G.cd[id]||0);
@@ -6134,6 +6265,7 @@ function fireSkill144(id,aim){
   e.hp-=amt;e.flash=.14;floater(e.x,e.y-95,Math.round(amt),color,big||(amt>=45?1:0))};
  const commit=()=>{if(id==='lance')G.lanceCd=cd;else G.cd[id]=cd;
   P.castDir=Math.abs(a.dx)>Math.abs(a.dy)?(a.dx<0?2:3):(a.dy<0?1:0);
+  if(typeof npcReactToAttack==='function')npcReactToAttack(P.x,P.y,310,a.dx,a.dy); /*NPC-LIVING1223*/
   if(P.castT<=0){P.atkKind=weaponGroup();P.castDur=.34;P.castT=.34}
   updateSkillCd(true);return true};
  if(id==='orbit'||id==='frost'){
@@ -6215,9 +6347,10 @@ function tickManualSkills144(dt){
   G.skillActiveT[k]=Math.max(0,G.skillActiveT[k]-dt)}
 
 /*MANUAL146 (Jun 2026-12-22): basic weapon attack is manual too.
-  Fires ONLY from the ATK button (tap / hold / hold+drag aim) or the
-  J key held. step() never starts an attack on its own; holding the
-  input repeats at the weapon cooldown, releasing stops it.
+  Fires from the ATK button (tap / hold / hold+drag aim) or the
+  J key held; holding repeats at the weapon cooldown, releasing
+  stops it. AUTOATK1223 (Jun 2026-12-23) adds an AUTO toggle: ON
+  lets step() fire the basic attack by itself at in-reach mobs.
   HIT163 (Jun 2026-12-23 "몹 죽일라는데 적중이 안되네"): measured
   misses were aim, not damage -- (1) tap only acquired inside the
   screen rect + weapon reach, so a visible mob past that got a
@@ -6242,7 +6375,7 @@ function basicAimTarget146(aim,maxD){
  return best}
 function tryBasicAttack146(aim){
  if(G.title||G.paused||G.over||G.panel)return false;
- if(P.safeZone){msg('♛ Safe kingdom — no fighting inside the walls. Head SOUTH to hunt.');return false} /*V156*/
+ /*NPC-LIVING1223 basic attack also works in town (see fireSkill144)*/
  if(G.fireCd>0||P.castT>0)return false;
  const stB=stats(),wgroup=weaponGroup(),ratio=stB.interval/BALANCE.fireInterval;
  const manualAim=!!(aim&&Math.hypot(aim.dx,aim.dy)>.01);
@@ -6274,9 +6407,25 @@ function tryBasicAttack146(aim){
  G.fireCd=(wgroup==='hammer'?1.4:wgroup==='fangs'?.35:wgroup==='bow'?.68
   :wgroup==='wand'?.7:wgroup==='staff'?BALANCE.fireInterval:.7)*ratio;
  G._atkCdMax146=G.fireCd;
+ if(typeof npcReactToAttack==='function')npcReactToAttack(P.x,P.y,240,dx,dy); /*NPC-LIVING1223 swing whoosh startles townsfolk*/
  if(typeof updateAtkBtn146==='function')updateAtkBtn146(true);
  return true}
+/*AUTOATK1223 (Jun 2026-12-23): auto basic attack fires only when a mob
+  is actually inside weapon reach (melee includes the HIT163 step-in
+  band), so ON never swings at air, never startles town NPCs with no
+  enemy near, and never snipes past RANGE81. Aiming reuses the manual
+  tap path (nearest mob), so hit feel is identical to holding ATK. */
+function autoAtkTargetInRange1223(){
+ const wg=weaponGroup(),reach=weaponRange81(wg,stats())
+  +(RANGED_GROUPS.includes(wg)?40:110);
+ for(const e of enemies){if(e.hp<=0)continue;
+  if(Math.hypot(e.x-P.x,e.y-P.y)<=reach)return true}
+ return false}
 function step(dt){
+ /*QA-C 14.4: a NaN/Inf/negative dt permanently corrupts G.time and
+   positions (measured). The production loop only ever passes STEP=1/60,
+   so rejecting non-positive/non-finite dt changes no real frame. */
+ if(!(dt>0)||!isFinite(dt))return;
  inputPoll(); /*R2CORE1222: snapshot live keys/joy/ATK once per step;
    everything below reads INPUT, never the event-mutated globals.
    Polled before the pause return so render()'s walk/idle read stays fresh.*/
@@ -6321,13 +6470,28 @@ function step(dt){
  const sp=stats().speed*(P.dashT>0?3.1:1);
  if(moving){
    if(P.castT<=0){if(Math.abs(ix)>Math.abs(iy))P.dir=ix<0?2:3;else P.dir=iy<0?1:0}
+   /*IDENT170 (Jun 2026-12-23 다른 토끼 번갈아): 이동 시작 시 지난
+     사이클 중간 위상에서 재개하면 정지 셀에서 임의 걷기 프레임으로
+     순간이동한다. 중립 위상(f1, 손 오프셋 최소)에서 시작하고, 정지
+     시에는 다음 중립 위상(f1/f5)까지 마저 걸은 뒤 정지 셀로 넘어가
+     시작·정지 양쪽 팝을 없앤다.*/
+   if(!P._wasMoving170){P.animT=Math.floor(P.animT/8)*8+1;P._settle170=0}
+   P._wasMoving170=true;
    // walk cycle advances by distance travelled (~29.5px/frame) so feet don't slide; capped in dash
    P.animT+=Math.min(il*sp,380)*dt/25;/*WALK150 8위상, 위상당 25px=사이클 200px.
    기본속도 265px/s에서 사이클 0.75s(위상 94ms, 초당 2.7걸음).
    기존 4프레임x28px=112px/0.42s는 초당 4.7걸음으로 벤치마크(Stardew
    4프레임x200ms=0.8s, 8프레임 표준 0.67~1.0s)의 약 2배 케이던스였다.*/
    P.frame=Math.floor(P.animT)%8;
- }else if(P.castT<=0)P.frame=0;
+ }else{
+   if(P._wasMoving170){P._wasMoving170=false;
+     const _ph170=((P.animT%8)+8)%8;
+     P._settle170=Math.min(...[1,5,9].map(t=>t-_ph170).filter(v=>v>0.01).concat([8]))}
+   if(P.castT>0)P._settle170=0;
+   else if(P._settle170>0){const _adv170=Math.min(P._settle170,dt*10);
+     P.animT+=_adv170;P._settle170-=_adv170;
+     P.frame=P._settle170>0?Math.floor(P.animT)%8:0}
+   else P.frame=0}
  if(P.castT>0)P.dir=P.castDir;
  P.x+=ix*sp*dt;P.y+=iy*sp*dt;if(P.dashMoveT>0){P.x+=(P.dashVx||0)*dt;P.y+=(P.dashVy||0)*dt;P.dashMoveT-=dt}collide(P,26);
  wepFxTick(dt); // WEPFX93 worn-weapon aura emission
@@ -6519,10 +6683,14 @@ function step(dt){
      }
    }
  }
- /*MANUAL146: no auto basic attack. Only a held ATK button / J key
-   repeats, at weapon cooldown; release stops it immediately.*/
- if(INPUT.atkHeld&&G.fireCd<=0&&P.castT<=0) /*R2CORE1222 snapshot*/
-   tryBasicAttack146(INPUT.atkAim||null);
+ /*MANUAL146 + AUTOATK1223: held ATK button / J key repeats at weapon
+   cooldown and release stops it. With the AUTO toggle ON (Jun
+   2026-12-23) the basic attack also fires by itself, but only while
+   a mob is inside weapon reach; skills stay manual either way.*/
+ if(G.fireCd<=0&&P.castT<=0){ /*R2CORE1222 snapshot*/
+  if(INPUT.atkHeld)tryBasicAttack146(INPUT.atkAim||null);
+  else if(INPUT.autoAtk&&autoAtkTargetInRange1223())
+   tryBasicAttack146(null)}
  const st=stats();
  for(let i=fires.length-1;i>=0;i--){const b=fires[i];b.t+=dt;
    b.x+=b.vx*dt;b.y+=b.vy*dt;
@@ -6666,10 +6834,19 @@ function step(dt){
       sends them home instead of dragging them across the map. The
       boss/miniboss far-teleport below is likewise unreachable while
       leashed, so the 8:00 fight happens in the decree zone. */
-   if(!stopped&&window.__hybrid136&&__hybrid136.contractActive()&&
-     !e.zoneId&&e.homeX!==undefined&&d>(__hybrid136.aggro||1150)){
-     const hx=e.homeX-e.x,hy=e.homeY-e.y,hd=Math.hypot(hx,hy);
-     if(hd>24){e.x+=hx/hd*esp*dt;e.y+=hy/hd*esp*dt;collide(e,22*def.scale)}
+   /*NPC-LIVING1223 kingdom ward: town attacks are allowed now, so the
+     anti-farm rule moved here - while the player is inside the walls
+     (invulnerable), aliens will not loiter in range: they back away
+     from the player until 980px out, then walk home. Nothing to shoot
+     risk-free, and the town stays peaceful. */
+   const _ward1223=!!P.safeZone&&e.homeX!==undefined;
+   if(!stopped&&e.homeX!==undefined&&(_ward1223||
+     (window.__hybrid136&&__hybrid136.contractActive()&&
+      !e.zoneId&&d>(__hybrid136.aggro||1150)))){
+     if(_ward1223&&d<980){e.x-=dx/d*esp*1.55*dt;e.y-=dy/d*esp*1.55*dt;
+      collide(e,22*def.scale)}
+     else{const hx=e.homeX-e.x,hy=e.homeY-e.y,hd=Math.hypot(hx,hy);
+      if(hd>24){e.x+=hx/hd*esp*dt;e.y+=hy/hd*esp*dt;collide(e,22*def.scale)}}
      e.state='chase';if(e.pat){e.pat=null;e.patT=Math.max(e.patT||0,1)}}
    else if(stopped){/* frozen/stunned: no move, no attack */}
    else if((e.type==='boss'||e.type==='miniboss')&&
@@ -6812,12 +6989,15 @@ function step(dt){
      c.vx+=(dx/d*acc-dy/d*swirl)*dt;c.vy+=(dy/d*acc+dx/d*swirl)*dt}
    c.vx*=Math.max(0,1-3.2*dt);c.vy*=Math.max(0,1-3.2*dt);
    c.x+=c.vx*dt;c.y+=c.vy*dt;
-    if(d<42){poolSwapOut140(coins,i,'coin');const _amt=c.amt||1; // merged pile pays its full amt
+    /*QA-C 15.4: death/victory confirmed earlier in this same step must
+      not be followed by a pickup + game_earn after showResult's flush
+      (result screen wallet disagreed with the actual balance). */
+    if(d<42&&!G.over){poolSwapOut140(coins,i,'coin');const _amt=c.amt||1; // merged pile pays its full amt
       G.coins+=_amt;if(window.SOM_TX)SOM_TX('game_earn',_amt);G.runCoins+=_amt;
       coinCombo+=_amt;coinComboT=1.2;sfx('coin');
      coinFloat();burst(P.x,P.y-50,0xffd54a,5,120)}}
  if(G.deathDrop){G.deathDrop.t+=dt;
-   if(G.deathDrop.t>2.5&&Math.hypot(P.x-G.deathDrop.x,P.y-G.deathDrop.y)<64){
+   if(!G.over&&G.deathDrop.t>2.5&&Math.hypot(P.x-G.deathDrop.x,P.y-G.deathDrop.y)<64){ /*QA-C 15.4 same-step post-result guard*/
      G.coins+=G.deathDrop.amt;if(window.SOM_TX)SOM_TX('game_death_recover',G.deathDrop.amt,'run',null);
      floater(P.x,P.y-130,'+'+G.deathDrop.amt,'#ffd54a',1,1);
      burst(P.x,P.y-50,0xffd54a,24,300);msg(SOM_IMG+' ✓');
@@ -7674,7 +7854,7 @@ function render(){
    const _base=_casting?IMG.kingBaseCast:IMG.kingBase;
    const _ph=_casting?(1-P.castT/P.castDur):0;
    /*FRAME143 실프레임 walk 시트: col0 idle, col1-4 walk f0-f3*/
-   const _moving143=INPUT.anyMoveKey||(INPUT.joyPresent&&Math.abs(INPUT.joyDx)+Math.abs(INPUT.joyDy)>.18)||P.dashT>0; /*R2CORE1222 snapshot*/
+   const _moving143=INPUT.anyMoveKey||(INPUT.joyPresent&&Math.abs(INPUT.joyDx)+Math.abs(INPUT.joyDy)>.18)||P.dashT>0||P._settle170>0; /*R2CORE1222 snapshot IDENT170 정지 마무리 위상까지 걷기 셀 유지*/
    const _fr=_casting?(_lk.is512?castFrame127(_ph):(_ph<.43?0:_ph<.8?1:2))
      :(_lk.is512?(_moving143?1+(((P.frame|0)%8)+8)%8:0)
                 :(((P.frame|0)%4)+4)%4); /*WALK150 8위상 / MOBILE161 fallback 4 cols*/
@@ -8430,6 +8610,13 @@ function weaponStrips131(item,dir){
    [[0,130,310,400]],[[202,130,512,400]]][dir];
  if(item==='hammer'||item==='sunhammer')
   return[[[90,100,480,430]],[[32,100,422,430]],[[20,100,285,430]],[[227,100,492,430]]][dir];
+ /*VOID167 샤프트가 비스듬히 몸쪽으로 기울어 generic 스트립이 그립 아래
+   샤프트를 잘랐다(정면 y320+ 샤프트 x>193 최종좌표, 실측). 하단 샤프트
+   밴드만 넓힌 두 번째 스트립을 더한다. 뒷면은 원본에서 샤프트가 몸 뒤에
+   가려져 있어 maskLayer131 VOID167 이식이 담당한다.*/
+ if(item==='voidstaff')
+  return[[[28,12,248,480],[180,290,345,480]],[[264,12,484,480]],
+   [[52,12,258,480],[220,330,320,480]],[[254,12,468,480],[195,330,275,480]]][dir];
  return[[[28,12,248,480]],[[264,12,484,480]],[[52,12,258,480]],[[254,12,468,480]]][dir]}
 /*RETUNE131 아이템 마스크 추출: 베이스 셀과 색이 다르거나 베이스 실루엣
   밖에 있는 픽셀만 남긴다. 털 리페인팅 노이즈는 임계값+연결요소 크기+
@@ -8460,6 +8647,65 @@ function restoreFace164(g,src,dir,sx){
  gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');
  tg.fillStyle=gr;tg.fillRect(-e[2],-e[2],e[2]*2,e[2]*2);tg.restore();
  g.drawImage(t,0,0)}
+/*VOID167 (attach-audit B 분리 잔여): 오브 둘레 크리스털 샤드가 오브와
+  몇 px 떨어져 떠 있어 뒷면/측면에서 오브만 둥둥 떠 보였다(분리 성분
+  912~936px 실측). 샤드 성분(보라/암색, 300px+)을 오브 본체 쪽으로
+  닿을 때까지 이동시켜 붙인다. 귀 털 고스트(따뜻한 색)는 건드리지 않는다.
+  뒷면(dir1)은 원본 셀에서 샤프트·손이 몸 뒤에 가려져 오브+토막만
+  남으므로, 오른쪽 측면 마스크의 샤프트+그립 손 구간을 이식해 오브에서
+  손까지 이어지게 한다.*/
+function voidFix167(final,dir,clips){
+ try{
+ if(clips[0][1]>=100)return final; /*하단 샤프트 밴드 마스크는 그대로*/
+ const g=final.getContext('2d');
+ const img=g.getImageData(0,0,512,512),d=img.data;
+ const lab=new Int32Array(512*512).fill(-1),comps=[];
+ for(let s=0;s<512*512;s++){
+  if(d[s*4+3]<=40||lab[s]>=0)continue;
+  const ci=comps.length,pts=[];let sr=0,sg=0,sb=0;
+  const st=[s];lab[s]=ci;
+  while(st.length){const j=st.pop(),x=j%512,y=(j/512)|0;pts.push(j);
+   sr+=d[j*4];sg+=d[j*4+1];sb+=d[j*4+2];
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=512||ny>=512)continue;
+    const k=ny*512+nx;
+    if(d[k*4+3]>40&&lab[k]<0){lab[k]=ci;st.push(k)}}}
+  comps.push({pts,r:sr/pts.length,g:sg/pts.length,b:sb/pts.length})}
+ comps.sort((a,b)=>b.pts.length-a.pts.length);
+ const main=comps[0];
+ if(main&&main.pts.length>2000){
+  const mainPts=main.pts.filter((_,i)=>i%4===0);
+  for(const c of comps.slice(1)){
+   if(c.pts.length<300)continue;
+   if(!(c.b>=c.r-10&&c.g<c.r+20))continue; /*크리스털(보라/암색)만*/
+   let best=1e9,bx=0,by=0,mx=0,my=0;
+   for(let i=0;i<c.pts.length;i+=2){const j=c.pts[i],x=j%512,y=(j/512)|0;
+    for(const k of mainPts){const kx=k%512,ky=(k/512)|0;
+     const dd=(x-kx)*(x-kx)+(y-ky)*(y-ky);
+     if(dd<best){best=dd;bx=x;by=y;mx=kx;my=ky}}}
+   const gap=Math.sqrt(best);
+   if(gap<=3||gap>40)continue;
+   const shift=Math.min(28,gap+5),ux=(mx-bx)/gap,uy=(my-by)/gap;
+   const dx=Math.round(ux*shift),dy=Math.round(uy*shift);
+   const saved=c.pts.map(j=>[j%512,(j/512)|0,d[j*4],d[j*4+1],d[j*4+2],d[j*4+3]]);
+   for(const j of c.pts)d[j*4+3]=0;
+   for(const[x,y,r,gg,b,a]of saved){const nx=x+dx,ny=y+dy;
+    if(nx<0||ny<0||nx>=512||ny>=512)continue;
+    const o=(ny*512+nx)*4;
+    if(a>d[o+3]){d[o]=r;d[o+1]=gg;d[o+2]=b;d[o+3]=a}}}}
+ g.putImageData(img,0,0);
+ if(dir===1){ /*뒷면 샤프트 이식: 측면(d3) 샤프트+그립 손 구간*/
+  const side=maskLayer131('voidstaff',3,[weaponStrips131('voidstaff',3)[0]],
+   gripEllipses131('voidstaff',3,0),weaponOpts140('voidstaff',3,0));
+  /*마스크 캔버스 컨텍스트에는 destination-in이 남아 있어 그대로 그리면
+    이식이 아니라 지우개가 된다(뒷면 무기 소실 실측). 반드시 복원 후 그린다*/
+  if(side){g.save();g.globalCompositeOperation='source-over';
+   try{g.filter='none'}catch(e){}
+   /*그립 손(365,340)을 축으로 -10도 기울여 샤프트 윗부분이 오브 토막
+     (x~352,y~262)에 닿게 한다. 그대로 붙이면 간격이 남아 부러진 지팡이로 읽힌다*/
+   g.translate(365,340);g.rotate(-10*Math.PI/180);
+   g.drawImage(side,310,210,58,195,332-365,210-340,58,195);g.restore()}}
+ return final}catch(e){return final}}
 function maskLayer131(id,dir,clips,grips,opts){
  opts=opts||{};const off=opts.offset||[0,0];
  const key=id+'|'+dir+'|'+clips.map(z=>z.join(',')).join(';')
@@ -8558,13 +8804,19 @@ function maskLayer131(id,dir,clips,grips,opts){
    const fg=final.getContext('2d');
    fg.imageSmoothingEnabled=true;fg.imageSmoothingQuality='high';
    fg.drawImage(out,a[0]-a[0]*s,a[1]-a[1]*s,512*s,512*s)}
+ if(id==='voidstaff')final=voidFix167(final,dir,clips); /*VOID167*/
  if(Object.keys(_mask131).length>48)for(const k in _mask131)delete _mask131[k];
  _mask131[key]=final;return final}catch(e){return null}}
 /*RETUNE131 활 마스크는 털색 제외+높은 임계값(몸통 고스트 방지),
   그 외 무기는 낮은 임계값(얇은 칼날/샤프트 보존)*/
 function weaponMaskOpts131(item,dir){
- return(item==='bow'||item==='stormbow')?{thresh:50,minComp:14,furCut:true}
-   :{thresh:44,minComp:14,offset:bodyOff131(item,dir||0)}}
+ if(item==='bow'||item==='stormbow')return{thresh:50,minComp:14,furCut:true};
+ /*AURORA167 (attach-audit C 점프 측면 f7 25px): 짧은 완드인데 팔 털
+   마스크가 커서(측면 15.6kpx) 몸과 겹칠 때마다 diff 중심이 흔들렸고,
+   다리/발 고스트 성분(310~390px)까지 중심을 끌어내렸다. 고스트 성분을
+   minComp로 제거하고 furKeep 통로를 좁혀(아래) 완드+손 중심으로 만든다.*/
+ if(item==='aurorawand')return{thresh:44,minComp:420,offset:[0,0]};
+ return{thresh:44,minComp:14,offset:bodyOff131(item,dir||0)}}
 /*RETUNE131 합성: 베이스 위에 슬롯 마스크만 얹는다. 미장착 슬롯은
   맨몸 그대로(구 대표 풀셋 잔재 없음). 방패는 뒷면/오른쪽에서 몸 뒤,
   정면/왼쪽에서 몸 앞. 아뮬렛은 뒷면 제외(펜던트 안 보임) 전 방향,
@@ -8584,7 +8836,8 @@ function furKeepShapes140(weapon,dir,strip){
  const grips=strip===undefined?gripEllipses131(weapon,dir)
    :gripEllipses131(weapon,dir,strip);
  for(const[gcx,gcy,grx,gry]of grips){
-  const dd=(weapon==='hammer'||weapon==='sunhammer')?6:20;
+  const dd=(weapon==='hammer'||weapon==='sunhammer')?6
+    :weapon==='aurorawand'?8:20; /*AURORA167*/
   if((weapon==='hammer'||weapon==='sunhammer')&&dir===1)
    shapes.push({e:[gcx,gcy,30,34]});
   else shapes.push({e:[gcx,gcy,grx+dd,gry+dd]})}
@@ -8593,7 +8846,8 @@ function furKeepShapes140(weapon,dir,strip){
    const g=GRIP_BOW131[weapon][dir],d=GRIP_BOW131[weapon][dir]&&DRAW_BOW131[weapon][dir];
    shapes.push({c:[g[0],g[1],d[0],d[1],32]},{c:[d[0],d[1],sh[0],sh[1],32]});
   }else{const g=grip512(weapon,dir,strip);
-   shapes.push({c:[g[0],g[1],sh[0],sh[1],32]})}
+   shapes.push({c:[g[0],g[1],sh[0],sh[1],
+     weapon==='aurorawand'?19:32]})} /*AURORA167*/
   return shapes}
  if(weapon==='bow'||weapon==='stormbow'){
   const g=GRIP_BOW131[weapon][dir],d=DRAW_BOW131[weapon][dir];
@@ -8617,7 +8871,8 @@ function furKeepShapes140(weapon,dir,strip){
    {c:[second[0],second[1],shoulder[dir===0?'L':'R'][0],shoulder[dir===0?'L':'R'][1],30]});
   return shapes}
  const g=grip512(weapon,dir),sd=dir===0?'L':'R';
- shapes.push({c:[g[0],g[1],shoulder[sd][0],shoulder[sd][1],30]});
+ shapes.push({c:[g[0],g[1],shoulder[sd][0],shoulder[sd][1],
+   weapon==='aurorawand'?19:30]}); /*AURORA167*/
  return shapes}
 function weaponOpts140(weapon,dir,strip){
  const o=weaponMaskOpts131(weapon,dir);
@@ -8631,6 +8886,24 @@ function erasePoly140(g,pts){
 function cloneCanvas140(src){
  const c=document.createElement('canvas');c.width=c.height=512;
  c.getContext('2d').drawImage(src,0,0);return c}
+/*ROBE168 갑옷 착용 시 무기 마스크의 맨팔 털(어깨~그립 통로)은 소매
+  패치 위에 크림색 팔로 다시 그려져 옷이 찢어져 보인다. 그립 손
+  타원(+4 여유) 밖 털색 픽셀만 지운다 — 손/무기 본체는 그대로,
+  팔은 갑옷 소매가 대신한다. 갑옷이 없으면 맨팔이 정상이라 호출 안 함.*/
+function stripArmFur168(layer,weapon,dir,strip){
+ if(!layer||!weapon)return layer;
+ try{
+ const ells=gripEllipses131(weapon,dir,strip)
+   .map(([cx,cy,rx,ry])=>[cx,cy,rx+4,ry+4]);
+ const c=cloneCanvas140(layer),g=c.getContext('2d');
+ const img=g.getImageData(0,0,512,512),d=img.data;
+ for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+  const i=(y*512+x)*4;if(d[i+3]<=40)continue;
+  const r=d[i],gg=d[i+1],b=d[i+2];
+  if(!(r>175&&gg>130&&b>80&&(r-b)<=130&&(r-gg)<=72&&r>gg+8&&gg>b+18))continue;
+  if(ells.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1))continue;
+  d[i+3]=0}
+ g.putImageData(img,0,0);return c}catch(e){return layer}}
 function composite512(dir,withWeapon){
  const none=LAY512['base-none'];if(!none)return null;
  const need=['armor','boots','amulet','helmet','shield','weapon']
@@ -8648,7 +8921,7 @@ function composite512(dir,withWeapon){
    if(layer)g.drawImage(layer,0,0)};
  /*ARM140 늘어진 팔 억제: withWeapon 무관(시전 noWep 포함)*/
  const armSides=armSides140(G.equip.weapon,dir);
- const FL140=[[126,250],[198,250],[194,342],[188,404],[126,404]];
+ const FL140=[[126,250],[216,250],[212,342],[206,404],[126,404]]; /*ROBE168 손 구멍 잔여 털까지 포함*/
  const mirror140=pts=>pts.map(pt=>[512-pt[0],pt[1]]);
  if(armSides.length&&dir<2)for(const sd of armSides)
    erasePoly140(g,sd==='L'?FL140:mirror140(FL140));
@@ -8668,9 +8941,64 @@ function composite512(dir,withWeapon){
  if(G.equip.armor){
    let layer=maskLayer131(G.equip.armor,dir,[Z131.armor[dir]],null,{furCut:true});
    if(layer&&armSides.length){
+     const _armorOrig168=layer;
      layer=cloneCanvas140(layer);const lg=layer.getContext('2d');
-     if(dir<2)for(const sd of armSides)
-       erasePoly140(lg,sd==='L'?FL140:mirror140(FL140));
+     if(dir<2)for(const sd of armSides){
+       const _poly168=sd==='L'?FL140:mirror140(FL140);
+       erasePoly140(lg,_poly168);
+       /*ROBE168 (Jun 2026-12-23 정면 지팡이쪽 옷 찢어짐): ARM140 다각형이
+         늘어진 팔과 함께 소매·로브 옆자락(x151~198)까지 지워, 그 안쪽
+         맨몸 털이 크림색 삼각 틈으로 드러났다(robeOnly 정상, 무기 착용
+         시에만 발생 실측). 지운 자리를 반대쪽 갑옷 마스크 거울상으로
+         메운다 — 소매/자락 실루엣이 복원되고 그립 손은 무기 마스크가
+         위에 그린다. 거울상 손 구멍은 헴 텍스처(-64y)를 먼저 깔아 메운다.
+         맨몸(갑옷 없음)은 기존처럼 팔만 지운다(메울 옷이 없음).*/
+       /*패치 캔버스 (Python 복제 실측으로 확정): 반대쪽 거울상은 손
+         그림자까지 복사해 어두운 손 모양이 남았다. 텍스처는 갑옷
+         중앙부를 옆으로 밀어 쓰고(손 그림자 없음), 실루엣은 반대쪽
+         거울상 알파로 묶으며, 손 구멍은 갑옷 평균색 어둡게 깔아 메운다.
+         황갈색 트림/털색은 패치에서 제거한다.*/
+       const _mir168=document.createElement('canvas');
+       _mir168.width=_mir168.height=512;
+       const _mg168=_mir168.getContext('2d');
+       _mg168.translate(512,0);_mg168.scale(-1,1);
+       _mg168.drawImage(_armorOrig168,0,0);
+       const _tex168=document.createElement('canvas');
+       _tex168.width=_tex168.height=512;
+       const _tg168=_tex168.getContext('2d');
+       _tg168.drawImage(_armorOrig168,sd==='L'?-70:70,0);
+       try{const _ti168=_tg168.getImageData(0,0,512,512),_td168=_ti168.data;
+        let _sr=0,_sg=0,_sb=0,_sn=0;
+        for(let i=0;i<_td168.length;i+=16){const r=_td168[i],g=_td168[i+1],b=_td168[i+2];
+         if(_td168[i+3]>200&&!(r>150&&g>100&&b>60&&r>g+15&&g>b+15)){
+          _sr+=r;_sg+=g;_sb+=b;_sn++}}
+        for(let i=0;i<_td168.length;i+=4){const r=_td168[i],g=_td168[i+1],b=_td168[i+2];
+         if(r>150&&g>100&&b>60&&r>g+15&&g>b+15)_td168[i+3]=0}
+        _tg168.putImageData(_ti168,0,0);
+        _tg168.globalCompositeOperation='destination-in';
+        try{_tg168.filter='blur(3px)'}catch(e){}
+        _tg168.drawImage(_mir168,0,0);
+        var _fillCol168=_sn?'rgb('+Math.round(_sr/_sn*.55)+','+
+          Math.round(_sg/_sn*.55)+','+Math.round(_sb/_sn*.55)+')':'rgb(28,48,105)';
+       }catch(e){var _fillCol168='rgb(28,48,105)'}
+       const _fill168=document.createElement('canvas');
+       _fill168.width=_fill168.height=512;
+       const _fg168=_fill168.getContext('2d');
+       _fg168.fillStyle=_fillCol168;_fg168.fillRect(0,0,512,512);
+       _fg168.globalCompositeOperation='destination-in';
+       try{_fg168.filter='blur(10px)'}catch(e){}
+       _fg168.drawImage(_mir168,0,0);_fg168.drawImage(_mir168,0,0);
+       /*저알파 프린지가 실루엣 밖 헤일로(사각 글로우 부류)로 남지 않게
+         알파를 임계값으로 굳힌다*/
+       try{const _fi168=_fg168.getImageData(0,0,512,512),_fd168=_fi168.data;
+        for(let i=3;i<_fd168.length;i+=4)_fd168[i]=_fd168[i]<40?0:255;
+        _fg168.putImageData(_fi168,0,0)}catch(e){}
+       lg.save();lg.beginPath();
+       _poly168.forEach((pt,i)=>i?lg.lineTo(pt[0],pt[1]):lg.moveTo(pt[0],pt[1]));
+       lg.closePath();lg.clip();
+       lg.drawImage(_fill168,0,0);
+       lg.drawImage(_tex168,0,0);
+       lg.restore()}
      else{ /*측면: 발 구멍 타원(+활 소매 통)만 지우고 +80y 패치*/
        const cx=dir===2?257:255;
        lg.save();lg.globalCompositeOperation='destination-out';
@@ -8699,9 +9027,10 @@ function composite512(dir,withWeapon){
  if(shieldOn&&(dir===0||dir===2))
    put(G.equip.shield,Z131.shield[dir],{furCut:true});
  if(withWeapon&&G.equip.weapon){
-   const layer=maskLayer131(G.equip.weapon,dir,
+   let layer=maskLayer131(G.equip.weapon,dir,
      weaponStrips131(G.equip.weapon,dir),
      gripEllipses131(G.equip.weapon,dir),weaponOpts140(G.equip.weapon,dir));
+   if(layer&&G.equip.armor)layer=stripArmFur168(layer,G.equip.weapon,dir);
    if(layer)g.drawImage(layer,0,0)}
  if(G.equip.amulet&&dir!==1){
    const touch=dir===0?[232,235,282,340]:dir===2?[180,235,232,340]:[280,235,332,340];
@@ -8890,7 +9219,12 @@ function bodyDx144(dir,opts,y){
    return head*.45}
   const pose=CAST_PEAK143[dir];
   return pose[0]*.45}
- const f=opts.f&7,head=HEAD8_150[dir][f],torso=TORSO8_150[dir][f]; /*WALK150*/
+ /*IDENT170 몸이 안정화됐으므로 장비 워프도 잔여분만: 머리 20%(헬멧이
+   안정화된 머리를 따라감), 몸통 35%(로브 헴이 다리와 어긋나지 않게).
+   원래 오프셋 그대로면 옷·왕관만 옛 흔들림으로 움직여 다시 다른
+   토끼가 된다.*/
+ const f=opts.f&7,head=HEAD8_150[dir][f]*IDENT170_KEEP,
+       torso=TORSO8_150[dir][f]*.35; /*WALK150 IDENT170*/
  if(y<180)return head;
  if(y<300)return head+(torso-head)*(y-180)/120;
  return torso}
@@ -8908,11 +9242,68 @@ function putWarped144(g,id,dir,clip,mopts,opts,extraDx,extraDy){
  if(!id)return;
  const layer=maskLayer131(id,dir,[clip],null,mopts);
  if(layer)g.drawImage(warpLayer144(layer,dir,opts,extraDx,extraDy),0,0)}
+/*PROP169 (Jun 2026-12-23 "걸을 때마다 몸 부분적 크기가 달라. 가만히
+  서 있을 때 머리크기랑 걸을 때 머리크기가 다르다"):
+  원인: 정지 셀(base-none)과 걷기 실프레임(base-walk8)이 서로 다른
+  생성물이라 비율이 다르다. 실측(512셀, 얼굴 행 y176 알파 너비):
+  정지 121/117/115/122 vs 걷기 102~113 — 걷기 머리가 방향·프레임에
+  따라 2~16% 좁고, 프레임끼리도 최대 9px 출렁인다. 광학흐름 중간
+  프레임은 전체 높이 428→437, 발바닥 469→478까지 밀린다.
+  장비 마스크는 정지 셀 비율이라 머리만 작아져 더 도드라졌다.
+  수정: 걷기 베이스/털 레이어만 베이크 시 정규화한다. 머리 밴드
+  (y<=235)는 정지 너비 비율로 가로 확장하고 몸통(y>=310)까지
+  smoothstep으로 1.0에 수렴시켜 어깨만 살짝 넓힌다. 세로는 발바닥을
+  469에, 전체 높이를 428에 맞춘다. 장비·무기는 정지 비율 그대로라
+  건드리지 않는다. 표는 자산 실측값이며 tools/qa-attach/
+  proportion-audit.py가 자산과 표의 일치+정규화 후 잔차를 검사한다.
+  자산이 바뀌면 표를 다시 재야 한다(감사가 FAIL로 알린다).*/
+const PROP169_RATIO=[[1.186,1.12,1.09,1.11,1.175,1.131,1.1,1.12],
+ [1.073,1.064,1.083,1.073,1.083,1.073,1.104,1.073],
+ [1.036,1.018,1.036,1.036,1.055,1.045,1.055,1.036],
+ [1.099,1.089,1.099,1.119,1.119,1.119,1.119,1.109]];
+const PROP169_CX=[[249.5,251.5,253,262,269,265,261.5,255.5],
+ [244,249.5,254.5,262,269.5,265,259.5,252],
+ [234,236,239,241,243,246.5,250,242],
+ [278,275.5,272,271,269,265,261,269.5]];
+const PROP169_SY=[[1,1,1,1,1,1,1,.986],[1,.995,1,.979,1,1,1,.995],
+ [1,.993,1,.995,1,.998,1,.984],[1,.991,1,.995,1,.998,1,.984]];
+const PROP169_SOLE=[[469,469,469,469,469,469,469,475],
+ [469,469,469,478,469,469,469,469],[469,472,469,471,469,470,469,476],
+ [469,473,469,471,469,470,469,476]];
+/*IDENT170 (Jun 2026-12-23 "방향키 안 눌렀을 때랑 눌렀을 때 다른
+  토끼인 것 같은 느낌. 계속 누르고 있으면 다른 토끼들이 번갈아
+  나온다"): PROP169가 머리 너비는 맞췄지만 머리 중심(cx)이 프레임마다
+  정지 대비 최대 14셀px(정면 249.5→269) 출렁여 머리 위치·얼굴이
+  번갈아 바뀌어 보였다. 머리 밴드를 정지 cx 쪽으로 80% 당겨 잔여
+  흔들림을 2.8셀px 이하(표시 1px 미만)로 묶고, 몸통(y>=310)까지
+  같은 smoothstep으로 0에 수렴시켜 다리 스트라이드는 건드리지
+  않는다. 장비 워프(bodyDx144)도 안정화된 몸에 맞춰 축소한다.
+  검사는 tools/qa-identity/identity-audit.py (QA-GATE 검사 19).*/
+const IDENT170_IDLE_CX=[255,256,241,269.5]; /*base-none y176 행 중심 실측*/
+const IDENT170_KEEP=.2; /*잔여 흔들림 비율: 14px*0.2=2.8셀px*/
+function propNorm169(layer,dir,f){
+ if(!layer)return layer;
+ const ratio=PROP169_RATIO[dir][f],cx=PROP169_CX[dir][f],
+       sy=PROP169_SY[dir][f],sole=PROP169_SOLE[dir][f];
+ const shift=(IDENT170_IDLE_CX[dir]-cx)*(1-IDENT170_KEEP); /*IDENT170*/
+ const c=document.createElement('canvas');c.width=c.height=512;
+ const g=c.getContext('2d');g.imageSmoothingEnabled=true;
+ g.imageSmoothingQuality='high';
+ const band=4;
+ for(let y=0;y<512;y+=band){
+  let t=(y+band/2-235)/75;t=t<0?0:t>1?1:t;t=t*t*(3-2*t);
+  const sx=1+(ratio-1)*(1-t);
+  g.drawImage(layer,0,y,512,band,cx-cx*sx+shift*(1-t),469-(sole-y)*sy,512*sx,band*sy+1)}
+ return c}
 function compositeFrame143(layers,dir,opts){
  /*opts:{mode:'walk'|'cast',f,kind,masks,rep} masks=무기 스트립 마스크[dir]*/
  const c=document.createElement('canvas');c.width=c.height=512;
  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- g.drawImage(layers.base,0,0);
+ /*PROP169 걷기 베이스/털만 정지 비율로 정규화(캐스트는 별도 P0)*/
+ const _f169=opts.f&7;
+ const base169=opts.mode==='walk'?propNorm169(layers.base,dir,_f169):layers.base;
+ const fur169=opts.mode==='walk'?propNorm169(layers.fur,dir,_f169):layers.fur;
+ g.drawImage(base169,0,0);
  const two=!!(G.equip.weapon&&ITEM_DEFS[G.equip.weapon]&&ITEM_DEFS[G.equip.weapon].hands===2);
  const shield=G.equip.shield&&!two?G.equip.shield:null;
  const hand=opts.mode==='walk'?HAND8_150[dir][opts.f&7]:[0,0];
@@ -8923,7 +9314,7 @@ function compositeFrame143(layers,dir,opts){
   putWarped144(g,shield,dir,Z131.shield[dir],{furCut:true},opts,-hand[0]*.35,-hand[1]*.35);
  /*CLOTH144 맨팔은 갑옷 아래: 소매가 팔을 덮고, 헴 아래 다리 + 소매 밖
    손/전완만 위에 복원한다 (옷이 몸에서 벗어나는 인상 제거)*/
- g.drawImage(layers.fur,0,0);
+ g.drawImage(fur169,0,0); /*PROP169*/
  if(G.equip.armor){
   /*CLOTH144 마스크 구멍(정지 팔 자리) 메우기: 착용 셀 전체를 갑옷 존에
     클립해 워프해 깔고 마스크를 위에 얹는다. 안 그러면 움직인 맨팔 털이
@@ -8931,19 +9322,53 @@ function compositeFrame143(layers,dir,opts){
   putWarped144(g,G.equip.armor,dir,Z131.armor[dir],{furCut:true},opts,0,0)} /*ANIM147 no neckline tear*/
  g.save();g.beginPath();
  g.rect(0,388,512,124);           /*헴 아래 다리 스트라이드*/
- g.rect(0,282,176,150);g.rect(336,282,176,150); /*ANIM147 소매 밖 손/전완 넓게*/
- g.clip();g.drawImage(layers.fur,0,0);g.restore();
- drawBoots166(g,dir,opts); /*BOOT166 방향별 마스크+실측 발 앵커*/
+ /*ROBE168: 소매 밖 손 복원 사각형이 무기 든 쪽 맨팔 털까지 갑옷 위에
+   다시 그려 로브 옆자락이 크림색으로 찢어져 보였다(걷기/캐스트 실측).
+   무기 든 쪽은 그립 손(무기 마스크)이 팔을 대신하므로 복원을 끄고,
+   캐스트는 양쪽 다 끈다(시전 팔은 무기/대표 셀 담당). 반대쪽 손은
+   유지하되 헴(y388+) 겹침을 없애 자락 shred를 막는다. 갑옷이 없으면
+   찢길 옷이 없으므로 기존 복원을 그대로 둔다.*/
+ const _arm168=G.equip.armor?armSides140(G.equip.weapon,dir):[];
+ const _cast168=opts.mode==='cast'&&!!G.equip.armor;
+ if(!_cast168&&!_arm168.includes('L')&&dir!==3)g.rect(0,282,160,106);
+ if(!_cast168&&!_arm168.includes('R')&&dir!==2)g.rect(352,282,160,106);
+ if(dir>=2&&!_cast168&&!_arm168.length){g.rect(0,282,160,106);g.rect(352,282,160,106)}
+ g.clip();g.drawImage(fur169,0,0);g.restore(); /*PROP169*/
+ /*PROP169 발바닥 정규화(469)만큼 부츠도 이동해 발과 분리 방지*/
+ g.save();if(opts.mode==='walk')g.translate(0,469-PROP169_SOLE[dir][_f169]);
+ drawBoots166(g,dir,opts);g.restore(); /*BOOT166 방향별 마스크+실측 발 앵커*/
  if(G.equip.helmet){
   const mo=G.equip.helmet==='frosthelm'
    ?{furCut:true,maskScale:.84,maskAnchor:[256,205]}:{furCut:true};
   putWarped144(g,G.equip.helmet,dir,Z131.helmet[dir],mo,opts,0,0)}
- restoreFace164(g,layers.base,dir,0); /*FACE164 걷기/시전 얼굴 원본 보장*/
+ restoreFace164(g,base169,dir,0); /*PROP169 정규화된 얼굴 복원*/ /*FACE164 걷기/시전 얼굴 원본 보장*/
  if(G.equip.amulet&&dir!==1){
   const touch=dir===0?[232,235,282,340]:dir===2?[180,235,232,340]:[280,235,332,340];
   putWarped144(g,G.equip.amulet,dir,Z131.amulet[dir],{thresh:55,minComp:26,touch},opts,0,0)}
  if(shield&&(dir===0||dir===2))
   putWarped144(g,shield,dir,Z131.shield[dir],{furCut:true},opts,-hand[0]*.35,-hand[1]*.35);
+ /*ROBE168 캐스트: 시전 팔 맨털이 갑옷 실루엣 밖으로 크림색 날개처럼
+   남았다(전수 프로브 cast fur 최대 ~1800). 무기 그리기 전, 몸통 밴드
+   (y225~392)에서 갑옷 실루엣(blur12) 밖 털색 픽셀만 지운다. 머리/다리/
+   그립 손은 보존한다.*/
+ if(opts.mode==='cast'&&G.equip.armor)try{
+  const _am168=maskLayer131(G.equip.armor,dir,[Z131.armor[dir]],null,{furCut:true});
+  if(_am168){
+   const _sil168=document.createElement('canvas');
+   _sil168.width=_sil168.height=512;
+   const _sg168=_sil168.getContext('2d');
+   try{_sg168.filter='blur(12px)'}catch(e){}
+   _sg168.drawImage(warpLayer144(_am168,dir,opts,0,0),0,0);
+   const _sd168=_sg168.getImageData(0,0,512,512).data;
+   const _img168=g.getImageData(0,0,512,512),_d168=_img168.data;
+   const _grip168=G.equip.weapon?grip512(G.equip.weapon,dir):[256,309];
+   for(let y=225;y<392;y++)for(let x=0;x<512;x++){
+    const i=(y*512+x)*4;if(_d168[i+3]<=40||_sd168[i+3]>=36)continue;
+    const r=_d168[i],gg=_d168[i+1],b=_d168[i+2];
+    if(!(r>175&&gg>130&&b>80&&(r-b)<=130&&(r-gg)<=72&&r>gg+8&&gg>b+18))continue;
+    if(((x-_grip168[0])/52)**2+((y-_grip168[1])/58)**2<=1)continue;
+    _d168[i+3]=0}
+   g.putImageData(_img168,0,0)}}catch(e){}
  if(opts.rep)g.drawImage(layers.rep,0,0); /*구워진 대표 무기 복원*/
  /*AUDIT-A164b (2026-12-23 전수검수 A조): 활/폭풍활이 걷기 프레임에서
    통째로 사라졌다(정지 셀에만 있고 col1-8 없음, 전 방향 실측). 캐스트는
@@ -9012,7 +9437,7 @@ function bakeRealCast143(stills,masks,kind){
    const _sway143=d<2?[-20,0,27][_seq143]*(d===0?1:-1):0; /*ANIM143 시전 중심x 이동*/
    g.translate(f*640+320+_fwd143[0]*_lunge143+_sway143,d*640+534+_fwd143[1]*_lunge143*.6);
    g.rotate(_fwd143[0]*[-2,0,3][_seq143]*Math.PI/180);
-   g.scale(1,[_seq143===2?.97:1.01][0]);
+   g.scale(1,1); /*PROP169 캐스트 셀 세로 스케일 펄스(.97/1.01) 제거: 부분 크기 출렁임*/
    g.drawImage(cell,-256,-470);g.restore()}}
  return cast}
 /*MOBILE161 (Jun 2026-12-23 phone: character not visible): the 512 look
@@ -9156,8 +9581,9 @@ function buildLook512(key){
    weaponStrips131(G.equip.weapon,d).forEach((strip,si)=>{
      /*RETUNE131 시전 무기 마스크도 베이스 차이 추출(구 실루엣 빼기는
        몸통을 가로지르는 샤프트/칼날에 구멍을 냈다)*/
-     const mc=maskLayer131(G.equip.weapon,d,[strip],
+     let mc=maskLayer131(G.equip.weapon,d,[strip],
        gripEllipses131(G.equip.weapon,d,si),weaponOpts140(G.equip.weapon,d,si));
+     if(mc&&G.equip.armor)mc=stripArmFur168(mc,G.equip.weapon,d,si);
      if(mc)masks[d].push(mc)});
  const mkCast127=leadSide=>{
   const cast=document.createElement('canvas');cast.width=3840;cast.height=2560; /*MOTION127 셀640 패딩: 휘두른 무기 끝 잘림 방지*/
@@ -10896,14 +11322,14 @@ const ZELDA135_DATA={
   // PALACE1222 (Jun: no random placement, a real palace): one ceremonial
   // N-S axis x=3600 - palace set back at the north end, BANK/SECURITIES
   // wings forward of it framing the forecourt, ARCADE/PARLIAMENT on the
-  // same columns (x=2820/4380) framing the plaza south corners. West =
+  // same columns (x=2860/4340) framing the plaza south corners. West =
   // daily life (bank/arcade/board/market/herb), east = state
   // (securities/parliament/statue/well). Plaza centre stays open at the
   // axis x east-west road crossing (3600,2250).
-  ['building',2820,1780,'bldBank','BANK','bank'],['building',3600,1660,'palaceWall','PALACE','palace'],
-  ['building',4380,1780,'bldSecurities','SECURITIES','securities'],
-  ['building',2820,3180,'bldArcade','ARCADE SHOP','shop'],
-  ['building',4380,3180,'bldParliament','PARLIAMENT','parliament'],
+  ['building',2860,1780,'bldBank','BANK','bank'],['building',3600,1680,'palaceWall','PALACE','palace'], /*MAP169 columns inset from walls, palace base clear of north wall*/
+  ['building',4340,1780,'bldSecurities','SECURITIES','securities'],
+  ['building',2860,3160,'bldArcade','ARCADE SHOP','shop'], /*MAP169 south front yard + street south of the facade*/
+  ['building',4340,3160,'bldParliament','PARLIAMENT','parliament'],
   /*NPC-OVERLAP1222 (Jun: NPC는 겹치는 애들이 없어야 한다) audited vs
     sprite draw box 195 / alpha body 76-88w / name tag / interact r150 /
     tall-prop alpha boxes (PALACE1222 layout): NPC-NPC centre >=320,
@@ -10924,8 +11350,8 @@ const ZELDA135_DATA={
   // pairs flank the south avenue; rocks close the south garden row
   // (were sitting on the east-west road centreline).
   ['mortar',3200,2760],
-  ['rock',2820,3420],['rock',4380,3420],
-  ['grass',3000,3300],['grass',4200,3300],['pot',3300,2920],['pot',3900,2920],
+  ['rock',3120,3430],['rock',4080,3430], /*MAP169 clear of south front yards*/
+  ['grass',3180,3310],['grass',4020,3310],['pot',3260,2860],['pot',3940,2860],
   ['torch',3400,1800],['torch',3800,1800],['water',3600,3060]
   ]
 };
@@ -10951,7 +11377,7 @@ function z135Prop(kind,x,y,extra){const p={decor:'z135',kind,x,y,extra,
  if(kind==='water'){p.rx=190;p.ry=72;p.r=190}
  if(kind==='block'){p.rx=46;p.ry=30;p.r=52}
  if(kind==='cracked'){p.rx=58;p.ry=34;p.r=64}
- if(kind==='building'){p.rx=232;p.ry=62;p.cy=-34;p.r=232;p.w=540} /*ASSET143C 440->540 display (manifest 640), collision rx scaled, ry/cy kept*/
+ if(kind==='building'){p.rx=235;p.ry=140;p.cy=-140;p.r=235;p.w=500} /*MAP169 footprint polygon below; rx/ry = hash bounds only*/
  if(kind==='gate'||kind==='portal'){p.rx=70;p.ry=26;p.r=70}
  if(kind==='mortar'){p.rx=70;p.ry=26;p.r=70} /*PROP131 golden mortar*/
  if(kind==='rock'){p.rx=55;p.ry=24;p.r=55} /*PROP131 decor rock*/
@@ -10969,16 +11395,33 @@ function z135StageProps(n){if(Z135.propsCache['s'+n])return Z135.propsCache['s'+
 function z135HubProps(){if(Z135.propsCache.hub)return Z135.propsCache.hub;
  const out=ZELDA135_DATA.hub.map(a=>{const p=z135Prop(a[0],a[1],a[2],a[4]||a[3]);
   if(a[0]==='building'){p.img=a[3];p.label=a[4];p.facility=a[5];
-   if(p.img==='bldSecurities'){p.w=330;p.rx=163;p.ry=56;p.cy=-30;p.r=163} /*ASSET143C tall sheet 260->330 (h~585)*/
-   if(p.img==='palaceWall'){p.w=700;p.rx=305;p.r=305} /*BOTW162 palace hierarchy: 700 vs 540 wings (was 580, only 7% larger)*/ 
-   /*PLACE1222 (Jun: the door must be at the door's position) the iso
-     sprites put the entrance on the SW face, stair foot at x~0.32 of
-     the sheet - not at the sprite centre the prompt/collision used.
-     anchor = measured door forecourt (stair foot + outward step);
-     interact distance is measured there, and freemap collide leaves
-     a doorway notch so the player can stand in front of the door.*/
-   p.anchor=p.img==='bldSecurities'?{dx:-78,dy:-13}:p.img==='palaceWall'?{dx:-142,dy:-54}:{dx:-118,dy:-45}} /*BOTW162 palace anchor scales with sprite*/
-  if(a[0]==='npc'){p.label=a[3];p.facility=a[4]}
+   /*MAP169 building scale hierarchy: palace 720 > wings 500 >
+     securities 300 (tall sheet, h~532, no longer taller than palace).
+     Footprint = measured iso base diamond (alpha rows: west corner
+     x.10/y.72, south tip x.68/y1.0, east x.97/y.72, north x.40/y.55),
+     NOT the old shallow ellipse that left invisible walls west/east
+     and walkable roof north. anchor = door forecourt on the SW face;
+     door = point on the SW footprint edge (corridor end, no notch
+     snap). Bounds register the whole sprite in every overlapped chunk.*/
+   const _bh=p.img==='bldSecurities'?532:p.img==='palaceWall'?695:500;
+   if(p.img==='bldSecurities'){p.w=300;p.rx=141;p.ry=150;p.cy=-150;p.r=141}
+   if(p.img==='palaceWall'){p.w=720;p.rx=338;p.ry=195;p.cy=-195;p.r=338}
+   /*MAP169 west buildings flip: every sprite faces SW, so BANK/
+     ARCADE turned their backs to the ceremonial axis. Mirroring the
+     west pair makes all four wings face the plaza (SE/SW symmetry);
+     no baked text on these sprites, only the crescent flips.*/
+   p.flip=(p.img==='bldBank'||p.img==='bldArcade')?1:0;
+   const _fx=p.flip?-1:1;
+   p.foot=[[-.40*p.w*_fx,-.28*_bh],[-.10*p.w*_fx,-.45*_bh],
+           [.47*p.w*_fx,-.28*_bh],[.18*p.w*_fx,0]];
+   p.bounds=[p.x-p.w/2,p.y-_bh,p.x+p.w/2,p.y+12];
+   p.anchor=p.img==='bldSecurities'?{dx:-71,dy:-12}
+     :p.img==='palaceWall'?{dx:-146,dy:-51}:{dx:-109*_fx,dy:-42};
+   /*door point sits 12px OUTSIDE the front edge so the corridor never
+     carries the player inside the footprint (audit: 34px exit push)*/
+   p.door=p.img==='bldSecurities'?{dx:-94,dy:-82}
+     :p.img==='palaceWall'?{dx:-174,dy:-117}:{dx:-134*_fx,dy:-93}}
+  if(a[0]==='npc'){p.label=a[3];p.facility=a[4];npcInit1223(p)} /*NPC-LIVING1223*/
   if(a[0]==='portal'){p.stageN=a[3];p.label='STAGE '+a[3]}
   return p});
  Z135.propsCache.hub=out;return out}
@@ -11117,7 +11560,7 @@ function z135Act(){const p=Z135.near;if(!p||G.title||G.over||G.panel)return fals
    stageSave.sel=p.stageN;renderStageSel();Z135.mode='field';
    restartRun(true);return true}
   case 'building':return z135Facility(p.facility);
-  case 'npc':return z135Npc(p.facility);
+  case 'npc':return z135Npc(p.facility,p); /*NPC-LIVING1223*/
   case 'plate':msg('◉ It wants weight. A block, maybe.');return true;
   case 'mortar':msg('⚗ The Golden Mortar. Moon herbs will be ground here — alchemy opens with Kingdom stage 1.');return true;
  }return false}
@@ -11126,9 +11569,10 @@ function z135Facility(f){
  if(f==='parliament'){openPanel('quest');return true}
  if(f==='bank'){msg('🏛 BANK · wallet '+fmtCoins(G.coins)+' SOM · deposits & loans open with Kingdom stage 1.');return true}
  if(f==='securities'){msg('📈 SECURITIES · four stocks, weekly dividends — opens with Kingdom stage 1.');return true}
- if(f==='palace'){msg('♛ The Moon King watches the plaza. Kingdom upgrades Lv '+kingdomTotalLv()+'/18.');return true}
+ if(f==='palace'){openPanel('contract');return true} /*MAP169 palace door = royal decree audience, same panel as the board*/
  return true}
-function z135Npc(f){
+function z135Npc(f,p){if(p&&p._npc&&p._npc.scare>0){ /*NPC-LIVING1223*/
+  msg('🐰 “'+(p._npc.say||'Eek!')+'”');return true}
  if(f==='quest'){const q=ZELDA135_DATA.quest;
   const today=new Date().toDateString();
   if(Z135.save.questDay===today){
@@ -11149,6 +11593,148 @@ function z135Npc(f){
   msg('🐰 '+lines[(Z135.save.questDone+kingdomTotalLv())%lines.length]);
   return true}
  return true}
+// ---- NPC-LIVING1223: living townsfolk (Jun 2026-12-23) ------------------
+// Jun: "마을에서 스킬 못 쓰게 하는 건 아닌 것 같애. 젤다도 스킬 전부 쓸
+// 수 있고 NPC가 맞아도 데미지는 안 들어가지만 무서워하거나 왜 때리냐고
+// 이야기하잖아. NPC들도 가만히 있는데 움직여야 해, 살아있는 것처럼."
+// So: town attacks are allowed (run-logic/unique-fx), NPCs have no hp and
+// are never enemies - they startle, hop, flee, cower and talk. Between
+// scares they wander around their home spot, idle, look at the player and
+// chat, each at their own pace. Anti-farm lives on the enemy side (ward
+// leash, run-logic), not by locking the player's buttons.
+const NPC1223_LINES={
+ scare:['Eek!','Hey! Watch it!','Careful, Your Majesty!','Why are you swinging that?!',
+  'That nearly hit my ears!','Mercy! I am just a citizen!'],
+ escalate:['Stop it! Guards!','Again?! I will tell the King! Oh. You ARE the King.',
+  'My poor heart cannot take this!'],
+ herb:['Moon herbs grow where grass glints gold.','Mind the mortar, dear.',
+  'Tea first. Adventure second.','Your crown is crooked, Your Majesty.'],
+ baker:['Fresh moon-bread, still warm!','Try not to swing near the stall, eh?',
+  'Hungry heroes hunt better.','Smell that? That is my oven.'],
+ citizen:['Lovely moonlight today.','South Fields first, they say.',
+  'I saw a golden glint in the grass once.','The palace steps are my favourite view.',
+  'Own your tools, that is the kingdom way.']};
+function npcInit1223(p){
+ p.npcArt=p.label==='BAKER'?'propCitizenBaker'
+  :p.label==='HERB KEEPER'?'propCitizenHerb'
+  :p.x>3800?'propCitizenBook':'propCitizenParasol'; /*identity fixed at home:
+    was chosen by live p.x, so a wandering citizen would swap sprites*/
+ p._npc={hx:p.x,hy:p.y,mode:'idle',t:.4+Math.random()*1.6,tx:p.x,ty:p.y,
+  face:p.x<3600?1:-1,walkPh:Math.random()*6.28,say:'',sayT:0,scare:0,
+  scareT:0,reactCd:0,hits:0,hitWindow:0,stuckT:0,px:p.x,py:p.y,
+  speed:p.label==='HERB KEEPER'?34:p.label==='BAKER'?50:44+(p.seed%3)*6,
+  radius:p.label==='HERB KEEPER'?130:p.label==='BAKER'?170:190,
+  hashX:p.x,hashY:p.y};
+ return p}
+function npcSay1223(p,text,dur){const n=p._npc;if(!n)return;
+ n.say=text;n.sayT=dur||2.4}
+function npcStartle1223(p,sx,sy,strong){
+ const n=p._npc;if(!n||n.reactCd>0)return false;
+ n.reactCd=2.2;n.hits=n.hitWindow>0?n.hits+1:1;n.hitWindow=14;
+ n.scare=strong?2.0:1.1;n.scareT=.45;
+ n.face=P.x>=p.x?1:-1; /*look at the king who did it*/
+ const pool=n.hits>=3?NPC1223_LINES.escalate:NPC1223_LINES.scare;
+ npcSay1223(p,pool[Math.floor(Math.random()*pool.length)],2.6);
+ if(strong){ /*hop, then run a few steps away from the blast*/
+  let dx=p.x-sx,dy=p.y-sy;const d=Math.hypot(dx,dy)||1;
+  dx=dx/d+(p.x-P.x)/300;dy=dy/d+(p.y-P.y)/300;
+  const d2=Math.hypot(dx,dy)||1;
+  n.mode='flee';n.t=.8;n.tx=p.x+dx/d2*190;n.ty=p.y+dy/d2*120}
+ else{n.mode='cower';n.t=1.0}
+ /*neighbours hear it too - a town reacts, not just one statue*/
+ for(const q of z135HubProps()){if(q===p||q.kind!=='npc'||!q._npc)continue;
+  if(Math.hypot(q.x-p.x,q.y-p.y)<350&&q._npc.reactCd<=0&&q._npc.scare<=0){
+   q._npc.scare=.7;q._npc.scareT=.35;q._npc.reactCd=1.6;
+   q._npc.face=p.x>=q.x?1:-1;
+   if(q._npc.mode==='walk'){q._npc.mode='idle';q._npc.t=1.4}
+   if(Math.random()<.6)npcSay1223(q,'?!',1.4)}}
+ return true}
+/*called by basic attack / skill / unique when they fire (run-logic,
+  unique-fx) and by the projectile check in the tick below. dx,dy = aim
+  direction when there is one: only townsfolk in front startle. */
+function npcReactToAttack(x,y,r,dx,dy){
+ if(typeof G==='undefined'||G.title||G.over)return;
+ for(const p of z135HubProps()){if(p.kind!=='npc'||!p._npc)continue;
+  const vx=p.x-x,vy=p.y-y,d=Math.hypot(vx,vy);
+  if(d>r)continue;
+  if(dx!==undefined&&d>95&&(vx*dx+vy*dy)/Math.max(1,d)<.15)continue;
+  npcStartle1223(p,x,y,d<r*.72)}}
+function npcPickTarget1223(p){const n=p._npc;
+ for(let i=0;i<6;i++){const a=Math.random()*6.283,
+   rr=n.radius*(.35+Math.random()*.65);
+  const tx=Math.max(2540,Math.min(4660,n.hx+Math.cos(a)*rr));
+  const ty=Math.max(1340,Math.min(3460,n.hy+Math.sin(a)*rr*.72));
+  if(Math.hypot(tx-p.x,ty-p.y)>70){n.tx=tx;n.ty=ty;return}}
+ n.tx=n.hx;n.ty=n.hy}
+function npcLivingTick(dt){
+ if(G.title||G.over||G.panel||G.paused)return;
+ if(Z135._npcChatCd===undefined)Z135._npcChatCd=6;
+ Z135._npcChatCd-=dt;
+ for(const p of z135HubProps()){if(p.kind!=='npc')continue;
+  if(!p._npc)npcInit1223(p);
+  const n=p._npc;
+  n.reactCd=Math.max(0,n.reactCd-dt);
+  n.scare=Math.max(0,n.scare-dt);n.scareT=Math.max(0,n.scareT-dt);
+  n.sayT=Math.max(0,n.sayT-dt);if(n.sayT<=0)n.say='';
+  n.hitWindow=Math.max(0,n.hitWindow-dt);if(n.hitWindow<=0)n.hits=0;
+  const distP=Math.hypot(P.x-p.x,P.y-p.y);
+  if(distP>1700)continue; /*far townsfolk sleep: no cost, resume on approach*/
+  /*projectiles that actually reach a townsfolk: no damage, big feelings*/
+  if(n.reactCd<=0){
+   let hit=false;
+   for(const l of lances)if(Math.hypot(l.x-p.x,l.y-(p.y-70))<86){hit=true;break}
+   if(!hit)for(const f of fires)if(Math.hypot(f.x-p.x,f.y-(p.y-70))<86){hit=true;break}
+   if(!hit)for(const f of falls)if(f.t>=0&&Math.hypot(f.x-p.x,f.y-p.y)<f.r+36){hit=true;break}
+   if(hit)npcStartle1223(p,P.x,P.y,true)}
+  n.t-=dt;
+  if(n.mode==='idle'||n.mode==='cower'){
+   if(distP<210&&n.scare<=0)n.face=P.x>=p.x?1:-1; /*notice the king*/
+   else if(Math.random()<dt*.25)n.face*=-1; /*look around*/
+   if(n.mode==='idle'&&distP<300&&Z135._npcChatCd<=0&&!n.say){
+    const pool=p.facility==='quest'?NPC1223_LINES.herb
+     :p.label==='BAKER'?NPC1223_LINES.baker:NPC1223_LINES.citizen;
+    npcSay1223(p,pool[Math.floor(Math.random()*pool.length)],3);
+    Z135._npcChatCd=16+Math.random()*12}
+   if(n.t<=0){if(n.mode==='cower'){n.mode='idle';n.t=1.5+Math.random()*2}
+    else{npcPickTarget1223(p);n.mode='walk';n.t=14;n.stuckT=0}}}
+  else{ /*walk / flee */
+   const sp=n.mode==='flee'?168:n.speed;
+   const dx=n.tx-p.x,dy=n.ty-p.y,d=Math.hypot(dx,dy);
+   if(d<14||n.t<=0){n.mode=n.mode==='flee'?'cower':'idle';
+    n.t=n.mode==='cower'?1.1:1.8+Math.random()*2.6}
+   else{
+    const ox=p.x,oy=p.y;
+    p.x+=dx/d*sp*dt;p.y+=dy/d*sp*dt;
+    if(Math.abs(dx)>8)n.face=dx>0?1:-1;
+    n.walkPh+=dt*(n.mode==='flee'?13:8.5);
+    collide(p,26); /*buildings/props are solid; fmCollide skips self*/
+    /*separation: townsfolk do not merge into one rabbit*/
+    for(const q of z135HubProps()){if(q===p||q.kind!=='npc')continue;
+     const sx=p.x-q.x,sy=p.y-q.y,sd=Math.hypot(sx,sy);
+     if(sd>0&&sd<64){p.x+=sx/sd*(64-sd)*.5;p.y+=sy/sd*(64-sd)*.5}}
+    p.x=Math.max(2480,Math.min(4720,p.x));
+    p.y=Math.max(1280,Math.min(3520,p.y));
+    const moved=Math.hypot(p.x-ox,p.y-oy);
+    if(moved<sp*dt*.3){n.stuckT+=dt;
+     if(n.stuckT>.8){n.mode='idle';n.t=1+Math.random()*2;n.stuckT=0}}
+    else n.stuckT=0;
+    /*spatial hash follows the townsfolk (player collision stays honest)*/
+    if(Math.hypot(p.x-n.hashX,p.y-n.hashY)>80){n.hashX=p.x;n.hashY=p.y;
+     if(typeof FM!=='undefined')FM.hashDirty=true}}}}
+}
+function npcBubble1223(p){const n=p._npc;
+ if(!n||!n.say||n.sayT<=0)return;
+ ctx.font='800 15px system-ui';ctx.textAlign='center';
+ const tw=Math.min(250,ctx.measureText(n.say).width+26);
+ const a=Math.min(1,n.sayT/.35);
+ ctx.save();ctx.globalAlpha*=a;
+ ctx.fillStyle='rgba(255,252,240,.96)';ctx.strokeStyle='rgba(90,70,30,.85)';
+ ctx.lineWidth=2;ctx.beginPath();
+ ctx.roundRect(-tw/2,-216,tw,34,12);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-7,-183);ctx.lineTo(7,-183);ctx.lineTo(0,-170);
+ ctx.closePath();ctx.fillStyle='rgba(255,252,240,.96)';ctx.fill();
+ ctx.fillStyle='#2a2118';ctx.fillText(n.say,0,-194,tw-14);
+ ctx.restore()}
 // ---- element reactions + prop timers ------------------------------------
 function z135TickProps(dt){for(const p of z135Props()){
  if(p.state==='burning'){p.t-=dt;
@@ -11246,10 +11832,10 @@ function z135PropSprite(p){
   /*V156 NPC scale unified with the player (175px draw box): was 195,
     ~1.6x the player's visible body. 162 keeps feet at the same anchor
     (top = -(162-16)); poses/silhouettes unchanged (Jun NPC rule).*/
-  case 'npc':return p.label==='BAKER'?['propCitizenBaker',162,162,-146]
-   :p.label==='HERB KEEPER'?['propCitizenHerb',162,162,-146]
-   :p.x>3800?['propCitizenBook',162,162,-146] /*east CITIZEN*/
-   :['propCitizenParasol',162,162,-146]; /*plaza CITIZEN*/
+  case 'npc':return [p.npcArt||(p.label==='BAKER'?'propCitizenBaker'
+   :p.label==='HERB KEEPER'?'propCitizenHerb'
+   :p.x>3800?'propCitizenBook':'propCitizenParasol'),162,162,-146];
+   /*NPC-LIVING1223 art fixed at home (npcInit1223), not by live x*/
   case 'mortar':return ['propGoldenMortar',190,190,-178]; /*BOTW162 was 1.5x player height*/
   case 'rock':return ['propRock',172,172,-160];
  }return null}
@@ -11292,8 +11878,18 @@ function z135DrawSprite(p,now,sway){
  const _im140=(p.kind==='torch'&&p.state!=='lit')
   ?variant140(key,'grayscale(.85) brightness(.62)'):im; // FREEMAP140 baked
  /*P1FIX142 mirror half the scatter sprites so repeats are less obvious*/
- if(((p.kind==='rock'||p.kind==='grass'||p.kind==='pot'||p.kind==='cracked')
-    &&p.seed%2)){ctx.save();ctx.scale(-1,1); /*NPC-UNIQUE1222 herb no longer mirrored*/
+ if(p.kind==='npc'&&p._npc){ /*NPC-LIVING1223 alive: face/walk/hop/breathe*/
+  const n=p._npc,walking=n.mode==='walk'||n.mode==='flee';
+  const hop=n.scareT>0?-Math.sin((.45-n.scareT)/.45*Math.PI)*24:0;
+  const bobY=walking?-Math.abs(Math.sin(n.walkPh))*3.5:0;
+  const shake=n.mode==='cower'?Math.sin(now*42+p.seed)*1.6:0;
+  const breathe=walking?1:1+Math.sin(now*2.1+p.seed)*.008;
+  ctx.save();ctx.translate(shake,hop+bobY);
+  if(walking)ctx.rotate(Math.sin(n.walkPh)*.032);
+  ctx.scale(n.face<0?-1:1,breathe);
+  ctx.drawImage(_im140,-w/2,top-(breathe-1)*146,w,h);ctx.restore()}
+ else if(((p.kind==='rock'||p.kind==='grass'||p.kind==='pot'||p.kind==='cracked')
+    &&p.seed%2)){ctx.save();ctx.scale(-1,1);
    ctx.drawImage(_im140,-w/2,top+bob,w,h);ctx.restore()}
  else ctx.drawImage(_im140,-w/2,top+bob,w,h);
  if(p.kind==='torch'&&p.state==='lit'){ctx.save();
@@ -11326,7 +11922,7 @@ function z135DrawSprite(p,now,sway){
   const sub=p.kind==='portal'?'FREE HUNT · NO TIMER'
    :'RETREAT · NO PENALTY';
   z135LabelPlate(label,sub,now,p)}
- else if(p.kind==='npc'){z135NameTag(p.label,p)} /*NPC-UNIQUE1222 herb basket is in the sprite now; grass tuft overlay removed*/
+ else if(p.kind==='npc'){z135NameTag(p.label,p);npcBubble1223(p)} /*NPC-LIVING1223 speech*/
  return true}
 function z135NameTag(text,p){/*HUD157: world labels only near player (<=280px), max clutter budget*/if(p&&Math.hypot(P.x-p.x,P.y-p.y)>280)return;ctx.font='900 17px system-ui';
  ctx.textAlign='center';
@@ -11485,11 +12081,17 @@ function z135Draw(p){const now=performance.now()/1000;
   /*QAFIXC shadow = base footprint ellipse under the sprite (was a
     detached r150 disc south of a w340 miniature). Anchor: image bottom
     (front base corner) at p.y+10, the y-sort / collision ground line.*/
-  groundShadow(0,-18,bw*.48,bw*.135); /*QAFIXC soft footprint*/
+  /*MAP169 contact shadow = footprint diamond itself (was an ellipse
+    that matched neither sprite nor collision)*/
+  if(p.foot){ctx.save();ctx.fillStyle='rgba(4,6,20,.34)';
+   ctx.beginPath();p.foot.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]+9)
+     :ctx.moveTo(q[0],q[1]+9));ctx.closePath();ctx.fill();ctx.restore()}
+  else groundShadow(0,-18,bw*.48,bw*.135);
   /*QAFIXC ghost the building when the player stands behind it, so the
     player is occluded-but-visible instead of drawn on the roof.*/
   const _behind=P.y<p.y-70&&Math.abs(P.x-p.x)<bw/2&&P.y>p.y-h-40;
   ctx.save();if(_behind)ctx.globalAlpha*=.36; /*QAFIXC x2 passes (sort+replay)*/
+  if(p.flip)ctx.scale(-1,1); /*MAP169 west wings face the axis*/
   if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,-bw/2,-h+10,bw,h);
   else{ctx.fillStyle='#26315e';
    ctx.beginPath();ctx.roundRect(-bw/2,-h,bw,h,14);ctx.fill();
@@ -11499,12 +12101,18 @@ function z135Draw(p){const now=performance.now()/1000;
   ctx.restore();
   /*QAFIXC nameplate above the roof: never behind the player's head
     (was at p.y+34, exactly head height when standing south).*/
-  if(Math.hypot(P.x-p.x,P.y-p.y)>620){ctx.restore();return} /*P1FIX142 near-only plate, was clipped at edge*/
+  /*MAP169 nameplate: at the door when the player is at the door
+    (roof plate was 486-669px above the prompt, off-screen on phones);
+    roof plate only as a far landmark cue.*/
+  const _da=p.anchor?Math.hypot(P.x-(p.x+p.anchor.dx),
+    P.y-(p.y+p.anchor.dy)):1e9;
+  if(_da>300&&Math.hypot(P.x-p.x,P.y-p.y)>620){ctx.restore();return}
   ctx.font='900 21px system-ui';ctx.textAlign='center';
-  const _lw=textW140(p.label,'900 21px system-ui')+36,_ly=-h+2; /*QAFIXC pill on roof edge, not clipped off-screen*/
+  const _lw=textW140(p.label,'900 21px system-ui')+36,
+    _lx=_da<=300?p.anchor.dx:0,_ly=_da<=300?p.anchor.dy-118:-h+2;
   ctx.fillStyle='rgba(10,14,38,.88)';ctx.strokeStyle='#d4af37';ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.roundRect(-_lw/2,_ly-17,_lw,34,10);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#ffe082';ctx.fillText(p.label,0,_ly+7)}
+  ctx.beginPath();ctx.roundRect(_lx-_lw/2,_ly-17,_lw,34,10);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffe082';ctx.fillText(p.label,_lx,_ly+7)}
  else if(p.kind==='npc'){shadow(0,4,36);
   const bob=Math.sin(now*2.4+p.seed)*3;
   ctx.fillStyle='#2e5c3d';ctx.beginPath();
@@ -11563,7 +12171,7 @@ step=function(dt){
     Z135.mode='field' (one world), so it was unreachable. */
  for(const e of enemies)e._hpBefore140=e.hp; // FREEMAP140 no Map alloc per step
  _z135Step(dt);
- if(!G.title&&!G.over){z135CombatFeel();z135TickProps(dt);
+ if(!G.title&&!G.over){z135CombatFeel();z135TickProps(dt);npcLivingTick(dt); /*NPC-LIVING1223*/
   Z135.near=z135Nearest()}
  z135UiTick()};
 /* WRAPCLEAN1222: render wrapper removed - mode is always 'field',
@@ -11590,6 +12198,7 @@ elemHit=function(e,baseDmg,st){const wasWet=e&&e._wet135>0;
 if(typeof window!=='undefined')window.__zelda135={Z:Z135,props:z135Props,
  act:z135Act,enter:z135Enter,
  ignite:z135Ignite,freeze:z135Freeze,breakProp:z135Break,label:z135Label,
+ npcs:()=>z135HubProps().filter(p=>p.kind==='npc'),npcReact:npcReactToAttack,
  data:ZELDA135_DATA};
 z135Ui();
 // HYBRID136 data (Jun 2026-12-21 20:50 KST, A hybrid): the kingdom map is
@@ -11659,7 +12268,10 @@ function h136SpawnContract(type){ /* the one contract spawn gate */
  const p=h136AnchorPos();return spawnEnemy(type,p.x,p.y)}
 function h136Zone(){return HYBRID136_DATA.zones[curStage().n]}
 function h136ClearField(){enemies=[];fires=[];lances=[];zones=[];
- falls=[];telegraphs=[];G.boss=null;P.castT=0;P.pendingFire=null}
+ falls=[];telegraphs=[];coins=[]; /* QA-B 12-6b: floor coins must not
+   survive contract cancel/retreat (pickup after cancel = unbudgeted
+   income on top of the kill-budget reset) */
+ G.boss=null;P.castT=0;P.pendingFire=null}
 function h136SeedZone(){const z=h136Zone();
  for(const a of z.anchors){if(Math.hypot(a[0]-P.x,a[1]-P.y)<520)continue;
   spawnEnemy(z.types[Math.floor(Math.random()*z.types.length)],a[0],a[1])}}
@@ -11677,11 +12289,16 @@ function h136Retreat(){const wasContract=!!H136.contract;
   :'♛ Back in the Kingdom. No penalty for retreating.');
  saveGame();return true}
 function h136StartContract(){const n=Math.max(1,Math.min(3,stageSave.sel||1)); // FREEMAP140 contract tier from title selector
- H136.starting=true;G.time=0; // board start is not abandoning a run
- try{restartRun(true)}finally{H136.starting=false}
  const dest=h136Dest(n);
+ /*QA-C 15.1: contract must exist BEFORE restartRun spawns the opening
+   six, or spawnEnemy tags them with the destination zoneId (free-hunt
+   aliens) and the contract leash (!e.zoneId) never applies to them.
+   The starting flag already stops every restart wrapper from clearing
+   H136.contract on this path. */
  H136.contract={stage:n,startedAt:Date.now(),dest:dest.label};
  G._contractKillPaid=0; /* P0 A-2: fresh decree budget per contract */
+ H136.starting=true;G.time=0; // board start is not abandoning a run
+ try{restartRun(true)}finally{H136.starting=false}
  msg('📜 TIER '+n+' — head '+dest.dir+' to the '+dest.label+
   '! 8:00 · budget '+RUN.contractBudget[n-1]+' SOM.'); // CONTRACT1222 destination, not the walls
  return true}
@@ -11884,7 +12501,7 @@ if(typeof window!=='undefined')window.__hybrid136={H:H136,
 // points are the biome tile canvases below).
 const FM={props:[],active:[],activeZ:[],chunks:new Map(),activeChunks:new Set(),
  hash:new Map(),hashDirty:true,delta:{},zone:null,spawnT:0,chunkT:0,
- channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.166'};
+ channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.169'}; /*MAP169*/
 try{FM.retreatFound=(Z135.save&&Z135.save.retreat)||{}}catch(e){}
 function fmHash2(x,y){/*P1FIX142 old hash clustered <0.54 for grid inputs, so
  tree/pot/bush/crystal/torch scatter never spawned. Splitmix-style mix,
@@ -11893,10 +12510,30 @@ function fmHash2(x,y){/*P1FIX142 old hash clustered <0.54 for grid inputs, so
  h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;
  return (h>>>0)/4294967296}
 // ---- registry -------------------------------------------------------------
+function fmBounds169(p){ /*MAP169 world AABB for chunk/hash registration*/
+ if(p.bounds)return p.bounds;
+ if(p.foot){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const q of p.foot){x0=Math.min(x0,p.x+q[0]);x1=Math.max(x1,p.x+q[0]);
+   y0=Math.min(y0,p.y+q[1]);y1=Math.max(y1,p.y+q[1])}
+  return[x0,y0-((p.w||0)*1.2),x1,y1+12]} /*sprite above footprint*/
+ const rx=p.rect?p.rect.hw:(p.rx||p.r||0),
+       ry=p.rect?p.rect.hh:(p.ry||(p.r?p.r*.62:0)),
+       cy=p.y+(p.rect?(p.rect.cy||0):(p.cy||0));
+ return[p.x-rx,cy-ry,p.x+rx,cy+ry]}
 function fmAdd(p,id){p._fmId=id||('p'+FM.props.length);
- const ck=Math.floor(p.x/FM_CHUNK)+','+Math.floor(p.y/FM_CHUNK);
- p._chunk=ck;if(!FM.chunks.has(ck))FM.chunks.set(ck,[]);
- FM.chunks.get(ck).push(p);FM.props.push(p);return p}
+ /*MAP169 register in EVERY overlapped chunk (was centre chunk only:
+   palace/wall sprites crossing a chunk border could pop or lose
+   collision at the seam). Active set dedupes via fmActivate Set of
+   chunks + _stamp in collide; draw list may see a prop twice only if
+   two of its chunks are active, so fmActivate dedupes by _fmId.*/
+ const b=fmBounds169(p);p._bounds=b;
+ const cx0=Math.floor(b[0]/FM_CHUNK),cx1=Math.floor(b[2]/FM_CHUNK),
+       cy0=Math.floor(b[1]/FM_CHUNK),cy1=Math.floor(b[3]/FM_CHUNK);
+ p._chunk=cx0+','+cy0;
+ for(let cx=cx0;cx<=cx1;cx++)for(let cy=cy0;cy<=cy1;cy++){
+  const ck=cx+','+cy;if(!FM.chunks.has(ck))FM.chunks.set(ck,[]);
+  FM.chunks.get(ck).push(p)}
+ FM.props.push(p);return p}
 function fmPlaceFix(q){/*PLACE1222 collision follows the picture's own
    footprint: fountain basin centre sits ~110 north of the prop point
    (was cy-58, north half of the basin walkable); a billboard stands
@@ -12015,6 +12652,54 @@ function fmVariantProps(n,ox,oy){ // garden/library copies of kingdom props
   {decor:'bookpile',x:1460,y:980,w:140,r:54,rx:52,ry:24,cy:0}]; /*PLACE1222 beside east shelf, axis path open*/
  for(const e of extra){const q=Object.assign({},e);q.x+=ox;q.y+=oy;
   fmAdd(q,(n===2?'gx':'lx')+FM.props.length)}}
+/*MAP169 (Jun 2026-12-23: buildings/wall not properly implemented, the
+  wall looked wrong) continuous castle perimeter. Design: kingdom cell
+  2400,1200-4800,3600 enclosed by a real wall on all four sides, open
+  gates on both axes (no stage lock - gates never close, portcullis
+  raised, road/avenue pass through). Directional sprites only: EW
+  segment for north/south runs, NS segment for west/east runs - the old
+  diagonal sprite rotated 67deg is retired. Collision is an axis rect
+  matching the masonry (hw42), visual thickness 120 (NS) / height 144
+  (EW) so picture and collider agree within ~18px on every side, from
+  inside AND outside. Segment sort/base y = south end so y-sort depth
+  is correct along the whole run; south wall + gate towers ghost when
+  the player stands behind (north of) them.*/
+function fmBuildWalls169(){
+ const segNS=(gx,y0,y1)=>{const n=Math.max(1,Math.ceil((y1-y0)/465)),
+   len=(y1-y0)/n;
+  for(let i=0;i<n;i++){const yb=y0+len*(i+1);
+   fmAdd({decor:'fmWallNS',img:'fmWallNS',x:gx,y:yb,len,
+    flip:gx>3600?1:0,r:42,rx:42,ry:len/2,cy:-len/2,
+    rect:{hw:42,hh:len/2,cy:-len/2},
+    bounds:[gx-62,yb-len-6,gx+62,yb+6]},
+    'wall169-'+gx+'-'+Math.round(yb))}};
+ const segEW=(gy,x0,x1)=>{const n=Math.max(1,Math.ceil((x1-x0)/520)),
+   len=(x1-x0)/n;
+  for(let i=0;i<n;i++){const xc=x0+len*(i+.5);
+   fmAdd({decor:'fmWallEW',img:'fmWallEW',x:xc,y:gy+42,len,
+    south:gy>2400?1:0,r:42,rx:len/2,ry:42,cy:-42,
+    rect:{hw:len/2,hh:42,cy:-42},
+    bounds:[xc-len/2,gy-104,xc+len/2,gy+48]},
+    'wall169-'+Math.round(xc)+'-'+gy)}};
+ const tower=(x,yBase,w,label)=>fmAdd({decor:'fmTower169',img:'fmTower',
+   kind:label?'fmLandmark':null,x,y:yBase,w,label:label||null,
+   r:58,rx:58,ry:42,cy:-42,rect:{hw:58,hh:42,cy:-42},
+   bounds:[x-w/2,yBase-w*2.38,x+w/2,yBase+8]},
+   'tower169-'+x+'-'+yBase);
+ // west/east runs with the road gate gap y2130-2370
+ for(const gx of[2400,4800]){segNS(gx,1200,2130);segNS(gx,2370,3600);
+  tower(gx,2130,190);tower(gx,2490,190)} /*gate towers flank the road*/
+ // north/south runs with the avenue gate gap x3370-3830 (gate sprite)
+ segEW(1200,2400,3370);segEW(1200,3830,4800);
+ segEW(3600,2400,3370);segEW(3600,3830,4800);
+ // gate post colliders for the NS gate sprite (passage stays open)
+ for(const gy of[1200,3600])for(const px of[3415,3785])
+  fmAdd({decor:'fmCollider',x:px,y:gy+90,r:55,rx:55,ry:70,cy:-70,
+   rect:{hw:55,hh:70,cy:-70},bounds:[px-55,gy-50,px+55,gy+96]},
+   'gatepost169-'+px+'-'+gy);
+ // four corner towers (was north pair only - asymmetric)
+ tower(2400,1270,205,'WEST TOWER');tower(4800,1270,205,'EAST TOWER');
+ tower(2400,3670,205,'SOUTHWEST TOWER');tower(4800,3670,205,'SOUTHEAST TOWER')}
 function fmBuildRegistry(){
  // kingdom: PROPS minus buildings (hub building props are interactive copies)
  for(const p of PROPS){if(p.img&&(p.img.startsWith('bld')||p.img==='palaceWall'))continue;
@@ -12028,15 +12713,16 @@ function fmBuildRegistry(){
    was w700/rx305, only 1.30x the 540 wings - under the BOTW
    benchmark 1.4x landmark hierarchy. Align to the PROPS sync
    value (760 = 1.41x540); door anchor scales with the sprite.*/
- {const _pal=FM.props.find(p=>p.img==='palaceWall');
-  if(_pal){_pal.w=760;_pal.rx=345;_pal.r=345;
-   if(_pal.anchor)_pal.anchor={dx:-154,dy:-54}}}
+ /*MAP169 palace scale/footprint/anchor are set once in z135HubProps
+   (w720, diamond foot); the old registry rescale to w760 desynced
+   ry/cy and is removed - one source of truth per building.*/
  /*P1FIX142 decree board: hybrid136 h136EnsureBoard already adds it to the
    hub props above; adding it here again drew two boards/labels stacked*/
  // east/west palace gates: arch + warning plate, walk-through (no teleport)
- for(const g of FM_GATES)fmAdd({decor:g.plateOnly?'fmPlate':'fmGate',
-  kind:'fmGate',x:g.x,y:g.y,
-  label:g.label,sub:g.sub,r:0,rx:0,ry:0,cy:0,w:340},g.id);
+ for(const g of FM_GATES)fmAdd({decor:'fmGate',kind:'fmGate',
+  axis:(g.x===2400||g.x===4800)?'ew':'ns',x:g.x,y:g.y,
+  label:g.label,sub:g.sub,r:0,rx:0,ry:0,cy:0,w:460,
+  bounds:[g.x-260,g.y-470,g.x+260,g.y+110]},g.id); /*MAP169 all 4 gates are real gate structures*/
  // moon-return circles (one-way, free, discover by walking there)
  for(const r of FM_RETREAT)fmAdd({decor:'fmRetreat',kind:'fmRetreat',x:r.x,y:r.y,
   label:r.label,retreatId:r.id,dest:r.dest,r:0,rx:0,ry:0,cy:0,w:220},r.id);
@@ -12052,10 +12738,7 @@ function fmBuildRegistry(){
  /*FREEMAP141 themed structures/landmarks (art drop integration).
    Castle wall segments flank both gates along the kingdom border; the
    gate gap stays open and wall ends can be walked around (no locks).*/
- for(const gx of[2400,4800])for(const wy of[1700,2800])
-  fmAdd({decor:'fmWall',img:'fmCastleWall',x:gx,y:wy,w:560,
-   flip:gx>3600?1:0, /*PLACE1222 east wall face outward (draw rotates)*/
-   r:60,rx:46,ry:252,cy:0},'wall'+gx+'-'+wy);
+ fmBuildWalls169(); /*MAP169 continuous perimeter, see below*/
  const lm=(img,x,y,w,label,rx)=>fmAdd({decor:'fmImg',kind:'fmLandmark',
    img,x,y,w,label,r:rx||60,rx:rx||60,ry:Math.round((rx||60)*.45),cy:0},
    'lm-'+img+'-'+x);
@@ -12063,14 +12746,13 @@ function fmBuildRegistry(){
    wall, well mirroring the mortar across the avenue, double lamps as
    the grand avenue pair at the plaza south edge, signposts inside both
    gates on the road south side*/
- lm('fmTower',2400,1440,230,'WEST TOWER',64); /*PLACE1222 on the wall
-   line at its north end (was freestanding inside the kingdom)*/
- lm('fmTower',4800,1440,230,'EAST TOWER',64);
+ /*MAP169 corner/gate towers are built with the wall (fmBuildWalls169):
+   4 corners + 4 gate towers, upright, rect collision at the base.*/
  lm('fmWell',4000,2760,150,'MOON WELL',48) /*BOTW162 scale*/; /*mirrors mortar, clear of parliament facade*/
  lm('fmStreetlampDouble',3340,2440,112,null,20);
  lm('fmStreetlampDouble',3860,2440,112,null,20);
- lm('fmSignpost',2500,2420,112,null,24); /*P1FIX142 gate plate carries the label*/
- lm('fmSignpost',4700,2420,112,null,24);
+ lm('fmSignpost',2580,2320,112,null,24); /*MAP169 clear of gate plate*/ /*P1FIX142 gate plate carries the label*/
+ lm('fmSignpost',4620,2320,112,null,24);
  lm('fmWindmill',2850,4450,360,'MOON WINDMILL',86); /*PLACE1222 on the farmland patch (was meadow, away from the farm it serves)*/
  lm('fmLighthouse',6550,4300,300,'STAR LIGHTHOUSE',72);
  lm('fmRuinPillar',640,1720,262,'GARDEN RUIN',70); /*BOTW162 unique silhouettes*/
@@ -12105,7 +12787,8 @@ function fmBuildRegistry(){
  deco('propPortal1',3600,620,240,0);deco('propPortal1',4200,4330,240,0);
  // PLACE1222 hunting/retreat gates mark the avenue's north/south
  // border crossings (was floating NW/NE of the castle gates, off-road)
- deco('propGateHunting',3600,1200,220,0);deco('propGateRetreat',3600,3600,220,0);
+ /*MAP169 north/south crossings are the open castle gate structure
+   itself (fmGate ns), not a floating deco gate beside a plate.*/
  // snow patch (NW wilds): ice pillars + frozen rock + pale stones
  deco('fmIcePillar',430,430,210,46);deco('fmIcePillar',1080,560,170,40);
  deco('fmIcePillar',760,720,140,34);deco('propRockFrozen',1240,330,190,52);
@@ -12154,18 +12837,9 @@ function fmBuildRegistry(){
  // deep-zone landmark approaches
  tree162('fmTreeCherry',540,1330,300);tree162('fmTreeBroadleaf',190,1780,315);
  deco('fmMushroom',6750,3150,200,46); /*AUDIT-B-MAP was inside the SE shelf*/deco('fmRockSpire',7020,3260,215,50);
- // kingdom planted edges, gap at the gate axis only
- for(const ex of[2620,2960,4240,4580]){
-  deco('fmBushBerry',ex,3560,175,44);deco('fmBushBerry',ex,1240,175,44)}
- /*AUDIT-B-MAP edge density: 4 bushes per border left a 1200px+
-   unmarked free run across the safe-zone line (BFS gate-gap
-   measure). Two more per border, axis gate gap stays wide open,
-   gaps between bushes stay walkable - a funnel, not a lock
-   (Jun: no stage locks). South ends of the E/W walls get one
-   each so the wall line reads to the corner.*/
- deco('fmBushBerry',3260,3540,160,42);deco('fmBushBerry',3940,3580,160,42);
- deco('fmBushBerry',3260,1260,160,42);deco('fmBushBerry',3940,1220,160,42);
- deco('fmBushBerry',2400,3320,165,42);deco('fmBushBerry',4800,3320,165,42);
+ /*MAP169 planted bush edges removed: the continuous castle wall is
+   the border now. Bushes inside the wall line read as clutter against
+   the masonry and their colliders sat in the wall walkway.*/
  // pool fork corner planting (south garden node)
  deco('fmBushBerry',3290,2870,160,40);deco('fmBushBerry',3910,2870,160,40);
  // gate forecourt torch pairs (outside each crossing)
@@ -12187,8 +12861,9 @@ function fmScatter(){ // deterministic decor, hash-seeded per 256 cell
  /*AUDIT-B-MAP ellipse-aware keep-out: centre-distance 150 let
    scatter land inside long ellipses (rock inside the east castle
    wall, ry252). Keep the prop's own ellipse + margin.*/
- const keepOut=FM.props.map(p=>[p.x,p.y+(p.cy||0),
-  Math.max(150,(p.rx||0)+70),Math.max(150,(p.ry||0)+70)]);
+ const keepOut=FM.props.map(p=>{const b=p._bounds||fmBounds169(p);
+  return[(b[0]+b[2])/2,(b[1]+b[3])/2,
+   Math.max(150,(b[2]-b[0])/2+70),Math.max(150,(b[3]-b[1])/2+70)]}); /*MAP169 bounds-aware (wall/building)*/
  for(let gx=96;gx<MAP_W;gx+=192)for(let gy=96;gy<MAP_H;gy+=192){
   const z=zoneAt(gx,gy);if(z.safe)continue;
   const h=fmHash2(gx,gy);
@@ -12251,17 +12926,20 @@ function fmActivate(force){
  else for(const k of next)if(!FM.activeChunks.has(k)){changed=true;break}
  if(!changed)return;
  FM.activeChunks=next;FM.active.length=0;FM.activeZ.length=0;
+ const _seen=new Set(); /*MAP169 multi-chunk props once*/
  for(const ck of next)for(const p of FM.chunks.get(ck)){
+  if(_seen.has(p._fmId))continue;_seen.add(p._fmId);
   FM.active.push(p);if(p.decor==='z135')FM.activeZ.push(p)}
  FM.hashDirty=true}
 function fmBuildHash(){FM.hash.clear();
- for(const p of FM.active){const rx=p.rx||p.r||0;if(!rx)continue;
-  const ry=p.ry||(p.r?p.r*.62:0),cy=p.y+(p.cy||0);
-  const x0=Math.floor((p.x-rx)/128),x1=Math.floor((p.x+rx)/128);
-  const y0=Math.floor((cy-ry)/128),y1=Math.floor((cy+ry)/128);
+ for(const p of FM.active){if(!(p.rx||p.r||p.rect||p.foot))continue;
+  const b=p._bounds||fmBounds169(p); /*MAP169 rect/foot/bounds aware*/
+  const x0=Math.floor((b[0]-40)/128),x1=Math.floor((b[2]+40)/128);
+  const y0=Math.floor((b[1]-40)/128),y1=Math.floor((b[3]+40)/128);
   for(let cx=x0;cx<=x1;cx++)for(let cy2=y0;cy2<=y1;cy2++){
    const k=cx+','+cy2;let a=FM.hash.get(k);
-   if(!a){a=[];FM.hash.set(k,a)}a.push(p)}}
+   if(!a){a=[];FM.hash.set(k,a)}a.push(p)}
+  p._hx=p.x;p._hy=p.y}
  FM.hashDirty=false}
 let _fmStamp=0;
 /*PLACE1222 bridge deck corridors (sprite axis SW-NE): standing on a
@@ -12273,25 +12951,63 @@ function fmOnBridge(o){for(const[a,b,c,d]of FM_BRIDGES){
    ((o.x-a)*vx+(o.y-b)*vy)/(vx*vx+vy*vy)));
   if(Math.hypot(o.x-(a+vx*t),o.y-(b+vy*t))<58)return true}
  return false}
+function fmCollideRect169(o,p,r){const q=p.rect,cx=p.x,cy=p.y+(q.cy||0);
+ const dx=o.x-cx,dy=o.y-cy,ax=Math.abs(dx),ay=Math.abs(dy);
+ if(ax<q.hw+r&&ay<q.hh+r){
+  const px=q.hw+r-ax,py=q.hh+r-ay;
+  if(px<py)o.x=cx+(dx<0?-1:1)*(q.hw+r);
+  else o.y=cy+(dy<0?-1:1)*(q.hh+r)}}
+function fmCollideFoot169(o,p,r){ /*MAP169 convex footprint polygon*/
+ const pts=p.foot;let inside=true,best=null;
+ for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];
+  const vx=b[0]-a[0],vy=b[1]-a[1],L=Math.hypot(vx,vy)||1;
+  /*foot points are ordered W-N-E-S (counterclockwise in screen
+    coords with y down = outward normal is (vy,-vx)/L rotated to
+    point away from centroid)*/
+  let nx=vy/L,ny=-vx/L;
+  const mx=p.x+(a[0]+b[0])/2,my=p.y+(a[1]+b[1])/2;
+  if((mx-p.x)*nx+(my-(p.y-120))*ny<0){nx=-nx;ny=-ny}
+  const d=(o.x-mx)*nx+(o.y-my)*ny; /*signed dist outside edge*/
+  if(d>0)inside=false;
+  /*closest edge = maximum signed distance; picking the minimum
+    (deepest edge) pushed hundreds of px - the old notch snap in
+    polygon form, caught by building-wall-audit door walk*/
+  if(!best||d>best.d)best={d,nx,ny}}
+ if(inside||best.d<r){const push=r-best.d;
+  o.x+=best.nx*push;o.y+=best.ny*push}}
 function fmCollide(o,r){
  o.x=Math.max(50,Math.min(MAP_W-50,o.x));
  o.y=Math.max(90,Math.min(MAP_H-50,o.y));
  if(FM.hashDirty)fmBuildHash();
+ for(let pass=0;pass<2;pass++){ /*MAP169 corner jitter: resolve twice*/
  const stamp=++_fmStamp;
  const cx=Math.floor(o.x/128),cy=Math.floor(o.y/128);
  for(let ix=cx-1;ix<=cx+1;ix++)for(let iy=cy-1;iy<=cy+1;iy++){
   const a=FM.hash.get(ix+','+iy);if(!a)continue;
-  for(const p of a){if(p._stamp===stamp)continue;p._stamp=stamp;
+  for(const p of a){if(p===o)continue; /*NPC-LIVING1223 moving props*/
+   if(p._stamp===stamp)continue;p._stamp=stamp;
    if(p.state==='done'||p.state==='cut')continue;
-   if(o===P&&p.anchor&&Math.hypot(o.x-(p.x+p.anchor.dx),
-     o.y-(p.y+p.anchor.dy))<78)continue; /*PLACE1222 doorway notch*/
+   /*MAP169 door corridor replaces the 78px notch exemption that
+     teleported the player up to 242px when leaving the notch:
+     inside the anchor->door capsule the footprint is open, and the
+     corridor ends AT the footprint edge, so there is no deep-inside
+     state to snap out of.*/
+   if(o===P&&p.anchor&&p.door){
+    const ax=p.x+p.anchor.dx,ay=p.y+p.anchor.dy,
+          bx=p.x+p.door.dx,by=p.y+p.door.dy,
+          vx=bx-ax,vy=by-ay,
+          t=Math.max(0,Math.min(1,((o.x-ax)*vx+(o.y-ay)*vy)/
+            (vx*vx+vy*vy||1)));
+    if(Math.hypot(o.x-(ax+vx*t),o.y-(ay+vy*t))<44)continue}
    if(o===P&&(p.kind==='water'||p.decor==='pond')&&fmOnBridge(o))
     continue; /*PLACE1222 bridge deck over water*/
+   if(p.foot){fmCollideFoot169(o,p,r);continue}
+   if(p.rect){fmCollideRect169(o,p,r);continue}
    const rx=(p.rx||p.r)+r,ry=(p.ry||p.r*.62)+r*.62;
    const dx=o.x-p.x,dy=o.y-(p.y+(p.cy||0));
    const q=(dx/rx)*(dx/rx)+(dy/ry)*(dy/ry);
    if(q<1&&q>0){const k=1/Math.sqrt(q);o.x=p.x+dx*k;o.y=p.y+(p.cy||0)+dy*k}
-   else if(q===0)o.y=p.y+(p.cy||0)+ry}}}
+   else if(q===0)o.y=p.y+(p.cy||0)+ry}}}}
 const _fmEnemyHash=new Map(),_fmCellPool=[];
 function fmSeparateEnemies(){ // spatial hash, cell 64, pooled buckets
  for(const a of _fmEnemyHash.values()){a.length=0;_fmCellPool.push(a)}
@@ -12611,10 +13327,14 @@ function fmRoadStrip(){const dirt=IMG.fmTileDirt;
    the moonlight palette instead of reading as a pale ruler strip.*/
  const c=document.createElement('canvas');c.width=1024;c.height=240;
  const g=c.getContext('2d');
- g.globalAlpha=.66;g.drawImage(dirt,0,-136,512,512);
+ /*RECT168 (Jun 2026-12-23 캐릭터 주변 빛나는 사각형): 스프라이트 알파
+   배경이 아니라(시트 halo/테두리 알파 0 실측) 탄색 도로+대로 띠와
+   금색 대시가 스폰 교차부에서 사각형으로 읽힌 것. 띠를 어둡게/넓게
+   페더해 교차부가 빛나는 상자로 분리되지 않게 한다.*/
+ g.globalAlpha=.50;g.drawImage(dirt,0,-136,512,512);
  g.save();g.translate(1024,0);g.scale(-1,1);
  g.drawImage(dirt,0,-200,512,512);g.restore();g.globalAlpha=1;
- g.fillStyle='rgba(24,30,66,.20)';g.fillRect(0,0,1024,240);
+ g.fillStyle='rgba(24,30,66,.32)';g.fillRect(0,0,1024,240);
  for(let i=0;i<5;i++){const bx=fmHash2(i*37,11)*1024,
    by=40+fmHash2(i*53,7)*160,br=120+fmHash2(i*29,3)*150;
   const bg=g.createRadialGradient(bx,by,0,bx,by,br);
@@ -12623,8 +13343,8 @@ function fmRoadStrip(){const dirt=IMG.fmTileDirt;
   g.fillStyle=bg;g.beginPath();g.arc(bx,by,br,0,6.29);g.fill()}
  g.globalCompositeOperation='destination-in';
  const gr=g.createLinearGradient(0,0,0,240);
- gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.26,'rgba(0,0,0,1)');
- gr.addColorStop(.74,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');
+ gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.38,'rgba(0,0,0,1)');
+ gr.addColorStop(.62,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');
  g.fillStyle=gr;g.fillRect(0,0,1024,240);
  _fmRoadStrip=c;return c}
 function fmCrescentMark(x,y,r,alpha,col){ /*V160B P1-4: true crescent path;
@@ -12679,20 +13399,29 @@ function fmCarpetCanvas(){ /*TILEFIX1222 feathered carpet edge, baked once*/
   market (warm west) / civic (cool east) / forecourt / south garden
   read as places, not one undifferentiated slab (Lynch districts).*/
 const FM_PATHS162=[
- // kingdom door spurs (door anchor -> node)
- [92,[[2702,1735],[2520,1980],[2620,2200],[3060,2250]]],          // BANK door (AUDIT-B-MAP west of the stall)
- [92,[[4302,1767],[4680,1980],[4580,2200],[4140,2250]]],          // SECURITIES door (AUDIT-B-MAP east of the stall)
- [92,[[3446,1606],[3500,1840],[3540,1960]]],          // PALACE door (anchor rescaled w760)
- [92,[[2702,3135],[2880,2960],[3120,2880],[3280,2800]]],          // ARCADE door
- [92,[[4262,3135],[4080,2960],[4000,2860],[3920,2800]]],          // PARLIAMENT door
- [76,[[2990,2025],[3130,2100],[3260,2130]]],          // decree board
- [76,[[4140,2040],[4040,2100],[3940,2130]]],          // statue
+ /*MAP169 kingdom streets are paved stone (style 'stone'), not ghost
+   strokes: ring road x3000/4200 y1980/2920, door spurs that reach the
+   door forecourt without crossing a footprint, south front street
+   y3340 in front of ARCADE/PARLIAMENT facades (their doors face
+   south-west - the street belongs on the facade side), side lanes
+   x2560/4640 connecting south street to the ring. South-building
+   spurs no longer cut diagonally through the building sprite.*/
+ [92,[[3000,1980],[4200,1980],[4200,2920],[3000,2920],[3000,1980]],'stone'], // ring road
+ [92,[[2969,1738],[2969,1980],[3000,1980]],'stone'],          // BANK door (flipped, faces axis)
+ [92,[[4269,1768],[4269,1980],[4200,1980]],'stone'],          // SECURITIES door
+ [92,[[3454,1629],[3454,1900],[3520,1980]],'stone'],          // PALACE door
+ [92,[[2969,3118],[2969,3340],[3600,3340]],'stone'],          // ARCADE door (flipped) -> south street
+ [92,[[4231,3118],[4231,3340],[3600,3340]],'stone'],          // PARLIAMENT door -> south street
+ [92,[[2560,3340],[2560,2920],[3000,2920]],'stone'],          // west side lane
+ [92,[[4640,3340],[4640,2920],[4200,2920]],'stone'],          // east side lane
+ [76,[[2990,2025],[3060,1980]],'stone'],          // decree board
+ [76,[[4140,2040],[4140,1980]],'stone'],          // statue
  // district lanes: loops off the main road (market west / civic east)
- [76,[[2920,2380],[2950,2620],[3200,2920],[3280,2800]]], /*AUDIT-B-MAP east of stall, south of mortar*/
- [76,[[4280,2380],[4250,2620],[4000,2920],[3920,2800]]], /*AUDIT-B-MAP west of stall, south of well*/
+ [76,[[2920,2380],[2950,2620],[3000,2920]],'stone'],
+ [76,[[4280,2380],[4250,2620],[4200,2920]],'stone'],
  // south avenue forks around the reflecting pool (3600,3060)
- [76,[[3600,2820],[3380,2980],[3380,3300],[3520,3420]]],
- [76,[[3600,2820],[3820,2980],[3820,3300],[3680,3420]]],
+ [76,[[3600,2820],[3380,2980],[3380,3300],[3520,3420]],'stone'],
+ [76,[[3600,2820],[3820,2980],[3820,3300],[3680,3420]],'stone'],
  // garden branches (fountain / bridge / north vines), S-bends
  [76,[[1900,2250],[1400,2250],[1250,2050],[1020,1900]]], /*AUDIT-B-MAP to the moved fountain*/
  [76,[[1750,2250],[1520,2480],[1340,2600],[1230,2660]]],
@@ -12717,8 +13446,8 @@ const FM_APRONS162=[ // [x,y,rx,ry,rgba] district ground identity
  [3600,3120,620,430,'rgba(90,200,150,.06)'],   // south garden
  [1200,2250,760,620,'rgba(90,220,150,.06)'],   // garden node
  [6000,2250,760,620,'rgba(170,120,255,.06)']]; // library node
-const FM_DOOR_APRONS162=[[2702,1735],[4302,1767],[3446,1606],
- [2702,3135],[4262,3135],[2990,2025]];
+const FM_DOOR_APRONS162=[[2969,1738],[4269,1768],[3454,1629],
+ [2969,3118],[4231,3118],[2990,2025]]; /*MAP169 door anchors*/
 function fmDrawPaths162(cx,cy,vw,vh){
  const x0=cx-vw/2-160,x1=cx+vw/2+160,y0=cy-vh/2-160,y1=cy+vh/2+160;
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
@@ -12729,17 +13458,24 @@ function fmDrawPaths162(cx,cy,vw,vh){
   g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rx,0,6.29);ctx.fill();
   ctx.restore()}
- for(const[w,pts]of FM_PATHS162){
+ for(const[w,pts,style]of FM_PATHS162){
   let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
   for(const[px,py]of pts){if(px<mnx)mnx=px;if(px>mxx)mxx=px;
    if(py<mny)mny=py;if(py>mxy)mxy=py}
   if(mxx<x0||mnx>x1||mxy<y0||mny>y1)continue;
-  for(const[ww,col]of[[w,'rgba(196,204,232,.075)'],
-      [w*.52,'rgba(232,220,190,.06)']]) /*BOTW162 worn path, not ribbon;
-      AUDIT-B-MAP alpha .075/.06: .07/.055 read as ghost smudges,
-      .10/.08 as fog ribbons in after screenshots*/{
+  /*MAP169 kingdom streets: paved stone ribbon (dark edge, pale
+    stone, centre wear) so a street reads as a street; wild trails
+    keep the faint worn-path strokes.*/
+  const layers=style==='stone'
+    ?[[w+12,'rgba(30,36,70,.50)'],[w,'rgba(148,144,134,.52)'],
+      [w*.60,'rgba(188,182,166,.42)']]
+    :[[w,'rgba(196,204,232,.075)'],[w*.52,'rgba(232,220,190,.06)']];
+  for(const[ww,col]of layers){
    ctx.strokeStyle=col;ctx.lineWidth=ww;ctx.beginPath();
    ctx.moveTo(pts[0][0],pts[0][1]);
+   if(style==='stone'){ /*streets are straight, trails bend*/
+    for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+    ctx.stroke();continue}
    for(let i=1;i<pts.length-1;i++){
     const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;
     ctx.quadraticCurveTo(pts[i][0],pts[i][1],mx,my)}
@@ -12748,10 +13484,11 @@ function fmDrawPaths162(cx,cy,vw,vh){
  // so the building front, not its centre, is where the path lands
  for(const[dx,dy]of FM_DOOR_APRONS162){
   if(dx<x0||dx>x1||dy<y0||dy>y1)continue;
-  /*AUDIT-B-MAP fill only: the gold ellipse stroke read as a debug
-    ring floating on the plaza in every door screenshot*/
-  ctx.fillStyle='rgba(232,220,190,.09)';
-  ctx.beginPath();ctx.ellipse(dx,dy+18,118,40,0,0,6.29);ctx.fill()}
+  /*MAP169 worn stone threshold at the door, feathered ellipse*/
+  ctx.fillStyle='rgba(188,182,166,.34)';
+  ctx.beginPath();ctx.ellipse(dx,dy+16,104,36,0,0,6.29);ctx.fill();
+  ctx.fillStyle='rgba(212,175,55,.20)';
+  ctx.beginPath();ctx.ellipse(dx,dy+16,64,21,0,0,6.29);ctx.fill()}
  ctx.restore()}
 function fmDrawFloor(cx,cy,vw,vh){
  _fmBakeLeft=2;
@@ -12800,6 +13537,9 @@ function fmDrawFloor(cx,cy,vw,vh){
   ctx.fillStyle='rgba(212,175,55,.16)';
   const dash0=Math.floor((cx-vw/2)/128)*128;
   for(let x=dash0;x<cx+vw/2+128;x+=128){
+   /*RECT168 교차부(대로 x3480~3720) 안 대시는 대로 대시와 합쳐
+     금색 사각 테두리가 된다 — 교차부 안에서는 그리지 않는다*/
+   if(x+64>3480&&x<3720)continue;
    ctx.fillRect(x,ry-59,64,3);ctx.fillRect(x+64,ry+56,64,3)}
   const mx0=Math.floor((cx-vw/2)/384)*384+192;
   for(let x=mx0;x<cx+vw/2+384;x+=384){if(x<120||x>MAP_W-120)continue;
@@ -12819,9 +13559,14 @@ function fmDrawFloor(cx,cy,vw,vh){
    ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,480,0,6.29);
    ctx.fill();ctx.restore();
    const av=fmAvenueCanvas();
-   if(av)ctx.drawImage(av,ax-120,ay0,240,ay1-ay0);
+   /*RECT168 대로를 도로 교차부(y2130~2370)에서 끊어 그린다: 겹쳐
+     그리면 반투명 띠가 이중 합성돼 교차부만 밝은 사각형이 된다.
+     교차부 표면은 도로 띠 하나로 통일한다.*/
+   if(av){ctx.drawImage(av,0,0,240,2130-ay0,ax-120,ay0,240,2130-ay0);
+    ctx.drawImage(av,0,2370-ay0,240,ay1-2370,ax-120,2370,240,ay1-2370)}
    ctx.fillStyle='rgba(212,175,55,.16)'; /*V160B P1-4 dashes, as road*/
    for(let y=ay0+90;y<ay1-90;y+=128){
+    if(y+64>2130&&y<2370)continue; /*RECT168 교차부 금색 테두리 방지*/
     ctx.fillRect(ax-82,y,3,64);ctx.fillRect(ax+79,y+64,3,64)}
    for(let y=2048;y<ay1;y+=384)fmCrescentMark(ax,y,9,.5)}}
  // library star carpet (violet + gold border)
@@ -12852,6 +13597,44 @@ function fmShadow143(x,y,r){const im=IMG.fmShadowEllipse;
   ctx.drawImage(im,x-r*1.15,y-r*.42,r*2.3,r*.84);
  else shadow(x,y,r)}
 function fmDrawDecor(p){const now=performance.now()/1000;
+ if(p.decor==='fmCollider')return; /*MAP169 invisible gate-post collider*/
+ if(p.decor==='fmWallEW'||p.decor==='fmWallNS'){ /*MAP169 directional wall*/
+  const im=IMG[p.img];
+  /*ghost when the player is behind the masonry: south wall from the
+    kingdom side, side walls from outside - never fully hidden*/
+  const behind=p.decor==='fmWallEW'
+    ?(p.south&&P.y<p.y-42&&P.y>p.y-320&&Math.abs(P.x-p.x)<p.len/2+40)
+    :(Math.abs(P.x-p.x)<150&&P.y<p.y&&P.y>p.y-p.len&&
+      ((p.flip&&P.x>p.x)||(!p.flip&&P.x<p.x)));
+  ctx.save();if(behind)ctx.globalAlpha*=.38;
+  if(p.decor==='fmWallEW'){
+   ctx.fillStyle='rgba(4,6,20,.30)';
+   ctx.fillRect(p.x-p.len/2,p.y-8,p.len,16); /*contact shadow strip*/
+   if(im&&im.complete&&im.naturalWidth)
+    ctx.drawImage(im,p.x-p.len/2,p.y-144,p.len,144);
+   else{ctx.fillStyle='#cfc8b8';ctx.fillRect(p.x-p.len/2,p.y-120,p.len,120);
+    ctx.fillStyle='#26315e';ctx.fillRect(p.x-p.len/2,p.y-120,p.len,22)}}
+  else{
+   ctx.fillStyle='rgba(4,6,20,.30)';
+   ctx.fillRect(p.x-52,p.y-p.len,104,p.len);
+   if(im&&im.complete&&im.naturalWidth){
+    if(p.flip){ctx.translate(p.x*2,0);ctx.scale(-1,1)}
+    ctx.drawImage(im,p.x-60,p.y-p.len,120,p.len)}
+   else{ctx.fillStyle='#cfc8b8';ctx.fillRect(p.x-42,p.y-p.len,84,p.len);
+    ctx.fillStyle='#26315e';
+    ctx.fillRect(p.x+(p.flip?18:-42),p.y-p.len,24,p.len)}}
+  ctx.restore();return}
+ if(p.decor==='fmTower169'){const im=IMG.fmTower,w=p.w||200,
+    h=w*512/215;
+  const behind=P.y<p.y-60&&Math.abs(P.x-p.x)<w/2&&P.y>p.y-h;
+  ctx.save();if(behind)ctx.globalAlpha*=.38;
+  fmShadow143(p.x,p.y+4,64);
+  if(im&&im.complete&&im.naturalWidth)
+   ctx.drawImage(im,p.x-w/2,p.y-h+8,w,h);
+  ctx.restore();
+  if(p.label&&Math.hypot(P.x-p.x,P.y-p.y)<380)
+   fmPlate(p.x,p.y+44,'✦ '+p.label,null);
+  return}
  if(p.decor==='fmImg'||p.decor==='fmWall'){ /*FREEMAP141 themed prop image*/
   const im=IMG[p.img];
   /*GATE152 integration fix, measured on the sprite alpha: long axis is
@@ -12864,15 +13647,13 @@ function fmDrawDecor(p){const now=performance.now()/1000;
     stays on the border x=2400/4800) puts the inner visual face on the
     collision boundary (2446/4754). Face outward, east wall mirrored.
     rot props (fences) likewise rotate about their axis centre.*/
-  ctx.save();ctx.translate(p.x+(p.decor==='fmWall'?(p.flip?85:-85):0),p.y);
-  if(p.decor==='fmWall')ctx.rotate(p.flip?-1.17:1.17);
-  else if(p.rot)ctx.rotate(p.rot);
+  ctx.save();ctx.translate(p.x,p.y);
+  if(p.rot)ctx.rotate(p.rot); /*MAP169 rotated diagonal wall retired*/
   fmShadow143(0,6,Math.min(150,(p.w||200)*.32));
   if(im&&im.complete&&im.naturalWidth){
    const w=p.w||200,h=w*im.naturalHeight/im.naturalWidth;
    if(p.flip)ctx.scale(-1,1); /*P1FIX142*/
-   if(p.decor==='fmWall')ctx.drawImage(im,-w/2,-h/2,w,h);
-   else if(p.rot)ctx.drawImage(im,-w/2,-h*.55,w,h);
+   if(p.rot)ctx.drawImage(im,-w/2,-h*.55,w,h);
    else ctx.drawImage(im,-w/2,-h+8,w,h)}
   ctx.restore();
   if(p.label&&p.kind==='fmLandmark'
@@ -12884,14 +13665,38 @@ function fmDrawDecor(p){const now=performance.now()/1000;
   if(Math.hypot(P.x-p.x,P.y-p.y)<520)
    /*plate sits on the kingdom side of the crossing, clear of field props*/
    fmPlate(p.x,p.y+(p.label==='SOUTH GATE'?-76:64),'♛ '+p.label,p.sub);return}
- if(p.decor==='fmGate'){const im=IMG.fmCastleGate||IMG.propGate;
-  ctx.save();ctx.translate(p.x,p.y);fmShadow143(0,6,150);
-  if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,-260,-430,520,520);
-  // gold crescent finial
-  fmCrescentMark(0,-448,20,.95); /*V160B no navy occluder disc*/
+ if(p.decor==='fmGate'){ /*MAP169 open gate structure, both axes*/
+  ctx.save();ctx.translate(p.x,p.y);
+  if(p.axis==='ns'){const im=IMG.fmGateOpen;
+   const behind=P.y<p.y-40&&Math.abs(P.x-p.x)<240&&P.y>p.y-480;
+   if(behind)ctx.globalAlpha*=.42;
+   fmShadow143(0,84,190);
+   if(im&&im.complete&&im.naturalWidth)
+    ctx.drawImage(im,-230,-363,460,453); /*base y+90, passage open*/
+   else{ctx.strokeStyle='#d4af37';ctx.lineWidth=14;
+    ctx.beginPath();ctx.moveTo(-150,90);ctx.lineTo(-150,-220);
+    ctx.quadraticCurveTo(0,-330,150,-220);ctx.lineTo(150,90);ctx.stroke()}}
+  else{/*west/east gate: towers flank the road (fmTower169), iron
+    leaves stand OPEN flat against the inner wall, crescent over the
+    passage. Nothing blocks the road - no lock, ever.*/
+   const inX=p.x<3600?58:-58;
+   ctx.fillStyle='rgba(4,6,20,.30)';ctx.fillRect(-70,-128,140,256);
+   for(const sgn of[-1,1]){ /*open barred leaf along inner wall*/
+    const ly=sgn<0?-292:122;
+    ctx.fillStyle='rgba(24,30,66,.92)';
+    ctx.strokeStyle='#d4af37';ctx.lineWidth=3;
+    ctx.beginPath();ctx.roundRect(inX-9,ly,18,170,6);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='rgba(255,224,130,.75)';ctx.lineWidth=2;
+    for(let i=1;i<6;i++){ctx.beginPath();
+     ctx.moveTo(inX-9,ly+i*28);ctx.lineTo(inX+9,ly+i*28);ctx.stroke()}}
+   fmCrescentMark(0,-176,22,.95);
+   ctx.strokeStyle='rgba(212,175,55,.85)';ctx.lineWidth=5;
+   ctx.beginPath();ctx.moveTo(0,-150);ctx.lineTo(0,-118);ctx.stroke()}
   ctx.restore();
-  if(Math.hypot(P.x-p.x,P.y-p.y)<520) /*P1FIX142 near-only plate*/
-   fmPlate(p.x,p.y+64,'♛ '+p.label,p.sub);return}
+  if(Math.hypot(P.x-p.x,P.y-p.y)<520){ /*plate on kingdom side, clear of road*/
+   const px=p.axis==='ew'?p.x+(p.x<3600?220:-220):p.x,
+         py=p.axis==='ew'?p.y+182:p.y+(p.y<2400?168:-168);
+   fmPlate(px,py,'♛ '+p.label,p.sub)}return}
  if(p.decor==='fmRetreat'){const found=!!FM.retreatFound[p.retreatId];
   ctx.save();ctx.translate(p.x,p.y);
   const pulse=.75+.25*Math.sin(now*2.4);
@@ -13097,7 +13902,8 @@ function fmBoardInk(p){
  ctx.restore()}
 drawStageDecor=function(p){
  if(p.decor==='fmGate'||p.decor==='fmPlate'||p.decor==='fmRetreat'||p.decor==='fmSpire'||p.decor==='fmStatue'||p.decor==='fmTree'
-    ||p.decor==='fmImg'||p.decor==='fmWall')
+    ||p.decor==='fmImg'||p.decor==='fmWallEW'||p.decor==='fmWallNS'
+    ||p.decor==='fmTower169'||p.decor==='fmCollider')
   return fmDrawDecor(p);
  const r=_fmDrawDecor(p);
  if(p.decor==='z135'&&p.kind==='board')fmBoardInk(p);
@@ -13112,7 +13918,7 @@ z135Label=function(p){if(!p)return '';
  if(p.kind==='portal'||p.kind==='gate')return '🚶 Walk through';
  return _fmLabel(p)};
 const _fmNearest=z135Nearest;
-z135Nearest=function(){let best=null,bd=150;
+z135Nearest=function(){let best=null,bd=1e9; /*MAP169 was bd=150 cap: gate reach 260 was really 230 and a nearer 잡프롭 could steal a building prompt*/
  for(const p of FM.active){if(p.state==='done')continue;
   if(p.kind==='rock')continue;
   if(p.kind==='grass'&&p.state==='cut')continue;
@@ -13121,7 +13927,7 @@ z135Nearest=function(){let best=null,bd=150;
   const d=Math.hypot(P.x-ax,P.y-ay); /*PLACE1222 prompt at door/board face*/
   const reach=p.kind==='building'?165:p.kind==='water'?230:
    p.kind==='fmGate'?260:p.kind==='fmRetreat'?190:150;
-  if(d<reach&&d<bd+80){if(!best||d<bd){best=p;bd=d}}}
+  if(d<reach&&d<bd){best=p;bd=d}}
  return best};
 const _fmAct=z135Act;
 z135Act=function(){const p=Z135.near;
@@ -13148,7 +13954,11 @@ restartRun=function(opening){
  falls=[];decals=[];telegraphs=[];ghosts=[];fxQ=[];groundFx=[];
  trauma=0;hitstop=0;flashA=0;uniqFx=null;uniqSlow=0;
  G.kills=0;G.xp=0;G.xpNext=xpNeed(1);G.level=1;G._powerSnap=computePower();
- G.cd={};G.uniqueCd={};G.guardian=null;G.beams=[];G.shopBuys={reroll:0,extraPick:0};
+ G.cd={};G.uniqueCd={};G.skillActiveT={};G.guardian=null;G.beams=[];G.shopBuys={reroll:0,extraPick:0};
+ /*QA-C 14.6: align with run-logic restartRun reset list (orbit/frost
+   timers, stage reward, secret roll, potion cd, card pool survived a
+   normal restart but not a contract start). */
+ G._stageReward=null;G._secretRolled=0;G._secretAt=0;G.potionCd=0;G._cardPool=null;
  G.extraPick=false;G.spawnT=1.1;G.fireCd=0;G.lanceCd=1.2;G.time=0;G.ev={};
  G.boss=null;G.over=false;G.paused=false;G.panel=null;G.runCoins=0;G.seen={};
  G.title=false;G.userPause=false;G.menuPause=false;
@@ -13177,7 +13987,12 @@ step=function(dt){_fmStep(dt);
   const _hd=H136.contract?'':'none';
   if(hud&&H136._hudDisp!==_hd){H136._hudDisp=_hd;hud.style.display=_hd}}
  FM.chunkT-=dt;
- if(FM.chunkT<=0){FM.chunkT=.25;fmActivate(false)}
+ if(FM.chunkT<=0){FM.chunkT=.25;fmActivate(false);
+  /*MAP169 wandering NPCs move 130-190px from their hash cells:
+    rebuild when one has drifted >64px (invisible wall at old spot,
+    walk-through at the real NPC)*/
+  for(const p of FM.active)if(p.kind==='npc'&&p._hx!==undefined&&
+    Math.hypot(p.x-p._hx,p.y-p._hy)>64){FM.hashDirty=true;break}}
  fmDirector(dt);fmChannelTick(dt);fmDeltaTick(dt)};
 fmActivate(true);
 /*ASSET143 ambient weather + night sky (themed overlay/particle art).
@@ -13364,13 +14179,17 @@ function mockClient(){
     email:mockM==='operator'?'operator@example.com':'player@example.com',
     save:null,version:1,migrated:false,redeemed:false,wallet:null};persist()}
   function persist(){try{localStorage.setItem('sb-mock-v1',JSON.stringify(st))}catch(e){}}
+  /* SYNC168: re-read the mock row so QA can simulate the other device
+     rewriting the server save (real Supabase is shared by definition). */
+  function reload(){try{var s=JSON.parse(localStorage.getItem('sb-mock-v1')||'null');
+    if(s&&s.seed===mockM)st=s}catch(e){}}
   function q(table){var o={_t:table,
     select:function(){return o},eq:function(){return o},
     order:function(){return o},limit:function(){return o},
-    maybeSingle:function(){var d=null;
+    maybeSingle:function(){reload();var d=null;
       if(table==='profiles')d={id:st.uid,display_name:st.name,role:st.role,is_guest:st.isGuest};
       if(table==='wallets')d={user_id:st.uid,balance:st.balance};
-      if(table==='game_saves')d=st.save?{save_data:st.save,version:st.version}:null;
+      if(table==='game_saves')d=st.save?{save_data:st.save,version:st.version,updated_at:st.saveUpdatedAt||null}:null;
       if(table==='wallet_addresses')d=st.wallet?{chain:'solana',address:st.wallet,is_primary:true}:null;
       return Promise.resolve({data:d,error:null})}};
     return o}
@@ -13413,10 +14232,53 @@ function mockClient(){
        return Promise.resolve({data:{registered:true,chain:'solana',
          address:st.wallet},error:null})}
      return Promise.resolve({data:null,error:{message:'mock function '+name}})}},
-   rpc:function(fn,args){args=args||{};
-     if(fn==='save_game'){st.save=args.p_data;st.version++;persist();
+   rpc:function(fn,args){args=args||{};reload();
+     if(fn==='save_game'){/* SYNC168 mock mirrors patch107 CAS */
+       /* VERIFY171 mock mirrors patch171 save validation (operator exempt) */
+       if(st.role!=='operator'&&args.p_data&&Array.isArray(args.p_data.bag)){
+         var _bag=args.p_data.bag,_seen={};
+         for(var _bi=0;_bi<_bag.length;_bi++){
+           if(_seen[_bag[_bi]]||(typeof ITEM_DEFS!=='undefined'&&!ITEM_DEFS[_bag[_bi]]))
+             return Promise.resolve({data:null,
+               error:{message:'save validation failed: bag item '+_bag[_bi]}});
+           _seen[_bag[_bi]]=1}
+         if(_bag.length>56)return Promise.resolve({data:null,
+           error:{message:'save validation failed: bag'}});
+         var _pot=args.p_data.potions;
+         if(_pot!=null&&(!(_pot>=0)||_pot>99))return Promise.resolve({data:null,
+           error:{message:'save validation failed: potions'}});
+         var _pit=args.p_data.gacha&&args.p_data.gacha.pity;
+         if(_pit!=null&&(!(_pit>=0)||_pit>89))return Promise.resolve({data:null,
+           error:{message:'save validation failed: gacha'}})}
+       var exp=args.p_expected_version||0;
+       if(!st.save){if(exp!==0)return Promise.resolve({data:null,
+         error:{message:'save version conflict: reload latest save'}});
+         st.save=args.p_data;st.version=1}
+       else{if(exp!==st.version)return Promise.resolve({data:null,
+         error:{message:'save version conflict: reload latest save'}});
+         st.save=args.p_data;st.version++}
+       st.saveUpdatedAt=new Date().toISOString();persist();
        return Promise.resolve({data:st.version,error:null})}
-     if(fn==='claim_local_som'){if(st.migrated)return Promise.resolve({data:null,error:{message:'already claimed'}});
+     if(fn==='register_device'){/* DEVICE172 mock: max 5 devices/account */
+       var _devs={};try{_devs=JSON.parse(
+         localStorage.getItem('sb-mock-devices')||'{}')}catch(e){}
+       var _list=_devs[st.uid]||[];
+       if(st.role!=='operator'&&!st.isGuest&&
+          _list.indexOf(args.p_device_id)<0){
+         if(_list.length>=5)return Promise.resolve({data:null,
+           error:{message:'device limit reached (5 devices per account)'}});
+         _list.push(args.p_device_id);_devs[st.uid]=_list;
+         try{localStorage.setItem('sb-mock-devices',
+           JSON.stringify(_devs))}catch(e){}}
+       return Promise.resolve({data:{allowed:true,
+         devices:_list.length,limit:5},error:null})}
+     if(fn==='claim_local_som'){/* DEVICE172: account-unit, once per
+       account (Jun 2026-12-23). Fingerprint cross-account block from
+       VERIFY171 removed by Jun's account-unit choice. */
+       if(st.migrated)return Promise.resolve({data:null,
+         error:{message:'already claimed for this account'}});
+       if(st.role!=='operator'&&(args.p_amount||0)>50000)
+         return Promise.resolve({data:null,error:{message:'amount out of range'}});
        st.migrated=true;st.balance+=args.p_amount||0;persist();
        return Promise.resolve({data:st.balance,error:null})}
      if(fn==='redeem_invite_code'){if(!/^MOON-/i.test(args.p_code||''))
@@ -13431,10 +14293,12 @@ function mockClient(){
      if(fn==='register_my_wallet_address'){
        return Promise.resolve({data:st.wallet?{registered:true,chain:'solana',address:st.wallet}
          :{registered:false,reason:'no web3 identity'},error:null})}
-     if(fn==='som_supply_stats'){
-       var out=2835000+Math.max(0,st.balance);
-       return Promise.resolve({data:{cap:1000000000,minted_gross:out,
-         burned_gross:0,outstanding:out,remaining:1000000000-out},error:null})}
+     if(fn==='som_supply_stats'){/* CAP173 mock: cumulative gross cap,
+       baseline 101,500,113 included in the 1,000,000,000 cap. */
+       return Promise.resolve({data:{cap:1000000000,
+         cap_basis:'cumulative_gross',baseline_amount:101500113,
+         minted_gross:101500113,burned_gross:0,outstanding:101500113,
+         headroom:898499887,remaining:898499887},error:null})}
      if(fn==='som_transact'){/* SOM107 mock ledger: idempotent by key */
        if(localStorage.getItem('sb-mock-fail-tx'))
          return Promise.resolve({data:null,error:{message:'network fail (mock)'}});
@@ -13443,9 +14307,94 @@ function mockClient(){
        var neg={game_death_drop:1,shop_buy:1,gacha:1,kingdom_invest:1,
          potion_buy:1,reroll:1,levelup_shop:1};
        var dd=neg[args.p_kind]?-(args.p_amount||0):(args.p_amount||0);
+       /* VERIFY171 mock mirrors patch171 server verification
+          (Jun 2026-12-23): daily issuance cap 14,400, playtime
+          allowance bucket 1,200/h burst 600, quest claim-id +
+          fixed rewards, card/secret subcaps, sell/refund value
+          checks. Operator role is exempt. */
+       if(st.role!=='operator'){
+         var _amt=args.p_amount||0,_kind=args.p_kind,
+             _rt=args.p_ref_type||null,_rid=args.p_ref_id||null;
+         var _per={game_earn:1200,shop_sell:9600,gacha_refund:8000,
+           gacha:300,kingdom_invest:50,shop_buy:24000,potion_buy:2500,
+           reroll:1000,levelup_shop:1000};
+         var _err=function(msg){return Promise.resolve({data:null,
+           error:{message:msg}})};
+         if(!(_amt>0))return _err('amount must be positive');
+         if(_per[_kind]!=null&&_amt>_per[_kind])
+           return _err('amount exceeds per-call cap');
+         st.ledgerLog=st.ledgerLog||[];
+         var _dayStart=new Date(Date.now()+9*3600e3);
+         _dayStart.setUTCHours(0,0,0,0);_dayStart=_dayStart.getTime()-9*3600e3;
+         var _today=st.ledgerLog.filter(function(e){return e.ts>=_dayStart});
+         var _sum=function(f){return _today.filter(f).reduce(
+           function(a,e){return a+Math.abs(e.delta)},0)};
+         if(['game_earn','shop_sell','gacha_refund'].indexOf(_kind)>=0&&
+            _sum(function(e){return['game_earn','shop_sell','gacha_refund']
+              .indexOf(e.kind)>=0})+_amt>14400)
+           return _err('daily cap exceeded: issuance 14400');
+         if(_kind==='game_earn'&&_rt==='quest'){
+           var _qr={kills:80,elite:130,survive:130,nopotion:190,unique:190,
+             chest:150,enhance:100,merchant:100,coins:130,dismantle:80,
+             weekly:1200};
+           if(_qr[_rid]==null||_amt!==_qr[_rid])
+             return _err('invalid quest claim');
+           var _since=_rid==='weekly'?_dayStart-6*86400e3:_dayStart;
+           if(st.ledgerLog.some(function(e){return e.kind==='game_earn'&&
+              e.refType==='quest'&&e.refId===_rid&&e.ts>=_since}))
+             return _err('claim already recorded for quest '+_rid);
+         }else if(_kind==='game_earn'&&_rt==='card'){
+           if(_amt>15)return _err('amount exceeds per-call cap');
+           if(_sum(function(e){return e.kind==='game_earn'&&
+              e.refType==='card'})+_amt>600)
+             return _err('daily cap exceeded for card coin');
+         }else if(_kind==='game_earn'&&_rt==='secret'){
+           if(_amt>200)return _err('amount exceeds per-call cap');
+           if(_sum(function(e){return e.kind==='game_earn'&&
+              e.refType==='secret'})+_amt>1000)
+             return _err('daily cap exceeded for secret reward');
+         }else if(_kind==='game_earn'&&(!_rt||_rt==='run'||_rt==='victory')){
+           var _now=Date.now();
+           if(st.allowance==null){st.allowance=600;st.allowanceAt=_now}
+           var _acc=Math.min(600,st.allowance+
+             Math.max(0,_now-st.allowanceAt)*1200/3600000);
+           if(_amt>_acc)return _err(
+             'earn allowance exceeded: playtime cap, retry later');
+           st.allowance=_acc-_amt;st.allowanceAt=_now;
+         }else if(_kind==='game_earn'){
+           return _err('ref_type '+_rt+' not allowed for game_earn');
+         }
+         if(_kind==='shop_sell'&&_rid!=='potion'){
+           var _d=(typeof ITEM_DEFS!=='undefined')&&ITEM_DEFS[_rid];
+           if(!_d||_d.starter)return _err('item not sellable');
+           if(_amt>Math.ceil(_d.price*0.4))
+             return _err('sell amount exceeds recorded item value');
+           if(st.save&&Array.isArray(st.save.bag)&&
+              st.save.bag.indexOf(_rid)<0)
+             return _err('item not in server save');
+         }
+         if(_kind==='shop_sell'&&_rid==='potion'&&_amt>8)
+           return _err('amount exceeds per-call cap');
+         if(_kind==='gacha_refund'){
+           var _rd=(typeof ITEM_DEFS!=='undefined')&&ITEM_DEFS[_rid];
+           if(!_rd||_rd.starter||_amt!==Math.floor(_rd.price/3))
+             return _err('refund amount does not match item value');
+           var _pulls=_today.filter(function(e){
+             return e.kind==='gacha'}).length;
+           var _refs=_today.filter(function(e){
+             return e.kind==='gacha_refund'}).length;
+           if(_refs>=_pulls+1)
+             return _err('refund exceeds recorded chest pulls');
+         }
+       }
        if(st.balance+dd<0)return Promise.resolve({data:null,
          error:{message:'insufficient SOM balance'}});
-       st.balance+=dd;st.ledger[lk]=st.balance;persist();
+       st.balance+=dd;st.ledger[lk]=st.balance;
+       st.ledgerLog=st.ledgerLog||[];
+       st.ledgerLog.push({kind:args.p_kind,delta:dd,
+         refType:args.p_ref_type||null,refId:args.p_ref_id||null,
+         ts:Date.now()});
+       persist();
        return Promise.resolve({data:st.balance,error:null})}
      if(fn==='delete_my_account'){/* SOM107 */
        if(st.role==='operator')return Promise.resolve({data:null,
@@ -13500,10 +14449,14 @@ A.refresh=async function(){
     var w=await timeout(A.client.from('wallets').select('balance')
       .eq('user_id',A.uid).maybeSingle(),6000);
     if(w.data)A.balance=w.data.balance;
-    var g=await timeout(A.client.from('game_saves').select('save_data,version')
+    var g=await timeout(A.client.from('game_saves').select('save_data,version,updated_at')
       .eq('user_id',A.uid).maybeSingle(),6000);
-    if(g.data){A.serverSave=g.data.save_data;A.version=g.data.version}
-    if(!A.isGuest){await A.registerWallet();await A.fetchSupply()} /* WALLET123 */
+    if(g.error)throw g.error; /* SYNC168: never sync against a stale/unknown save */
+    if(g.data){A.serverSave=g.data.save_data;A.version=g.data.version;
+      A.serverUpdatedAt=g.data.updated_at||null}
+    else{A.serverSave=null;A.version=0;A.serverUpdatedAt=null}
+    if(!A.isGuest){await A.registerDevice172(); /* DEVICE172 */
+      await A.registerWallet();await A.fetchSupply()} /* WALLET123 */
     A.mode=A.isGuest?'guest':'user';
     if(!A.isGuest){A.authError=null;A.linkConflict=false} /* LOGIN91 */
     A.note=A.isGuest?'Guest account':(((A.email?A.email.split('@')[0]:(A.walletAddress?('◎ '+shortAddr(A.walletAddress)):(A.name||'Player'))))+' · '+(A.role==='user'?'Player':A.role==='stakeholder'?'Stakeholder ✓':'Operator'));
@@ -13565,12 +14518,18 @@ A.init=async function(){
 /* P1-21: one retry path for the offline state (login tap / back online).
    No-op once a client exists, so it can never double-init a session. */
 A.retryInit=function(){
+  /* QA-B 13-12: client exists but refresh failed (mode local) used to
+     no-op forever; retry the refresh instead. */
+  if(A.client&&A.mode==='local'&&A.uid&&!A._initBusy){
+    A._initBusy=true;
+    return A.refresh().then(function(){A._initBusy=false;
+      return A.mode!=='local'},function(){A._initBusy=false;return false})}
   if(A.client||A._initBusy)return Promise.resolve(false);
   A._initBusy=true;A.note='Reconnecting…';if(A.onChange)A.onChange(A);
   return A.init().then(function(){A._initBusy=false;return !!A.client},
     function(){A._initBusy=false;return false})};
 addEventListener('online',function(){
-  if(A.mode==='local'&&!A.client)A.retryInit()});
+  if(A.mode==='local')A.retryInit()}); /* QA-B 13-12 */
 function googleOpts(){return{provider:'google',options:{
   redirectTo:(location.protocol.indexOf('http')===0
     ?location.origin+location.pathname
@@ -13725,11 +14684,46 @@ A.redeem=async function(code){
   if(r.error)throw new Error(r.error.message||'Invalid code');
   await A.refresh();return A.role;
 };
+/* DEVICE172 (Jun 2026-12-23): max ~5 devices per account. The 6th new
+   device is blocked from account sync/claim/tx (guest play continues).
+   If PATCH-172 is not applied yet the RPC is missing: treat as allowed
+   so login never breaks pre-patch. Operator exempt server-side. */
+A.deviceBlocked=false;A.deviceCount=null;
+A.registerDevice172=async function(){
+  if(!A.client||!A.uid||A.isGuest)return true;
+  var devId=null;try{devId=localStorage.getItem('mr-device-id');
+    if(!devId){devId='d'+Date.now().toString(36)+
+      Math.random().toString(36).slice(2,9);
+      localStorage.setItem('mr-device-id',devId)}}catch(e){}
+  if(!devId)return true;
+  try{var r=await timeout(A.client.rpc('register_device',
+      {p_device_id:devId}),6000);
+    if(r.error){
+      if(/device limit/i.test(r.error.message||'')){
+        A.deviceBlocked=true;
+        A.authError='This account already uses 5 devices — '+
+          'account sync is off on this device';
+        return false}
+      A.deviceBlocked=false;return true} /* RPC missing pre-patch */
+    A.deviceBlocked=false;
+    if(r.data&&r.data.devices!=null)A.deviceCount=r.data.devices;
+    return true}catch(e){return true}};
 A.claimLocal=async function(amount,uid){
   var flag='sb-migrated-'+uid;
+  if(A.deviceBlocked)return false; /* DEVICE172 */
   if(!A.client||A.isGuest||!(amount>0)||localStorage.getItem(flag))return false;
+  /* QA-B 11-5a: enforce the 50,000 carry-over cap on the client too
+     (was UI copy only; server v_cap rejects the whole claim above it,
+     which would also strand a legit >50k guest balance at 0). */
+  var capped=Math.min(50000,Math.floor(amount));
+  /* DEVICE172: fingerprint dev:<id> is audit + device-registry only;
+     claim itself is blocked per ACCOUNT (once), Jun 2026-12-23. */
+  var devId=null;try{devId=localStorage.getItem('mr-device-id');
+    if(!devId){devId='d'+Date.now().toString(36)+
+      Math.random().toString(36).slice(2,9);
+      localStorage.setItem('mr-device-id',devId)}}catch(e){}
   var r=await A.client.rpc('claim_local_som',
-    {p_amount:Math.floor(amount),p_fingerprint:'local:'+amount});
+    {p_amount:capped,p_fingerprint:devId?'dev:'+devId:'local:'+capped});
   /* SOM107: flag only after success (or already-claimed), so a network
      failure keeps the one-time claim available for the next login */
   if(r.error){if(/already|duplicate/i.test(r.error.message||''))
@@ -13746,9 +14740,14 @@ A.deleteAccount=async function(){/* SOM107: server deletes/anonymizes all */
 };
 A.pushSave=async function(data){
   if(!A.client||!A.uid||A.mode==='local')return false;
+  if(A._saveConflict)return false; /* QA-B 11-7: never overwrite the
+    other device's save after a conflict; merge happens on reload
+    (onChange serverSave merge), local progress stays on device. */
   try{var r=await timeout(A.client.rpc('save_game',
     {p_data:data,p_expected_version:A.version||0}),6000);
-    if(r.error){if(/conflict/i.test(r.error.message||''))await A.refresh();
+    if(r.error){if(/conflict/i.test(r.error.message||'')){
+        A._saveConflict=true;
+        A.note='Save conflict with another device — reload to merge (progress kept on this device)'}
       return false}
     A.version=r.data;return true}catch(e){return false}
 };
@@ -13823,7 +14822,11 @@ var txFlushing=false,txRetryT=null,earnT=null;
 var TX_NEG={game_death_drop:1,shop_buy:1,gacha:1,kingdom_invest:1,
   potion_buy:1,reroll:1,levelup_shop:1};
 function txPersist(){try{localStorage.setItem(TXQ_KEY,
-  JSON.stringify(txQ.slice(-1000)))}catch(e){}}
+  JSON.stringify(txQ));A._txPersistFailed=false}
+  catch(e){A._txPersistFailed=true}} /* QA-B 13-2: never silently drop
+  queued intents (was slice(-1000) in persist+enqueue = silent money
+  loss past 1,000). Quota failure keeps the queue in memory and flags
+  it instead of pretending it persisted. */
 function txKey(kind){var u=(window.crypto&&crypto.randomUUID)
   ?crypto.randomUUID()
   :(Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12));
@@ -13863,7 +14866,6 @@ function txEnqueue(kind,amount,refType,refId,uid,meta){
     refType:refType||null,
     refId:refId!=null?String(refId).slice(0,120):null,
     uid:uid,ts:Date.now(),tries:0,meta:meta||null});
-  if(txQ.length>1000)txQ=txQ.slice(-1000);
   txPersist();txFlush();
 }
 function txDead(entry,msg){try{
@@ -13874,28 +14876,51 @@ function txDead(entry,msg){try{
 async function txFlush(){
   if(txFlushing||!A.client||!A.uid||A.isGuest||A.mode==='local')return;
   txFlushing=true;
+  var dead=0;
   try{
-    while(txQ.length){
-      var e=txQ[0];
-      if(e.uid!==A.uid)break; /* another account's queue waits for it */
+    /* QA-B 13-4: skip other accounts' entries instead of head-of-line
+       blocking forever; per-account FIFO order is preserved. */
+    for(var i=0;i<txQ.length;){
+      var e=txQ[i];
+      if(e.uid!==A.uid){i++;continue}
       var r;
       try{r=await A.client.rpc('som_transact',{p_kind:e.kind,
         p_amount:e.amount,p_idempotency_key:e.key,
         p_ref_type:e.refType,p_ref_id:e.refId,p_metadata:e.meta||{}})}
       catch(err){r={error:{message:String(err&&err.message||err)}}}
-      if(!r.error){txQ.shift();txPersist();
+      if(!r.error){txQ.splice(i,1);txPersist();
         if(typeof r.data==='number')A.balance=r.data;
         continue}
       var m=(r.error&&r.error.message)||'';
-      if(/insufficient|cap exceeded|per-call cap|not allowed|exceeds recorded|conflict|invalid idempotency|amount must/i.test(m)){
-        txQ.shift();txPersist();txDead(e,m);continue}
-      /* transient (offline / rate limit): keep head, retry same key */
+      /* VERIFY171: playtime allowance rejection is transient - the
+         server bucket refills with real elapsed time, so keep the
+         entry queued and retry later instead of dead-lettering it. */
+      if(/earn allowance/i.test(m)){
+        e.tries=(e.tries||0)+1;txPersist();
+        clearTimeout(txRetryT);txRetryT=setTimeout(txFlush,60000);
+        break}
+      if(/insufficient|cap exceeded|per-call cap|not allowed|exceeds recorded|conflict|invalid idempotency|amount must|claim already|invalid quest|item not|sell amount|refund|buy amount/i.test(m)){
+        txQ.splice(i,1);txPersist();txDead(e,m);dead++;continue}
+      /* transient (offline / rate limit): keep entry, retry same key;
+         later entries for this account wait to preserve order */
       e.tries=(e.tries||0)+1;txPersist();
       clearTimeout(txRetryT);
       txRetryT=setTimeout(txFlush,Math.min(60000,5000*e.tries));
       break;
     }
   }finally{txFlushing=false}
+  if(dead){/* QA-B 13-3: a permanent rejection means local optimistic
+      state diverged. Reconcile the money display to server truth +
+      still-pending deltas and say so; item/kingdom rollback is not
+      safely automatable here and stays a known gap. */
+    A._txDead=(A._txDead||0)+dead;
+    try{var w=await timeout(A.client.from('wallets').select('balance')
+      .eq('user_id',A.uid).maybeSingle(),6000);
+      if(w.data)A.balance=w.data.balance}catch(e){}
+    if(A.balance!=null&&typeof G!=='undefined'){
+      G.coins=Math.max(0,A.balance+txPendingDelta(A.uid));
+      if(typeof saveGame==='function')saveGame()}
+    A.note='Sync issue: '+dead+' transaction(s) rejected by server — balance corrected'}
   paint();
 }
 function txSealEarn(force){
@@ -14003,16 +15028,20 @@ function acctSnapshotClear(){window.__acctClearing=true;
       if(d)keep={v:d.v,volMusic:d.volMusic,volSfx:d.volSfx,muted:d.muted}}catch(e){}
     if(keep)localStorage.setItem('moonrabbit-save-v1',JSON.stringify(keep));
     else localStorage.removeItem('moonrabbit-save-v1');
+    localStorage.removeItem('mr-sync-v1'); /* SYNC168: cleared cache must
+      never look like this account's unsynced progress on next login */
   }catch(e){}}
 document.getElementById('acctSwitch').onclick=async function(){
   if(!confirm('Switch Google account?\nYour progress stays saved to this account.'))return;
-  if(window.SOM_TX)SOM_TX.flush(); /* SOM107 */
+  if(window.SOM_TX)await SOM_TX.flush(); /* SOM107 QA-B 13-5 */
+  await flushSaveNow();
   acctSnapshotClear();await A.switchAccount();
   if(!/[?&]sbmock=/.test(location.search))return; /* real flow redirects */
   location.reload()};
 document.getElementById('acctOut').onclick=async function(){
   if(!confirm('Sign out?\nProgress stays saved to your account. Guest play starts fresh on this device.'))return;
-  if(window.SOM_TX)SOM_TX.flush(); /* SOM107: persist queued intents first */
+  if(window.SOM_TX)await SOM_TX.flush(); /* SOM107 QA-B 13-5 */
+  await flushSaveNow();
   acctSnapshotClear();await A.signOut();location.reload()};
 /* SOM107: account deletion, 2-step confirm. Server RPC deletes the auth
    user + profile/wallet/ledger/saves and anonymizes analytics. */
@@ -14029,77 +15058,255 @@ document.getElementById('acctDelete').onclick=async function(){
     localStorage.removeItem('moonrabbit-save-v1-backup');
     localStorage.removeItem('moonrabbit-save-acct-'+uid);
     localStorage.removeItem('sb-migrated-'+uid);
+    localStorage.removeItem('mr-sync-v1'); /* SYNC168 */
     txQ=txQ.filter(function(e){return e.uid!==uid});txPersist();
   }catch(e){}
   alert('Your account has been deleted.');
   location.reload()};
 var _dc=document.getElementById('doorCode');if(_dc)_dc.onclick=function(){A.inviteUI(paint)};
-var lastHash='',pushT=null,pushFirstAt=0; /* AUDIT106B max-wait: 2s saveGame must not starve 2.5s debounce */
+/* SYNC168 (Jun 2026-12-23): same account = same state on every device.
+   Root causes of PC/mobile divergence were: (1) server save was MERGED
+   into local state once at login (bag union, skill/best max, kingdom/eco/
+   stage max-merge) so sold/dismantled items resurrected and each device
+   kept its own extras forever; (2) no pull after login, so a device left
+   open/resumed never saw the other device's progress; (3) skillSlots/
+   skillOptOut/skillPage/quick were pushed incompletely or never applied;
+   (4) the debounced push was lost on tab close / app kill.
+   Model now: server game_saves row is the single truth for progress,
+   wallets.balance for SOM. Local save is a cache plus a dirty flag with
+   the server version it is based on (mr-sync-v1). Push is CAS on that
+   base version; on conflict the server copy wins (local copy snapshotted
+   to localStorage for recovery, never silently merged back). Pull runs
+   on login, tab/app return (visibility/focus/online) and every 30s.
+   Volume/mute stay per-device settings and are not applied from server. */
+var SYNC_KEY='mr-sync-v1';
+var syncMeta=null;try{syncMeta=JSON.parse(localStorage.getItem(SYNC_KEY)||'null')}catch(e){}
+var syncDirty=!!(syncMeta&&syncMeta.dirty),syncApplying=false,
+    syncBusy=null,pushT=null,pushFirstAt=0,lastHash='';
+function syncPersist(){try{if(syncMeta)localStorage.setItem(SYNC_KEY,
+  JSON.stringify(syncMeta))}catch(e){}}
+function timeout168(p,ms){return Promise.race([p,new Promise(function(_,rj){
+  setTimeout(function(){rj(new Error('timeout'))},ms)})])}
+function syncDeviceId(){try{var id=localStorage.getItem('mr-device-id');
+  if(!id){id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+    localStorage.setItem('mr-device-id',id)}return id}catch(e){return 'unknown'}}
+function savePayload(){var d=localSave();if(!d)return null;
+  return{bag:d.bag,potions:d.potions,quick:d.quick,kingdom:d.kingdom,
+    gacha:d.gacha,best:d.best,deathDrop:d.deathDrop,
+    skillLv:d.skillLv,unique:d.unique,equip:d.equip,eco:d.eco,stage:d.stage,
+    skillSlots:d.skillSlots,skillOptOut:d.skillOptOut,skillPage:d.skillPage,
+    volMusic:d.volMusic,volSfx:d.volSfx,muted:d.muted,
+    _sync:{v:1,ts:Date.now(),dev:syncDeviceId()}}}
+function payloadHash(p){if(!p)return'';var c={};for(var k in p)
+  if(k!=='_sync'&&k!=='volMusic'&&k!=='volSfx'&&k!=='muted')c[k]=p[k];
+  return JSON.stringify(c)}
+function snapshotLocal168(tag){try{var cur=localStorage.getItem('moonrabbit-save-v1');
+  if(cur&&A.uid)localStorage.setItem('mr-sync-'+tag+'-'+A.uid,cur)}catch(e){}}
+function markDirty168(){if(A.isGuest||!A.uid)return;
+  syncDirty=true;
+  if(!syncMeta||syncMeta.uid!==A.uid)
+    syncMeta={uid:A.uid,baseVersion:A.version||0,dirty:true};
+  else syncMeta.dirty=true;
+  syncPersist()}
 function queuePush(){
-  if(A.mode==='local'||!A.uid)return;
+  if(syncApplying||!A.uid||A.isGuest||A.deviceBlocked)return; /* DEVICE172 */
+  markDirty168(); /* dirty survives a transient offline/local mode */
+  if(A.mode==='local')return;
   var now=Date.now();if(!pushFirstAt)pushFirstAt=now;
-  var delay=Math.min(2500,Math.max(0,8000-(now-pushFirstAt)));
-  clearTimeout(pushT);pushT=setTimeout(function(){
-    pushFirstAt=0;
-    var d=localSave();if(!d)return;
-    var data={bag:d.bag,potions:d.potions,quick:d.quick,kingdom:d.kingdom,
-      gacha:d.gacha,best:d.best,deathDrop:d.deathDrop,
-      skillLv:d.skillLv,unique:d.unique,equip:d.equip,eco:d.eco,stage:d.stage, // STAGE89
-      volMusic:d.volMusic,volSfx:d.volSfx,muted:d.muted};
-    var h=JSON.stringify(data);if(h===lastHash)return;lastHash=h;
-    A.pushSave(data).then(function(ok){if(!ok){lastHash='';setTimeout(queuePush,10000)}});
-  },delay);
+  var delay=Math.min(700,Math.max(0,3000-(now-pushFirstAt)));
+  clearTimeout(pushT);pushT=setTimeout(function(){pushFirstAt=0;
+    flushSaveNow()},delay);
 }
+/* Push local progress with CAS on the version it is based on.
+   Conflict => another device saved first: server wins, local snapshot. */
+function flushSaveNow(){clearTimeout(pushT);pushFirstAt=0;
+  if(A.mode==='local'||!A.uid||A.isGuest||!A.client||A.deviceBlocked) /* DEVICE172 */
+    return Promise.resolve(false);
+  if(syncBusy)return syncBusy.then(function(){return flushSaveNow()});
+  var data=savePayload();if(!data)return Promise.resolve(false);
+  var h=payloadHash(data);
+  if(!syncDirty&&h===lastHash)return Promise.resolve(true);
+  var base=(syncMeta&&syncMeta.uid===A.uid&&
+    Number.isFinite(syncMeta.baseVersion))?syncMeta.baseVersion:(A.version||0);
+  syncBusy=(async function(){
+    try{
+      var r=await timeout168(A.client.rpc('save_game',
+        {p_data:data,p_expected_version:base}),6000);
+      if(r.error){
+        if(/conflict/i.test(r.error.message||'')){
+          snapshotLocal168('conflict');
+          await refreshQuiet168();
+          if(A.serverSave)applyServer168(A.serverSave);
+          syncDirty=false;lastHash=payloadHash(savePayload());
+          syncMeta={uid:A.uid,baseVersion:A.version||0,dirty:false};
+          syncPersist();paint();
+          if(typeof msg==='function')
+            msg('☁ Progress synced from another device');
+          return true}
+        setTimeout(queuePush,10000);return false}
+      A.version=r.data;A.serverSave=data;A._applied=true;
+      lastHash=h;
+      var nowHash=payloadHash(savePayload());
+      syncDirty=nowHash!==h;
+      syncMeta={uid:A.uid,baseVersion:A.version,dirty:syncDirty};
+      syncPersist();
+      if(syncDirty)queuePush();
+      return true;
+    }catch(e){setTimeout(queuePush,10000);return false}
+    finally{syncBusy=null}
+  })();
+  return syncBusy}
+/* refresh() fires onChange; pull/login paths already hold the sync
+   lock, so suppress the re-entrant call while fetching. */
+var syncSuppressOnChange=false;
+async function refreshQuiet168(){
+  syncSuppressOnChange=true;
+  try{await A.refresh()}finally{syncSuppressOnChange=false}}
+/* Replace (never merge) local progress with the server copy, so a sale,
+   dismantle or respec on one device is gone on the other too. Fields
+   absent in old server saves keep local values (backward compatible). */
+function applyServer168(s){
+  if(!s||typeof G==='undefined')return;
+  syncApplying=true;
+  try{
+    if(Array.isArray(s.bag)){
+      G.bag=[...new Set(s.bag.filter(function(id){return ITEM_DEFS[id]}))];
+      ['basestaff','baserobe','basiccrown'].forEach(function(id){
+        if(!G.bag.includes(id))G.bag.push(id)})}
+    if(Number.isFinite(s.potions))
+      G.potions=Math.max(0,Math.min(99,Math.floor(s.potions)));
+    if(Array.isArray(s.quick)&&s.quick.length===4)
+      G.quick=s.quick.map(function(q){return q==='potion'?'potion':null});
+    if(s.kingdom&&typeof kingdomLoad==='function')kingdomLoad(s.kingdom);
+    if(s.gacha)gacha={pity:Math.max(0,Math.min(89,Math.floor(s.gacha.pity)||0)),
+      pulls:Math.max(0,Math.floor(s.gacha.pulls)||0),
+      streak:Math.max(0,Math.min(2,Math.floor(s.gacha.streak)||0)),
+      pending:Array.isArray(s.gacha.pending)?[...new Set(s.gacha.pending
+        .filter(function(id){return ITEM_DEFS[id]&&!ITEM_DEFS[id].starter}))]:[]};
+    if(s.best)for(var k in best)
+      best[k]=Number.isFinite(s.best[k])?Math.max(0,s.best[k]):best[k];
+    G.deathDrop=(s.deathDrop&&Number.isFinite(s.deathDrop.amt)&&
+      s.deathDrop.amt>0&&Number.isFinite(s.deathDrop.x)&&
+      Number.isFinite(s.deathDrop.y))
+      ?{x:s.deathDrop.x,y:s.deathDrop.y,amt:s.deathDrop.amt,t:3}:null;
+    if(s.eco&&typeof ecoLoad==='function'){
+      eco.quest={date:'',ids:[],prog:{},claimed:{},week:'',
+        weekProg:0,weekClaimed:false};
+      ecoLoad(s.eco)}
+    if(s.stage&&typeof stageLoad==='function')stageLoad(s.stage);
+    if(s.skillLv&&typeof s.skillLv==='object'){
+      G.skillLv={};
+      for(var k2 in s.skillLv)if(SKILL_DEFS[k2])
+        G.skillLv[k2]=Math.max(1,Math.min(SKILL_DEFS[k2].maxLv,
+          Math.floor(s.skillLv[k2])||1));
+      if(typeof trimSkills==='function')trimSkills()}
+    if(s.equip&&typeof s.equip==='object'){
+      G.equip={weapon:'basestaff',shield:null,helmet:'basiccrown',
+        armor:'baserobe',boots:null,amulet:null};
+      for(var sl in G.equip){var eid=s.equip[sl];
+        if(eid&&ITEM_DEFS[eid]&&ITEM_DEFS[eid].slot===sl&&
+           G.bag.includes(eid))G.equip[sl]=eid}
+      if(G.equip.weapon&&ITEM_DEFS[G.equip.weapon].hands===2)
+        G.equip.shield=null}
+    if(Array.isArray(s.skillSlots))G.skillSlots=s.skillSlots.slice(0,18);
+    if(Array.isArray(s.skillOptOut))
+      G.skillOptOut=s.skillOptOut.filter(function(x){return typeof x==='string'});
+    if(Number.isFinite(s.skillPage))
+      G.skillPage=Math.max(0,Math.min(2,s.skillPage|0));
+    if(A.balance!=null)G.coins=Math.max(0,A.balance+txPendingDelta(A.uid));
+    if(typeof saveGame==='function')saveGame(); /* local cache only */
+    if(typeof renderSkillBar==='function')renderSkillBar();
+    if(typeof renderKingdom==='function')renderKingdom();
+    if(typeof renderStageSel==='function')renderStageSel();
+    if(typeof updateQuick==='function')updateQuick();
+    if(typeof ecoQuestBadge==='function')ecoQuestBadge();
+    if(typeof lookCache!=='undefined')lookCache.key=null;
+  }catch(e){}
+  syncApplying=false;
+  A._applied=true;
+  syncMeta={uid:A.uid,baseVersion:A.version||0,dirty:false};
+  syncDirty=false;syncPersist();
+  lastHash=payloadHash(savePayload());
+}
+/* Pull: adopt the other device's newer save. Local unsynced progress
+   is pushed first; a version race resolves server-wins in flush. */
+async function pull168(){
+  if(!A.uid||A.isGuest||!A.client||A.deviceBlocked)return false; /* DEVICE172 */
+  if(A.mode==='local'){await refreshQuiet168(); /* transient recovery */
+    if(A.mode==='local')return false;
+    if(syncDirty){await flushSaveNow();return true}}
+  if(syncBusy)return false;
+  if(syncDirty){await flushSaveNow();return true}
+  var before=A.version||0;
+  await refreshQuiet168();
+  if(A.mode==='local'||A.isGuest)return false;
+  if((A.version||0)>before&&A.serverSave){
+    applyServer168(A.serverSave);paint();
+    if(typeof msg==='function')msg('☁ Progress synced from another device');
+    return true}
+  if(A.balance!=null&&typeof G!=='undefined'){
+    var c=Math.max(0,A.balance+txPendingDelta(A.uid));
+    if(c!==G.coins){G.coins=c;syncApplying=true;
+      if(typeof saveGame==='function')saveGame();syncApplying=false}}
+  paint();return false}
+A.syncNow=function(){return pull168()};
+addEventListener('online',function(){pull168()});
+addEventListener('focus',function(){pull168()});
+if(document.addEventListener)document.addEventListener('visibilitychange',
+  function(){if(document.hidden){flushSaveNow()}else pull168()});
+addEventListener('pagehide',function(){flushSaveNow()});
+setInterval(function(){if(!document.hidden)pull168()},30000);
 if(typeof saveGame==='function'){var _sg=saveGame;
   saveGame=function(){if(window.__acctClearing)return;_sg();queuePush()}}
 A.onChange=async function(){
   paint();
+  if(syncSuppressOnChange)return;
   if(A.mode==='local'||A.isGuest)return;
+  if(A.deviceBlocked){paint();return} /* DEVICE172: no sync/claim/tx */
   /* SOM107: flush queued ledger intents first. Server wallet is truth,
-     plus pending local deltas the server has not acked yet (offline
-     earnings/spending survive the login overwrite). */
+     plus pending local deltas the server has not acked yet. */
   txSealEarn(true);await txFlush();
   var d=localSave(),localCoins=d&&d.coins?d.coins:0;
   var migrated=false;
   try{migrated=!!localStorage.getItem('sb-migrated-'+A.uid)}catch(e){}
   var keepLocal=false;
-  if(!migrated&&txQ.length===0&&!(earnState.buckets[A.uid]>0)&&localCoins>0&&localCoins!==A.balance){
-    /* one-time local SOM claim; if it fails (network), keep local coins
-       so the claim can retry next login instead of being overwritten */
-    await A.claimLocal(localCoins,A.uid);
+  var metaMine=!!(syncMeta&&syncMeta.uid===A.uid);
+  if(!migrated&&!metaMine&&txQ.length===0&&
+     !(earnState.buckets[A.uid]>0)&&localCoins>0&&localCoins!==A.balance){
+    /* one-time guest SOM claim; skipped when this device's cache is
+       already this account's (metaMine) so it can never double-claim */
+    syncSuppressOnChange=true;
+    try{await A.claimLocal(localCoins,A.uid)}
+    finally{syncSuppressOnChange=false}
     try{migrated=!!localStorage.getItem('sb-migrated-'+A.uid)}catch(e){}
     keepLocal=!migrated;
   }
-  if(!keepLocal&&A.balance!=null&&typeof G!=='undefined'){
-    G.coins=Math.max(0,A.balance+txPendingDelta(A.uid));
-    if(typeof saveGame==='function')saveGame()}
-  if(A.serverSave&&!A._applied){A._applied=true;
-    var s=A.serverSave;
-    try{if(Array.isArray(s.bag)&&s.bag.length)G.bag=[...new Set(s.bag)];
-      if(Number.isFinite(s.potions))G.potions=s.potions;
-      if(s.kingdom&&typeof kingdomMerge==='function')kingdomMerge(s.kingdom);
-      if(s.gacha)gacha=Object.assign(gacha,s.gacha);
-      if(s.best)for(var k in best)best[k]=Math.max(best[k]||0,s.best[k]||0);
-      if(s.deathDrop)G.deathDrop=Object.assign({t:3},s.deathDrop);if(s.eco&&typeof ecoMergeServer==='function')ecoMergeServer(s.eco);if(s.stage&&typeof stageMerge==='function')stageMerge(s.stage);if(typeof renderStageSel==='function')renderStageSel(); // STAGE89
-      if(s.skillLv)for(var k2 in s.skillLv)if(SKILL_DEFS[k2])
-        G.skillLv[k2]=Math.max(G.skillLv[k2]||0,Math.min(SKILL_DEFS[k2].maxLv,s.skillLv[k2]|0));
-      for(var u2 in UNIQUE_DEFS)
-        if(UNIQUE_DEFS[u2].need.every(function(k3){return G.skillLv[k3]}))G.unique[u2]=true;
-      if(s.equip)for(var sl in G.equip){var eid=s.equip[sl];
-        if(eid&&ITEM_DEFS[eid]&&ITEM_DEFS[eid].slot===sl&&G.bag.includes(eid))G.equip[sl]=eid}
-      if(G.equip.weapon&&ITEM_DEFS[G.equip.weapon].hands===2)G.equip.shield=null;
-      if(typeof renderSkillBar==='function')renderSkillBar();
-      if(typeof lookCache!=='undefined')lookCache.key=null;
-      if(s.skillLv)for(var k2 in s.skillLv)if(SKILL_DEFS[k2])
-        G.skillLv[k2]=Math.max(G.skillLv[k2]||0,Math.min(SKILL_DEFS[k2].maxLv,s.skillLv[k2]|0));
-      if(typeof trimSkills==='function')trimSkills(); // merge cannot break the 5-skill cap
-      if(s.equip)for(var sl in G.equip){var eid=s.equip[sl];
-        if(eid&&ITEM_DEFS[eid]&&ITEM_DEFS[eid].slot===sl&&G.bag.includes(eid))G.equip[sl]=eid}
-      if(G.equip.weapon&&ITEM_DEFS[G.equip.weapon].hands===2)G.equip.shield=null;
-      if(typeof renderSkillBar==='function')renderSkillBar();
-      if(typeof lookCache!=='undefined')lookCache.key=null;
-      if(typeof renderKingdom==='function')renderKingdom();
-    }catch(e){}}
+  /* SYNC168 state reconciliation (server = truth, see header). */
+  if(A.serverSave){
+    var localHash=payloadHash(savePayload());
+    var serverHash=payloadHash(A.serverSave);
+    if(metaMine&&syncDirty&&(syncMeta.baseVersion||0)===(A.version||0)){
+      await flushSaveNow(); /* unsynced local progress, still current base */
+    }else if(localHash===serverHash){
+      syncMeta={uid:A.uid,baseVersion:A.version||0,dirty:false};
+      syncDirty=false;syncPersist();lastHash=localHash;A._applied=true;
+      if(!keepLocal&&A.balance!=null&&typeof G!=='undefined'){
+        G.coins=Math.max(0,A.balance+txPendingDelta(A.uid));
+        syncApplying=true;
+        if(typeof saveGame==='function')saveGame();syncApplying=false}
+    }else{
+      if(!metaMine||syncDirty)snapshotLocal168('legacy');
+      applyServer168(A.serverSave);
+    }
+  }else{
+    /* No server save yet: this device's progress becomes the account's. */
+    syncMeta={uid:A.uid,baseVersion:0,dirty:true};syncDirty=true;syncPersist();
+    if(!localSave()&&typeof saveGame==='function'){
+      syncApplying=true;saveGame();syncApplying=false}
+    if(!keepLocal&&A.balance!=null&&typeof G!=='undefined'&&migrated)
+      G.coins=Math.max(0,A.balance+txPendingDelta(A.uid));
+    await flushSaveNow();
+  }
   paint();
 };
 A.init();
@@ -14239,6 +15446,204 @@ var _oc=A.onChange;A.onChange=function(a){if(_oc)_oc(a);watch()};
 setInterval(watch,1500);watch();
 })();
 </script>
+<script>
+/* QA-HARNESS 2026-12-23 (검사 11~16 전제, BACKEND-WORKINGS-QA-GATE §4-1)
+   Determinism prerequisites for backend/workings QA:
+     (a) seeded RNG, (b) input log record/replay, (c) gameplay state hash.
+   INERT unless the URL carries ?qa=1 or ?seed=<n>: without those params
+   this file only parses the query string and returns. Gameplay code is
+   untouched; the hook wraps step/render/loop and the two edge actions
+   (tryDash, fireSkill144) by reassignment, QA mode only.
+   RNG streams: Math.random is replaced by a seeded mulberry32. Only
+   step(), edge actions and reset() draw from the gameplay stream;
+   everything else (render, bake prewarm, autosave, analytics, timers)
+   draws from the visual stream. Async wall-clock callbacks therefore
+   cannot perturb gameplay determinism (검사 16) — first harness run
+   proved they do if the default stream is gameplay. No call site
+   changes: 164 Math.random sites keep working, they just draw from
+   the stream active at call time. Panel actions (shop/gacha) clicked
+   directly in QA mode draw visual; drive them via __qa.edge/replay
+   edges when their randomness must be gameplay-deterministic.
+   QA mode also stubs window.SOM_TX to a counting no-op so a QA run can
+   never queue a real server transaction. */
+(function(){
+ var qs;
+ try{qs=new URLSearchParams(location.search)}catch(e){return}
+ if(qs.get('qa')!=='1'&&qs.get('seed')===null)return;
+
+ var seed0=(parseInt(qs.get('seed'),10)||0)>>>0;
+ function mulberry32(a){return function(){a=(a+0x6D2B79F5)>>>0;
+  var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);
+  return((t^(t>>>14))>>>0)/4294967296}}
+ var gameRnd=mulberry32(seed0),visRnd=mulberry32((seed0^0x9E3779B9)>>>0);
+ var curRnd=visRnd,draws={game:0,vis:0};
+ function withGame(fn){var prev=curRnd;curRnd=gameRnd;
+  try{return fn()}finally{curRnd=prev}}
+ Math.random=function(){if(curRnd===gameRnd)draws.game++;else draws.vis++;
+  return curRnd()};
+
+ var qa={version:1,seed:seed0,frozen:false,stepCount:0,hashes:[],
+  rec:null,somTxStubbed:0,draws:draws};
+ window.__qa=qa;
+
+ qa.reseed=function(n){qa.seed=(n>>>0);
+  gameRnd=mulberry32(qa.seed);visRnd=mulberry32((qa.seed^0x9E3779B9)>>>0);
+  curRnd=visRnd;draws.game=0;draws.vis=0;return qa.seed};
+
+ /* --- (c) gameplay state hash -------------------------------------
+    Canonical snapshot of simulation state only. Excluded on purpose:
+    particles/floaters/camera/weather/quality/frame counters (visual),
+    DOM, wall-clock stamps. Floats quantized to 1e-3 so -0 and last-bit
+    noise cannot flip the hash; real divergence (>=0.001px/hp) still can.
+    FNV-1a 64-bit over the canonical string. */
+ function q(v){return (typeof v==='number'&&isFinite(v))?Math.round(v*1000):0}
+ function arr(list,fields){var out=[];
+  if(typeof list==='undefined'||!list)return out;
+  for(var i=0;i<list.length;i++){var o=list[i],row=[];
+   for(var j=0;j<fields.length;j++){var f=fields[j];
+    row.push(f==='type'?String(o[f]):q(o[f]))}
+   out.push(row)}
+  return out}
+ qa.snapshot=function(){
+  var s={t:q(G.time),coins:q(G.coins),runCoins:q(G.runCoins),
+   kills:G.kills|0,level:G.level|0,xp:q(G.xp),spawnT:q(G.spawnT),
+   over:!!G.over,paused:!!G.paused,
+   px:q(P.x),py:q(P.y),php:q(P.hp),dashCd:q(P.dashCd),castT:q(P.castT),
+   enemies:arr(typeof enemies!=='undefined'?enemies:null,
+     ['type','x','y','hp']),
+   groundCoins:arr(typeof coins!=='undefined'?coins:null,['x','y','amt']),
+   fires:arr(typeof fires!=='undefined'?fires:null,['x','y']),
+   lances:arr(typeof lances!=='undefined'?lances:null,['x','y'])};
+  return s};
+ qa.hash=function(){
+  var str=JSON.stringify(qa.snapshot());
+  var h=0xcbf29ce484222325n;
+  for(var i=0;i<str.length;i++){h^=BigInt(str.charCodeAt(i));
+   h=(h*0x100000001b3n)&0xffffffffffffffffn}
+  return h.toString(16).padStart(16,'0')};
+
+ /* --- (b) input log record / replay --------------------------------
+    Per-step record: the INPUT snapshot step() actually consumed
+    (ix/iy/atkHeld/atkAim), read right after the step. Edge actions
+    (dash/skill, event-driven by design) record {at:stepCount,act,args}
+    and replay immediately before that step index. Log shape:
+    {v:1,seed,dt,steps:[{ix,iy,atk,aim}],edges:[{at,act,args}]} */
+ function aimCopy(a){return a?{dx:a.dx||0,dy:a.dy||0}:null}
+ qa.startRecord=function(dt){qa.rec={v:1,seed:qa.seed,dt:dt||1/60,
+  start:{x:P.x,y:P.y},steps:[],edges:[]};qa.hashes=[];return qa.rec};
+ qa.stopRecord=function(){var r=qa.rec;qa.rec=null;return r};
+
+ var edgeOrig={};
+ function wrapEdge(name){
+  if(typeof window[name]!=='function')return;
+  var orig=window[name];edgeOrig[name]=orig;
+  var wrapped=function(){
+   if(qa.rec&&!qa._replaying){
+    var args=[];for(var i=0;i<arguments.length;i++){
+     var a=arguments[i];
+     args.push(a&&typeof a==='object'?aimCopy(a):a)}
+    qa.rec.edges.push({at:qa.stepCount,act:name,args:args})}
+   var self=this,argv=arguments;
+   return withGame(function(){return orig.apply(self,argv)})};
+  window[name]=wrapped}
+ wrapEdge('tryDash');wrapEdge('fireSkill144');
+ qa.edge=function(name){ /* manual edge injection, recorded like a key */
+  var fn=window[name];var args=[].slice.call(arguments,1);
+  return fn.apply(null,args)};
+
+ /* --- step/render/loop wrapping ------------------------------------
+    render() draws from the visual stream; loop() is gated by
+    qa.frozen so the harness can drive fixed-dt steps itself. The
+    original loop re-registers by name, so the wrapper stays in the
+    chain; one already-queued frame may run the original once after
+    freeze() — harness waits ~100ms before reset(). */
+ var origStep=step,origRender=render,origLoop=loop;
+ step=function(dt){
+  var prev=curRnd;curRnd=gameRnd;
+  try{origStep(dt)}finally{curRnd=prev}
+  qa.stepCount++;
+  if(qa.rec&&!qa._replaying){
+   qa.rec.steps.push({ix:INPUT.ix,iy:INPUT.iy,
+    atk:!!INPUT.atkHeld,aim:aimCopy(INPUT.atkAim),
+    auto:!!INPUT.autoAtk}); /*AUTOATK1223*/
+   qa.hashes.push(qa.hash())}
+  if(qa._collect)qa._collect.push(qa.hash())};
+ render=function(){
+  var prev=curRnd;curRnd=visRnd;
+  try{return origRender()}finally{curRnd=prev}};
+ loop=function(now){
+  if(qa.frozen){requestAnimationFrame(loop);return}
+  return origLoop(now)};
+ qa.freeze=function(){qa.frozen=true};
+ qa.unfreeze=function(){qa.frozen=false};
+
+ /* Canonical deterministic start: reseed, then restartRun(false)
+    (player to kingdom center, field cleared, G.time=0, no contract).
+    Caller must freeze() + wait a frame first, and click PLAY once so
+    title state is cleared. Fresh browser profile = default save. */
+ qa.reset=function(seed){
+  qa.reseed(seed===undefined?qa.seed:seed);
+  qa.stepCount=0;qa.hashes=[];qa.rec=null;
+  if(typeof INPUT!=='undefined')INPUT.override=null;
+  withGame(function(){restartRun(false)});
+  /* Canonicalize state restartRun does not own but step() mutates:
+     wandering NPCs (home position, fresh _npc on first tick under the
+     gameplay stream) and the free-hunt director timers. Without this,
+     pre-freeze wall-clock runtime leaks into the run (harness T3
+     diverged at step 727 before this fix). */
+  try{if(window.__zelda135&&__zelda135.npcs)
+   __zelda135.npcs().forEach(function(p){
+    if(p._npc){p.x=p._npc.hx;p.y=p._npc.hy;delete p._npc}})}catch(e){}
+  try{if(window.__freemap&&__freemap.FM){
+   __freemap.FM.spawnT=0;__freemap.FM.zone=null;
+   __freemap.FM.bannerT=0}}catch(e){}
+  return qa.hash()};
+
+ /* Replay a log from a canonical start; returns per-step hashes.
+    Divergence check = compare arrays, first differing index is the
+    first divergent step. */
+ qa.replay=function(log){
+  qa.reset(log.seed);
+  if(log.start){P.x=log.start.x;P.y=log.start.y;
+   if(typeof camSnapR2==='function')camSnapR2(P.x,P.y)}
+  qa._replaying=true;qa._collect=[];
+  var edges={};
+  (log.edges||[]).forEach(function(e){
+   (edges[e.at]=edges[e.at]||[]).push(e)});
+  try{
+   for(var i=0;i<log.steps.length;i++){
+    var es=edges[i]||[];
+    for(var j=0;j<es.length;j++){
+     var fn=edgeOrig[es[j].act]||window[es[j].act];
+     (function(f,a){withGame(function(){f.apply(null,a)})})
+      (fn,es[j].args||[])}
+    var s=log.steps[i];
+    INPUT.override={ix:s.ix||0,iy:s.iy||0,atkHeld:!!s.atk,
+     atkAim:s.aim||null,autoAtk:!!s.auto}; /*AUTOATK1223*/
+    step(log.dt||1/60)}
+  }finally{
+   INPUT.override=null;qa._replaying=false;
+   var out=qa._collect;qa._collect=null}
+  qa.hashes=out.slice();
+  return out};
+
+ /* Drive n fixed steps with a constant input (smoke driver). */
+ qa.stepN=function(n,dt,input){
+  qa._collect=[];
+  INPUT.override=input||{ix:0,iy:0,atkHeld:false,atkAim:null};
+  try{for(var i=0;i<n;i++)step(dt||1/60)}
+  finally{INPUT.override=null;var out=qa._collect;qa._collect=null}
+  return out};
+
+ /* Never queue a real server transaction from a QA run. */
+ if(window.SOM_TX){
+  var stub=function(){qa.somTxStubbed++;return false};
+  stub.flush=function(){return Promise.resolve(false)};
+  stub.pending=function(){return 0};
+  stub.pendingDelta=function(){return 0};
+  window.SOM_TX=stub}
+})();
+</script>
 
 <script>
 /* ANALYTICS78: Supabase game metrics. Batched, fail-silent, no PII.
@@ -14374,7 +15779,9 @@ function track(name,props){
   try{if(window.gtag&&!window.__gtagOff)gtag('event',name,clean(props))}catch(e){} /* P1-21: GA blocked -> no dataLayer pile-up */
   gaTrack(name,props);
   try{
-    queue.push({event_name:name,anon_id:anonId,session_id:sessionId,
+    /* QA-B 11-12b: stable event_id so the server can dedup resends
+       (SQL unique index still needed server-side). */
+    queue.push({event_id:uuid(),event_name:name,anon_id:anonId,session_id:sessionId,
       props:clean(props),client_ts:new Date().toISOString()});
     if(queue.length>200)queue=queue.slice(-200);
     persist();
