@@ -1800,7 +1800,7 @@ body:has(#sideBtns.open) #autoAtkBtn{display:none}
 <div><b>🎒</b><span>Bag 12×12 · sell 1/3 · enhance +5</span></div><div><b>📜</b><span>Quests pay SOM · dismantle for 🌙 shards</span></div>
 </div></details>
 </div>
-</div><div class="titleLegal"><span id="buildVer">v2.169</span> · <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></div></div>
+</div><div class="titleLegal"><span id="buildVer">v2.170</span> · <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></div></div>
 <div id="pauseOv"><div class="titleBox">
 <h1 style="font-size:26px">❚❚ PAUSED</h1>
 <button class="bigBtn" id="resumeBtn">▶ RESUME</button>
@@ -1817,7 +1817,7 @@ const SOM_IMG='<img class="somCoin" src="'+ASSETS.coin+'" alt="SOM">';if(documen
    on lay/*.webp.txt URLs): bump ONLY when asset file contents change —
    raising it with unchanged assets just forces 344 re-downloads.
    NOTE: FM.version in src/freemap.js must be kept equal to MR_BUILD. */
-var MR_BUILD='v2.169',MR_ASSET_V='155';
+var MR_BUILD='v2.170',MR_ASSET_V='155';
 const cv=document.createElement('canvas');document.body.appendChild(cv);
 const ctx=cv.getContext('2d',{alpha:false});/*HEAT108 opaque: cheaper compositing*/
 if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
@@ -2197,9 +2197,9 @@ Object.assign(ASSETS,{
  /*MAP169 directional castle wall/gate (Jun: wall was a rotated diagonal
    slab): EW segment, NS segment, open-portcullis front gate. Published
    by tools/map169-assets.py from art-512-expand/map169-2026-12-23/. */
- fmWallEW:'lay/fm-wall-ew.webp.txt?v=169',
- fmWallNS:'lay/fm-wall-ns.webp.txt?v=169',
- fmGateOpen:'lay/fm-gate-open.webp.txt?v=169',
+ fmWallEW:'lay/fm-wall-ew.webp.txt?v=170',
+ fmWallNS:'lay/fm-wall-ns.webp.txt?v=170',
+ fmGateOpen:'lay/fm-gate-open.webp.txt?v=170',
  fmMoonStatue:'lay/fm-moon-statue.webp.txt?v=155',
  fmTreeBroadleaf:'lay/fm-tree-broadleaf.webp.txt?v=155',
  fmTreeCherry:'lay/fm-tree-cherry.webp.txt?v=155',
@@ -3897,7 +3897,7 @@ function takeoverTab(manual){claimTabLock();
 function deathDropRoll(coins){coins=Math.floor(coins)||0;
   if(coins<=0||Math.random()>=.8)return 0;
   return Math.floor(coins*(.10+Math.random()*.20))}
-function saveGame(){if(window.__acctClearing)return;
+function saveGameLocal(){if(window.__acctClearing)return;
   if(tabBlocked)return; // TABLOCK1222: never overwrite the owner tab
   {const _lk=tabLockRead(); // lost the lock but haven't processed it yet
    if(_lk&&_lk.id!==TAB_ID&&tabLockFresh(_lk)){setTabBlocked(true);return}}
@@ -3918,6 +3918,14 @@ function saveGame(){if(window.__acctClearing)return;
   // overwrite the last good backup; backup failure must not fail the save
   if(prev&&validSaveStr(prev))try{localStorage.setItem(SAVE_KEY+'-backup',prev)}catch(e){}}
   catch(e){saveFailed=true}}
+/* PHASE6-1 (2026-12-23): saveGame wrapper absorbed into owner.
+   Was: account.js captured saveGame and reassigned it to append
+   queuePush(). Now the owner calls a registered hook; account.js
+   registers queuePush as window.__acctSaveHook. Behavior identical:
+   __acctClearing returns before both, local early-returns still run
+   the hook, a throw in local still skips the hook. */
+function saveGame(){if(window.__acctClearing)return;saveGameLocal();
+  if(window.__acctSaveHook)window.__acctSaveHook()}
 function loadSave(){let d=null;
  for(const k of[SAVE_KEY,SAVE_KEY+'-backup']){try{d=JSON.parse(localStorage.getItem(k)||'null');
    if(d&&typeof d==='object'&&d.v===1)break;d=null}catch(e){d=null}}
@@ -9020,7 +9028,10 @@ function composite512(dir,withWeapon){
        lg.drawImage(LAY512[G.equip.armor],dir*512,0,512,512,0,80,512,512);
        lg.restore()}}
    if(layer)g.drawImage(layer,0,0)}
- put(G.equip.boots,Z131.boots[dir],{furCut:true});
+ {const _bc170=document.createElement('canvas');_bc170.width=_bc170.height=512;
+  _bc170.getContext('2d').drawImage(none,dir*512,0,512,512,0,0,512,512);
+  drawBoots166(g,dir,{mode:'idle',fur:_bc170}); /*WEAR170 정지도 착용감 동일*/
+}
  put(G.equip.helmet,Z131.helmet[dir],G.equip.helmet==='frosthelm'
    ?{furCut:true,maskScale:.84,maskAnchor:[256,205]}:{furCut:true});
  restoreFace164(g,none,dir,dir*512); /*FACE164*/
@@ -9168,31 +9179,76 @@ function eraseFur166(g,rects){
    if(d[i+3]>40&&r>175&&gr>130&&b>80&&(r-b)<=130&&(r-gr)<=72&&r>gr+8&&gr>b+18)
     d[i+3]=0}
   g.putImageData(img,x0,y0)}}
+/*BOOT170 (Jun 2026-12-23 "다리가 따로 움직이고 부츠가 따로 움직이는
+  느낌"): BOOT166은 정면/뒷면 부츠 쌍을 한 덩어리로 발 구역 전체
+  중심 이동량만큼 옮겼다. 두 다리는 반대로 움직이는데(실측 dir0 f4:
+  왼발 중심 +25, 오른발 -15) 쌍이 한 방향으로만 가서 한쪽 부츠는
+  자기 다리와 반대로 움직였다. 측면은 발 너비에 비례해 높이를 키워
+  부츠가 정강이 전체를 덮는 통처럼 보여 다리 스윙과 분리돼 보였다.
+  수정: (1) 정면/뒷면은 마스크를 좌/우 반으로 나눠 각 부츠가 자기
+  다리 발 중심 실측 이동량(아래 표, base-walk8 y>=432 알파 중심
+  vs base-none)을 따로 따른다. 들린 발은 중심 y 이동만큼 함께 든다.
+  (2) 측면은 높이를 발목 부츠 높이로 묶고 발 성분 중심에 맞춘다.*/
+/*dir0/dir1 x 프레임8 x [왼다리 dx,dy, 오른다리 dx,dy]*/
+const BOOT_LEG170=[
+ [[8,-1,-21,-10],[10,0,-19,-11],[13,1,-20,-10],[19,1,-20,-2],
+  [25,2,-15,-1],[30,4,-11,-1],[21,-12,-10,1],[12,1,-15,-3]],
+ [[11,-1,-27,0],[12,-1,-23,-4],[14,0,-18,-9],[20,2,-18,2],
+  [26,-7,-11,-1],[24,-7,-11,0],[22,-8,-12,0],[16,-3,-19,1]]];
+function bootHalf170(id,dir,side){
+ const key=id+'|half'+dir+side;
+ if(_boot166Cache[key])return _boot166Cache[key];
+ const bm=bootMask166(id,dir);if(!bm)return null;
+ const c=document.createElement('canvas');c.width=c.height=512;
+ c.getContext('2d').drawImage(bm.mask,side?256:0,0,256,512,side?256:0,0,256,512);
+ _boot166Cache[key]=c;return c}
+/*WEAR170 (Jun 2026-12-23 "부츠가 따로 놀아, 다리에 착용한 형태가
+  아닌 것처럼 보여"): 부츠를 다리 위에 얹기만 하면 커프가 정강이를
+  덮어 붙인 그림으로 읽힌다. 부츠를 그린 뒤 커프 중앙에 정강이 털을
+  타원으로 다시 그어 다리가 부츠 안으로 들어간 것처럼 보이게 한다.
+  커프 양옆 날개/장식은 그대로 남는다.*/
+function redrawShin170(g,fur,cx,topY){
+ if(!fur||G.equip.armor)return; /*갑옷이면 로브 헴이 커프를 덮는다*/
+ g.save();g.beginPath();
+ g.ellipse(cx,topY+14,15,30,0,0,6.29);g.clip();
+ g.drawImage(fur,0,0);g.restore()}
 function drawBoots166(g,dir,opts){
  const id=G.equip.boots;if(!id)return;
  if(opts.mode!=='walk'){ /*캐스트: 정지 마스크 + 맨발 지우기*/
   const bm=bootMask166(id,dir);if(!bm)return;
   const[x0,y0,x1,y1]=bm.bbox;
   eraseFur166(g,[[x0-44,y0,x1+44,y1+6]]);
-  g.drawImage(bm.mask,0,0);return}
+  g.drawImage(bm.mask,0,0);
+  if(dir<2){redrawShin170(g,opts.fur,225,y0);redrawShin170(g,opts.fur,287,y0)}
+  else redrawShin170(g,opts.fur,dir===2?268:244,y0);
+  return}
  const f=opts.f&7;
- if(dir<2){ /*정면/뒷면: 쌍 마스크를 실측 발 이동량만큼 이동*/
+ if(dir<2){ /*BOOT170 정면/뒷면: 부츠마다 자기 다리를 따른다*/
   const bm=bootMask166(id,dir);if(!bm)return;
-  const[dx,dy]=BOOT_DX166[dir][f],[x0,y0,x1,y1]=bm.bbox;
-  eraseFur166(g,[[x0+dx-44,y0+dy,x1+dx+44,y1+dy+6]]);
-  g.drawImage(bm.mask,dx,dy);return}
- /*측면: 한 짝 스프라이트를 실측 발 성분 두 곳에 배치(먼 발 먼저, 어둡게)*/
+  const[x0,y0,x1,y1]=bm.bbox,[ldx,ldy,rdx,rdy]=BOOT_LEG170[dir][f];
+  eraseFur166(g,[[x0+ldx-30,y0+ldy,256+ldx,y1+ldy+6],
+                 [256+rdx,y0+rdy,x1+rdx+30,y1+rdy+6]]);
+  const lh=bootHalf170(id,dir,0),rh=bootHalf170(id,dir,1);
+  /*먼저 들린 쪽(뒤쪽 다리)을 깔고 접지 쪽을 위에 얹는다*/
+  if(ldy<rdy){g.drawImage(lh,ldx,ldy);g.drawImage(rh,rdx,rdy)}
+  else{g.drawImage(rh,rdx,rdy);g.drawImage(lh,ldx,ldy)}
+  redrawShin170(g,opts.fur,225+ldx,y0+ldy); /*WEAR170*/
+  redrawShin170(g,opts.fur,287+rdx,y0+rdy);
+  return}
+ /*측면: 한 짝 스프라이트를 실측 발 성분 두 곳에 배치(먼 발 먼저, 어둡게).
+   BOOT170 높이는 발목 부츠로 묶고(정강이 통 방지) 발 중심에 정렬*/
  const spr=bootSideSprite166(id,dir);if(!spr)return;
  let feet=BOOT_SIDE166[f];
  if(dir===3)feet=feet.map(([a,b,y])=>[512-b,512-a,y]).reverse();
  const rects=feet.map(([a,b,sole])=>{
-  const w=(b-a)+30,h=spr.height*w/spr.width;
-  const x=dir===2?a-10:b+10-w;
+  const w=(b-a)+18,h=Math.min(112,spr.height*.66);
+  const x=(a+b)/2-w/2;
   return[x,sole-h,w,h]});
  eraseFur166(g,rects.map(([x,y,w,h])=>[x-10,y,x+w+10,y+h+6]));
  for(const i of[1,0]){const[x,y,w,h]=rects[i]; /*먼 발 먼저, 어둡게*/
   g.save();if(i===1){try{g.filter='brightness(.8)'}catch(e){}}
-  g.drawImage(spr,x,y,w,h);g.restore()}}
+  g.drawImage(spr,x,y,w,h);g.restore();
+  redrawShin170(g,opts.fur,dir===2?x+w-30:x+30,y)}} /*WEAR170*/
 /*CLOTH144 (Jun 2026-12-22 "옷이 몸에서 걸을 때 벗어날 때가 있어"):
   실프레임 몸통/머리는 프레임마다 최대 ~16셀px 이동하는데 장비 마스크는
   정지 셀 좌표에 고정돼 있었고, 맨팔 털 레이어가 갑옷 위에 다시 그려져
@@ -9242,6 +9298,73 @@ function putWarped144(g,id,dir,clip,mopts,opts,extraDx,extraDy){
  if(!id)return;
  const layer=maskLayer131(id,dir,[clip],null,mopts);
  if(layer)g.drawImage(warpLayer144(layer,dir,opts,extraDx,extraDy),0,0)}
+/*SLEEVE170 (Jun 2026-12-23 "걸을 때 다리랑 팔도 이상해"): 갑옷 전체가
+  몸통 흔들림(bodyDx144, 범위 3~8px)만 따라가 소매 커프는 제자리인데
+  그립 손+무기는 HAND8_150으로 정면 ±14/측면 ±34px 왕복해 손만
+  소매 위를 미끄러졌다(상대 이동 정면 ~33/측면 ~69셀px 실측).
+  반대팔은 털팔이 소매 밑에서 스윙하다 복원 슬리버(x<160/>=352)에서
+  손끝만 0↔483px로 팝인했다. 수정: 갑옷을 몸통/소매L/소매R(측면은
+  중앙 소매)로 나눠 밴드 워프하고, 커프(y>=330)가 손 오프셋의
+  88%(무기 쪽)/-72%(반대쪽, 역위상)를 따라가게 한다. 어깨(y<=225)는
+  몸통에 고정, 사이는 smoothstep. 슬라이스 경계는 16px 알파 페더로
+  이어 찢김을 막는다. 캐스트도 시전 포즈 오프셋으로 같은 워프를 쓴다.
+  검사는 tools/qa-limb/limb-audit.js (QA-GATE 검사 21).*/
+function sleeveHand170(dir,opts){
+ if(opts.mode==='walk')return HAND8_150[dir][opts.f&7];
+ const pose=dir===0?(CAST_POSE143[opts.kind]||CAST_POSE143.staff)[Math.min(2,opts.f)]
+                   :CAST_PEAK143[dir];
+ return[pose[0],pose[1]]}
+function warpArmor170(layer,dir,opts){
+ if(!layer)return null;
+ const hand=sleeveHand170(dir,opts);
+ const sides=armSides140(G.equip.weapon,dir);
+ let offL,offR;
+ if(sides.includes('L')&&sides.includes('R')){
+  const both=(G.equip.weapon==='fangs'||G.equip.weapon==='eclipsefangs');
+  offL=[hand[0]*(both?.88:.7),hand[1]*.55];
+  offR=[hand[0]*(both?-.88:.7),hand[1]*.55]}
+ else if(sides.includes('L')){offL=[hand[0]*.88,hand[1]*.55];offR=[-hand[0]*.72,-hand[1]*.4]}
+ else if(sides.includes('R')){offR=[hand[0]*.88,hand[1]*.55];offL=[-hand[0]*.72,-hand[1]*.4]}
+ else{offL=[-hand[0]*.72,-hand[1]*.4];offR=[hand[0]*.72,hand[1]*.4]}
+ const offSide=[hand[0]*.38,hand[1]*.3];
+ const c=document.createElement('canvas');c.width=c.height=512;
+ const g=c.getContext('2d');g.imageSmoothingEnabled=true;
+ g.imageSmoothingQuality='high';
+ const band=8;
+ const slice=(x0,x1,y,dx,dy,fadeL,fadeR)=>{
+  if(x1<=x0)return;
+  if(!fadeL&&!fadeR){g.drawImage(layer,x0,y,x1-x0,band,x0+dx,y+dy,x1-x0,band);return}
+  const t=document.createElement('canvas');t.width=x1-x0;t.height=band;
+  const tg=t.getContext('2d');
+  tg.drawImage(layer,x0,y,x1-x0,band,0,0,x1-x0,band);
+  tg.globalCompositeOperation='destination-in';
+  const gr=tg.createLinearGradient(0,0,x1-x0,0);
+  gr.addColorStop(0,fadeL?'rgba(0,0,0,0)':'rgba(0,0,0,1)');
+  if(fadeL)gr.addColorStop(Math.min(.49,40/(x1-x0)),'rgba(0,0,0,1)');
+  if(fadeR)gr.addColorStop(Math.max(.51,1-40/(x1-x0)),'rgba(0,0,0,1)');
+  gr.addColorStop(1,fadeR?'rgba(0,0,0,0)':'rgba(0,0,0,1)');
+  tg.fillStyle=gr;tg.fillRect(0,0,x1-x0,band);
+  g.drawImage(t,x0+dx,y+dy)};
+ for(let y=0;y<512;y+=band){
+  const cy=y+band/2,base=bodyDx144(dir,opts,cy);
+  let t=(cy-225)/105;t=t<0?0:t>1?1:t;t=t*t*(3-2*t);
+  const mix=(off)=>[base+(off[0]-base)*t,off[1]*t];
+  if(dir<2){
+   const[ldx,ldy]=mix(offL),[rdx,rdy]=mix(offR);
+   slice(198,314,y,base,0,false,false);
+   slice(0,238,y,ldx,ldy,false,true);
+   slice(274,512,y,rdx,rdy,true,false);
+  }else{
+   const[sdx,sdy]=mix(offSide);
+   slice(0,218,y,base,0,false,false);
+   slice(294,512,y,base,0,false,false);
+   slice(182,330,y,sdx,sdy,true,true);
+  }}
+ return c}
+function putArmor170(g,dir,opts){
+ const id=G.equip.armor;if(!id)return;
+ const layer=maskLayer131(id,dir,[Z131.armor[dir]],null,{furCut:true});
+ if(layer)g.drawImage(warpArmor170(layer,dir,opts),0,0)}
 /*PROP169 (Jun 2026-12-23 "걸을 때마다 몸 부분적 크기가 달라. 가만히
   서 있을 때 머리크기랑 걸을 때 머리크기가 다르다"):
   원인: 정지 셀(base-none)과 걷기 실프레임(base-walk8)이 서로 다른
@@ -9311,7 +9434,7 @@ function compositeFrame143(layers,dir,opts){
  const putMask=(id,clip,mopts,dx,dy)=>{
   if(id)put(maskLayer131(id,dir,[clip],null,mopts),dx,dy)};
  if(shield&&(dir===1||dir===3))
-  putWarped144(g,shield,dir,Z131.shield[dir],{furCut:true},opts,-hand[0]*.35,-hand[1]*.35);
+  putWarped144(g,shield,dir,Z131.shield[dir],{furCut:true},opts,-hand[0]*.8,-hand[1]*.8); /*SLEEVE170 방패도 팔 스윙을 따라간다*/
  /*CLOTH144 맨팔은 갑옷 아래: 소매가 팔을 덮고, 헴 아래 다리 + 소매 밖
    손/전완만 위에 복원한다 (옷이 몸에서 벗어나는 인상 제거)*/
  g.drawImage(fur169,0,0); /*PROP169*/
@@ -9319,7 +9442,7 @@ function compositeFrame143(layers,dir,opts){
   /*CLOTH144 마스크 구멍(정지 팔 자리) 메우기: 착용 셀 전체를 갑옷 존에
     클립해 워프해 깔고 마스크를 위에 얹는다. 안 그러면 움직인 맨팔 털이
     소매 구멍으로 비쳐 옷이 찢어져 보인다.*/
-  putWarped144(g,G.equip.armor,dir,Z131.armor[dir],{furCut:true},opts,0,0)} /*ANIM147 no neckline tear*/
+  putArmor170(g,dir,opts)} /*SLEEVE170 소매가 손을 따라간다*/
  g.save();g.beginPath();
  g.rect(0,388,512,124);           /*헴 아래 다리 스트라이드*/
  /*ROBE168: 소매 밖 손 복원 사각형이 무기 든 쪽 맨팔 털까지 갑옷 위에
@@ -9330,13 +9453,13 @@ function compositeFrame143(layers,dir,opts){
    찢길 옷이 없으므로 기존 복원을 그대로 둔다.*/
  const _arm168=G.equip.armor?armSides140(G.equip.weapon,dir):[];
  const _cast168=opts.mode==='cast'&&!!G.equip.armor;
- if(!_cast168&&!_arm168.includes('L')&&dir!==3)g.rect(0,282,160,106);
- if(!_cast168&&!_arm168.includes('R')&&dir!==2)g.rect(352,282,160,106);
- if(dir>=2&&!_cast168&&!_arm168.length){g.rect(0,282,160,106);g.rect(352,282,160,106)}
+ if(!_cast168&&!_arm168.includes('L')&&dir!==3)g.ellipse(150,355,62,55,0,0,6.29); /*SLEEVE170 반대손 연속 복원*/
+ if(!_cast168&&!_arm168.includes('R')&&dir!==2)g.ellipse(362,355,62,55,0,0,6.29);
+ if(dir>=2&&!_cast168&&!_arm168.length){g.ellipse(150,355,62,55,0,0,6.29);g.ellipse(362,355,62,55,0,0,6.29)}
  g.clip();g.drawImage(fur169,0,0);g.restore(); /*PROP169*/
  /*PROP169 발바닥 정규화(469)만큼 부츠도 이동해 발과 분리 방지*/
  g.save();if(opts.mode==='walk')g.translate(0,469-PROP169_SOLE[dir][_f169]);
- drawBoots166(g,dir,opts);g.restore(); /*BOOT166 방향별 마스크+실측 발 앵커*/
+ drawBoots166(g,dir,{...opts,fur:fur169});g.restore(); /*BOOT166+WEAR170*/
  if(G.equip.helmet){
   const mo=G.equip.helmet==='frosthelm'
    ?{furCut:true,maskScale:.84,maskAnchor:[256,205]}:{furCut:true};
@@ -9346,7 +9469,7 @@ function compositeFrame143(layers,dir,opts){
   const touch=dir===0?[232,235,282,340]:dir===2?[180,235,232,340]:[280,235,332,340];
   putWarped144(g,G.equip.amulet,dir,Z131.amulet[dir],{thresh:55,minComp:26,touch},opts,0,0)}
  if(shield&&(dir===0||dir===2))
-  putWarped144(g,shield,dir,Z131.shield[dir],{furCut:true},opts,-hand[0]*.35,-hand[1]*.35);
+  putWarped144(g,shield,dir,Z131.shield[dir],{furCut:true},opts,-hand[0]*.8,-hand[1]*.8); /*SLEEVE170 방패도 팔 스윙을 따라간다*/
  /*ROBE168 캐스트: 시전 팔 맨털이 갑옷 실루엣 밖으로 크림색 날개처럼
    남았다(전수 프로브 cast fur 최대 ~1800). 무기 그리기 전, 몸통 밴드
    (y225~392)에서 갑옷 실루엣(blur12) 밖 털색 픽셀만 지운다. 머리/다리/
@@ -9358,7 +9481,7 @@ function compositeFrame143(layers,dir,opts){
    _sil168.width=_sil168.height=512;
    const _sg168=_sil168.getContext('2d');
    try{_sg168.filter='blur(12px)'}catch(e){}
-   _sg168.drawImage(warpLayer144(_am168,dir,opts,0,0),0,0);
+   _sg168.drawImage(warpArmor170(_am168,dir,opts),0,0); /*SLEEVE170*/
    const _sd168=_sg168.getImageData(0,0,512,512).data;
    const _img168=g.getImageData(0,0,512,512),_d168=_img168.data;
    const _grip168=G.equip.weapon?grip512(G.equip.weapon,dir):[256,309];
@@ -12501,7 +12624,7 @@ if(typeof window!=='undefined')window.__hybrid136={H:H136,
 // points are the biome tile canvases below).
 const FM={props:[],active:[],activeZ:[],chunks:new Map(),activeChunks:new Set(),
  hash:new Map(),hashDirty:true,delta:{},zone:null,spawnT:0,chunkT:0,
- channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.169'}; /*MAP169*/
+ channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.170'}; /*MAP169*/
 try{FM.retreatFound=(Z135.save&&Z135.save.retreat)||{}}catch(e){}
 function fmHash2(x,y){/*P1FIX142 old hash clustered <0.54 for grid inputs, so
  tree/pot/bush/crystal/torch scatter never spawned. Splitmix-style mix,
@@ -13066,19 +13189,18 @@ function fmTile(zoneId,alt){const key=zoneId+'_'+(alt|0); /*P1FIX142 2-bit mirro
      read as a checkerboard seam grid; mirrored tiles share edges*/
    /*themed art already tiles plain; mirroring made kaleidoscope bands.
      alt only reseeds the speckle below*/
-   g.drawImage(base,0,0,512,512);
-   /*TILEFIX1222 unify: garden/gardenEdge share ONE wash (the old .22/.16
-     split drew a visible band where the same grass changed tone), and the
-     bright grass/meadow tiles are muted toward the moonlight palette so
-     neighbouring biomes read as one floor, not pasted swatches.*/
-   /*V160B P1-4: daytime-bright grass (g~145) against kingdom navy
-     (g~40) made every border read as a pasted swatch even where the
-     blend worked. Stronger moonlight wash pulls themed tiles into
-     the same night palette; hues stay distinct per biome.*/
-   const zw=zoneId==='gardenDeep'?'rgba(8,34,30,.42)'
-     :zoneId==='wildN'?'rgba(12,16,54,.44)'
-     :zoneId==='wildS'?'rgba(14,48,38,.46)'
-     :(zoneId==='garden'||zoneId==='gardenEdge')?'rgba(12,46,40,.50)':null;
+   /*MAP170 (Jun 2026-12-23: 구역마다 타일 바닥이 갑자기 확 다르다):
+     measured tile luminance was kingdom ~35 vs grass 170 / meadow 136 /
+     grassDark 89 - a 3-5x step no border blend can hide. Desaturate +
+     darken the themed art at bake time, then a stronger moonlight wash,
+     so every biome lands in one night luminance band (~45-75) and only
+     hue differs per zone. Bake-time filter only, per-frame cost 0.*/
+   if('filter'in g)g.filter='saturate(.72) brightness(.78)';
+   g.drawImage(base,0,0,512,512);g.filter='none';
+   const zw=zoneId==='gardenDeep'?'rgba(8,34,30,.52)'
+     :zoneId==='wildN'?'rgba(12,16,54,.54)'
+     :zoneId==='wildS'?'rgba(14,48,38,.60)'
+     :(zoneId==='garden'||zoneId==='gardenEdge')?'rgba(12,46,40,.62)':null;
    if(zw){g.fillStyle=zw;g.fillRect(0,0,512,512)}
    if((zoneId==='gardenDeep'||zoneId==='wildN'||zoneId==='libraryDeep')
       &&star&&star.complete&&star.naturalWidth){
@@ -13090,8 +13212,11 @@ function fmTile(zoneId,alt){const key=zoneId+'_'+(alt|0); /*P1FIX142 2-bit mirro
   else{g.globalAlpha=.88;
    g.save();g.translate(alt&1?512:0,alt&2?512:0);
    g.scale(alt&1?-1:1,alt&2?-1:1);
+   /*MAP170 library wood (lum ~57, warm) sat a full step above the
+     kingdom stone; same bake-time grade as themed tiles*/
+   if('filter'in g)g.filter='saturate(.8) brightness(.86)';
    g.drawImage(base,w*.05,h*.05,w*.9,h*.9,0,0,512,512);g.restore();
-   g.globalAlpha=1}}
+   g.filter='none';g.globalAlpha=1}}
  else{g.fillStyle='#141c3e';g.fillRect(0,0,512,512)}
  if(!themed){g.fillStyle=def.wash;g.fillRect(0,0,512,512)}
  if(!themed&&def.stripe){g.fillStyle=def.stripe;
@@ -13136,7 +13261,11 @@ const FM_VIS_RECT=[ /*visual id, x, y, w, h — merged zone partition*/
  ['wildN',0,0,7200,1200],['wildS',0,3600,7200,1200],
  ['gardenDeep',0,1200,1100,2400],['garden',1100,1200,1300,2400],
  ['kingdom',2400,1200,2400,2400],['library',4800,1200,2400,2400]];
-const FM_BLEND_B=260,_fmBlendCache=new Map();
+/*MAP170 blend band widened 260->380 (mask ramp 340->560): the old
+  +-170px transition hid under the 120px wall/towers at the kingdom
+  border, so garden->kingdom still read as a ruler cut. Now the fade
+  is visible on BOTH sides of the wall and at open borders alike.*/
+const FM_BLEND_B=380,_fmBlendCache=new Map();
 let _fmBakeLeft=2; /*TILEFIX1222 per-frame bake budget: boundary cells/
   patches bake over a few frames instead of one cold-entry hitch*/
 const _fmKingTile={};
@@ -13173,7 +13302,7 @@ function fmBlendMask(tg,rx,ry,rw,rh,cx,cy){ /*alpha = product of smoothstep
    (measured: blend cell pixels identical to the pure base tile).
    Compute the alpha field per-pixel instead: bake-time only,
    16k px, no blur filter (cold spike was 1.17s with blur).*/
- const B=FM_BLEND_B,W=340,S=128;
+ const B=FM_BLEND_B,W=560,S=128;
  if(!_fmMaskC){_fmMaskC=document.createElement('canvas');
   _fmMaskC.width=_fmMaskC.height=S}
  const mg=_fmMaskC.getContext('2d');
@@ -13222,7 +13351,7 @@ function fmFloorCell(x,y,alt){
   g.drawImage(_fmTmpA,0,0)}
  c._ready=ready;
  _fmBlendCache.delete(key);_fmBlendCache.set(key,c);
- while(_fmBlendCache.size>28)
+ while(_fmBlendCache.size>36)
   _fmBlendCache.delete(_fmBlendCache.keys().next().value);
  return c}
 /*ASSET143 micro-biome floor patches: the 17 themed terrain tiles with no
@@ -13288,7 +13417,13 @@ function fmPatchCanvas143(q){const im=IMG[q.img];
    daytime brightness against the navy kingdom (screenshots:
    white oval, pale beach, neon lava). One translucent navy pass
    puts them in the same night lighting as the biome tiles.*/
- g.fillStyle='rgba(14,20,54,.20)';g.fillRect(0,0,q.w,q.h);
+ /*MAP170 per-patch moonlight wash by measured luminance (snow 242,
+   sand 220, ice/water/lava daytime-bright vs kingdom ~35): one .20
+   pass left white ovals / pale beach / neon lava pasted on the night
+   floor. Bright patches get a deep navy grade, hues survive.*/
+ const pw=/Snow|Ice/.test(q.img)?.62:/Sand|Coastline/.test(q.img)?.58
+  :/Water|Riverbank|Waterfall/.test(q.img)?.34:/Lava/.test(q.img)?.38:.42;
+ g.fillStyle='rgba(14,20,54,'+pw+')';g.fillRect(0,0,q.w,q.h);
  /*TILEFIX1222 irregular feather: blurred rounded rect with hash-eroded
    rim blobs, instead of the perfect ellipse that read as a pasted oval
    (snow/lava blobs). Bake-time only.*/
@@ -13296,7 +13431,7 @@ function fmPatchCanvas143(q){const im=IMG[q.img];
  mc.width=(q.w+180)/2;mc.height=(q.h+180)/2;
  const mg=mc.getContext('2d');mg.setTransform(.5,0,0,.5,45,45);
  mg.fillStyle='#fff';mg.beginPath();
- mg.roundRect(64,64,q.w-128,q.h-128,Math.min(170,q.h*.36));mg.fill();
+ mg.roundRect(118,118,q.w-236,q.h-236,Math.min(230,q.h*.42));mg.fill(); /*MAP170 wider feather*/
  mg.globalCompositeOperation='destination-out';
  const seed=q.x*3+q.y;
  for(let i=0;i<36;i++){const t=fmHash2(seed+i*31,17);
@@ -13304,12 +13439,12 @@ function fmPatchCanvas143(q){const im=IMG[q.img];
   if(d<q.w){px=d;py=30}else if(d<q.w+q.h){px=q.w-30;py=d-q.w}
   else if(d<2*q.w+q.h){px=q.w-(d-q.w-q.h);py=q.h-30}
   else{px=30;py=q.h-(d-2*q.w-q.h)}
-  const r=56+fmHash2(seed+i*57,29)*110;
+  const r=84+fmHash2(seed+i*57,29)*150; /*MAP170*/
   const rg=mg.createRadialGradient(px,py,0,px,py,r);
   rg.addColorStop(0,'rgba(0,0,0,.92)');rg.addColorStop(1,'rgba(0,0,0,0)');
   mg.fillStyle=rg;mg.beginPath();mg.arc(px,py,r,0,6.29);mg.fill()}
  g.globalCompositeOperation='destination-in';
- if('filter'in g)g.filter='blur(32px)';
+ if('filter'in g)g.filter='blur(58px)'; /*MAP170 feather*/
  g.drawImage(mc,-90,-90,q.w+180,q.h+180);g.filter='none';
  g.globalCompositeOperation='source-over';
  _fmPatchBake[q.img+'_'+q.w+'x'+q.h]=c;return c}
@@ -13607,19 +13742,31 @@ function fmDrawDecor(p){const now=performance.now()/1000;
     :(Math.abs(P.x-p.x)<150&&P.y<p.y&&P.y>p.y-p.len&&
       ((p.flip&&P.x>p.x)||(!p.flip&&P.x<p.x)));
   ctx.save();if(behind)ctx.globalAlpha*=.38;
+  /*MAP170 top-down wall sprites (walkway visible, moonlight-graded,
+    wrap-crossfaded ends) drawn at NATURAL aspect, repeated + clipped
+    and world-aligned, so adjacent segments are one continuous wall
+    with no stretch and no seam (old: whole sprite squeezed per segment)*/
   if(p.decor==='fmWallEW'){
    ctx.fillStyle='rgba(4,6,20,.30)';
    ctx.fillRect(p.x-p.len/2,p.y-8,p.len,16); /*contact shadow strip*/
-   if(im&&im.complete&&im.naturalWidth)
-    ctx.drawImage(im,p.x-p.len/2,p.y-144,p.len,144);
-   else{ctx.fillStyle='#cfc8b8';ctx.fillRect(p.x-p.len/2,p.y-120,p.len,120);
+   if(im&&im.complete&&im.naturalWidth){
+    const tw=144*im.naturalWidth/im.naturalHeight,x0=p.x-p.len/2;
+    ctx.save();ctx.beginPath();ctx.rect(x0,p.y-150,p.len,156);ctx.clip();
+    for(let x=x0-((x0%tw)+tw)%tw;x<x0+p.len;x+=tw)
+     ctx.drawImage(im,x,p.y-144,tw,144);
+    ctx.restore()}
+   else{ctx.fillStyle='#8f97ad';ctx.fillRect(p.x-p.len/2,p.y-120,p.len,120);
     ctx.fillStyle='#26315e';ctx.fillRect(p.x-p.len/2,p.y-120,p.len,22)}}
   else{
    ctx.fillStyle='rgba(4,6,20,.30)';
    ctx.fillRect(p.x-52,p.y-p.len,104,p.len);
    if(im&&im.complete&&im.naturalWidth){
+    const th=120*im.naturalHeight/im.naturalWidth,y0=p.y-p.len;
+    ctx.save();ctx.beginPath();ctx.rect(p.x-66,y0,132,p.len);ctx.clip();
     if(p.flip){ctx.translate(p.x*2,0);ctx.scale(-1,1)}
-    ctx.drawImage(im,p.x-60,p.y-p.len,120,p.len)}
+    for(let y=y0-((y0%th)+th)%th;y<y0+p.len;y+=th)
+     ctx.drawImage(im,p.x-60,y,120,th);
+    ctx.restore()}
    else{ctx.fillStyle='#cfc8b8';ctx.fillRect(p.x-42,p.y-p.len,84,p.len);
     ctx.fillStyle='#26315e';
     ctx.fillRect(p.x+(p.flip?18:-42),p.y-p.len,24,p.len)}}
@@ -15256,8 +15403,8 @@ if(document.addEventListener)document.addEventListener('visibilitychange',
   function(){if(document.hidden){flushSaveNow()}else pull168()});
 addEventListener('pagehide',function(){flushSaveNow()});
 setInterval(function(){if(!document.hidden)pull168()},30000);
-if(typeof saveGame==='function'){var _sg=saveGame;
-  saveGame=function(){if(window.__acctClearing)return;_sg();queuePush()}}
+/* PHASE6-1: register push hook instead of wrapping saveGame (owner: src/save.js) */
+window.__acctSaveHook=queuePush;
 A.onChange=async function(){
   paint();
   if(syncSuppressOnChange)return;
