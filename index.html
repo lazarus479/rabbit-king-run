@@ -2318,6 +2318,44 @@ body #msg{border-radius:16px;max-width:min(440px,calc(100vw - 150px));
 body.settingsOn #keyHint174,body.settingsOn #z135Btn,
 body.panelOn #z135Btn,body.overlayOn #z135Btn{display:none!important}
 </style>
+
+<style>/*UI201 (Jun v201: "아직도 메뉴 겹치는게 있는데" + interior bubble
+  over the broker nameplate/TALK chip). Real-state audit found:
+  1) combat HUD (orbs/ATK/dash/AUTO/quickbar/skill fan) stayed visible
+     OVER the title menu, overlapping kingdom summary/tabs/legal line.
+     Title owns the screen (zone F): HUD hides while #title is up.
+  2) top strip (#msg) at 390px was 294px wide and slid under the
+     top-right menu button. Strip width now always clears both top
+     corners and ellipsizes on one line instead of wrapping taller.*/
+body:has(#title:not([style*="display: none"])) #atkBtn,
+body:has(#title:not([style*="display: none"])) #dashBtn,
+body:has(#title:not([style*="display: none"])) #autoAtkBtn,
+body:has(#title:not([style*="display: none"])) #skillFan,
+body:has(#title:not([style*="display: none"])) #hpOrb,
+body:has(#title:not([style*="display: none"])) #xpOrb,
+body:has(#title:not([style*="display: none"])) #quickbar,
+body:has(#title:not([style*="display: none"])) #skillbar,
+body:has(#title:not([style*="display: none"])) #uniqBar,
+body:has(#title:not([style*="display: none"])) #menuBtn,
+body:has(#title:not([style*="display: none"])) #pauseBtn,
+body:has(#title:not([style*="display: none"])) #sideBtns,
+body:has(#title:not([style*="display: none"])) #keyHint174,
+body:has(#title:not([style*="display: none"])) #z135Btn{display:none!important}
+body #msg,body #tutorial,body #merchPill,body #contextBar,body #fmZone{
+ max-width:min(520px,calc(100vw - 156px))!important;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<style>/*UI201b: .guideRows display:flex overrode the hidden attribute, so
+  guide rows rendered underneath the kingdom cards in the title fold
+  (the tab switch never actually hid them).*/
+.guideRows[hidden],.kingdomBox[hidden]{display:none!important}
+</style>
+<style>/*UI201c: version/privacy line sat as a bottom bar over the title
+  scroll content (landscape phones: over the kingdom summary).
+  Top-left corner is free on the title now that HUD hides there.*/
+.titleLegal{top:calc(8px + var(--safeT,0px));bottom:auto;left:12px;right:auto;
+ text-align:left;background:none;padding:0;z-index:3}
+</style>
 </head><body>
 <div id="xpbar"></div><div id="hud" title="SOM"></div><div id="msg" role="status" aria-live="polite"></div><div id="tutorial" role="status"></div><div id="vig"></div>
 <div id="skillbar"></div><div id="uniqBar"></div><div id="skillFan" aria-label="Skills"></div><div id="joyBase"><div id="joyKnob"></div></div>
@@ -2344,7 +2382,7 @@ body.panelOn #z135Btn,body.overlayOn #z135Btn{display:none!important}
 <div><b>🎒</b><span data-i18n="guide.bag">Your bag holds 12×12 · sell for 1/3 · enhance to +5</span></div><div><b>📜</b><span data-i18n="guide.quests">Royal quests pay SOM · dismantle gear for moon shards</span></div>
 </div></details>
 </div>
-</div><div class="titleLegal"><span id="buildVer">v2.201</span> · <a href="privacy.html" target="_blank" rel="noopener" data-i18n="title.privacy">Privacy Policy</a></div></div>
+</div><div class="titleLegal"><span id="buildVer">v2.204</span> · <a href="privacy.html" target="_blank" rel="noopener" data-i18n="title.privacy">Privacy Policy</a></div></div>
 <div id="pauseOv"><div class="titleBox">
 <h1 style="font-size:26px" data-i18n="pause.title">❚❚ PAUSED</h1>
 <button class="bigBtn" id="resumeBtn" data-i18n="pause.resume">▶ RESUME</button>
@@ -2371,7 +2409,7 @@ body.panelOn #z135Btn,body.overlayOn #z135Btn{display:none!important}
 <section class="settingsSec"><h2 data-i18n="settings.controls">Controls</h2><p class="settingsNote settingsControls" data-i18n="settings.controlsNote">Touch: drag to move, tap ⚔ to strike, hold to aim. PC: WASD move, J strike, Space dash, B auto-attack, Q E R T Y U skills, F interact, P pause.</p></section>
 <section class="settingsSec"><h2 data-i18n="settings.accountInfo">Account &amp; info</h2>
 <div class="settingsInfo"><span data-i18n="settings.account">Account</span><b id="settingsAccount">Guest</b></div>
-<div class="settingsInfo"><span data-i18n="settings.version">Version</span><b id="settingsVersion">v2.201</b></div>
+<div class="settingsInfo"><span data-i18n="settings.version">Version</span><b id="settingsVersion">v2.204</b></div>
 <div class="settingsLinks"><a href="privacy.html" target="_blank" rel="noopener" data-i18n="title.privacy">Privacy Policy</a><a href="mailto:contact@sol-o-moon.ai" data-i18n="settings.support">Contact support</a></div></section>
 </div></div>
 <div id="hiddenDoor" role="dialog" aria-label="Stakeholders only"><div class="doorBox"><div class="spade">♠</div><h2>STAKEHOLDERS ONLY</h2><p>A hidden table awaits<br>behind the moon.</p><button class="bigBtn" id="doorEnter">♠ ENTER THE TABLE</button><button class="ghostBtn" id="doorCode">♠ INVITE CODE</button><button class="ghostBtn" id="doorClose">✕ NOT NOW</button></div></div>
@@ -2472,13 +2510,52 @@ var I18N=(function(){
      so class/id/style values are never rewritten. Unknown strings
      pass through unchanged. Coverage is enforced by
      tools/qa-i18n/i18n-audit.py: new player copy must be catalogued. */
-  var full={},fullKeys={},trCache={};
+  var full={},fullKeys={},trCache={},trCacheN=0,trAC={};
   function registerFull(code,table){
     full[code]=table||{};
     fullKeys[code]=Object.keys(full[code])
       .filter(function(k){return full[code][k]!==k})
       .sort(function(a,b){return b.length-a.length});
-    trCache={};
+    trCache={};trCacheN=0;delete trAC[code];
+  }
+  /* PERF203 (Jun 2026-12-24 버벅거림): dynamic copy (distance labels,
+     timers, prices) misses the exact cache every frame, and the old
+     miss path scanned all ~1,594 catalog keys with indexOf plus an
+     Object.keys(cache).length count - per frame, per dynamic string.
+     Aho-Corasick finds every catalog key in one pass over the string;
+     match selection below keeps the old longest-first, no-overlap,
+     word-boundary and tag-range rules, so output is unchanged. */
+  function buildAC(code){
+    var nodes=[{next:{},fail:0,out:[]}];
+    var keys=fullKeys[code];
+    for(var ki=0;ki<keys.length;ki++){
+      var key=keys[ki],v=0;
+      for(var ci=0;ci<key.length;ci++){
+        var ch=key[ci];
+        if(nodes[v].next[ch]===undefined){
+          nodes[v].next[ch]=nodes.length;
+          nodes.push({next:{},fail:0,out:[]});
+        }
+        v=nodes[v].next[ch];
+      }
+      nodes[v].out.push(key);
+    }
+    var queue=[];
+    for(var ch0 in nodes[0].next){
+      var v0=nodes[0].next[ch0];nodes[v0].fail=0;queue.push(v0);
+    }
+    while(queue.length){
+      var v1=queue.shift();
+      for(var ch1 in nodes[v1].next){
+        var u=nodes[v1].next[ch1],f=nodes[v1].fail;
+        while(f&&nodes[f].next[ch1]===undefined)f=nodes[f].fail;
+        nodes[u].fail=nodes[f].next[ch1]!==undefined?
+          nodes[f].next[ch1]:0;
+        nodes[u].out=nodes[u].out.concat(nodes[nodes[u].fail].out);
+        queue.push(u);
+      }
+    }
+    trAC[code]=nodes;return nodes;
   }
   function alnum(c){return c!==undefined&&/[A-Za-z0-9]/.test(c)}
   function tr(s){
@@ -2504,23 +2581,28 @@ var I18N=(function(){
       return false;
     }
     var spans=[]; /* [start,end,replacement] on original coordinates */
-    var keys=fullKeys[locale];
-    for(var ki=0;ki<keys.length;ki++){
-      var key=keys[ki];
-      if(key.length>s.length)continue;
-      var from=0,idx;
-      while((idx=s.indexOf(key,from))!==-1){
-        from=idx+1;
-        var end=idx+key.length;
+    var nodes=trAC[locale]||buildAC(locale),matches=[],v=0;
+    for(var ci2=0;ci2<s.length;ci2++){
+      var ch2=s[ci2];
+      while(v&&nodes[v].next[ch2]===undefined)v=nodes[v].fail;
+      v=nodes[v].next[ch2]!==undefined?nodes[v].next[ch2]:0;
+      var outs=nodes[v].out;
+      for(var oi=0;oi<outs.length;oi++){
+        var key=outs[oi],idx=ci2-key.length+1,end=ci2+1;
         if(alnum(key[0])&&alnum(s[idx-1]))continue;
         if(alnum(key[key.length-1])&&alnum(s[end]))continue;
         if(key.indexOf('<')===-1&&inRanges(tags,idx)&&
            !inRanges(copyAttrs,idx))continue;
-        var clash=false;
-        for(var si=0;si<spans.length;si++)
-          if(idx<spans[si][1]&&end>spans[si][0]){clash=true;break}
-        if(!clash)spans.push([idx,end,dict[key]]);
+        matches.push([idx,end,key]);
       }
+    }
+    matches.sort(function(a,b){
+      return (b[1]-b[0])-(a[1]-a[0])||a[0]-b[0]});
+    for(var mi=0;mi<matches.length;mi++){
+      var idx2=matches[mi][0],end2=matches[mi][1],clash=false;
+      for(var si=0;si<spans.length;si++)
+        if(idx2<spans[si][1]&&end2>spans[si][0]){clash=true;break}
+      if(!clash)spans.push([idx2,end2,dict[matches[mi][2]]]);
     }
     var out=s;
     if(spans.length){
@@ -2532,8 +2614,8 @@ var I18N=(function(){
       }
       out+=s.slice(pos);
     }
-    if(Object.keys(trCache).length>4000)trCache={};
-    trCache[ck]=out;
+    if(trCacheN>4000){trCache={};trCacheN=0}
+    trCache[ck]=out;trCacheN++;
     return out;
   }
   var origText=(typeof WeakMap!=='undefined')?new WeakMap():null;
@@ -3763,6 +3845,8 @@ I18N.registerFull('ko',{
  ", empty": ", 비어 있음",
  ", equipped": ", 장착 중",
  ", equipped, tap to select": ", 장착 중, 눌러서 선택",
+ ", equipped, tap to unequip": ", 장착 중, 눌러서 해제",
+ ", tap to equip": ", 눌러서 착용",
  ", item in bag ready to equip": ", 가방에 장착할 아이템 있음",
  ", level ": ", 레벨 ",
  ", locked, two-handed weapon": ", 잠김, 양손 무기",
@@ -3816,7 +3900,7 @@ I18N.registerFull('ko',{
  "<button id=\"acctDevices\" style=\"display:none\">Devices</button>": "<button id=\"acctDevices\" style=\"display:none\">기기</button>",
  "<button id=\"acctGoogle\" class=\"acctIcon\" aria-label=\"Save with Google\" title=\"Save with Google\">": "<button id=\"acctGoogle\" class=\"acctIcon\" aria-label=\"Google로 저장\" title=\"Google로 저장\">",
  "<button id=\"acctWallet\" class=\"acctIcon\" aria-label=\"Solana wallet\" title=\"Solana wallet\">": "<button id=\"acctWallet\" class=\"acctIcon\" aria-label=\"Solana 지갑\" title=\"Solana 지갑\">",
- "<button id=\"invEnh\" disabled>⬆ Enhance: already at max +5</button>": "<button id=\"invEnh\" disabled>⬆ 강화: 이미 최대 +5예요</button>",
+ "<button id=\"invEnh\" disabled>⬆ Enhance: already at max +9</button>": "<button id=\"invEnh\" disabled>⬆ 강화: 이미 최대 +9예요</button>",
  "<button id=\"restartBtn\">↻ PLAY AGAIN</button>": "<button id=\"restartBtn\">↻ 다시 플레이</button>",
  "<button id=\"secretGoneShop\" class=\"bigBtn\" style=\"margin-top:10px\">GO TO THE ARCADE SHOP</button>": "<button id=\"secretGoneShop\" class=\"bigBtn\" style=\"margin-top:10px\">오락실 상점으로 가기</button>",
  "<div class=\"assignRow\" title=\"Potion quickslot key\"><span class=\"assignLbl\"><img class=\"potionIco\" src=\"": "<div class=\"assignRow\" title=\"물약 퀵슬롯 키\"><span class=\"assignLbl\"><img class=\"potionIco\" src=\"",
@@ -3828,7 +3912,7 @@ I18N.registerFull('ko',{
  "<div class=\"ecoHead\"><h2>🎒 BAG</h2><span class=\"coinPill\" title=\"": "<div class=\"ecoHead\"><h2>🎒 가방</h2><span class=\"coinPill\" title=\"",
  "<div class=\"invEmpty\">Your bag is empty<span>The Arcade Shop awaits</span></div>": "<div class=\"invEmpty\">가방이 비어 있어요<span>아케이드 상점이 기다리고 있어요</span></div>",
  "<div class=\"invHead\"><span>🎒 INVENTORY</span>": "<div class=\"invHead\"><span>🎒 소지품</span>",
- "<div class=\"invHint\">Choose an item to equip, sell, or enhance</div>": "<div class=\"invHint\">장착하거나 팔거나 강화할 아이템을 고르세요</div>",
+ "<div class=\"invHint\">Tap an item to wear it · tap again to take it off</div>": "<div class=\"invHint\">아이템을 누르면 바로 착용돼요 · 다시 누르면 벗어요</div>",
  "<div class=\"kMax\">MAX</div>": "<div class=\"kMax\">최대</div>",
  "<div class=\"kSub\">Lasting blessings · every road stands open from the first day</div>": "<div class=\"kSub\">오래가는 축복 · 첫날부터 모든 길이 열려 있어요</div>",
  "<div class=\"kTitle\"><span>♛ KINGDOM ": "<div class=\"kTitle\"><span>♛ 왕국 ",
@@ -5031,7 +5115,11 @@ I18N.registerFull('ko',{
  "bow": "활",
  "sword": "검",
  "death-proof": "죽어도 안전",
- "Bitcoin": "비트코인"
+ "Bitcoin": "비트코인",
+ "%, success ": "%, 성공 ",
+ ", failure drops 1 level": ", 실패하면 1단계 하락",
+ "💥 Enhance failed · ": "💥 강화 실패 · ",
+ " drops to +": " → +"
 });
 /* I18N199 full-copy Japanese catalog: every English source
    string in the game mapped to its translation. Applied by
@@ -5375,6 +5463,8 @@ I18N.registerFull('ja',{
  ", empty": ", 空",
  ", equipped": ", 装備中",
  ", equipped, tap to select": ", 装備中、タップで選択",
+ ", equipped, tap to unequip": ", 装備中、タップで外す",
+ ", tap to equip": ", タップで装備",
  ", item in bag ready to equip": ", バッグに装備できるアイテムあり",
  ", level ": "、レベル ",
  ", locked, two-handed weapon": ", ロック中、両手武器",
@@ -5428,7 +5518,7 @@ I18N.registerFull('ja',{
  "<button id=\"acctDevices\" style=\"display:none\">Devices</button>": "<button id=\"acctDevices\" style=\"display:none\">端末</button>",
  "<button id=\"acctGoogle\" class=\"acctIcon\" aria-label=\"Save with Google\" title=\"Save with Google\">": "<button id=\"acctGoogle\" class=\"acctIcon\" aria-label=\"Googleで保存\" title=\"Googleで保存\">",
  "<button id=\"acctWallet\" class=\"acctIcon\" aria-label=\"Solana wallet\" title=\"Solana wallet\">": "<button id=\"acctWallet\" class=\"acctIcon\" aria-label=\"ソラナウォレット\" title=\"ソラナウォレット\">",
- "<button id=\"invEnh\" disabled>⬆ Enhance: already at max +5</button>": "<button id=\"invEnh\" disabled>⬆ 強化: すでに最大 +5 です</button>",
+ "<button id=\"invEnh\" disabled>⬆ Enhance: already at max +9</button>": "<button id=\"invEnh\" disabled>⬆ 強化: すでに最大 +9 です</button>",
  "<button id=\"restartBtn\">↻ PLAY AGAIN</button>": "<button id=\"restartBtn\">↻ もう一度プレイ</button>",
  "<button id=\"secretGoneShop\" class=\"bigBtn\" style=\"margin-top:10px\">GO TO THE ARCADE SHOP</button>": "<button id=\"secretGoneShop\" class=\"bigBtn\" style=\"margin-top:10px\">アーケードショップへ</button>",
  "<div class=\"assignRow\" title=\"Potion quickslot key\"><span class=\"assignLbl\"><img class=\"potionIco\" src=\"": "<div class=\"assignRow\" title=\"ポーションクイックスロットキー\"><span class=\"assignLbl\"><img class=\"potionIco\" src=\"",
@@ -5440,7 +5530,7 @@ I18N.registerFull('ja',{
  "<div class=\"ecoHead\"><h2>🎒 BAG</h2><span class=\"coinPill\" title=\"": "<div class=\"ecoHead\"><h2>🎒 バッグ</h2><span class=\"coinPill\" title=\"",
  "<div class=\"invEmpty\">Your bag is empty<span>The Arcade Shop awaits</span></div>": "<div class=\"invEmpty\">バッグは空です<span>アーケードショップが待っています</span></div>",
  "<div class=\"invHead\"><span>🎒 INVENTORY</span>": "<div class=\"invHead\"><span>🎒 持ち物</span>",
- "<div class=\"invHint\">Choose an item to equip, sell, or enhance</div>": "<div class=\"invHint\">装備・売却・強化するアイテムを選んでください</div>",
+ "<div class=\"invHint\">Tap an item to wear it · tap again to take it off</div>": "<div class=\"invHint\">アイテムをタップですぐ装備 · もう一度タップで外せます</div>",
  "<div class=\"kMax\">MAX</div>": "<div class=\"kMax\">最大</div>",
  "<div class=\"kSub\">Lasting blessings · every road stands open from the first day</div>": "<div class=\"kSub\">長く続く祝福 · 初日からすべての道が開いています</div>",
  "<div class=\"kTitle\"><span>♛ KINGDOM ": "<div class=\"kTitle\"><span>♛ 王国 ",
@@ -6643,7 +6733,11 @@ I18N.registerFull('ja',{
  "bow": "弓",
  "sword": "剣",
  "death-proof": "死んでも安全",
- "Bitcoin": "ビットコイン"
+ "Bitcoin": "ビットコイン",
+ "%, success ": "%, 成功 ",
+ ", failure drops 1 level": ", 失敗で1段階低下",
+ "💥 Enhance failed · ": "💥 強化失敗 · ",
+ " drops to +": " → +"
 });
 /* I18N199 full-copy Simplified Chinese catalog: every English source
    string in the game mapped to its translation. Applied by
@@ -6987,6 +7081,8 @@ I18N.registerFull('zh',{
  ", empty": ", 空",
  ", equipped": ", 已装备",
  ", equipped, tap to select": ", 已装备，点击选择",
+ ", equipped, tap to unequip": ", 已装备，点击卸下",
+ ", tap to equip": ", 点击装备",
  ", item in bag ready to equip": ", 背包里有可装备的物品",
  ", level ": "，等级 ",
  ", locked, two-handed weapon": ", 已锁定，双手武器",
@@ -7040,7 +7136,7 @@ I18N.registerFull('zh',{
  "<button id=\"acctDevices\" style=\"display:none\">Devices</button>": "<button id=\"acctDevices\" style=\"display:none\">设备</button>",
  "<button id=\"acctGoogle\" class=\"acctIcon\" aria-label=\"Save with Google\" title=\"Save with Google\">": "<button id=\"acctGoogle\" class=\"acctIcon\" aria-label=\"用Google保存\" title=\"用Google保存\">",
  "<button id=\"acctWallet\" class=\"acctIcon\" aria-label=\"Solana wallet\" title=\"Solana wallet\">": "<button id=\"acctWallet\" class=\"acctIcon\" aria-label=\"索拉纳钱包\" title=\"索拉纳钱包\">",
- "<button id=\"invEnh\" disabled>⬆ Enhance: already at max +5</button>": "<button id=\"invEnh\" disabled>⬆ 强化: 已达上限 +5</button>",
+ "<button id=\"invEnh\" disabled>⬆ Enhance: already at max +9</button>": "<button id=\"invEnh\" disabled>⬆ 强化: 已达上限 +9</button>",
  "<button id=\"restartBtn\">↻ PLAY AGAIN</button>": "<button id=\"restartBtn\">↻ 再玩一次</button>",
  "<button id=\"secretGoneShop\" class=\"bigBtn\" style=\"margin-top:10px\">GO TO THE ARCADE SHOP</button>": "<button id=\"secretGoneShop\" class=\"bigBtn\" style=\"margin-top:10px\">前往街机商店</button>",
  "<div class=\"assignRow\" title=\"Potion quickslot key\"><span class=\"assignLbl\"><img class=\"potionIco\" src=\"": "<div class=\"assignRow\" title=\"药水快捷槽按键\"><span class=\"assignLbl\"><img class=\"potionIco\" src=\"",
@@ -7052,7 +7148,7 @@ I18N.registerFull('zh',{
  "<div class=\"ecoHead\"><h2>🎒 BAG</h2><span class=\"coinPill\" title=\"": "<div class=\"ecoHead\"><h2>🎒 背包</h2><span class=\"coinPill\" title=\"",
  "<div class=\"invEmpty\">Your bag is empty<span>The Arcade Shop awaits</span></div>": "<div class=\"invEmpty\">你的背包是空的<span>街机商店在等你</span></div>",
  "<div class=\"invHead\"><span>🎒 INVENTORY</span>": "<div class=\"invHead\"><span>🎒 物品栏</span>",
- "<div class=\"invHint\">Choose an item to equip, sell, or enhance</div>": "<div class=\"invHint\">选择要装备、出售或强化的物品</div>",
+ "<div class=\"invHint\">Tap an item to wear it · tap again to take it off</div>": "<div class=\"invHint\">点击物品立即装备 · 再点一次卸下</div>",
  "<div class=\"kMax\">MAX</div>": "<div class=\"kMax\">最大</div>",
  "<div class=\"kSub\">Lasting blessings · every road stands open from the first day</div>": "<div class=\"kSub\">持久祝福 · 从第一天起所有道路都开放</div>",
  "<div class=\"kTitle\"><span>♛ KINGDOM ": "<div class=\"kTitle\"><span>♛ 王国 ",
@@ -8255,7 +8351,11 @@ I18N.registerFull('zh',{
  "bow": "弓",
  "sword": "剑",
  "death-proof": "死亡也安全",
- "Bitcoin": "比特币"
+ "Bitcoin": "比特币",
+ "%, success ": "%, 成功率 ",
+ ", failure drops 1 level": ", 失败降1级",
+ "💥 Enhance failed · ": "💥 强化失败 · ",
+ " drops to +": " 降到 +"
 });
 /* I18N187: init only after every catalog (en/ko/ja/zh) is registered,
    so ?lang=/saved/navigator picking can see all four languages. */
@@ -8266,7 +8366,7 @@ I18N.init();
    on lay/*.webp.txt URLs): bump ONLY when asset file contents change —
    raising it with unchanged assets just forces 344 re-downloads.
    NOTE: FM.version in src/freemap.js must be kept equal to MR_BUILD. */
-var MR_BUILD='v2.201',MR_ASSET_V='201'; /*DEPLOY201 Jun approved 2026-12-24*/
+var MR_BUILD='v2.204',MR_ASSET_V='204'; /*DEPLOY201 Jun approved 2026-12-24*/
 const cv=document.createElement('canvas');document.body.appendChild(cv);
 const ctx=cv.getContext('2d',{alpha:false});/*HEAT108 opaque: cheaper compositing*/
 if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
@@ -8496,10 +8596,11 @@ try{if(navigator.getBattery)navigator.getBattery().then(b=>{const _bf=()=>{if(b.
   ~5s). Particle/FX scale still changes immediately (cheap, invisible);
   the DPR tier is applied on the next non-combat screen (pause, panel,
   title, result, hidden tab) where a reallocation cannot be felt.*/
-let _dprPending=false;
+let _dprPending=false,_dprPendingAt=0;
 function requestDprResize(){let idle=true;
  try{idle=!!(G.title||G.paused||G.panel||G.over||document.hidden)}catch(e){}
- if(idle){_dprPending=false;resize()}else _dprPending=true}
+ if(idle){_dprPending=false;resize()}
+ else if(!_dprPending){_dprPending=true;_dprPendingAt=nowMs()}}
 function applyPendingDpr(){if(_dprPending){_dprPending=false;resize()}}
 try{document.addEventListener('visibilitychange',()=>{if(document.hidden)applyPendingDpr()})}catch(e){}
 const PERF={on:QS.get('perf')==='1',frames:0,frameMs:[],stepMs:0,renderMs:0,
@@ -8511,6 +8612,12 @@ function perfFrame(now,workMs){
      if(PERF.frameMs.length>180)PERF.frameMs.splice(0,60);
      if(dt>50)PERF.longFrames++;PERF.worst=Math.max(PERF.worst,dt)}}
  PERF.lastT=now;PERF.frames++;
+ /*PERF203 (Jun 버벅거림): a deferred DPR drop used to wait for an idle
+   screen forever - a player who never pauses/panels kept full DPR
+   while the quality adapter sat at its lowest tier, so the stutter
+   it was trying to relieve never lifted. Apply after 1.5s of
+   sustained gameplay instead: one realloc hitch, then relief.*/
+ if(_dprPending&&now-_dprPendingAt>1500)applyPendingDpr();
  __heat.workEma=__heat.workEma*.95+workMs*.05;/*HEAT108 sustained CPU/GPU work = heat*/
  if(PERF.frames%30===0&&PERF.frameMs.length>40){const _a=[...PERF.frameMs].sort((x,y)=>x-y);const _p=_a[Math.floor(_a.length*.95)];
   const _ql=QUALITY.level,_since=PERF.frames-__heat.lastQChange;
@@ -8891,10 +8998,10 @@ const PROPS=[
  /*MAP171 axis crystal terminus removed: it stood in the south avenue
     on the gate approach. The flanking pair stays as garden ornaments.*/
  // billboard ad slots: poster picture is data, swap img/caption for real sponsors later
- {img:'bldBank',x:2860,y:1780,w:520,r:244,rx:244,ry:146,cy:-146},/*BLDH177 sync hub (skipped dup)*/
- {img:'bldSecurities',x:4340,y:1780,w:410,r:193,rx:193,ry:205,cy:-205},/*BLDH177+SCREEN2 sync hub (skipped dup): 410 > any shop width*/
- {img:'bldMagic',x:2860,y:3160,w:370,r:174,rx:174,ry:104,cy:-104},/*BLDH177 sync hub (skipped dup)*/
- {img:'bldParliament',x:4340,y:3160,w:530,r:249,rx:249,ry:148,cy:-148},/*BLDH177 sync hub (skipped dup)*/
+ {img:'bldBank',x:2696,y:1780,w:520,r:244,rx:244,ry:146,cy:-146},/*BLDH177 sync hub (skipped dup)*/
+ {img:'bldSecurities',x:4467,y:1780,w:410,r:193,rx:193,ry:205,cy:-205},/*BLDH177+SCREEN2 sync hub (skipped dup): 410 > any shop width*/
+ {img:'bldMagic',x:2766,y:3160,w:370,r:174,rx:174,ry:104,cy:-104},/*BLDH177 sync hub (skipped dup)*/
+ {img:'bldParliament',x:4509,y:3160,w:530,r:249,rx:249,ry:148,cy:-148},/*BLDH177 sync hub (skipped dup)*/
  /*billboards: gate pair + south-border pair on the wall columns
    x=2520/4680 and 2560/4640, one size, mirrored tilt*/
  {img:'posterMoon',x:2660,y:2780,w:150,r:34,sign:'TO THE MOON',rot:-.03},
@@ -9042,9 +9149,17 @@ const PERF142={};
       else{
        /*BAKEHITCH1222 warm fast while not playing (title/pause/panel
          render at idle rate), protect the frame during gameplay*/
-       const _bakeBudget=(typeof G!=='undefined'&&
-        (G.title||G.paused||G.panel||G.over))?25:6;
-       if(bakeWinCount>=10||(bakeWinCount>0&&bakeWinMs>=_bakeBudget)){
+       const _idleBake=(typeof G!=='undefined'&&
+        (G.title||G.paused||G.panel||G.over));
+       const _bakeBudget=_idleBake?25:6;
+       /*PERF203: gameplay bakes at most ONE sprite per frame. The old
+         10-bake/6ms window checked the clock only after a bake, so a
+         cold area could stack several multi-ms bakes (measured single
+         bake up to ~40ms headless) into one visible hitch. One per
+         frame spreads warming over a few frames; uncached sprites
+         draw unscaled meanwhile, which is correct, just softer.*/
+       if(bakeWinCount>=(_idleBake?10:1)||
+          (bakeWinCount>0&&bakeWinMs>=_bakeBudget)){
         misses++;return orig.apply(this,arguments)}
        if(!bakeResetQueued){bakeResetQueued=true;
         requestAnimationFrame(function(){bakeWinCount=0;bakeWinMs=0;
@@ -9494,7 +9609,7 @@ function renderStageSel(){const el=document.getElementById('stageSel');if(!el)re
  if(btn&&assetsReady){btn.disabled=false;btn.style.opacity='';
   btn.textContent=tr('▶ PLAY')}}
 const P={x:3600,y:2320, // BOTW162 axis spawn (= FM_SPAWN)
-dir:0,frame:0,animT:0,hp:50,maxHp:50,speed:265,dashCd:0,dashT:0,invuln:0,castT:0,castDur:.42,castDir:0,pendingFire:null,atkKind:'staff'};
+dir:0,frame:0,animT:0,hp:50,maxHp:50,speed:220,dashCd:0,dashT:0,invuln:0,castT:0,castDur:.42,castDir:0,pendingFire:null,atkKind:'staff'}; /*PERF203 Jun 2026-12-24 초반 이동속도 빠름: 265->220 (-17%). 세로폰 화면폭 520월드px의 절반을 1초에 가로지르던 속도(몸길이 1.8배/초)에서 1.5배/초로. 장비 speedPct·swift·dash 배율은 그대로라 성장 체감 유지*/
 /* MOTION95 character motion layer (Jun: much more natural, finely sliced) */
 function _mo(){return P._mo||(P._mo={vx:0,vy:0,lean:0,lag:0,lagV:0,turnT:0,
  lastDir:P.dir,sq:0,sqV:0,accel:0,dashPrev:0,hurtPrev:0,castPrev:0})}
@@ -12120,18 +12235,32 @@ const ITEM_DEFS={
 };
 
 // ===== ECO75 economy sinks (Jun A안 2026-12-20): enhance / dismantle / merchant / quests =====
-// Enhance +1..+5: no fail, cost 20/35/55/80/120% of price (cumulative 310%)
+// Enhance +1..+5: Lineage rates ENH202 (weapon safe +3 then 33%,
+// armor safe +2 then 25/20/17%; fail = -1 level, cost eaten), cost 20/35/55/80/120% of price (cumulative 310%)
 // + moon shards per level; stats x1.04^lv (+21.7% at +5). Dismantle yields
 // shards C1/R3/E8/L25 (+1 per enhance level). Sell = (price + 50% enhance
 // spend)/3, always below total spent: no arbitrage loop (eco_sim75.py).
-const ECO_RATES={common:[.20,.35,.55,.80,1.20],rare:[.103,.181,.284,.413,.619],epic:[.011,.019,.030,.043,.065],legendary:[.0006,.0010,.0016,.0024,.0036]}; /* GRADE181 totals C310/R160/E16.8/L0.92%: epic=luxury, legendary=100M-KRW auction prices (Jun 2026-12-24), absolute enh cost kept ~pre-181 */
+const ECO_RATES={common:[.20,.35,.55,.80,1.20,1.70,2.40,3.30,4.50],rare:[.103,.181,.284,.413,.619,.867,1.214,1.700,2.380],epic:[.011,.019,.030,.043,.065,.091,.127,.178,.250],legendary:[.0006,.0010,.0016,.0024,.0036,.0050,.0068,.0092,.0124]}; /* GRADE181 + ENH203 max+9: first 5 steps unchanged, +6..+9 continue the same rising curve (~x1.4/step) */
 const ECO_SHARD_COST={common:1,rare:2,epic:4,legendary:8};
 const ECO_SHARD_YIELD={common:1,rare:3,epic:8,legendary:25};
+/* ENH203 (Jun 2026-12-24 approved: max +9, Lineage exact):
+   weapon safe +6 (100%), +6->7/+7->8/+8->9 each 33.33%;
+   armor-type (armor/helmet/shield/boots/amulet) safe +4 (100%),
+   +4->5 25%, +5->6 20%, +6->7 16.67%, +7->8 14.29%, +8->9 12.5%.
+   Index = current level, value = chance to reach level+1.
+   Failure adaptation unchanged from ENH202: Lineage destroys the
+   item, but our 56 items are a unique collection (legendary =
+   auction price), so failure drops 1 level and eats the cost.
+   Jun has not approved destruction. */
+const ECO_ENH_MAX=9;
+const ECO_ENH_CHANCE={weapon:[1,1,1,1,1,1,1/3,1/3,1/3],armor:[1,1,1,1,.25,.20,1/6,1/7,.125]};
 let eco={shards:0,enh:{},acq:{},dupMode:'som',secret:{miss:0,cd:0,seen:0},quest:{date:'',ids:[],prog:{},claimed:{},week:'',weekProg:0,weekClaimed:false}};
-function enhLv(id){return Math.max(0,Math.min(5,((eco.enh||{})[id])|0))}
+function enhLv(id){return Math.max(0,Math.min(ECO_ENH_MAX,((eco.enh||{})[id])|0))} /*ENH203 max+9*/
 function enhBase(id){const d=ITEM_DEFS[id];return d?Math.max(50,d.price):50}
-function enhCost(id){const lv=enhLv(id),d=ITEM_DEFS[id];if(!d||lv>=5)return null;
- return{som:Math.ceil(enhBase(id)*ECO_RATES[d.rarity][lv]),shards:ECO_SHARD_COST[d.rarity],to:lv+1}}
+function enhChance(id){const d=ITEM_DEFS[id];if(!d)return 1; /*ENH202*/
+ return ECO_ENH_CHANCE[d.slot==='weapon'?'weapon':'armor'][enhLv(id)]}
+function enhCost(id){const lv=enhLv(id),d=ITEM_DEFS[id];if(!d||lv>=ECO_ENH_MAX)return null;
+ return{som:Math.ceil(enhBase(id)*ECO_RATES[d.rarity][lv]),shards:ECO_SHARD_COST[d.rarity],to:lv+1,chance:enhChance(id)}}
 function enhSpent(id,lv){lv=lv==null?enhLv(id):lv;let t=0;
  const _r=ECO_RATES[ITEM_DEFS[id].rarity];for(let i=0;i<lv;i++)t+=Math.ceil(enhBase(id)*_r[i]);return t}
 function shardYield(id){const d=ITEM_DEFS[id];
@@ -12148,7 +12277,7 @@ function ecoLoad(d){if(!d||typeof d!=='object')return;
  eco.shards=Math.max(0,Math.min(99999,Math.floor(d.shards)||0));
  eco.enh={};if(d.enh&&typeof d.enh==='object')
   for(const id in d.enh)if(ITEM_DEFS[id])
-   eco.enh[id]=Math.max(0,Math.min(5,Math.floor(d.enh[id])||0));
+   eco.enh[id]=Math.max(0,Math.min(ECO_ENH_MAX,Math.floor(d.enh[id])||0));
  eco.acq={};if(d.acq&&typeof d.acq==='object')for(const id in d.acq)if(ITEM_DEFS[id])eco.acq[id]=Math.max(0,Math.floor(d.acq[id])||0);
  eco.dupMode=d.dupMode==='shard'?'shard':'som';
  eco.secret={miss:0,cd:0,seen:0};
@@ -13512,7 +13641,7 @@ function step(dt){
    P._wasMoving170=true;
    // walk cycle advances by distance travelled (~29.5px/frame) so feet don't slide; capped in dash
    P.animT+=Math.min(il*sp,380)*dt/25;/*WALK150 8위상, 위상당 25px=사이클 200px.
-   기본속도 265px/s에서 사이클 0.75s(위상 94ms, 초당 2.7걸음).
+   기본속도 220px/s(PERF203)에서 사이클 0.91s(위상 114ms, 초당 2.2걸음).
    기존 4프레임x28px=112px/0.42s는 초당 4.7걸음으로 벤치마크(Stardew
    4프레임x200ms=0.8s, 8프레임 표준 0.67~1.0s)의 약 2배 케이던스였다.*/
    P.frame=Math.floor(P.animT)%8;
@@ -18099,7 +18228,7 @@ function openPanel(kind){/*SKILLNPC173 (Jun 2026-12-24): skills and
    msg('✉ News Agency: inside Parliament · enter its door');return} /*SCREEN2 short line*/
   if(kind==='shop'&&!G._insideShop173){
    if(G.panel&&typeof closePanel==='function')closePanel();
-   const _dx174=2860-P.x,_dy174=3160-P.y;
+   const _dx174=2766-P.x,_dy174=3160-P.y;
    const _ar174=Math.abs(_dx174)>Math.abs(_dy174)?(_dx174>0?'▶':'◀'):(_dy174>0?'▼':'▲');
    msg('♛ '+_ar174+' Shops are buildings · enter a door to trade'); /*SCREEN2 was a 2-line oval over the fountain*/
    return}
@@ -18109,6 +18238,7 @@ function openPanel(kind){/*SKILLNPC173 (Jun 2026-12-24): skills and
  G.panel=kind;G.paused=true;portalGameplay(false);
  if(document.body&&document.body.classList)document.body.classList.add('panelOn'); // 58: msg/runHud pill never covers panel
  const box=document.getElementById('panelBox');
+ box.onwheel=null; /*BAGTAP202 bag preview wheel forward is bag-only*/
  if(kind==='building-info'){ /*BLDINFO178 card render lives in building-info178.js*/
    if(typeof renderBuildingInfo178==='function'&&G._bldInfo178)
     renderBuildingInfo178(box,G._bldInfo178);
@@ -18684,14 +18814,16 @@ function openPanel(kind){/*SKILLNPC173 (Jun 2026-12-24): skills and
    const selId=G._bagSel&&G.bag.includes(G._bagSel)?G._bagSel:null;let detailHTML='';
    if(selId){const d=ITEM_DEFS[selId],eq=G.equip[d.slot]===selId;
      const armed=G._sellArm===selId;
-     let eqLabel=eq?'✕ UNEQUIP':'EQUIP';
-     if(d.slot==='shield'&&!eq&&shieldLocked())eqLabel='🔒 Two-handed weapon: no shield' /*AUDIT174 P1-13 sentence, not code*/;
-     if(d.slot==='weapon'&&!eq&&isTwoHanded(selId)&&G.equip.shield)eqLabel='Equip (shield comes off)';
+     /*BAGTAP202 (Jun 2026-12-24): tapping the item itself wears /
+       takes it off - no separate EQUIP button. Detail stays for
+       sell / enhance / dismantle; tap the item again to unequip
+       before selling or dismantling.*/
      detailHTML='<div class="invDetail"><div class="dHead"><img alt="" data-icon140="'+selId+'" src="'+itemIcon140(selId)+'">'+
        '<span><b>'+d.name+' <span style="color:'+RARITY[d.rarity].color+'">'+
-       '◆'.repeat({common:1,rare:2,epic:3,legendary:4}[d.rarity])+'</span></b>'+
+       '◆'.repeat({common:1,rare:2,epic:3,legendary:4}[d.rarity])+'</span>'+
+       (eq?' <span style="color:#8fe38f;font-size:12px">'+'✓ WORN'+'</span>':'')+'</b>'+
        '<span class="desc">'+itemDesc(selId)+'</span>'+compareHTML(selId)+'</span></div>'+
-       '<div class="invBtns"><button id="invEquip">'+eqLabel+'</button>'+
+       '<div class="invBtns">'+
        '<button id="invSell" class="sellBtn'+(armed?' armed':'')+'"'+
        (d.starter||eq?' disabled':'')+'>'+
        (d.starter?'Starter gear cannot be sold':eq?'Equipped — unequip it to sell':
@@ -18711,7 +18843,7 @@ function openPanel(kind){/*SKILLNPC173 (Jun 2026-12-24): skills and
      const eq=G.equip[d.slot]===id,sel=G._bagSel===id;
      h+='<button class="invItem rar-'+d.rarity+(p.w>p.h?' wide':'')+(sel?' sel':'')+'" data-inv="'+id+
        '" aria-label="'+d.name+', '+RARITY[d.rarity].label+' '+d.slot+', size '+p.w+' by '+p.h+
-       (eq?', equipped':'')+'" title="'+d.name+'" style="left:'+(p.x/INV_COLS*100)+
+       (eq?', equipped, tap to unequip':', tap to equip')+'" title="'+d.name+'" style="left:'+(p.x/INV_COLS*100)+
        '%;top:'+(p.y/gridRows*100)+'%;width:'+(p.w/INV_COLS*100)+'%;height:'+
        (p.h/gridRows*100)+'%"><span class="cell" style="border-color:'+
        RARITY[d.rarity].color+'"><img alt="" data-icon140="'+id+'" src="'+itemIcon140(id)+'">'+
@@ -18719,20 +18851,33 @@ function openPanel(kind){/*SKILLNPC173 (Jun 2026-12-24): skills and
         (enhLv(id)?'<span class="enhBadge">+'+enhLv(id)+'</span>':'')+
        '</span></button>'} /*PANEL-P1 size badge dropped; size stays in aria-label + detail*/
    h+='</div>'+detailHTML;
-   if(!selId)h+='<div class="invHint">Choose an item to equip, sell, or enhance</div>';
+   if(!selId)h+='<div class="invHint">Tap an item to wear it · tap again to take it off</div>';
    box.innerHTML=trHtml(h);
+   /*BAGTAP202: PC wheel over the sticky preview (overflow:hidden
+     scroll container) never chained to the panel - forward it*/
+   box.onwheel=e=>{if(e.target.closest&&e.target.closest('.paperdoll')){
+     box.scrollTop+=e.deltaY;e.preventDefault()}};
    const bf=box.querySelector('[data-bagstatsfold]');
    if(bf)bf.onclick=()=>{G._bagStatsOpen=!G._bagStatsOpen;openPanel('bag')};
    box.querySelectorAll('.pdSlot').forEach(el=>el.onclick=()=>{
      const slot=el.dataset.slot,id=G.equip[slot];
      if(slot==='shield'&&shieldLocked()&&!id){msg(t('msg.aTwoHandedWeaponLeavesNoRoom'));return}
-     if(id){G._bagSel=id;openPanel('bag')}
+     /*BAGTAP202: worn slot tap takes it off at once (aria already
+       promised tap-to-unequip); empty slot still points to shops*/
+     if(id){G._bagSel=id;G._sellArm=null;G._disArm=null;toggleEquip(id);openPanel('bag')}
       else{G.shopTab=slot;G.shopMode='buy';G._panelScrollReset=true;openPanel('shop')}});
    box.querySelectorAll('.invItem').forEach(el=>el.onclick=()=>{
-     G._bagSel=el.dataset.inv;G._sellArm=null;try{load512(el.dataset.inv)}catch(e){} /*FIX126 선택 시 프리로드*/
-     openPanel('bag');const dt=box.querySelector('.invDetail');if(dt&&dt.scrollIntoView)dt.scrollIntoView({block:'nearest',behavior:'smooth'})});
-   const ie=box.querySelector('#invEquip');
-   if(ie)ie.onclick=()=>{if(selId){toggleEquip(selId);openPanel('bag')}};
+     /*BAGTAP202: one tap wears it, next tap takes it off. Blocked
+       cases (weapon swap cooldown, shield with a two-hander) keep
+       toggleEquip's message and still open the detail below.*/
+     const id=el.dataset.inv;
+     G._bagSel=id;G._sellArm=null;G._disArm=null;try{load512(id)}catch(e){} /*FIX126 선택 시 프리로드*/
+     toggleEquip(id);
+     openPanel('bag');const dt=box.querySelector('.invDetail');
+     if(dt&&dt.scrollIntoView){const dr=dt.getBoundingClientRect(),
+       br=box.getBoundingClientRect();
+       if(dr.bottom>br.bottom||dr.top<br.top)
+        dt.scrollIntoView({block:'nearest',behavior:'smooth'})}});
    if(typeof ecoBindBag==='function')ecoBindBag(box,selId);
     const isb=box.querySelector('#invSell');
    if(isb)isb.onclick=()=>{if(!selId)return;
@@ -19101,8 +19246,13 @@ function ecoEnhance(id){const d=ITEM_DEFS[id],c=enhCost(id);
  if(!d||!c||!G.bag.includes(id))return false;
  if(G.coins<c.som){msg('Not enough SOM · '+SOM_IMG+' '+fmtCoins(c.som));return false}
  if(eco.shards<c.shards){msg('Moon shards needed · '+c.shards+' · dismantle gear to gather more');return false}
- G.coins-=c.som;if(window.SOM_TX)SOM_TX('shop_buy',c.som,'enhance',id);eco.shards-=c.shards;eco.enh[id]=c.to;
- sfx(c.to>=4?'rare':'buy');msg('⬆ '+d.name+' +'+c.to+' · stats +'+Math.round((Math.pow(1.04,c.to)-1)*100)+'%');
+ G.coins-=c.som;if(window.SOM_TX)SOM_TX('shop_buy',c.som,'enhance',id);eco.shards-=c.shards;
+ /*ENH202 Lineage rates: risky steps can fail; failure eats the
+   cost and drops 1 level (item kept - unique collection).*/
+ if(Math.random()<c.chance){eco.enh[id]=c.to;
+  sfx(c.to>=7?'rare':'buy');msg('⬆ '+d.name+' +'+c.to+' · stats +'+Math.round((Math.pow(1.04,c.to)-1)*100)+'%')}
+ else{const drop=Math.max(0,enhLv(id)-1);eco.enh[id]=drop;
+  sfx('boom');msg('💥 Enhance failed · '+d.name+' drops to +'+drop)}
  ecoQuestAdd('enhance',1);saveGame();return true}
 function ecoDismantle(id){const d=ITEM_DEFS[id];
  if(!d||d.starter||!G.bag.includes(id)||G.equip[d.slot]===id)return 0;
@@ -19117,8 +19267,10 @@ function ecoBagBtnsHTML(selId){const d=ITEM_DEFS[selId],eq=G.equip[d.slot]===sel
  const enhBtn=c?'<button id="invEnh"'+(_afford?'':' disabled')+
    '>⬆ Enhance to +'+c.to+': pay '+fmtCoins(c.som)+' SOM + '+c.shards+
    ' moon shard'+(c.shards===1?'':'s')+', stats +'+
-   Math.round((Math.pow(1.04,c.to)-1)*100)+'%'+(_afford?'':' (not enough yet)')+'</button>'
-  :'<button id="invEnh" disabled>⬆ Enhance: already at max +5</button>';
+   Math.round((Math.pow(1.04,c.to)-1)*100)+'%, success '+
+   Math.round(c.chance*100)+'%'+(c.chance<1?', failure drops 1 level':'')+
+   (_afford?'':' (not enough yet)')+'</button>'
+  :'<button id="invEnh" disabled>⬆ Enhance: already at max +9</button>';
  const armed=G._disArm===selId;
  const disBtn='<button id="invDis" class="'+(armed?'armed':'')+'"'+
    (d.starter||eq?' disabled':'')+'>'+
@@ -19462,6 +19614,12 @@ const ZELDA135_DATA={
    secrets:[['cracked',5160,2960,'som',650],['chest',5500,1960,'herb',2], /*was oddgrass in the stacks; old secret id honoured in z135StageProps*/
     ['chest',6850,1620,'potion',2]]}},
  hub:[
+  // ALIGN202 (Jun 2026-12-24: 길 기준으로 줄 맞춰라 - buildings read
+  // messy because frontage zigzagged): every west building's front
+  // footprint tip sits on x=2940 and every east building's on
+  // x=4260, the two edges of the ring road (x3000/4200, w92).
+  // Centres therefore differ by building width; the street wall
+  // is one straight line each side. Rows keep paired base lines.
   // PALACE1222 (Jun: no random placement, a real palace): one ceremonial
   // N-S axis x=3600 - palace set back at the north end, BANK/SECURITIES
   // wings forward of it framing the forecourt, ARCADE/PARLIAMENT on the
@@ -19469,16 +19627,16 @@ const ZELDA135_DATA={
   // daily life (bank/arcade/board/market/herb), east = state
   // (securities/parliament/statue/well). Plaza centre stays open at the
   // axis x east-west road crossing (3600,2250).
-  ['building',2860,1780,'bldBank','BANK','bank'],['building',3600,1660,'palaceWall','PALACE','palace'], /*PALACE175 grandeur: w880 + set back 20 (plan 120/80 put footprint into north gate passage point 3600,1300 - building-wall audit FAIL measured, 1660 clears it) */
-  ['building',4340,1780,'bldSecurities','SECURITIES','securities'],
-  ['building',2860,3160,'bldMagic','MAGIC SHOP','shop-magic'], /*SHOP174 separate buildings (Jun): arcade split*/
-  ['building',2720,2080,'bldWeapon','WEAPON SHOP','shop-smith'],
-  ['building',2720,2740,'bldArmor','ARMOR SHOP','shop-armorer'],
-  ['building',4480,2740,'bldBakery','BAKERY','shop-grocer'],
-  ['building',4340,3160,'bldParliament','PARLIAMENT','parliament'],
-  ['building',4480,2080,'bldHospital','HOSPITAL','hospital'], /*HOSP174 Jun 2026-12-24: hospital building, east civic column mirroring weapon shop*/
-  ['building',2720,3400,'bldStorage','PERSONAL STORAGE','storage'], /*HOSP174 STORAGE177 free personal warehouse on the south street, west daily-life side*/
-  ['building',4480,3400,'bldRealty','REAL ESTATE','realty'], /*REALTY181 Jun 2026-12-24: real estate agency, south street east mirroring storage; broker inside lists rental shops*/
+  ['building',2696,1780,'bldBank','BANK','bank'],['building',3600,1660,'palaceWall','PALACE','palace'], /*PALACE175 grandeur: w880 + set back 20 (plan 120/80 put footprint into north gate passage point 3600,1300 - building-wall audit FAIL measured, 1660 clears it) */
+  ['building',4467,1780,'bldSecurities','SECURITIES','securities'],
+  ['building',2766,3160,'bldMagic','MAGIC SHOP','shop-magic'], /*SHOP174 separate buildings (Jun): arcade split*/
+  ['building',2783,2080,'bldWeapon','WEAPON SHOP','shop-smith'],
+  ['building',2783,2740,'bldArmor','ARMOR SHOP','shop-armorer'],
+  ['building',4419,2740,'bldBakery','BAKERY','shop-grocer'],
+  ['building',4509,3160,'bldParliament','PARLIAMENT','parliament'],
+  ['building',4476,2080,'bldHospital','HOSPITAL','hospital'], /*HOSP174 Jun 2026-12-24: hospital building, east civic column mirroring weapon shop*/
+  ['building',2771,3400,'bldStorage','PERSONAL STORAGE','storage'], /*HOSP174 STORAGE177 free personal warehouse on the south street, west daily-life side*/
+  ['building',4439,3400,'bldRealty','REAL ESTATE','realty'], /*REALTY181 Jun 2026-12-24: real estate agency, south street east mirroring storage; broker inside lists rental shops*/
   /*NPC-OVERLAP1222 (Jun: NPC는 겹치는 애들이 없어야 한다) audited vs
     sprite draw box 195 / alpha body 76-88w / name tag / interact r150 /
     tall-prop alpha boxes (PALACE1222 layout): NPC-NPC centre >=320,
@@ -21003,7 +21161,7 @@ if(typeof window!=='undefined')window.__hybrid136={H:H136,
 // points are the biome tile canvases below).
 const FM={props:[],active:[],activeZ:[],chunks:new Map(),activeChunks:new Set(),
  hash:new Map(),hashDirty:true,delta:{},zone:null,spawnT:0,chunkT:0,
- channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.201'}; /*MAP169 BUG191 = MR_BUILD*/
+ channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.204'}; /*MAP169 BUG191 = MR_BUILD*/
 try{FM.retreatFound=(Z135.save&&Z135.save.retreat)||{}}catch(e){}
 function fmHash2(x,y){/*P1FIX142 old hash clustered <0.54 for grid inputs, so
  tree/pot/bush/crystal/torch scatter never spawned. Splitmix-style mix,
@@ -21300,8 +21458,13 @@ function fmBuildRegistry(){
     NW/NE corners, south pair to the south market row - clear of
     every shop footprint and door anchor)*/
   if(q.img==='stall'){const _n=q.y<2250;
-   q.x=_n?(q.x<3600?2560:4640):(q.x<3600?2620:4580);
-   q.y=_n?1720:2920}
+   /*ALIGN202 frontage alignment moved bank/parliament into the old
+     corner stall spots (2560,1720 inside bank footprint, 4580,2920
+     inside parliament): stalls now line streets like buildings -
+     pair on the E-W road south side, pair on the south street
+     south side, all clear of footprints/door anchors*/
+   q.x=q.x<3600?2620:4580;
+   q.y=_n?2415:3560}
   if(q.sign){q.x=q.x<3600?2520:4680;
    if(q.img==='posterSom'||q.img==='posterEarth')q.y=3220}
   if(q.img==='lamp'){ /*AUDIT174 P2-17 vary the 6 identical lamps*/
@@ -22180,20 +22343,23 @@ const FM_PATHS162=[
    north of parliament and south of the bakery base (2740); the board
    stands on the parliament south forecourt with its own spur.*/
  [92,[[3000,1980],[4200,1980],[4200,2920],[3000,2920],[3000,1980]],'stone'], // ring road
- [92,[[2973,1736],[2973,1980],[3000,1980]],'stone'],          // BANK door (flipped, faces axis) BLDH177 anchor
- [92,[[4265,1767],[4265,1980],[4200,1980]],'stone'],          // SECURITIES door BLDH177 anchor
+ [92,[[2809,1736],[3000,1736],[3000,1980]],'stone'],          // ALIGN202 BANK door -> ring road
+ [92,[[4370,1764],[4200,1764],[4200,1980]],'stone'],          // ALIGN202 SECURITIES door -> ring road
  [92,[[3422,1598],[3280,1760],[3280,1980]],'stone'],          // PALACE175 PALACE door spur to terrace west edge
- [92,[[2941,3129],[2941,3500]],'stone'],          // MAGIC SHOP door (flipped) -> south street BLDH177 anchor
- [92,[[4224,3115],[4224,3500]],'stone'],          // PARLIAMENT door -> south street BLDH177 anchor
- [92,[[4380,2041],[4200,2041],[4200,1980]],'stone'],          // HOSP174 hospital door -> ring road BLDH177 anchor
- [92,[[2798,3370],[2798,3500]],'stone'],                      // HOSP174 storage door -> south street BLDH177 anchor
- [92,[[4397,3368],[4397,3500]],'stone'],          // REALTY181 real estate door -> south street
- [92,[[2793,2052],[3000,2052]],'stone'],                      // BLDH177 weapon shop door -> ring road
- [92,[[2793,2712],[3000,2712]],'stone'],                      // BLDH177 armor shop door -> ring road
- [92,[[4415,2715],[4200,2715]],'stone'],                      // BLDH177 bakery door -> ring road
+ [92,[[2847,3129],[3000,3129],[3000,3500]],'stone'],          // ALIGN202 MAGIC door -> ring south extension
+ [92,[[4393,3115],[4200,3115],[4200,3500]],'stone'],          // ALIGN202 PARLIAMENT door -> ring south extension
+ [92,[[4376,2041],[4200,2041],[4200,1980]],'stone'],          // ALIGN202 hospital door -> ring road
+ [92,[[2849,3370],[2849,3500]],'stone'],                      // ALIGN202 storage door -> south street
+ [92,[[4356,3368],[4356,3500]],'stone'],                      // ALIGN202 realty door -> south street
+ [92,[[2856,2052],[3000,2052]],'stone'],                      // ALIGN202 weapon door -> ring road
+ [92,[[2856,2712],[3000,2712]],'stone'],                      // ALIGN202 armor door -> ring road
+ [92,[[4354,2715],[4200,2715]],'stone'],                      // ALIGN202 bakery door -> ring road
  [92,[[2530,3500],[4670,3500]],'stone'],          // INTEGRATE189 south front street
  [92,[[2530,3500],[2530,2920],[3000,2920]],'stone'],          // west side lane
- [92,[[4670,3500],[4670,2800],[4180,2800],[4200,2920]],'stone'], // east side lane via y2800 alley (INTEGRATE189)
+ /*ALIGN202 east side lane removed: parliament frontage alignment
+   put its footprint east tip at x4758, so the x4670 lane crossed
+   the building; the ring-road south extension x4200 is the east
+   lane now (parliament spur above).*/
  [76,[[4080,3500],[4080,3305]],'stone'],          // INTEGRATE189 decree board, parliament south forecourt
  [76,[[3060,2040],[3060,1980]],'stone'],          // PALACE175 rabbit-king statue
  [76,[[4140,2040],[4140,1980]],'stone'],          // statue
@@ -22232,9 +22398,9 @@ const FM_APRONS162=[ // [x,y,rx,ry,rgba] district ground identity
  [3600,3120,620,430,'rgba(90,200,150,.06)'],   // south garden
  [1200,2250,760,620,'rgba(90,220,150,.06)'],   // garden node
  [6000,2250,760,620,'rgba(170,120,255,.06)']]; // library node
-const FM_DOOR_APRONS162=[[2973,1736],[4265,1767],[3422,1598],
- [2941,3129],[4224,3115],[4080,3260],[4380,2041],[2798,3370],
- [2793,2052],[2793,2712],[4415,2715]]; /*BLDH177 door anchors scale with building width; every building door has an apron*/
+const FM_DOOR_APRONS162=[[2809,1736],[4370,1764],[3422,1598],
+ [2847,3129],[4393,3115],[4080,3260],[4376,2041],[2849,3370],
+ [2856,2052],[2856,2712],[4354,2715]]; /*ALIGN202 anchors*/
 function fmDrawPaths162(cx,cy,vw,vh){
  const x0=cx-vw/2-160,x1=cx+vw/2+160,y0=cy-vh/2-160,y1=cy+vh/2+160;
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
@@ -24102,13 +24268,113 @@ for(const k in INTART199_ASSETS){
  if(typeof DEFERRED128!=='undefined')DEFERRED128.add(k)}
 if(typeof G!=='undefined'&&!G.title)
  for(const k in INTART199_ASSETS)loadAsset128(k);
-function interiorSprite199(k,cx,bottom,w,flip){
+/*INTART201 (Jun 2026-12-24 v201: "건물 안 너무 썰렁, 은행은
+  은행답게 증권사는 증권사답게") - INTART199 put one or two
+  furniture sprites per room and returned early, so walls, side
+  floor and the whole south half stayed empty. Dedicated dressing
+  props (generated 2026-12-24, magenta-keyed, art201-2026-12-24/)
+  plus reused outdoor yard/banner/book/chest art now fill each
+  room by trade: bank ledger desk + queue ropes, securities
+  ticker board + broker desk, palace banners + candelabra,
+  hospital screen, storage cart, realty model-house table, shop
+  display clusters. Visual only, drawn under NPCs/counters/player
+  in interiorDrawFurniture174; collision, talk distance, economy
+  and panels unchanged. Deferred load like INTART199. */
+const INTART201_ASSETS={
+ int2BankLedger:'lay/int2-bank-ledger.webp.txt?v=201',
+ int2BankRope:'lay/int2-bank-rope.webp.txt?v=201',
+ int2SecDesk:'lay/int2-sec-desk.webp.txt?v=201',
+ int2SecTicker:'lay/int2-sec-ticker.webp.txt?v=201',
+ int2PalaceCandelabra:'lay/int2-palace-candelabra.webp.txt?v=201',
+ int2ArchiveShelf:'lay/int2-archive-shelf.webp.txt?v=201',
+ int2HospitalScreen:'lay/int2-hospital-screen.webp.txt?v=201',
+ int2RealtyModel:'lay/int2-realty-model.webp.txt?v=201',
+ int2MagicCauldron:'lay/int2-magic-cauldron.webp.txt?v=201',
+ int2StorageCart:'lay/int2-storage-cart.webp.txt?v=201',
+ int2Planter:'lay/int2-planter.webp.txt?v=201',
+ int2Bench:'lay/int2-bench.webp.txt?v=201'};
+for(const k in INTART201_ASSETS){
+ if(ASSETS[k])continue;
+ ASSETS[k]=INTART201_ASSETS[k];
+ const im=new Image();IMG[k]=im;
+ im.onload=()=>{if(im.decode)im.decode().catch(()=>{})};
+ im.onerror=()=>{ASSET_FAILED.add(k)};
+ if(typeof DEFERRED128!=='undefined')DEFERRED128.add(k)}
+if(typeof G!=='undefined'&&!G.title)
+ for(const k in INTART201_ASSETS)loadAsset128(k);
+/*already-registered outdoor art reused indoors (ART194/core)*/
+const INTART201_REUSE=['yardMagic','yardWeapon','yardArmor',
+ 'yardBakery','yardTopiary','yardHerb','yardStorage','fmBookPile',
+ 'fmPalaceBanner','propChest','propJar','propTorch','propDecreeBoard'];
+/*per-room dressing: [asset,cx,bottom,width,flip,noShadow].
+  Wall pieces hang at bottom~302 (wall/floor junction), trade
+  clusters fill the side floor, low props close the south corners;
+  the carpet centre and counter fronts stay clear. */
+const INTART201_DRESS={
+ 'shop-magic':[['fmPalaceBanner',360,302,74,0,1],
+  ['fmPalaceBanner',840,302,74,1,1],
+  ['int2MagicCauldron',328,662,242,0],['yardMagic',875,662,232,1],
+  ['int2Planter',168,692,108,0],['propJar',1032,692,96,1]],
+ 'shop-smith':[['propTorch',360,340,160,0,1],
+  ['propTorch',840,340,160,1,1],
+  ['yardWeapon',328,665,258,0],['propChest',878,660,212,1],
+  ['propJar',168,692,95,0],['propJar',1032,692,95,1]],
+ 'shop-armorer':[['propTorch',360,340,160,0,1],
+  ['propTorch',840,340,160,1,1],
+  ['yardArmor',328,668,238,0],['yardArmor',875,668,222,1],
+  ['int2Planter',168,692,105,0],['propChest',1030,690,125,1]],
+ 'shop-grocer':[['fmPalaceBanner',360,302,74,0,1],
+  ['fmPalaceBanner',840,302,74,1,1],
+  ['yardBakery',325,652,230,0],['yardBakery',878,652,230,1],
+  ['int2Planter',168,692,108,0],['int2Planter',1032,692,108,1]],
+ palace:[['fmPalaceBanner',345,304,86,0,1],
+  ['fmPalaceBanner',855,304,86,1,1],
+  ['int2PalaceCandelabra',412,458,88,0],
+  ['int2PalaceCandelabra',788,458,88,1],
+  ['yardTopiary',215,662,140,0],['yardTopiary',985,662,140,1],
+  ['int2Bench',385,668,195,0],['int2Bench',815,668,195,1]],
+ bank:[['fmPalaceBanner',360,302,76,0,1],
+  ['fmPalaceBanner',840,302,76,1,1],
+  ['int2BankLedger',322,540,248,0],['propChest',882,555,190,1],
+  ['int2BankRope',350,680,232,0],['int2BankRope',850,680,232,1],
+  ['int2Planter',168,694,106,0],['int2Planter',1032,694,106,1]],
+ securities:[['fmPalaceBanner',360,302,76,0,1],
+  ['fmPalaceBanner',840,302,76,1,1],
+  ['int2SecTicker',318,528,272,0],['int2SecDesk',882,552,248,1],
+  ['int2Bench',335,672,208,0],['int2BankRope',868,678,250,1],
+  ['int2Planter',168,694,106,0],['int2Planter',1032,694,106,1]],
+ parliament:[['propDecreeBoard',600,306,196,0,1],
+  ['int2ArchiveShelf',252,508,188,0],
+  ['int2ArchiveShelf',948,508,188,1],
+  ['fmBookPile',355,658,152,0],['int2Bench',848,658,210,1],
+  ['int2Planter',168,694,106,0],['int2Planter',1032,694,106,1]],
+ hospital:[['yardHerb',600,332,202,0,1],
+  ['int2HospitalScreen',302,656,215,0],['int2Bench',898,656,215,1],
+  ['int2Planter',168,694,106,0],['int2Planter',1032,694,106,1]],
+ storage:[['int2ArchiveShelf',600,336,168,0,1],
+  ['int2StorageCart',338,660,255,0],['yardStorage',868,660,235,1],
+  ['propChest',172,694,132,0],['propJar',1032,694,98,1]],
+ realty:[['fmPalaceBanner',360,302,76,0,1],
+  ['fmPalaceBanner',840,302,76,1,1],
+  ['int2ArchiveShelf',600,336,168,0,1],
+  ['int2RealtyModel',328,642,238,0],['int2Bench',878,656,215,1],
+  ['int2Planter',168,694,106,0],['int2Planter',1032,694,106,1]]};
+function interiorDress201(phase){
+ const list=INTART201_DRESS[INTERIOR174.facility];if(!list)return;
+ /*two depth phases around the main furniture: wall/north pieces
+   (bottom<=360) behind it, south floor props in front of it;
+   both stay under NPCs/counters/player*/
+ for(const [k,cx,bottom,w,flip,noShadow] of
+     list.slice().sort((a,b)=>a[2]-b[2]))
+  if(phase==='south'?bottom>360:bottom<=360)
+   interiorSprite199(k,cx,bottom,w,flip,noShadow)}
+function interiorSprite199(k,cx,bottom,w,flip,noShadow){
  const im=IMG[k];
  if(!im||!im.complete||!im.naturalWidth)return false;
  const h=w*im.naturalHeight/im.naturalWidth;
  ctx.save();
- ctx.fillStyle='rgba(3,5,18,.32)';
- ctx.beginPath();ctx.ellipse(cx,bottom+4,w*.42,w*.10,0,0,6.29);ctx.fill();
+ if(!noShadow){ctx.fillStyle='rgba(3,5,18,.32)';
+  ctx.beginPath();ctx.ellipse(cx,bottom+4,w*.42,w*.10,0,0,6.29);ctx.fill()}
  if(flip){ctx.translate(cx*2,0);ctx.scale(-1,1)}
  ctx.drawImage(im,cx-w/2,bottom-h,w,h);
  ctx.restore();return true}
@@ -24134,7 +24400,9 @@ function enterInterior174(facility,building){
   G._shopNpc=room.npcs[0].id;G._shopBuilding=room.npcs[0].id}
  if(typeof loadAsset128==='function'){
   for(const n of room.npcs)if(n.img)loadAsset128(n.img); /*NPC175 every counter*/
-  for(const k in INTART199_ASSETS)loadAsset128(k)} /*INTART199 furniture*/
+  for(const k in INTART199_ASSETS)loadAsset128(k); /*INTART199 furniture*/
+  for(const k in INTART201_ASSETS)loadAsset128(k); /*INTART201 dressing*/
+  for(const k of INTART201_REUSE)loadAsset128(k)}
  if(document.body&&document.body.classList)
   document.body.classList.add('interior174');
  Z135.near=null;
@@ -24411,14 +24679,33 @@ function interiorDrawNpc174(n,now){
     else lines[lines.length-1]=(lines[lines.length-1]+' '+w).trim()}
    const tw=Math.min(330,Math.max(...lines.map(
     l=>ctx.measureText(tr(l)).width))+30),bh=18+lines.length*20;
+   /*UI201 (Jun v201 screenshot: bubble overlapped the top nameplate
+     + TALK chip): the context strip owns the top ~106 screen px, so
+     the bubble is clamped below it in screen space; when the NPC
+     stands too high for that, the bubble moves beside the head
+     instead of covering the strip or the face. X is clamped inside
+     the screen too (side menu / SOM corner).*/
+   const v=INTERIOR174._view201||{scale:1,cx:600,cy:380,vw:1200,vh:760};
+   const sx=(n.x-(v.cx-v.vw/2))*v.scale,sy=(n.y-(v.cy-v.vh/2))*v.scale;
+   let bx=n.x,by=n.y-202-bh; /*world top-left anchor centre/top*/
+   const topLim=112/v.scale+(v.cy-v.vh/2); /*world y of strip bottom*/
+   if(by<topLim){ /*beside the head, side with more room*/
+    const side=sx<W/2?1:-1;
+    bx=n.x+side*(tw/2+96);by=n.y-196;
+    if(by<topLim)by=topLim}
+   const xLimL=(v.cx-v.vw/2)+8/v.scale+tw/2;
+   const xLimR=(v.cx+v.vw/2)-8/v.scale-tw/2;
+   if(xLimR>xLimL)bx=Math.max(xLimL,Math.min(xLimR,bx));
    ctx.save();ctx.fillStyle='rgba(255,252,240,.96)';
    ctx.strokeStyle='rgba(90,70,30,.85)';ctx.lineWidth=2;
-   interiorRR174(n.x-tw/2,n.y-202-bh,tw,bh,12);ctx.fill();ctx.stroke();
-   ctx.beginPath();ctx.moveTo(n.x-7,n.y-203);ctx.lineTo(n.x+7,n.y-203);
+   interiorRR174(bx-tw/2,by,tw,bh,12);ctx.fill();ctx.stroke();
+   ctx.beginPath();
+   const tailX=Math.max(bx-tw/2+14,Math.min(bx+tw/2-14,n.x));
+   ctx.moveTo(tailX-7,by+bh-1);ctx.lineTo(tailX+7,by+bh-1);
    ctx.lineTo(n.x,n.y-190);ctx.closePath();
    ctx.fillStyle='rgba(255,252,240,.96)';ctx.fill();
    ctx.fillStyle='#2a2118';
-   lines.forEach((l,i)=>ctx.fillText(tr(l),n.x,n.y-202-bh+22+i*20));
+   lines.forEach((l,i)=>ctx.fillText(tr(l),bx,by+22+i*20));
    ctx.restore()}}}
 function interiorDrawCounter174(n,room){
  /*SCREEN2 (2026-12-24 audit): the old counter top sat 24px BELOW
@@ -24498,6 +24785,7 @@ function interiorCounterGoods199(n){
 function interiorDrawFurniture174(room,now){
  const f=INTERIOR174.facility;
  ctx.save();
+ interiorDress201('north'); /*INTART201 wall dressing, behind furniture*/
  const shelf=(x,y,w,h,cols)=>{ctx.fillStyle='#3a2716';
   interiorRR174(x,y,w,h,6);ctx.fill();
   ctx.strokeStyle=room.accent;ctx.lineWidth=2;ctx.stroke();
@@ -24637,6 +24925,7 @@ function renderInterior174(){
  const scale=viewScale81(),vw=W/scale,vh=H/scale;
  const cx=vw>=1200?600:Math.max(vw/2,Math.min(1200-vw/2,P.x));
  const cy=vh>=760?380:Math.max(vh/2,Math.min(760-vh/2,P.y-40));
+ INTERIOR174._view201={scale,cx,cy,vw,vh}; /*UI201 bubble clamp*/
  ctx.fillStyle='#070b1e';ctx.fillRect(0,0,W,H);
  ctx.save();ctx.scale(scale,scale);ctx.translate(vw/2-cx,vh/2-cy);
  const now=performance.now()/1000;
@@ -24708,6 +24997,7 @@ function renderInterior174(){
   ctx.fillStyle='#ffd54a';ctx.beginPath();
   ctx.ellipse(sx,146,7,13,0,0,6.29);ctx.fill()}
  interiorDrawFurniture174(room,now);
+ interiorDress201('south'); /*INTART201 floor dressing, under NPCs*/
  for(const n of interiorNpcs174())interiorDrawNpc174(n,now);
  for(const n of interiorNpcs174())interiorDrawCounter174(n,room);
  /*south wall + door gap the king walked in through*/
