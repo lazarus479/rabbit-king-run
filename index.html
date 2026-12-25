@@ -8888,7 +8888,7 @@ I18N.init();
    on lay/*.webp.txt URLs): bump ONLY when asset file contents change —
    raising it with unchanged assets just forces 344 re-downloads.
    NOTE: FM.version in src/freemap.js must be kept equal to MR_BUILD. */
-var MR_BUILD='v2.243',MR_ASSET_V='210'; /*DEPLOY243 PROP243, Jun approval 2026-12-25 23:41 KST*/
+var MR_BUILD='v2.244',MR_ASSET_V='210'; /*DEPLOY244 PROP244, Jun approval 2026-12-25 23:59 KST*/
 const cv=document.createElement('canvas');document.body.appendChild(cv);
 const ctx=cv.getContext('2d',{alpha:false});/*HEAT108 opaque: cheaper compositing*/
 if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
@@ -10012,10 +10012,20 @@ function drawStageDecor(p){const nowS=performance.now()/1000;
    ctx.drawImage(_im,p.x-_w/2,p.y-_h/2,_w,_h);return}
   if(p.decor==='lantern'){const _w=150;shadow(p.x,p.y+4,30);
    ctx.drawImage(_im,p.x-_w/2,p.y-140,_w,_w);return}
-  const _w=(p.decor==='flowers'?230:p.w)||360,_h=_w*_im.naturalHeight/_im.naturalWidth; shadow(p.x,p.y+6,p.rx||_w*.42);
-  /*QAFIXC ghost tall decor (shelf/hedge/table) when player behind it*/
-  ctx.save();if(P.y<p.y-50&&Math.abs(P.x-p.x)<_w/2&&P.y>p.y-_h-40)ctx.globalAlpha*=.42; /*QAFIXC x2 passes*/
-  ctx.drawImage(_im,p.x-_w/2,p.y-_h+14,_w,_h);ctx.restore();return}}
+  /*PROP244 root: shelf sprite is 348x512 iso art drawn at w320
+    = 471px tall (3.3x player) with its narrow alpha base ending
+    at p.y+14 while shadow sat at p.y+6 - a floating tower.
+    Cap shelf 224 / table 256 wide, base sunk to p.y+10 on a
+    firm contact ellipse + floor apron (prop242Ground).*/
+  const _244=typeof PROP244_ON!=='undefined'&&PROP244_ON;
+  const _w=_244&&p.decor==='shelf'?224:_244&&p.decor==='table'?256
+   :(p.decor==='flowers'?230:p.w)||360,
+   _h=_w*_im.naturalHeight/_im.naturalWidth;
+  if(_244&&typeof prop242Ground==='function')
+   prop242Ground(p.x+6,p.y+4,_w*.46,p.x,p.y);
+  else shadow(p.x,p.y+6,p.rx||_w*.42);
+  ctx.save();if(P.y<p.y-50&&Math.abs(P.x-p.x)<_w/2&&P.y>p.y-_h-40)ctx.globalAlpha*=.42;
+  ctx.drawImage(_im,p.x-_w/2,p.y-_h+(_244?10:14),_w,_h);ctx.restore();return}}
  ctx.save();ctx.translate(p.x,p.y);
  if(p.decor==='pond'){shadow(0,6,p.rx); /*AUDIT103*/
   ctx.fillStyle='#5b6670';ctx.beginPath();ctx.ellipse(0,2,p.rx+16,p.ry+13,0,0,6.29);ctx.fill();
@@ -15365,7 +15375,18 @@ function prop242Ground(x,baseY,rx,bx,by,ryK){
  ctx.drawImage(_prop242Patch[biome],x-prx,baseY-pry+4,prx*2,pry*2);
  ctx.drawImage(_prop242Speck[biome],x-prx,baseY-pry+4,prx*2,pry*2);
  groundShadow(x+8,baseY+4,rx,Math.max(8,rx*.28)); /*SE throw*/
- groundShadow(x+2,baseY+2,rx*.58,Math.max(5,rx*.16))} /*contact core*/
+ groundShadow(x+2,baseY+2,rx*.58,Math.max(5,rx*.16)); /*contact core*/
+ /*PROP244 root fix: soft sprites alone (alpha .40, feathered)
+   never read as contact on dark floors - props floated. Add a
+   firm occlusion ellipse ON the base line + SE cast, so every
+   prop visibly sits in the ground plane.*/
+ if(typeof PROP244_ON!=='undefined'&&PROP244_ON&&!_occlReplay){
+  ctx.save();
+  ctx.fillStyle='rgba(2,4,14,.42)';ctx.beginPath();
+  ctx.ellipse(x+rx*.18,baseY+3,rx*.92,Math.max(7,rx*.24),0,0,6.29);ctx.fill();
+  ctx.fillStyle='rgba(2,4,14,.55)';ctx.beginPath();
+  ctx.ellipse(x,baseY+1,rx*.62,Math.max(5,rx*.15),0,0,6.29);ctx.fill();
+  ctx.restore()}}
 /*biome tint over the one moonlight grade (baked via variant140)*/
 function prop242Grade(x,y){
  if(!PROP242_ON)return K210P_GRADE;
@@ -22939,7 +22960,7 @@ if(typeof window!=='undefined')window.__hybrid136={H:H136,
 // points are the biome tile canvases below).
 const FM={props:[],active:[],activeZ:[],chunks:new Map(),activeChunks:new Set(),
  hash:new Map(),hashDirty:true,delta:{},zone:null,spawnT:0,chunkT:0,
- channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.243'}; /*MAP169 BUG191 = MR_BUILD*/
+ channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.244'}; /*MAP169 BUG191 = MR_BUILD*/
 try{FM.retreatFound=(Z135.save&&Z135.save.retreat)||{}}catch(e){}
 /*PROP241 (Jun 2026-12-25 23:05 KST 실기기: 사냥터 사물이 무분별하고
   엉성해 불편). Hunting props are planned per district, not sprinkled:
@@ -22965,6 +22986,9 @@ const PROP241_ON=!(typeof location!=='undefined'&&/[?&]prop241=0(?:&|$)/.test(lo
   masses are separated. Default ON in candidate, ?prop243=0 rolls
   back to the v2.242 placement. No deploy without Jun.*/
 const PROP243_ON=!(typeof location!=='undefined'&&/[?&]prop243=0(?:&|$)/.test(location.search));
+/*PROP244 Jun 2026-12-25 23:49: castle walls on district borders,
+  entrances open; root grounding fix in run-render/freemap-decor.*/
+const PROP244_ON=!(typeof location!=='undefined'&&/[?&]prop244=0(?:&|$)/.test(location.search));
 const PROP241_PACKS=[[2900, 4100], [2480, 4300], [2750, 4600], [3200, 4480], [4050, 4180], [4700, 4020], [4780, 4350], [4150, 4580], [2750, 560], [2600, 380], [3200, 300], [3300, 560], [3950, 560], [4050, 300], [4650, 380], [4500, 560], [1200, 1950], [950, 2400], [1200, 2850], [1550, 2400], [800, 1750], [520, 2100], [520, 2750], [800, 3050], [1550, 1800], [5750, 1900], [6150, 1750], [6500, 2050], [6500, 2750], [6150, 3050], [5750, 2900]]; /*MAP234 pack xy, sync check in prop241 audit*/
 function prop241PackDist(x,y){let m=1e9;
  /*MAP234 is a const declared later in the bundle: typeof would hit
@@ -23249,6 +23273,25 @@ function fmBuildWalls169(){
     rect:{hw:len/2,hh:42,cy:-42},
     bounds:[xc-len/2,gy-104,xc+len/2,gy+48]},
     'wall169-'+Math.round(xc)+'-'+gy)}};
+ if(PROP244_ON){
+  /*PROP244: one castle-wall perimeter for garden+kingdom+library.
+    EW walls span the full settled band; avenue entrances at
+    x1200/3600/6000 stay open (460px gaps, gate-post colliders
+    only). NS walls on x2400/4800 keep road + side-path openings.*/
+  for(const gy of[1200,3600]){
+   segEW(gy,0,970);segEW(gy,1430,3370);segEW(gy,3830,5570);segEW(gy,6030,7200);
+   for(const gx of[1200,3600,6000])for(const px of[gx-185,gx+185])
+    fmAdd({decor:'fmCollider',x:px,y:gy+90,r:55,rx:55,ry:70,cy:-70,
+     rect:{hw:55,hh:70,cy:-70},bounds:[px-55,gy-50,px+55,gy+96]},
+     'gatepost244-'+px+'-'+gy)}
+  const segNS=(gx,y0,y1,flip)=>{const len=y1-y0;
+   fmAdd({decor:'fmWallNS',img:'fmWallNS',x:gx,y:y1,len,flip,
+    r:42,rx:42,ry:len/2,cy:-len/2,rect:{hw:42,hh:len/2,cy:-len/2},
+    bounds:[gx-80,y0-10,gx+80,y1+10]},'wall244-'+gx+'-'+y0)};
+  for(const gx of[2400,4800])for(const[y0,y1]of
+    [[1200,1590],[1770,2030],[2470,2730],[2910,3600]])
+   segNS(gx,y0,y1,gx>3600?1:0);
+  return}
  // north/south castle wall only, avenue gate gap x3370-3830
  segEW(1200,2400,3370);segEW(1200,3830,4800);
  segEW(3600,2400,3370);segEW(3600,3830,4800);
@@ -23608,7 +23651,7 @@ function fmBuildRegistry(){
   NPCs never move - the other prop does.*/
 function prop243Separate(){
  const fixed=p=>p.border174||p.border243||p.kind==='building'||p.kind==='npc'||
-  p.kind==='water'||p.decor==='pond'||p.decor==='fmWallEW'||
+  p.kind==='water'||p.decor==='pond'||p.decor==='fmWallEW'||p.decor==='fmWallNS'||
   p.decor==='fmGate'||p.decor==='fmRetreat'||p.decor==='fmFenceEW'||
   p.decor==='fmCollider';
  const tall=p=>(p.rx||0)>=40;
@@ -25075,9 +25118,11 @@ function fmDrawBuildingPlots172(cx,cy,vw,vh){
   y2130-2370), so apron, sprite and collision cannot drift apart.
   The decor pass adds the plinth/base course over the sprite's cut
   bottom edge (fmWallPlinth173). Visual only: collision unchanged.*/
-const FM_WALL_RUNS173=[ /*[axis, fixed, from, to] masonry centre lines.
-  MAP174: north/south only - west/east are garden/library thresholds,
-  no masonry, no foundation apron, no gate sill there*/
+const FM_WALL_RUNS173=(typeof PROP244_ON!=='undefined'&&PROP244_ON)?[
+ ['ew',1200,0,970],['ew',1200,1430,3370],['ew',1200,3830,5570],['ew',1200,6030,7200],
+ ['ew',3600,0,970],['ew',3600,1430,3370],['ew',3600,3830,5570],['ew',3600,6030,7200],
+ ['ns',2400,1200,1590],['ns',2400,1770,2030],['ns',2400,2470,2730],['ns',2400,2910,3600],
+ ['ns',4800,1200,1590],['ns',4800,1770,2030],['ns',4800,2470,2730],['ns',4800,2910,3600]]:[
  ['ew',1200,2400,3370],['ew',1200,3830,4800],
  ['ew',3600,2400,3370],['ew',3600,3830,4800]];
 function fmWallApronRect173(run,e){ /*KINGDOM210 apron on T/4 grid.
@@ -25162,8 +25207,9 @@ function fmDrawWallGround173(cx,cy,vw,vh){
   for(let i=1;i<w/K210_TILE;i++){ctx.beginPath();
    ctx.moveTo(x+i*K210_TILE,y+4);ctx.lineTo(x+i*K210_TILE,y+h-4);
    ctx.stroke()}};
- sill(3376,1200-80,K210_TILE*7,K210_TILE*2.5);
- sill(3376,3600-80,K210_TILE*7,K210_TILE*2.5);
+ for(const gy of[1200,3600])for(const gx of
+   (typeof PROP244_ON!=='undefined'&&PROP244_ON?[1200,3600,6000]:[3600]))
+  sill(gx-224,gy-80,K210_TILE*7,K210_TILE*2.5);
  ctx.restore()}
 /*MAP173 plinth/base course over the sprite's straight-cut bottom
   (EW) / front edge (NS): darker foundation stone with a lit top
@@ -25500,6 +25546,28 @@ function fmDrawDecor(p){const now=performance.now()/1000;
     ctx.fillStyle='#26315e';
     ctx.fillRect(p.x+(p.flip?16:-40),p.y-p.len,24,p.len)}}
   if(p.decor==='fmWallEW')fmWallElevation174(p); /*AUDIT174 P1-14*/
+  if(p.decor==='fmWallNS'&&typeof PROP244_ON!=='undefined'&&PROP244_ON){
+   /*PROP244 NS elevation: plan-view strip alone read as a thin
+     dark line, not a castle wall. Stone face bands + merlons on
+     the outer edge + ashlar joints, world-aligned 64px pitch.*/
+   const y0=p.y-p.len,outer=p.flip?1:-1;
+   ctx.fillStyle='rgba(148,158,184,.55)';ctx.fillRect(p.x-56,y0,112,p.len);
+   ctx.fillStyle='rgba(196,206,228,.50)';
+   ctx.fillRect(p.x+(outer>0?24:-56),y0,32,p.len); /*lit outer face*/
+   ctx.fillStyle='rgba(30,36,64,.45)';
+   ctx.fillRect(p.x+(outer>0?-56:24),y0,32,p.len); /*inner shade*/
+   ctx.strokeStyle='rgba(24,30,56,.55)';ctx.lineWidth=2;
+   for(let y=Math.floor(y0/64)*64;y<p.y;y+=64){
+    ctx.beginPath();ctx.moveTo(p.x-56,Math.max(y,y0));
+    ctx.lineTo(p.x+56,Math.max(y,y0));ctx.stroke()}
+   for(let y=Math.floor(y0/64)*64;y<p.y;y+=64){
+    const my=Math.max(y,y0),mh=Math.min(40,p.y-my);if(mh<8)continue;
+    ctx.fillStyle='#aeb8d2';
+    ctx.fillRect(p.x+(outer>0?28:-68),my,40,mh);
+    ctx.fillStyle='#d6deee';
+    ctx.fillRect(p.x+(outer>0?28:-68),my,40,7);
+    ctx.fillStyle='rgba(24,30,56,.45)';
+    ctx.fillRect(p.x+(outer>0?60:-68),my,8,mh)}}
   fmWallPlinth173(p); /*MAP173 base course over the cut edge*/
   ctx.restore();return}
  if(p.decor==='fmTower169'){const im=IMG.fmTower,
@@ -25721,20 +25789,27 @@ function fmDrawDecor(p){const now=performance.now()/1000;
   return}
  if(p.decor==='fmTree'){const im=IMG[p.img];
   ctx.save();ctx.translate(p.x,p.y);
-  const _tw=K210P_ON?Math.max(256,Math.min(320,k210pSnap(p.w||288,16)))
-    :(p.w||300);
-  /*PROP242 shadow radius proportional to canopy (was fixed 56
-    for 256-320 wide trees) + transition patch at the trunk*/
-  if(K210P_ON)prop242Ground(0,0,Math.round(_tw*.22),p.x,p.y);
+  const _tw=K210P_ON?Math.max(224,Math.min(288,k210pSnap(p.w||288,16)))
+    :(p.w||300); /*PROP244 canopy cap: 320 trees dwarfed player*/
+  /*PROP244: alpha-measured bottom padding is 17-18/512 (~10px at
+    draw size) and aspect was forced 320/300, so trunk ended
+    ~10px above p.y = floating tree. Natural aspect, sink +14
+    so roots enter the soil mound; wide canopy cast SE.*/
+  if(K210P_ON)prop242Ground(6,2,Math.round(_tw*.34),p.x,p.y);
   else fmShadow143(0,4,46);
+  if(typeof PROP244_ON!=='undefined'&&PROP244_ON){
+   ctx.fillStyle='rgba(38,28,18,.55)';ctx.beginPath();
+   ctx.ellipse(0,3,_tw*.20,Math.max(9,_tw*.055),0,0,6.29);ctx.fill();
+   ctx.fillStyle='rgba(74,56,34,.45)';ctx.beginPath();
+   ctx.ellipse(-4,0,_tw*.14,Math.max(6,_tw*.038),0,0,6.29);ctx.fill()}
   if(im&&im.complete&&im.naturalWidth){
-   const w=_tw,h=w*320/300; /*canopy 4-5T, trunk anchor at p.y*/
+   const w=_tw,h=im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w*320/300;
    if(p.flip)ctx.scale(-1,1); /*P1FIX142*/
    /*AUDIT174 tree hue variation (same-asset repeat, P2-17 family)*/
    const _th=Math.round((fmHash2(Math.round(p.x)*3+7,
      Math.round(p.y)*5+11)-.5)*24);
    ctx.drawImage(variant140(p.img,(_th?'hue-rotate('+_th+'deg) ':'')
-     +prop242Grade(p.x,p.y)),-w/2,-h,w,h)} /*MAP209 grade + PROP242 tint*/
+     +prop242Grade(p.x,p.y)),-w/2,-h+((typeof PROP244_ON!=='undefined'&&PROP244_ON)?14:0),w,h)} /*PROP244 roots in soil*/
   ctx.restore();return}
  if(p.decor==='fmSpire'){const im=IMG.crystal;
   ctx.save();ctx.translate(p.x,p.y);
@@ -25927,8 +26002,8 @@ function fmBoardInk(p){
   Drawing only - positions/collision/counts unchanged.*/
 function fmDrawBookpile174(p){
  ctx.save();ctx.translate(p.x,p.y);
- if(K210P_ON){ctx.scale(128/118,128/118); /*same 2T box as art194 sprite*/
-  prop242Ground(0,4,56,p.x,p.y)} /*PROP242 warm floor shade, no speckle indoors*/
+ if(K210P_ON){ctx.scale(112/118,112/118); /*PROP244 pile under player scale*/
+  prop242Ground(0,2,54,p.x,p.y)} /*PROP242 warm floor shade, no speckle indoors*/
  else{ctx.fillStyle='rgba(4,6,20,.34)';ctx.beginPath();
   ctx.ellipse(3,7,62,17,0,0,6.29);ctx.fill()}
  const cols=['#6e2a24','#243f66','#2a5240','#5d421c','#402a5e','#31536b'];
@@ -26535,8 +26610,8 @@ if(typeof window!=='undefined')window.__bakePrewarm=_fmPrewarm;
  drawStageDecor=function(p){
   if(p.decor==='bookpile'&&ready('fmBookPile')){
    const flip=Math.abs(Math.round(p.x+p.y))%2;
-   if(sprite194('fmBookPile',p.x,K210P_ON?p.y-2:p.y+8,
-      K210P_ON?128:118,flip,
+   if(sprite194('fmBookPile',p.x,K210P_ON?p.y+8:p.y+8,
+      K210P_ON?112:118,flip,
       K210P_ON?K210P_GRADE:'brightness(.90) saturate(.92)'))return}
    /*OUT205 150px pile towered over the player and floated;
      KINGDOM210 128=2T, sprite bottom on the anchor line*/
