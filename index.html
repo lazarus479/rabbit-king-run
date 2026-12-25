@@ -8888,7 +8888,7 @@ I18N.init();
    on lay/*.webp.txt URLs): bump ONLY when asset file contents change —
    raising it with unchanged assets just forces 344 re-downloads.
    NOTE: FM.version in src/freemap.js must be kept equal to MR_BUILD. */
-var MR_BUILD='v2.242',MR_ASSET_V='210'; /*DEPLOY242 PROP241+242, Jun approval 2026-12-25 23:25 KST*/
+var MR_BUILD='v2.243',MR_ASSET_V='210'; /*DEPLOY243 PROP243, Jun approval 2026-12-25 23:41 KST*/
 const cv=document.createElement('canvas');document.body.appendChild(cv);
 const ctx=cv.getContext('2d',{alpha:false});/*HEAT108 opaque: cheaper compositing*/
 if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
@@ -22939,7 +22939,7 @@ if(typeof window!=='undefined')window.__hybrid136={H:H136,
 // points are the biome tile canvases below).
 const FM={props:[],active:[],activeZ:[],chunks:new Map(),activeChunks:new Set(),
  hash:new Map(),hashDirty:true,delta:{},zone:null,spawnT:0,chunkT:0,
- channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.242'}; /*MAP169 BUG191 = MR_BUILD*/
+ channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.243'}; /*MAP169 BUG191 = MR_BUILD*/
 try{FM.retreatFound=(Z135.save&&Z135.save.retreat)||{}}catch(e){}
 /*PROP241 (Jun 2026-12-25 23:05 KST 실기기: 사냥터 사물이 무분별하고
   엉성해 불편). Hunting props are planned per district, not sprinkled:
@@ -22951,6 +22951,20 @@ try{FM.retreatFound=(Z135.save&&Z135.save.retreat)||{}}catch(e){}
   shelf/table/bookpile draw k210pShadow, run-render sorts by feet y,
   fmAdd puts the collision south rim on the sort line p.y).*/
 const PROP241_ON=!(typeof location!=='undefined'&&/[?&]prop241=0(?:&|$)/.test(location.search));
+/*PROP243 (Jun 2026-12-25 23:31 KST 실기기: "동쪽 경계는 왜 다 책장으로
+  해놓은 거냐... 자연스럽지가 않은 사물들을 다 찾아내서 고쳐야").
+  Commonsense audit of every district border + prop: a border is
+  terrain/fence/hedge/tree line, never indoor furniture - the east
+  shelf colonnade becomes a hedge+tree grounds edge like the west,
+  garden/library north+south edges get permeable hedge planting
+  instead of a ruler floor cut, shelves/tables/books stay inside
+  the library, scatter can no longer snap across a border or half
+  off the world edge, crystal spires leave the tended garden and
+  the archive, planter bushes lose the planter outside town, loot
+  urns read as book stacks among the stacks, and stacked/overlapping
+  masses are separated. Default ON in candidate, ?prop243=0 rolls
+  back to the v2.242 placement. No deploy without Jun.*/
+const PROP243_ON=!(typeof location!=='undefined'&&/[?&]prop243=0(?:&|$)/.test(location.search));
 const PROP241_PACKS=[[2900, 4100], [2480, 4300], [2750, 4600], [3200, 4480], [4050, 4180], [4700, 4020], [4780, 4350], [4150, 4580], [2750, 560], [2600, 380], [3200, 300], [3300, 560], [3950, 560], [4050, 300], [4650, 380], [4500, 560], [1200, 1950], [950, 2400], [1200, 2850], [1550, 2400], [800, 1750], [520, 2100], [520, 2750], [800, 3050], [1550, 1800], [5750, 1900], [6150, 1750], [6500, 2050], [6500, 2750], [6150, 3050], [5750, 2900]]; /*MAP234 pack xy, sync check in prop241 audit*/
 function prop241PackDist(x,y){let m=1e9;
  /*MAP234 is a const declared later in the bundle: typeof would hit
@@ -23245,29 +23259,71 @@ function fmBuildWalls169(){
    'gatepost169-'+px+'-'+gy);
  fmBuildDistrictBorders174()}
 function fmBuildDistrictBorders174(){
- /*west = garden hedge row, east = library shelf colonnade.
-   Masses every ~190px along x2400/x4800, gaps at the road
-   (y2130-2370) and two side paths (y~1680, y~2820). Collision
-   ellipse rx58/ry108 matches the drawn mass; explicit bounds
-   register the tall sprite in every overlapped chunk.*/
+ /*west = garden hedge row, east = library grounds edge.
+   PROP243: the east border was a colonnade of indoor bookshelves
+   standing outdoors as a wall (Jun 23:31) - a border is terrain,
+   fence, hedge or tree line, and shelves belong inside the
+   library only. Both borders are now the same natural edge:
+   hedge masses with a tree every third mass, entrance posts are
+   hedge masses under the gate arch. Masses every ~190px along
+   x2400/x4800, gaps at the road (y2130-2370) and two side paths
+   (y~1680, y~2820) unchanged; collision ellipses unchanged, so
+   routes/leash/safe-zone behaviour is identical. Rollback
+   ?prop243=0 restores the shelf colonnade.*/
  const gaps=[[2030,2470],[1590,1770],[2730,2910]]; /*road gap widened so masses do not stack on entrance posts*/
+ let _bi=0;
  for(let y=1280;y<=3490;y+=192){ /*K210 3T pitch*/
   if(gaps.some(([a,b])=>y>a-40&&y<b+40))continue;
   fmAdd({decor:'hedge',x:2400,y,w:256, /*K210 4T*/r:58,rx:58,ry:108,cy:0,
    border174:'garden',bounds:[2275,y-190,2525,y+70]},
    'border174-garden-'+y);
-  fmAdd({decor:'shelf',x:4800,y,w:256,r:58,rx:58,ry:108,cy:-10,
+  fmAdd(PROP243_ON?{decor:'hedge',x:4800,y,w:256,r:58,rx:58,ry:108,cy:0,
+   border174:'library',bounds:[4675,y-190,4925,y+70]}
+  :{decor:'shelf',x:4800,y,w:256,r:58,rx:58,ry:108,cy:-10,
    border174:'library',bounds:[4675,y-240,4925,y+70]},
-   'border174-library-'+y)}
- /*entrance flank masses frame the road gap like gate posts, but
-   garden/library furniture, not towers*/
+   'border174-library-'+y);
+  if(PROP243_ON&&_bi%3===1){ /*tree line through the hedge*/
+   fmAdd({decor:'fmTree',img:'fmTreeCherry',x:2400,y:y-40,w:256,
+    flip:_bi%2,r:44,rx:40,ry:18,cy:0,border243:1},'border243-garden-tree-'+y);
+   fmAdd({decor:'fmTree',img:'fmTreeBroadleaf',x:4800,y:y-40,w:256,
+    flip:(_bi+1)%2,r:44,rx:40,ry:18,cy:0,border243:1},'border243-library-tree-'+y)}
+  _bi++}
+ /*entrance flank masses frame the road gap like gate posts*/
  for(const y of[2075,2425]){
-  fmAdd({decor:'hedge',x:2400,y,w:272, /*K210 4.25T*/r:62,rx:62,ry:62,cy:0,
+  /*PROP243 entrance posts are gate trees, not furniture/blob posts*/
+  fmAdd(PROP243_ON?{decor:'fmTree',img:'fmTreeCherry',x:2400,y,w:272,
+   flip:y<2250?0:1,r:62,rx:62,ry:62,cy:0,border243:1,
+   bounds:[2265,y-300,2535,y+70]}
+  :{decor:'hedge',x:2400,y,w:272, /*K210 4.25T*/r:62,rx:62,ry:62,cy:0,
    border174:'garden',bounds:[2265,y-200,2535,y+70]},
    'border174-garden-post-'+y);
-  fmAdd({decor:'shelf',x:4800,y,w:272,r:62,rx:62,ry:62,cy:-10,
+  fmAdd(PROP243_ON?{decor:'fmTree',img:'fmTreeBroadleaf',x:4800,y,w:272,
+   flip:y<2250?1:0,r:62,rx:62,ry:62,cy:0,border243:1,
+   bounds:[4665,y-300,4935,y+70]}
+  :{decor:'shelf',x:4800,y,w:272,r:62,rx:62,ry:62,cy:-10,
    border174:'library',bounds:[4665,y-250,4935,y+70]},
-   'border174-library-post-'+y)}}
+   'border174-library-post-'+y)}
+ if(!PROP243_ON)return;
+ /*PROP243 corner joins: the north/south castle wall ended in
+   mid-air at x2400/4800 and the garden/library north+south edges
+   were a ruler floor cut with no edge at all (wild props leaked
+   across it). Corner hedge+tree masses join wall to hedge row;
+   permeable tree line (480 pitch, wide trunk gaps) marks
+   the garden/library grounds edge against wilds/fields without
+   walling off exploration - no stage lock, gaps everywhere.*/
+ for(const[cx,cy]of[[2400,1200],[4800,1200],[2400,3600],[4800,3600]])
+  fmAdd({decor:'fmTree',img:cx<3600?'fmTreeCherry':'fmTreeBroadleaf',
+   x:cx,y:cy-30,w:256,flip:cx<3600?0:1,r:44,rx:40,ry:18,cy:0,border243:1},
+   'border243-corner-tree-'+cx+'-'+cy);
+ /*edge tree line, not squashed hedge pancakes: painted canopy
+   trees at 480 pitch with wide walkable gaps between trunks*/
+ for(const ey of[1200,3600])for(const ex0 of[420,4980])
+  for(let x=ex0;x<ex0+2000;x+=480){
+   if(ey===1200&&x===5940)continue; /*canopy sat on the north shelf row*/
+   fmAdd({decor:'fmTree',
+    img:ex0<3600?'fmTreeCherry':'fmTreeBroadleaf',
+    x,y:ey-20,w:256,flip:(x/480)%2?1:0,r:44,rx:40,ry:18,cy:0,border243:1},
+    'border243-edge-'+x+'-'+ey)}}
 function fmBuildRegistry(){
  // kingdom: PROPS minus buildings (hub building props are interactive copies)
  for(const p of PROPS){if(p.img&&(p.img.startsWith('bld')||p.img==='palaceWall'))continue;
@@ -23351,10 +23407,20 @@ function fmBuildRegistry(){
   r:92,rx:92,ry:28,cy:-28,w:240,
   bounds:[r.x-130,r.y-260,r.x+130,r.y+12]},r.id);
  // deep landmarks: crystal spires with crescent (theme silhouettes)
- fmAdd({decor:'fmSpire',kind:'fmSpire',x:300,y:1500,w:288, /*K210 4.5T*/r:90,rx:80,ry:34,cy:0,
-  label:'MOON CRYSTAL'},'spireW');
- fmAdd({decor:'fmSpire',kind:'fmSpire',x:6900,y:3000,w:288,r:90,rx:80,ry:34,cy:0,
-  label:'STAR CRYSTAL'},'spireE');
+ /*PROP243 crystal spires stood in the tended garden and among
+   the archive stacks - the same sticker PROP241 removed as
+   scatter. Garden keeps a cherry landmark tree, the archive a
+   shelf row inside the library where shelves belong.*/
+ if(PROP243_ON){
+  fmAdd({decor:'fmTree',img:'fmTreeCherry',x:300,y:1500,w:320,
+   flip:0,r:44,rx:40,ry:18,cy:0},'spireW-tree243');
+  fmAdd({decor:'shelf',x:6900,y:3000,w:320,r:120,rx:168,ry:46,cy:-10},
+   'spireE-shelf243')}
+ else{
+  fmAdd({decor:'fmSpire',kind:'fmSpire',x:300,y:1500,w:288, /*K210 4.5T*/r:90,rx:80,ry:34,cy:0,
+   label:'MOON CRYSTAL'},'spireW');
+  fmAdd({decor:'fmSpire',kind:'fmSpire',x:6900,y:3000,w:288,r:90,rx:80,ry:34,cy:0,
+   label:'STAR CRYSTAL'},'spireE')}
  /*PALACE1222 statue in the east forecourt (was drawn on the palace
    facade); decree board mirrors it west, fountain centre, axis x=3600*/
  fmAdd({decor:'fmStatue',kind:'fmSpire',x:4140,y:1980,w:256 /*K210 statue 4T*/,r:110,rx:100,ry:38,cy:0,
@@ -23445,7 +23511,10 @@ function fmBuildRegistry(){
  // cliff band (N wilds): stones at the cliff foot
  deco('fmRockStones',2900,520,150,42);deco('fmRockStones',4450,500,140,40);
  // waterfall pool (NE wilds)
- deco('fmRockStones',5900,1080,140,40);deco('fmRockStones',6720,1060,150,42);
+ /*PROP243 these two sat on top of the library shelf pictures
+   (tall sprite north of its base) - cliff-foot rocks move north*/
+ deco('fmRockStones',5900,PROP243_ON?860:1080,140,40);
+ deco('fmRockStones',6720,PROP243_ON?840:1060,150,42);
  // lava + rock ground (SW fields)
  deco('fmRockStones',420,4520,150,42);deco('fmRockStones',1520,4380,140,40);
  deco('fmRockStones',1750,4580,120,36);
@@ -23524,8 +23593,50 @@ function fmBuildRegistry(){
   fmAdd({decor:'fmFenceEW',img:'fmFenceEW',x:2060,y:fy,len:400,
    r:16,rx:200,ry:16,cy:-16,rect:{hw:200,hh:16,cy:-16},
    bounds:[1860,fy-126,2260,fy+10]},'fence172-'+fy);
+ if(PROP243_ON)prop243Separate();
  fmScatter();
 }
+/*PROP243 stacked-mass separation: pushOut targets collided (shelf
+  and table on the exact same point, table inside a shelf, twin
+  book piles, stall against the south wall, crystal on a poster)
+  and library furniture sat on the carpet aisle. One pass over
+  tall props before scatter (scatter keep-out then sees the fixed
+  positions): overlapping masses separate along their centre line,
+  library shelf/table/bookpile leave the carpet, everything stays
+  inside its district rect / world margin. Buildings, walls,
+  ponds/water pairs, gates, portals, fences, border masses and
+  NPCs never move - the other prop does.*/
+function prop243Separate(){
+ const fixed=p=>p.border174||p.border243||p.kind==='building'||p.kind==='npc'||
+  p.kind==='water'||p.decor==='pond'||p.decor==='fmWallEW'||
+  p.decor==='fmGate'||p.decor==='fmRetreat'||p.decor==='fmFenceEW'||
+  p.decor==='fmCollider';
+ const tall=p=>(p.rx||0)>=40;
+ for(let pass=0;pass<3;pass++){
+  for(const p of FM.props){
+   if(['shelf','table','bookpile'].includes(p.decor)&&
+      p.x>4800&&p.y>1600&&p.y<3400&&Math.abs(p.x-6000)<470)
+    p.x=6000+(p.x<6000?-540:540); /*off the carpet aisle*/
+   p.x=Math.max(150,Math.min(MAP_W-150,p.x));
+   p.y=Math.max(150,Math.min(MAP_H-150,p.y))}
+  for(let i=0;i<FM.props.length;i++)for(let j=i+1;j<FM.props.length;j++){
+   const a=FM.props[i],b=FM.props[j];
+   if(!tall(a)||!tall(b)||(fixed(a)&&fixed(b)))continue;
+   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+   const minD=Math.min(210,(a.rx+b.rx)*.75);
+   if(d>=minD)continue;
+   const mv=fixed(b)?a:b,oth=mv===a?b:a;
+   const ux=d>1?(mv.x-oth.x)/d:1,uy=d>1?(mv.y-oth.y)/d:0;
+   mv.x=oth.x+ux*minD;mv.y=oth.y+uy*minD;
+   /*stay in district: library furniture never leaves the archive,
+     garden masses never leave the garden*/
+   const zb=zoneAt(oth.x,oth.y).biome;
+   if(zb==='library'){mv.x=Math.max(4960,Math.min(7040,mv.x));
+    mv.y=Math.max(1360,Math.min(3440,mv.y))}
+   else if(zb==='garden'){mv.x=Math.max(160,Math.min(2240,mv.x));
+    mv.y=Math.max(1360,Math.min(3440,mv.y))}
+   mv.x=Math.max(150,Math.min(MAP_W-150,mv.x));
+   mv.y=Math.max(150,Math.min(MAP_H-150,mv.y))}}}
 function fmNearPath162(x,y,dist){ /*BOTW162 point-to-segment vs trail network*/
  for(const[,pts]of FM_PATHS162)for(let i=0;i<pts.length-1;i++){
   const[ax,ay]=pts[i],[bx,by]=pts[i+1],vx=bx-ax,vy=by-ay;
@@ -23550,7 +23661,11 @@ function fmScatter(){ // deterministic decor, hash-seeded per 256 cell
   /*PROP241 density cut: v2.240 sprinkled ~390 hunting props; groves
     stay groves, clearings stay clear, normal ground thins out*/
   if(h<(PROP241_ON?(cl<.35?.58:cl>.72?.30:.46):(cl<.35?.48:cl>.72?.02:.20)))continue;
-  const x=gx+(fmHash2(gx+7,gy)-.5)*176,y=gy+(fmHash2(gx,gy+7)-.5)*176; /*P1FIX142 de-grid*/
+  let x=gx+(fmHash2(gx+7,gy)-.5)*176,y=gy+(fmHash2(gx,gy+7)-.5)*176; /*P1FIX142 de-grid*/
+  /*PROP243 scatter sat half off the world edge (bush at x10,
+    tuft at y15) - keep every prop fully inside the map*/
+  if(PROP243_ON){x=Math.max(150,Math.min(MAP_W-150,x));
+   y=Math.max(150,Math.min(MAP_H-150,y))}
   if(zoneAt(x,y).biome!==z.biome)continue; /*ZONE173 jitter must not
     carry district furniture across a border (book piles leaked
     into the south fields at the library edge)*/
@@ -23589,6 +23704,11 @@ function fmScatter(){ // deterministic decor, hash-seeded per 256 cell
      jittered singles (x on 320 columns, y on 384 rows)*/
    const lx=PROP241_ON?Math.round(x/320)*320:x,
          ly=PROP241_ON?Math.round(y/384)*384:y;
+   /*PROP243 grid snap carried a shelf across the north border
+     into the wilds (6720,1152) - snapped furniture must still
+     be inside the library rect*/
+   if(PROP243_ON&&(lx<4960||lx>7040||ly<1360||ly>3440||
+      zoneAt(lx,ly).biome!=='library'))return;
    if(PROP241_ON&&(prop241PackDist(lx,ly)<330||Math.abs(lx-6000)<430))return; /*carpet aisle stays clear*/
    fmAdd(h2<.78?{decor:'bookpile',x:lx,y:ly,w:144,r:54,rx:52,ry:24,cy:0}
     :h2<.92?{decor:'table',x:lx,y:ly,w:256,r:104,rx:112,ry:42,cy:0}
@@ -23635,7 +23755,8 @@ function fmScatter(){ // deterministic decor, hash-seeded per 256 cell
       :z.biome==='field'?'fmTreeBroadleaf':'fmTreePine'},
    'sc'+gx+'-'+gy)}
   else if(r<.93){/*crystal: waste meteor shards only (sparse)*/
-   if(PROP241_ON&&z.biome!=='wild')nat('fmGrassTuft',120,0);
+   if(PROP243_ON&&lib)libProp(); /*PROP243 no grass tuft among the stacks*/
+   else if(PROP241_ON&&z.biome!=='wild')nat('fmGrassTuft',120,0);
    else if(tall241())fmAdd({img:'crystal',x,y,w:144,r:54,rx:52,ry:24,cy:0,
     hue:z.biome==='library'?-40:z.biome==='wild'?30:0},'sc'+gx+'-'+gy)}
   else if(lib)libProp(); /*no open flame among the stacks*/
@@ -25481,7 +25602,7 @@ function fmDrawDecor(p){const now=performance.now()/1000;
   else{/*MAP174 garden/library entrance: an open arch over the road,
     not iron gate leaves against a fortress wall. Garden = vine arch
     between the hedge posts; library = timber lintel with book spines
-    between the shelf posts. Nothing blocks the road - no lock, ever.*/
+    between the hedge posts. Nothing blocks the road - no lock, ever.*/
    const garden=p.x<3600;
    if(K210P_ON)groundShadow(8,4,88,144); /*cached, was a gradient/frame*/
    else{const gg=ctx.createRadialGradient(0,0,20,0,0,170);
@@ -25489,7 +25610,7 @@ function fmDrawDecor(p){const now=performance.now()/1000;
     gg.addColorStop(1,'rgba(4,6,20,0)');
     ctx.fillStyle=gg;ctx.beginPath();
     ctx.ellipse(0,0,86,150,0,0,6.29);ctx.fill()}
-   /*entrance posts are the hedge/shelf flank masses themselves
+   /*entrance posts are the hedge flank masses themselves
      (border174 posts at y2075/2425) - no extra procedural arch
      blobs, they read as crude green columns in screenshots*/
    /*no beam drawn across the road in top-down (it would roof the
@@ -25901,7 +26022,74 @@ function fmDrawVines174(p){
    ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(13,0);ctx.stroke();
    ctx.restore()}}
  ctx.restore()}
+/*PROP243 border hedge: vertical foliage mass (the old border draw
+  was a flat green ellipse blob with gold dots; the east border
+  was indoor bookshelves). Layered blobs along the border line,
+  darker at the base, moonlit top - same family as fmDrawHedge174
+  but standing along y. Drawing only; collision/gaps unchanged.*/
+function fmDrawBorderHedge243(p){
+ ctx.save();ctx.translate(p.x,p.y);
+ const rx=62,ry=p.ry||108;
+ if(K210P_ON)prop242Ground(0,ry*.72,rx*1.05,p.x,p.y,.16);
+ else{ctx.fillStyle='rgba(3,14,8,.32)';ctx.beginPath();
+  ctx.ellipse(4,ry*.78,rx*1.02,ry*.30,0,0,6.29);ctx.fill()}
+ const seed=Math.abs(Math.round(p.x+p.y))%97;
+ /*painted foliage texture first (same hedge-mass sprite and grade
+   as the horizontal hedges, rotated to stand along the border);
+   procedural blobs only while the sprite loads - flat cartoon
+   circles broke the one-art-style rule in the first candidate*/
+ const _him=IMG.fmHedgeMass;
+ if(_him&&_him.complete&&_him.naturalWidth){
+  const gim=typeof variant140==='function'
+   ?variant140('fmHedgeMass','brightness(.42) saturate(.62)'):_him;
+  ctx.save();ctx.beginPath();
+  ctx.ellipse(0,-ry*.08,rx,ry*1.22,0,0,6.29);ctx.clip();
+  ctx.rotate(Math.PI/2);
+  if(seed%2)ctx.scale(-1,1);
+  ctx.drawImage(gim,-ry*1.30,-rx*1.25,ry*2.60,rx*2.5);
+  ctx.restore();
+  ctx.fillStyle='rgba(190,235,200,.06)';ctx.beginPath();
+  ctx.ellipse(-rx*.34,-ry*.5,rx*.5,ry*.6,-.14,0,6.29);ctx.fill();
+  ctx.restore();return}
+ const blob=(x,y,r,col)=>{ctx.fillStyle=col;ctx.beginPath();
+  ctx.ellipse(x,y,r,r*.78,0,0,6.29);ctx.fill()};
+ for(let k=0;k<9;k++){const t=k/8,y=-ry*.92+t*ry*1.72,
+   r=rx*(0.82+fmHash2(seed+k*7,3)*.36);
+  blob((fmHash2(seed+k*13,5)-.5)*22,y+10,r,'#0e2617')}
+ for(let k=0;k<9;k++){const t=k/8,y=-ry*.98+t*ry*1.72,
+   r=rx*(0.74+fmHash2(seed+k*11,5)*.34);
+  blob((fmHash2(seed+k*17,7)-.5)*20,y,r,k%2?'#173d28':'#1e4c31')}
+ for(let k=0;k<46;k++){const x=(fmHash2(seed+k*13,7)-.5)*rx*1.7,
+   y=-ry+fmHash2(seed+k*17,9)*ry*1.9;
+  blob(x,y,4+fmHash2(seed+k*19,11)*7,
+   k%3?'rgba(62,128,82,.45)':'rgba(30,80,50,.5)')}
+ ctx.fillStyle='rgba(190,235,200,.07)';ctx.beginPath();
+ ctx.ellipse(-rx*.32,-ry*.55,rx*.52,ry*.62,-.14,0,6.29);ctx.fill();
+ ctx.restore()}
 drawStageDecor=function(p){
+ /*PROP243 commonsense picture swaps (mechanics unchanged):
+   border masses draw as standing hedge foliage on both borders;
+   the planter bush loses its gold-rimmed planter outside town
+   (a potted shrub in the hunting fields); loot urns among the
+   library stacks read as searchable book stacks.*/
+ if(typeof PROP243_ON!=='undefined'&&PROP243_ON){
+  if(p.decor==='hedge'&&p.border174)return fmDrawBorderHedge243(p);
+  if(p.decor==='fmImg'&&p.img==='fmBushBerry'&&
+     zoneAt(p.x,p.y).biome!=='plaza'){
+   const _bim=IMG.fmHedgeMass,_brx=Math.min(88,(p.w||176)*.46);
+   if(_bim&&_bim.complete&&_bim.naturalWidth){
+    ctx.save();ctx.translate(p.x,p.y);
+    if(K210P_ON)prop242Ground(0,24,_brx*.94,p.x,p.y,.16);
+    ctx.beginPath();ctx.ellipse(0,-16,_brx,52,0,0,6.29);ctx.clip();
+    const gim=typeof variant140==='function'
+     ?variant140('fmHedgeMass','brightness(.42) saturate(.62)'):_bim;
+    if(Math.abs(Math.round(p.x))%2)ctx.scale(-1,1);
+    ctx.drawImage(gim,-_brx*1.15,-78,_brx*2.3,124);
+    ctx.restore();return}
+   return fmDrawHedge174({x:p.x,y:p.y,rx:_brx,ry:36})}
+  if(p.decor==='z135'&&p.kind==='pot'&&
+     zoneAt(p.x,p.y).biome==='library'){
+   if(p.state==='done')return;return fmDrawBookpile174(p)}}
  if(p.decor==='bookpile')return fmDrawBookpile174(p); /*AUDIT174 P1-9*/
  if(p.decor==='hedge'&&!p.border174&&(p.rx||0)>(p.ry||0))
   return fmDrawHedge174(p); /*AUDIT174 P1-9; border masses keep old draw*/
@@ -25925,6 +26113,8 @@ z135Label=function(p){if(!p)return '';
  if(p.kind==='fmSpire')return '✦ '+p.label;
  if(p.kind==='fmLandmark'&&p.label)return '✦ '+p.label;
  if(p.kind==='portal'||p.kind==='gate')return '🚶 Walk through';
+ if(typeof PROP243_ON!=='undefined'&&PROP243_ON&&p.kind==='pot'&&
+    zoneAt(p.x,p.y).biome==='library')return '📚 Search book stack';
  return _fmLabel(p)};
 const _fmNearest=z135Nearest;
 z135Nearest=function(){let best=null,bd=1e9,br=9; /*MAP169 was bd=150 cap: gate reach 260 was really 230 and a nearer 잡프롭 could steal a building prompt*/
