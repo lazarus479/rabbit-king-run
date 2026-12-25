@@ -8888,7 +8888,7 @@ I18N.init();
    on lay/*.webp.txt URLs): bump ONLY when asset file contents change —
    raising it with unchanged assets just forces 344 re-downloads.
    NOTE: FM.version in src/freemap.js must be kept equal to MR_BUILD. */
-var MR_BUILD='v2.245',MR_ASSET_V='210'; /*DEPLOY245 PROP245, Jun approval 2026-12-26 00:16 KST*/
+var MR_BUILD='v2.246',MR_ASSET_V='210'; /*DEPLOY246 PROP246, Jun approval 2026-12-26 00:57 KST*/
 const cv=document.createElement('canvas');document.body.appendChild(cv);
 const ctx=cv.getContext('2d',{alpha:false});/*HEAT108 opaque: cheaper compositing*/
 if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
@@ -9352,6 +9352,11 @@ Object.assign(ASSETS,{
  fmWallEW:'lay/fm-wall-ew.webp.txt?v=170',
  fmWallNS:'lay/fm-wall-ns.webp.txt?v=170',
  fmGateOpen:'lay/fm-gate-open.webp.txt?v=170',
+ /*PROP246 approved ART212 golden samples, registered at last*/
+ fmGateGolden:'lay/fm-gate-golden.webp.txt?v=246',
+ fmTowerGolden:'lay/fm-tower-golden.webp.txt?v=246',
+ fmWallGoldenEW:'lay/fm-wall-golden-ew.webp.txt?v=246',
+ fmWallGoldenNS:'lay/fm-wall-golden-ns.webp.txt?v=246',
  fmMoonStatue:'lay/fm-moon-statue.webp.txt?v=155',
  fmRabbitKingStatue:'lay/fm-rabbit-king-statue.webp.txt?v=177', /*STATUE177 dedicated Rabbit King art*/
  fmTreeBroadleaf:'lay/fm-tree-broadleaf.webp.txt?v=155',
@@ -9465,7 +9470,7 @@ const DEFERRED128=new Set(['enemySprout','enemyHopper','enemyScribe','enemyGolem
  'propPortal3','propPushBlock','propRockBroken',
  'propRockFrozen','propRock','propSecretCracked','propSecretGoldenGrass',
  'propSignpost','propTorch','propVines','propWater',
- 'fmCastleGate','fmCastleWall','fmWallEW','fmWallNS','fmGateOpen','fmMoonStatue','fmRabbitKingStatue','fmTreeBroadleaf','fmTreeCherry',
+ 'fmCastleGate','fmCastleWall','fmWallEW','fmWallNS','fmGateOpen','fmGateGolden','fmTowerGolden','fmWallGoldenEW','fmWallGoldenNS','fmMoonStatue','fmRabbitKingStatue','fmTreeBroadleaf','fmTreeCherry',
  'fmTreePine','fmTileGrass','fmTileGrassB','fmTileGrassDark','fmTileForestFloor',
  'fmTileFlowerMeadow','fmTileDirt','fmBushBerry','fmGrassTuft','fmFlowerRed',
  'fmFlowerViolet','fmFlowerYellow','fmMushroom','fmRockMossy','fmRockSpire',
@@ -22962,7 +22967,7 @@ if(typeof window!=='undefined')window.__hybrid136={H:H136,
 // points are the biome tile canvases below).
 const FM={props:[],active:[],activeZ:[],chunks:new Map(),activeChunks:new Set(),
  hash:new Map(),hashDirty:true,delta:{},zone:null,spawnT:0,chunkT:0,
- channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.245'}; /*MAP169 BUG191 = MR_BUILD*/
+ channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.246'}; /*MAP169 BUG191 = MR_BUILD*/
 try{FM.retreatFound=(Z135.save&&Z135.save.retreat)||{}}catch(e){}
 /*PROP241 (Jun 2026-12-25 23:05 KST 실기기: 사냥터 사물이 무분별하고
   엉성해 불편). Hunting props are planned per district, not sprinkled:
@@ -23006,6 +23011,14 @@ const PROP244_ON=!(typeof location!=='undefined'&&/[?&]prop244=0(?:&|$)/.test(lo
   masonry, a gate/postern at EVERY opening, species-measured
   tree sink + soil mound/root flare/tufts. ?prop245=0 rollback.*/
 const PROP245_ON=!(typeof location!=='undefined'&&/[?&]prop245=0(?:&|$)/.test(location.search));
+/*PROP246 Jun 2026-12-26 00:35: gates ugly. Cause: the approved
+  ART212 golden gate/tower/wall samples were never registered as
+  assets - NS gates drew the old fmGateOpen art, EW gates twin
+  fmTower, posterns and wall faces were code shapes. Fix: golden
+  gate art on every NS gate, golden corner towers on EW gates and
+  posterns, golden wall facades EW+NS, gate-post colliders moved
+  to the real arch opening. ?prop246=0 rollback to v2.245.*/
+const PROP246_ON=!(typeof location!=='undefined'&&/[?&]prop246=0(?:&|$)/.test(location.search));
 const PROP241_PACKS=[[2900, 4100], [2480, 4300], [2750, 4600], [3200, 4480], [4050, 4180], [4700, 4020], [4780, 4350], [4150, 4580], [2750, 560], [2600, 380], [3200, 300], [3300, 560], [3950, 560], [4050, 300], [4650, 380], [4500, 560], [1200, 1950], [950, 2400], [1200, 2850], [1550, 2400], [800, 1750], [520, 2100], [520, 2750], [800, 3050], [1550, 1800], [5750, 1900], [6150, 1750], [6500, 2050], [6500, 2750], [6150, 3050], [5750, 2900]]; /*MAP234 pack xy, sync check in prop241 audit*/
 function prop241PackDist(x,y){let m=1e9;
  /*MAP234 is a const declared later in the bundle: typeof would hit
@@ -23296,8 +23309,15 @@ function fmBuildWalls169(){
     x1200/3600/6000 stay open (460px gaps, gate-post colliders
     only). NS walls on x2400/4800 keep road + side-path openings.*/
   for(const gy of[1200,3600]){
-   segEW(gy,0,970);segEW(gy,1430,3370);segEW(gy,3830,5570);segEW(gy,6030,7200);
-   for(const gx of[1200,3600,6000])for(const px of[gx-185,gx+185])
+   if(PROP246_ON){/*gate facade 768 wide replaces wall, no overlap*/
+    segEW(gy,0,816);segEW(gy,1584,3216);segEW(gy,3984,5616);segEW(gy,6384,7200);
+    for(const gx of[1200,3600,6000])for(const sx of[-1,1])
+     fmAdd({decor:'fmCollider',x:gx+sx*233,y:gy+90,r:55,rx:150,ry:70,cy:-70,
+      rect:{hw:150,hh:70,cy:-70},bounds:[gx+sx*233-150,gy-50,gx+sx*233+150,gy+96]},
+      'gatewing246-'+gx+'-'+sx+'-'+gy)}
+   else{segEW(gy,0,970);segEW(gy,1430,3370);segEW(gy,3830,5570);segEW(gy,6030,7200)}
+   for(const gx of[1200,3600,6000])for(const px of
+    (PROP246_ON?[gx-138,gx+138]:[gx-185,gx+185])) /*PROP246 arch 134 wide*/
     fmAdd({decor:'fmCollider',x:px,y:gy+90,r:55,rx:55,ry:70,cy:-70,
      rect:{hw:55,hh:70,cy:-70},bounds:[px-55,gy-50,px+55,gy+96]},
      'gatepost244-'+px+'-'+gy)}
@@ -23324,17 +23344,23 @@ function fmBuildWalls169(){
      [6000,3600,'LIBRARY SOUTH GATE','Royal Library south entrance']])
     fmAdd({decor:'fmGate',kind:'fmGate',axis:'ns',x:gx,y:gy,
      label:lab,sub,r:0,rx:0,ry:0,cy:0,w:448,
-     bounds:[gx-260,gy-470,gx+260,gy+110]},'gate245-'+gx+'-'+gy);
+     bounds:[gx-400,gy-380,gx+400,gy+110]},'gate245-'+gx+'-'+gy);
    for(const gx of[2400,4800]){
     for(const py of[2250-185,2250+185])
      fmAdd({decor:'fmCollider',x:gx,y:py+40,r:55,rx:70,ry:55,cy:-55,
       rect:{hw:70,hh:55,cy:-55},bounds:[gx-70,py-70,gx+70,py+50]},
       'gatepost245-'+gx+'-'+py);
     for(const py of[1680,2820]){
-     fmAdd({decor:'fmPostern245',kind:'fmGate',axis:'ew',x:gx,y:py,
+     if(PROP246_ON)for(const oy of[-110,110]) /*each tower own sort base*/
+      fmAdd({decor:'fmTowerGolden246',kind:'fmGate',axis:'ew',x:gx+(gx<3600?-64:64),
+       y:py+oy+35,w:120,label:oy<0?(gx<3600?'GARDEN POSTERN':'LIBRARY POSTERN'):null,
+       sub:'Side gate in the castle wall',plateY:py+120,
+       r:0,rx:0,ry:0,cy:0,bounds:[gx-80,py+oy-240,gx+80,py+oy+50]},
+       'postern246-'+gx+'-'+py+'-'+oy);
+     else fmAdd({decor:'fmPostern245',kind:'fmGate',axis:'ew',x:gx,y:py,
       label:gx<3600?'GARDEN POSTERN':'LIBRARY POSTERN',
       sub:'Side gate in the castle wall',r:0,rx:0,ry:0,cy:0,w:160,
-      bounds:[gx-110,py-190,gx+110,py+130]},'postern245-'+gx+'-'+py);
+      bounds:[gx-110,py-360,gx+110,py+160]},'postern245-'+gx+'-'+py);
      for(const oy of[-95,95])
       fmAdd({decor:'fmCollider',x:gx,y:py+oy+30,r:40,rx:44,ry:40,cy:-40,
        rect:{hw:44,hh:40,cy:-40},
@@ -23485,10 +23511,17 @@ function fmBuildRegistry(){
  /*P1FIX142 decree board: hybrid136 h136EnsureBoard already adds it to the
    hub props above; adding it here again drew two boards/labels stacked*/
  // east/west palace gates: arch + warning plate, walk-through (no teleport)
- for(const g of FM_GATES)fmAdd({decor:'fmGate',kind:'fmGate',
-  axis:(g.x===2400||g.x===4800)?'ew':'ns',x:g.x,y:g.y,
-  label:g.label,sub:g.sub,r:0,rx:0,ry:0,cy:0,w:448, /*K210 gate 7T*/
-  bounds:[g.x-260,g.y-470,g.x+260,g.y+110]},g.id); /*MAP169 all 4 gates are real gate structures*/
+ for(const g of FM_GATES){
+  if(PROP246_ON&&(g.x===2400||g.x===4800))
+   for(const oy of[-150,150]) /*PROP246 twin golden towers, own sort*/
+    fmAdd({decor:'fmTowerGolden246',kind:'fmGate',axis:'ew',x:g.x+(g.x<3600?-86:86),
+     y:g.y+oy+38,w:144,label:oy<0?g.label:null,sub:g.sub,
+     plateY:g.y+182,r:0,rx:0,ry:0,cy:0,
+     bounds:[g.x-90,g.y+oy-290,g.x+90,g.y+oy+60]},g.id+'-246-'+oy);
+  else fmAdd({decor:'fmGate',kind:'fmGate',
+   axis:(g.x===2400||g.x===4800)?'ew':'ns',x:g.x,y:g.y,
+   label:g.label,sub:g.sub,r:0,rx:0,ry:0,cy:0,w:448, /*K210 gate 7T*/
+   bounds:[g.x-400,g.y-560,g.x+400,g.y+110]},g.id)} /*MAP169 all 4 gates are real gate structures*/
  // moon-return portals (one-way, free, discover by walking there).
  // PORTAL186: picture = function. Footprint ellipse south rim = p.y
  // (AUDIT174 depth/collision rule), so the player stops in front of
@@ -25251,7 +25284,10 @@ function fmDrawWallGround173(cx,cy,vw,vh){
    joints on the 1T module*/
  const sill=(x,y,w,h)=>{
   if(x+w<x0||x>x1||y+h<y0||y>y1)return;
-  for(const[e,col]of((typeof PROP245_ON!=='undefined'&&PROP245_ON)
+  for(const[e,col]of((typeof PROP246_ON!=='undefined'&&PROP246_ON)
+      ?[[16,'rgba(74,64,52,.20)'],[8,'rgba(84,72,56,.38)'],
+        [0,'rgba(96,82,62,.52)']] /*warm stone under golden gate*/
+      :(typeof PROP245_ON!=='undefined'&&PROP245_ON)
       ?[[16,'rgba(92,96,124,.22)'],[8,'rgba(92,96,124,.40)'],
         [0,'rgba(104,110,140,.58)']]
       :[[32,K210_PAL.sill1],[16,K210_PAL.sill2],
@@ -25575,6 +25611,36 @@ function fmDrawDecor(p){const now=performance.now()/1000;
   ctx.restore();return}
  if(p.decor==='fmWallEW'||p.decor==='fmWallNS'){ /*MAP169 directional wall*/
   const im=IMG[p.img];
+  if(typeof PROP246_ON!=='undefined'&&PROP246_ON){
+   /*PROP246 approved golden facade, moonwashed so it does not
+     out-shout the palace; base line = p.y, world-aligned repeat*/
+   const gk=p.decor==='fmWallEW'?'fmWallGoldenEW':'fmWallGoldenNS',
+     gim=IMG[gk];
+   if(gim&&gim.complete&&gim.naturalWidth){
+    const behind=p.decor==='fmWallEW'
+      ?(p.south&&P.y<p.y-42&&P.y>p.y-320&&Math.abs(P.x-p.x)<p.len/2+40)
+      :(Math.abs(P.x-p.x)<150&&P.y<p.y&&P.y>p.y-p.len&&
+        ((p.flip&&P.x>p.x)||(!p.flip&&P.x<p.x)));
+    ctx.save();if(behind)ctx.globalAlpha*=.52;
+    const gv=variant140(gk,'brightness(.80) saturate(.78)');
+    if(p.decor==='fmWallEW'){
+     const H=176,tw=H*gim.naturalWidth/gim.naturalHeight,
+       x0=p.x-p.len/2;
+     groundShadow(p.x,p.y+4,p.len/2,16);
+     ctx.beginPath();ctx.rect(x0,p.y-H-4,p.len,H+10);ctx.clip();
+     for(let x=x0-((x0%tw)+tw)%tw;x<x0+p.len;x+=tw)
+      ctx.drawImage(gv,x,p.y-H,tw,H)}
+    else{
+     const W=128,th=W*gim.naturalHeight/gim.naturalWidth,
+       y0=p.y-p.len;
+     ctx.fillStyle='rgba(4,6,20,.38)';
+     ctx.fillRect(p.x+(p.flip?56:-84),y0,28,p.len);
+     ctx.beginPath();ctx.rect(p.x-W/2-4,y0,W+8,p.len);ctx.clip();
+     if(!p.flip){ctx.translate(p.x*2,0);ctx.scale(-1,1)}
+     /*art merlons on its right edge = outer face*/
+     for(let y=y0-((y0%th)+th)%th;y<p.y;y+=th)
+      ctx.drawImage(gv,p.x-W/2,y,W,th)}
+    ctx.restore();return}}
   /*ghost when the player is behind the masonry: south wall from the
     kingdom side, side walls from outside - never fully hidden*/
   const behind=p.decor==='fmWallEW'
@@ -25741,6 +25807,25 @@ function fmDrawDecor(p){const now=performance.now()/1000;
      &&Math.hypot(P.x-p.x,P.y-p.y)<380) /*P1FIX142*/
    fmPlate(p.x,p.y+44,'✦ '+p.label,null);
   return}
+ if(p.decor==='fmTowerGolden246'){/*PROP246 one golden tower,
+   sorted by its own base so the south tower never puts the
+   player standing on its dome*/
+  const im=IMG.fmTowerGolden,w=p.w||144,h=w*834/384;
+  ctx.save();ctx.translate(p.x,p.y);
+  groundShadow(6,4,w*.42,18);
+  if(im&&im.complete&&im.naturalWidth)
+   ctx.drawImage(variant140('fmTowerGolden','brightness(.86) saturate(.84)'),
+    -w/2,-h,w,h);
+  ctx.fillStyle='#7a1f2b';
+  ctx.fillRect(p.x<3600?-w/2:w/2-24,-h*.42,24,64);
+  ctx.fillStyle='#d4af37';
+  ctx.fillRect(p.x<3600?-w/2:w/2-24,-h*.42,24,5);
+  fmCrescentMark(p.x<3600?-w/2+12:w/2-12,-h*.42+26,8,.95);
+  ctx.restore();
+  if(p.label&&Math.hypot(P.x-p.x,P.y-(p.plateY||p.y))<520)
+   fmPlate(p.x+(p.x<3600?220:-220),p.plateY||p.y+120,
+    '♛ '+p.label,p.sub);
+  return}
  if(p.decor==='fmPlate'){ /*V156 south/north crossing: warning plate only,
    the avenue gate art already stands here as decor*/
   if(Math.hypot(P.x-p.x,P.y-p.y)<520)
@@ -25748,16 +25833,18 @@ function fmDrawDecor(p){const now=performance.now()/1000;
    fmPlate(p.x,p.y+(p.label==='SOUTH GATE'?-76:64),'♛ '+p.label,p.sub);return}
  if(p.decor==='fmGate'){ /*MAP169 open gate structure, both axes*/
   ctx.save();ctx.translate(p.x,p.y);
-  if(p.axis==='ns'){const im=IMG.fmGateOpen;
-   const behind=P.y<p.y-40&&Math.abs(P.x-p.x)<240&&P.y>p.y-480;
+  if(p.axis==='ns'){const _246=typeof PROP246_ON!=='undefined'&&PROP246_ON&&IMG.fmGateGolden&&IMG.fmGateGolden.complete&&IMG.fmGateGolden.naturalWidth;
+   const im=_246?IMG.fmGateGolden:IMG.fmGateOpen;
+   const behind=_246?(P.y>p.y-120&&P.y<p.y+92&&Math.abs(P.x-p.x)<384)
+     :(P.y<p.y-40&&Math.abs(P.x-p.x)<240&&P.y>p.y-480);
    if(behind)ctx.globalAlpha*=.42;
    /*MAP173 gate posts land on the sill (floor pass) with AO pools
      at each post foot, not one floating shadow ellipse.
      KINGDOM210: cached shadow sprite, no per-frame gradients;
      gate sprite 448 = 7T wide (was 460), base line unchanged.*/
-   if(K210P_ON){for(const px of[-185,185])
+   if(K210P_ON){for(const px of(_246?[-150,150]:[-185,185]))
      groundShadow(px+8,88,96,32);
-    k210pShadow(0,84,192)}
+    k210pShadow(0,84,_246?320:192)}
    else{for(const px of[-185,185]){
      const pg=ctx.createRadialGradient(px,88,6,px,88,96);
      pg.addColorStop(0,'rgba(3,5,18,.46)');
@@ -25765,7 +25852,10 @@ function fmDrawDecor(p){const now=performance.now()/1000;
      ctx.fillStyle=pg;ctx.beginPath();
      ctx.ellipse(px,88,96,34,0,0,6.29);ctx.fill()}
     fmShadow143(0,84,190)}
-   if(im&&im.complete&&im.naturalWidth)
+   if(_246) /*PROP246 golden gate 768x446, base y+92, arch 134*/
+    ctx.drawImage(variant140('fmGateGolden','brightness(.86) saturate(.84)'),
+     -384,-354,768,446);
+   else if(im&&im.complete&&im.naturalWidth)
     ctx.drawImage(K210P_ON?variant140('fmGateOpen',K210P_GRADE):im,
      K210P_ON?-224:-230,K210P_ON?-351:-363,
      K210P_ON?448:460,K210P_ON?441:453); /*base y+90, passage open*/
@@ -25780,13 +25870,17 @@ function fmDrawDecor(p){const now=performance.now()/1000;
    /*upright twin gate towers flanking the road (rotated gate art
      read as a fallen building - rejected on screenshot). Wall
      ends meet the towers; passage between them stays open.*/
-   const im=IMG.fmTower;
-   const behind=P.y<p.y-40&&Math.abs(P.x-p.x)<260&&P.y>p.y-300;
+   const _246=typeof PROP246_ON!=='undefined'&&PROP246_ON&&IMG.fmTowerGolden&&IMG.fmTowerGolden.complete&&IMG.fmTowerGolden.naturalWidth;
+   const im=_246?IMG.fmTowerGolden:IMG.fmTower;
+   const behind=P.y<p.y-40&&Math.abs(P.x-p.x)<260&&P.y>p.y-380;
    ctx.save();if(behind)ctx.globalAlpha*=.55;
    groundShadow(0,4,110,150);
    for(const py of[-208,208]){
     groundShadow(6,py+30,66,20);
-    if(im&&im.complete&&im.naturalWidth)
+    if(_246) /*PROP246 golden corner tower 168x365, base py+38*/
+     ctx.drawImage(variant140('fmTowerGolden','brightness(.86) saturate(.84)'),
+      -84,py-327,168,365);
+    else if(im&&im.complete&&im.naturalWidth)
      ctx.drawImage(variant140('fmTower',K210P_GRADE),
       -58,py-238,116,276); /*base py+38, tower 215x512 art*/
     else{ctx.fillStyle='#8b96b4';ctx.fillRect(-52,py-240,104,274);
@@ -25834,6 +25928,19 @@ function fmDrawDecor(p){const now=performance.now()/1000;
    shadow - a door in the wall, passage open between posts*/
   ctx.save();ctx.translate(p.x,p.y);
   groundShadow(6,0,86,128);
+  if(typeof PROP246_ON!=='undefined'&&PROP246_ON&&IMG.fmTowerGolden&&
+     IMG.fmTowerGolden.complete&&IMG.fmTowerGolden.naturalWidth){
+   /*PROP246 postern = pair of golden towers, not code posts*/
+   for(const oy of[-110,110]){
+    groundShadow(6,oy+30,58,18);
+    ctx.drawImage(variant140('fmTowerGolden','brightness(.86) saturate(.84)'),
+     -60,oy-226,120,261); /*base oy+35*/
+    ctx.fillStyle='rgba(255,205,110,.95)';
+    ctx.beginPath();ctx.arc(p.x<3600?-66:66,oy-6,6,0,6.29);ctx.fill()}
+   ctx.restore();
+   if(Math.hypot(P.x-p.x,P.y-p.y)<520)
+    fmPlate(p.x+(p.x<3600?220:-220),p.y+120,'♛ '+p.label,p.sub);
+   return}
   for(const oy of[-95,95]){
    groundShadow(4,oy+34,52,16);
    ctx.fillStyle='#565f82';ctx.fillRect(-34,oy-58,68,92);
@@ -26371,7 +26478,7 @@ drawStageDecor=function(p){
    procedural scribble must not bypass it (north-wild flat vines)*/
  if(p.decor==='fmGate'||p.decor==='fmPlate'||p.decor==='fmRetreat'||p.decor==='fmSpire'||p.decor==='fmStatue'||p.decor==='fmTree'
     ||p.decor==='fmImg'||p.decor==='fmWallEW'||p.decor==='fmWallNS'
-    ||p.decor==='fmTower169'||p.decor==='fmCollider'||p.decor==='fmFenceEW'||p.decor==='fmPostern245'
+    ||p.decor==='fmTower169'||p.decor==='fmCollider'||p.decor==='fmFenceEW'||p.decor==='fmPostern245'||p.decor==='fmTowerGolden246'
     ||p.decor==='fmBanner175')
   return fmDrawDecor(p);
  const r=_fmDrawDecor(p);
@@ -26379,7 +26486,7 @@ drawStageDecor=function(p){
  return r};
 const _fmLabel=z135Label;
 z135Label=function(p){if(!p)return '';
- if(p.kind==='fmGate')return '♛ '+p.label+' — '+p.sub;
+ if(p.kind==='fmGate')return p.label?'♛ '+p.label+' — '+p.sub:'';
  if(p.kind==='fmRetreat')return FM.retreatFound[p.retreatId]
   ?'🌙 Moon return · hold 3s (free, one way)':'🌙 Attune moon return';
  if(p.kind==='fmSpire')return '✦ '+p.label;
