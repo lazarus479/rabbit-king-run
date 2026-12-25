@@ -8888,7 +8888,7 @@ I18N.init();
    on lay/*.webp.txt URLs): bump ONLY when asset file contents change —
    raising it with unchanged assets just forces 344 re-downloads.
    NOTE: FM.version in src/freemap.js must be kept equal to MR_BUILD. */
-var MR_BUILD='v2.240',MR_ASSET_V='210'; /*DEPLOY240 candidate, Jun prep approval 2026-12-25 20:39 KST; deploy pending final approval*/
+var MR_BUILD='v2.242',MR_ASSET_V='210'; /*DEPLOY242 PROP241+242, Jun approval 2026-12-25 23:25 KST*/
 const cv=document.createElement('canvas');document.body.appendChild(cv);
 const ctx=cv.getContext('2d',{alpha:false});/*HEAT108 opaque: cheaper compositing*/
 if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
@@ -15304,6 +15304,75 @@ function k210pSnap(w,step){step=step||16; /*T/4 steps (step 32 = T/2)*/
   edge, thrown SE (+8,+4) like the building contact shadow*/
 function k210pShadow(x,y,rx){
  groundShadow(x+8,y+4,rx,Math.max(8,rx*.28))}
+/*PROP242 grounding standard (Jun 2026-12-25 23:16 KST, doc
+  PROP242-GROUNDING-STANDARD-2026-12-25.md). One base line per
+  prop kind: Y-sort key and contact shadow both sit on the
+  picture's ground line, not on p.y blindly (img base p.y+18,
+  fmImg/portal +8, tree/statue/banner 0, spire -64, ns gate +90
+  - the old sort/shadow used p.y for all, so shadows detached
+  from bases and front/back order flipped at the wrong line).
+  Grounding is 3 cached-sprite layers: biome transition patch,
+  speckle texture (grass/pebble/dust), contact core + SE throw.
+  Biome tint rides on the baked grade. ?prop242=0 = previous
+  shadow/sort/grade exactly. Collision/economy untouched.*/
+const PROP242_ON=!/prop242=0/.test(location.search);
+function prop242BaseOff(p){
+ if(!PROP242_ON||!p)return 0;
+ if(p.decor==='fmGate')return p.axis==='ns'?90:0;
+ if(p.decor==='fmSpire')return -64;
+ if(p.decor==='fmImg'||p.decor==='fmRetreat'||p.decor==='fmWall')return 8;
+ if(p.decor)return 0; /*tree/statue/banner/fence/bookpile/hedge/
+   vines/shelf/table/z135: base line is p.y by their own draws*/
+ if(p.sign)return 0; /*billboard posts end at p.y*/
+ if(p.img)return 18; /*drawProp140 img base -h+18*/
+ return 0}
+function prop242Biome(x,y){
+ try{const z=zoneAt(x,y);return z&&z.biome||'kingdom'}
+ catch(e){return 'kingdom'}}
+const _prop242Patch={},_prop242Speck={};
+function prop242Sprites(biome){
+ if(_prop242Patch[biome])return;
+ const cols={field:'46,84,44',wild:'96,72,44',garden:'34,76,46',
+  library:'52,40,30',kingdom:'40,46,72'}[biome]||'40,46,72';
+ _prop242Patch[biome]=glowSprite([[0,'rgba('+cols+',.42)'],
+  [.62,'rgba('+cols+',.30)'],[1,'rgba('+cols+',0)']]);
+ /*speckle texture baked once per biome: deterministic dots in a
+  256x128 ellipse field, drawn scaled under the prop base.
+  Library floor gets none (warm shade only).*/
+ const c=document.createElement('canvas');c.width=256;c.height=128;
+ const g=c.getContext('2d');
+ if(biome!=='library'){
+  const dot={field:'120,180,96',wild:'196,164,110',
+   garden:'110,190,120',kingdom:'150,160,190'}[biome]||'150,160,190';
+  for(let k=0;k<90;k++){
+   const a=fmHash2(k*37+11,biome.length*131)*6.283,
+     rr=Math.sqrt(fmHash2(k*53+7,biome.length*57));
+   const x=128+Math.cos(a)*rr*118,y=64+Math.sin(a)*rr*54;
+   g.fillStyle='rgba('+dot+','+(.10+fmHash2(k*71,3)*.22)+')';
+   g.beginPath();
+   g.ellipse(x,y,2+fmHash2(k*97,5)*5,1.2+fmHash2(k*113,9)*2.4,
+    a,0,6.29);g.fill()}}
+ _prop242Speck[biome]=c}
+/*3-layer grounding centred on the base line (x, baseY).
+  rx = shadow radius (proportional to picture width at call
+  sites). Flat water/flower props never call this.*/
+function prop242Ground(x,baseY,rx,bx,by,ryK){
+ if(_occlReplay)return;
+ if(!PROP242_ON){k210pShadow(x,baseY,rx);return}
+ const biome=prop242Biome(bx===undefined?x:bx,by===undefined?baseY:by);
+ prop242Sprites(biome);
+ const prx=rx*1.38,pry=Math.max(10,rx*(ryK||.40));
+ ctx.drawImage(_prop242Patch[biome],x-prx,baseY-pry+4,prx*2,pry*2);
+ ctx.drawImage(_prop242Speck[biome],x-prx,baseY-pry+4,prx*2,pry*2);
+ groundShadow(x+8,baseY+4,rx,Math.max(8,rx*.28)); /*SE throw*/
+ groundShadow(x+2,baseY+2,rx*.58,Math.max(5,rx*.16))} /*contact core*/
+/*biome tint over the one moonlight grade (baked via variant140)*/
+function prop242Grade(x,y){
+ if(!PROP242_ON)return K210P_GRADE;
+ const b=prop242Biome(x,y);
+ return K210P_GRADE+(b==='wild'?' sepia(.18) hue-rotate(-8deg)'
+  :b==='garden'?' hue-rotate(6deg)'
+  :b==='library'?' sepia(.12) brightness(.97)':'')}
 /*moonlight wash over sprite kinds that have no baked grade path
   (z135/stage decor drawn by other fragments): one cached sprite,
   never in the occluder replay (would double over the player)*/
@@ -15374,6 +15443,19 @@ function drawProp140(p,KS){ // STAGE89 QAFIXC x for occluder replay
        draws snap inside freemap-decor/art194 (scale 1, no wash)*/
      if(!K210P_ON){drawStageDecor(p);return}
      const _ks=k210pDecorScale(p);
+     /*PROP242 grounding for decor kinds drawn by other fragments
+       (shelf/table/z135 잡프롭): transition patch + contact core
+       under their own shadow. fm props/bookpile/hedge/vines ground
+       inside their own draws; flat pond/water/flowers and
+       building/npc/board/gate/portal get no patch.*/
+     if(PROP242_ON&&!_occlReplay){
+      const _grx=p.decor==='shelf'?Math.min(352,k210pSnap(p.w||320,32))*.44
+       :p.decor==='table'?k210pSnap(p.w||288,32)*.42
+       :p.decor==='z135'?({grass:44,oddgrass:44,pot:36,cracked:58,
+          torch:30,block:48,chest:48,sign:52,rock:58}[p.kind]||0)
+          /*vines ground in fmDrawVines174, no double patch*/
+       :0;
+      if(_grx)prop242Ground(p.x,p.y,_grx)}
      if(_ks[0]!==1){ctx.save();ctx.translate(p.x,p.y);
       ctx.scale(_ks[0],_ks[0]);ctx.translate(-p.x,-p.y);
       drawStageDecor(p);ctx.restore()}
@@ -15382,7 +15464,7 @@ function drawProp140(p,KS){ // STAGE89 QAFIXC x for occluder replay
      return}
    if(p.sign){ // poster billboard: picture-first wooden sign, slight natural tilt
      const bw=K210P_ON?k210pSnap(p.w,16):p.w; /*128 = 2T*/
-     if(K210P_ON)k210pShadow(p.x,p.y,bw*.46);
+     if(K210P_ON)prop242Ground(p.x,p.y,bw*.46);
      else shadow(p.x,p.y,p.w*.42);
      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot||0);
      const bh=bw*.75,by=K210P_ON?-bh-88:-bh-92;
@@ -15419,7 +15501,9 @@ function drawProp140(p,KS){ // STAGE89 QAFIXC x for occluder replay
    const _stall=p.img==='stall'||p.img==='stallProduce'
      ||p.img==='stallCloth'; /*ART194 renamed the market stalls*/
    if(_bld)groundShadow(p.x,p.y-18,p.w*.48,p.w*.135); /*QAFIXC*/
-   else if(K210P_ON)k210pShadow(p.x,p.y,dw*.44);
+   else if(K210P_ON)prop242Ground(p.x,p.y+prop242BaseOff(p),dw*.44);
+   /*PROP242 shadow on the picture base (+18), was p.y: detached
+     18px north of the stall/lamp/crystal feet*/
    else shadow(p.x,p.y+(p.cy||0),p.rx||p.r*.92);/*INTEGRATE122*/
    // kingdom stage gating: unrestored props look broken/dim, restored glow
    const north=p.y<FM_CENTER.y;
@@ -15436,7 +15520,7 @@ function drawProp140(p,KS){ // STAGE89 QAFIXC x for occluder replay
    const filt=[p.hue?'hue-rotate('+p.hue+'deg)':'',
      dim?(p.img==='lamp'?'saturate(.72) brightness(.84)'
        :'saturate(.35) brightness(.62)')
-     :(K210P_ON&&!_bld?K210P_GRADE:'')].filter(Boolean).join(' ');
+     :(K210P_ON&&!_bld?prop242Grade(p.x,p.y):'')].filter(Boolean).join(' ');
    /*OUT205 unrepaired avenue lamps at .35/.62 read as a black stick
      with a yellow dot, not a dim lamp*/
    const _im140=filt?variant140(p.img,filt):im; // FREEMAP140 baked, no ctx.filter
@@ -15814,7 +15898,7 @@ function render(){
   if((p.x<vx0||p.x>vx1||p.y<vy0||p.y>vy1)&&
      !(p._bounds&&p._bounds[2]>=cx-vw/2-40&&p._bounds[0]<=cx+vw/2+40&&
        p._bounds[3]>=cy-vh/2-40&&p._bounds[1]<=cy+vh/2+40))continue;
-  drawPush140('prop',p,p.x,p.y)}
+  drawPush140('prop',p,p.x,p.y+prop242BaseOff(p))} /*PROP242 sort on base line*/
  for(const c of coins){if(c.x<vx0||c.x>vx1||c.y<vy0||c.y>vy1)continue;
   drawPush140('coin',c,c.x,c.y)}
  for(const e of enemies){if(e.x<vx0||e.x>vx1||e.y<vy0||e.y>vy1)continue;
@@ -22855,8 +22939,34 @@ if(typeof window!=='undefined')window.__hybrid136={H:H136,
 // points are the biome tile canvases below).
 const FM={props:[],active:[],activeZ:[],chunks:new Map(),activeChunks:new Set(),
  hash:new Map(),hashDirty:true,delta:{},zone:null,spawnT:0,chunkT:0,
- channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.240'}; /*MAP169 BUG191 = MR_BUILD*/
+ channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.242'}; /*MAP169 BUG191 = MR_BUILD*/
 try{FM.retreatFound=(Z135.save&&Z135.save.retreat)||{}}catch(e){}
+/*PROP241 (Jun 2026-12-25 23:05 KST 실기기: 사냥터 사물이 무분별하고
+  엉성해 불편). Hunting props are planned per district, not sprinkled:
+  combat pockets (MAP234 pack points) and routes stay clear of tall/
+  colliding props, each district only holds props that belong there,
+  scatter density drops and tall props keep spacing. Default ON in
+  candidate, ?prop241=0 rolls back to the v2.240 placement. No deploy
+  without Jun. Contact shadow + Y-sort already exist (fmImg/fmTree/
+  shelf/table/bookpile draw k210pShadow, run-render sorts by feet y,
+  fmAdd puts the collision south rim on the sort line p.y).*/
+const PROP241_ON=!(typeof location!=='undefined'&&/[?&]prop241=0(?:&|$)/.test(location.search));
+const PROP241_PACKS=[[2900, 4100], [2480, 4300], [2750, 4600], [3200, 4480], [4050, 4180], [4700, 4020], [4780, 4350], [4150, 4580], [2750, 560], [2600, 380], [3200, 300], [3300, 560], [3950, 560], [4050, 300], [4650, 380], [4500, 560], [1200, 1950], [950, 2400], [1200, 2850], [1550, 2400], [800, 1750], [520, 2100], [520, 2750], [800, 3050], [1550, 1800], [5750, 1900], [6150, 1750], [6500, 2050], [6500, 2750], [6150, 3050], [5750, 2900]]; /*MAP234 pack xy, sync check in prop241 audit*/
+function prop241PackDist(x,y){let m=1e9;
+ /*MAP234 is a const declared later in the bundle: typeof would hit
+   the TDZ at registry time, so guard with try/catch. Registry runs
+   before MAP234 exists, so scatter uses the embedded pack table
+   below (kept in sync with data/map234-greybox-v2.js packs).*/
+ for(const pk of PROP241_PACKS)m=Math.min(m,Math.hypot(x-pk[0],y-pk[1]));
+ return m}
+function prop241PushOut(x,y,minD){ /*move a planned cluster prop to the
+  pocket rim instead of deleting the cover it was meant to give*/
+ if(!PROP241_ON)return[x,y];
+ for(let _pass=0;_pass<4;_pass++)for(const pk of PROP241_PACKS){
+  const dx=x-pk[0],dy=y-pk[1],dist=Math.hypot(dx,dy);
+  if(dist<minD){const k=dist>1?minD/dist:0;
+   x=pk[0]+(dist>1?dx*k:minD);y=pk[1]+(dist>1?dy*k:0)}}
+ return[x,y]}
 /*KINGDOM210 env slice (2026-12-25): environment prop widths snap
   to the T/4 grid (16px, K210_TILE=64 in freemap-floor.js) so
   stalls/lamps/crystals/gates/statues/trees/hedges/shelves all
@@ -22992,6 +23102,9 @@ function fmVariantProps(n,ox,oy){ // garden/library copies of kingdom props
     a hunting garden and an archive - skip the variant copies; both
     districts already have their own hedges/shelves/tables below.*/
   if(p.img==='stall'||(p.img&&p.img.startsWith('poster')))continue;
+  /*PROP241 kingdom crystal ornaments copied as random bush/bookpile
+    in garden/library - district scatter already supplies those*/
+  if(PROP241_ON&&p.img==='crystal')continue;
   if(p.img==='lamp'&&!keepLamp.includes(li++))continue;
   const _si=p.sign?si++:-1;
   if(p.sign&&!keepSign.includes(_si))continue;
@@ -23003,7 +23116,7 @@ function fmVariantProps(n,ox,oy){ // garden/library copies of kingdom props
     corridor stays clear, cell bounds respected.*/
   if(q.img!=='fountain'&&!q.sign){
    const _h1=fmHash2(p.x+n*7919,p.y),_h2=fmHash2(p.y+n*104729,p.x);
-   const _amp=n===2?150:110;
+   const _amp=PROP241_ON?(n===2?56:44):(n===2?150:110); /*PROP241 jitter made town copies read as random stickers*/
    q.x+=(_h1-.5)*2*_amp;q.y+=(_h2-.5)*2*_amp*.72;
    if(Math.abs(q.y-2250)<235)q.y=2250+(q.y<2250?-235:235);
    q.x=Math.max(ox+180,Math.min(ox+2220,q.x));
@@ -23061,6 +23174,9 @@ function fmVariantProps(n,ox,oy){ // garden/library copies of kingdom props
   else if(q.img==='stall'){q.decor=n===2?'hedge':'table';delete q.img;
    q.r=104;q.rx=128;q.ry=46;q.cy=0}
   else if(n===2)q.hue=(q.hue||0)+55;else q.hue=(q.hue||0)-28;
+  if(PROP241_ON&&(q.decor==='bookpile'||q.decor==='shelf'||q.img==='fmBushBerry')){
+   [q.x,q.y]=prop241PushOut(q.x,q.y,330);
+   if(n===3&&Math.abs(q.x-6000)<430)q.x=6000+(q.x<6000?-470:470)} /*off the carpet*/
   fmAdd(fmPlaceFix(q),(n===2?'g':'l')+FM.props.length)}
  const extra=n===2?[
   {decor:'pond',x:1200,y:1500,w:512, /*K210 8T*/r:200,rx:200,ry:76,cy:0} /*AUDIT-B-MAP pond ellipse matched to the water prop under it (was rx250 sealing splash/freeze reach from E/W)*/,
@@ -23091,6 +23207,9 @@ function fmVariantProps(n,ox,oy){ // garden/library copies of kingdom props
   {decor:'bookpile',x:420,y:1900,w:144,r:54,rx:52,ry:24,cy:0},
   {decor:'bookpile',x:1980,y:1900,w:144,r:54,rx:52,ry:24,cy:0}];
  for(const e of extra){const q=Object.assign({},e);q.x+=ox;q.y+=oy;
+  if(PROP241_ON&&['shelf','table','bookpile','hedge'].includes(q.decor)||
+     PROP241_ON&&q.img==='fmBushBerry')
+   [q.x,q.y]=prop241PushOut(q.x,q.y,330);
   if(q.w)q.w=fmSnap210(q.w); /*K210*/
   fmAdd(q,(n===2?'gx':'lx')+FM.props.length)}}
 /*MAP169+MAP174 (Jun 2026-12-24: "라이브러리랑 가든을 나가는데 왜
@@ -23303,8 +23422,11 @@ function fmBuildRegistry(){
    pond, pale rock-stones on rock/snow/lava ground. No new mechanics:
    kind-less fmImg decor is never nearest/act-able, portals/gates keep
    r:0 so paths stay open. Floor patches: FM_PATCH143 below.*/
- const deco=(img,x,y,w,rx)=>fmAdd({decor:'fmImg',img,x,y,w:fmSnap210(w), /*K210*/
-   r:rx||0,rx:rx||0,ry:rx?Math.round(rx*.45):0,cy:0},'a143-'+img+'-'+x+'-'+y);
+ const deco=(img,x,y,w,rx)=>{if(PROP241_ON&&rx&&img!=='stage2pond'&&img!=='fmWindmill'){
+   [x,y]=prop241PushOut(x,y,330);
+   if(prop241PackDist(x,y)<300)return null} /*no rim spot between packs: drop the sticker*/
+  return fmAdd({decor:'fmImg',img,x,y,w:fmSnap210(w), /*K210*/
+   r:rx||0,rx:rx||0,ry:rx?Math.round(rx*.45):0,cy:0},'a143-'+img+'-'+x+'-'+y)};
  // PORTAL186 (Jun: "포탈 그림으로 해"): the four retreat portals are
  // registered above as functional fmRetreat pictures - no separate
  // deco copy. The old north/south deco portals (3600,620 / 4200,4330)
@@ -23315,8 +23437,10 @@ function fmBuildRegistry(){
  /*MAP169 north/south crossings are the open castle gate structure
    itself (fmGate ns), not a floating deco gate beside a plate.*/
  // snow patch (NW wilds): ice pillars + frozen rock + pale stones
- deco('fmIcePillar',430,430,210,46);deco('fmIcePillar',1080,560,170,40);
- deco('fmIcePillar',760,720,140,34);deco('propRockFrozen',1240,330,190,52);
+ /*PROP241 ice pillars/frozen rock in the NW corner read as climate
+   stickers with no snow ground under them - removed (rollback keeps)*/
+ if(!PROP241_ON){deco('fmIcePillar',430,430,210,46);deco('fmIcePillar',1080,560,170,40);
+ deco('fmIcePillar',760,720,140,34);deco('propRockFrozen',1240,330,190,52)}
  deco('fmRockStones',300,700,150,42);deco('fmRockStones',1180,760,130,38);
  // cliff band (N wilds): stones at the cliff foot
  deco('fmRockStones',2900,520,150,42);deco('fmRockStones',4450,500,140,40);
@@ -23326,8 +23450,10 @@ function fmBuildRegistry(){
  deco('fmRockStones',420,4520,150,42);deco('fmRockStones',1520,4380,140,40);
  deco('fmRockStones',1750,4580,120,36);
  // sand coast (SE fields): potted cacti on the sand
- deco('fmCactus',5720,4180,150,36);deco('fmCactus',6120,4080,120,32);
- deco('fmCactus',6680,4200,165,38);
+ /*PROP241 potted cacti on meadow grass: no sand coast in the south
+   fields district plan - removed (rollback keeps)*/
+ if(!PROP241_ON){deco('fmCactus',5720,4180,150,36);deco('fmCactus',6120,4080,120,32);
+ deco('fmCactus',6680,4200,165,38)}
  /*MAP171 frozen rock/ice pillar stood among the library stacks -
    snow-climate props belong in the snow patch, not an archive. Removed
    (the snow patch NW keeps its own set).*/
@@ -23347,21 +23473,23 @@ function fmBuildRegistry(){
    instead of being an invisible rectangle. Gate forecourts get torch
    pairs outside the crossing: the threshold is visible before the
    warning plate is readable. No new mechanics, no labels added.*/
- const tree162=(img,x,y,w)=>fmAdd({decor:'fmTree',img,x,y,w:fmSnap210(w), /*K210*/
-  flip:(x+y)%2?1:0,r:44,rx:40,ry:18,cy:0},'botw162-tree-'+x+'-'+y);
+ const tree162=(img,x,y,w)=>{if(PROP241_ON)[x,y]=prop241PushOut(x,y,330);
+  return fmAdd({decor:'fmTree',img,x,y,w:fmSnap210(w), /*K210*/
+  flip:(x+y)%2?1:0,r:44,rx:40,ry:18,cy:0},'botw162-tree-'+x+'-'+y)};
  // garden groves flanking fountain/pond approaches
  tree162('fmTreeCherry',760,1740,300);tree162('fmTreeBroadleaf',930,1600,270);
  tree162('fmTreeCherry',1720,1880,285);tree162('fmTreeBroadleaf',740,2940,310);
  deco('fmBushBerry',940,3120,190,44);deco('fmBushBerry',1560,3120,175,42);
  // library interior masses: ZONE173 archive furniture at the same
  // triangle-occluder spots (was mushroom/rock spire among the stacks)
- const libMass=(decor,x,y,w,rx,ry)=>fmAdd({decor,x,y,w:fmSnap210(w),r:rx,rx,ry, /*K210*/
-   cy:decor==='shelf'?-10:0},'zone173-'+decor+'-'+x+'-'+y);
+ const libMass=(decor,x,y,w,rx,ry)=>{if(PROP241_ON)[x,y]=prop241PushOut(x,y,330);
+  return fmAdd({decor,x,y,w:fmSnap210(w),r:rx,rx,ry, /*K210*/
+   cy:decor==='shelf'?-10:0},'zone173-'+decor+'-'+x+'-'+y)};
  libMass('bookpile',5560,1760,190,52,24);libMass('table',6460,1920,260,112,42);
  libMass('shelf',5620,3000,320,158,45);libMass('bookpile',6150,3350,185,52,24);
  // south fields: triangle around the first-hunt trail bend + windmill
- tree162('fmTreePine',3130,3940,320);tree162('fmTreeBroadleaf',3780,3980,300);
- tree162('fmTreePine',3280,4380,285);tree162('fmTreeBroadleaf',2540,4140,300);
+ tree162(PROP241_ON?'fmTreeBroadleaf':'fmTreePine',3130,3940,320);tree162('fmTreeBroadleaf',3780,3980,300);
+ tree162(PROP241_ON?'fmTreeCherry':'fmTreePine',3280,4380,285); /*PROP241 no pines in the meadow orchard*/tree162('fmTreeBroadleaf',2540,4140,300);
  deco('fmBushBerry',3920,4380,180,42);
  // north wilds pines offset from the trail to torches/vines
  tree162('fmTreePine',3230,850,330);tree162('fmTreePine',3920,820,305);
@@ -23408,6 +23536,7 @@ function fmScatter(){ // deterministic decor, hash-seeded per 256 cell
  /*AUDIT-B-MAP ellipse-aware keep-out: centre-distance 150 let
    scatter land inside long ellipses (rock inside the east castle
    wall, ry252). Keep the prop's own ellipse + margin.*/
+ const _tall241=[]; /*PROP241 tall-scatter spacing registry*/
  const keepOut=FM.props.map(p=>{const b=p._bounds||fmBounds169(p);
   return[(b[0]+b[2])/2,(b[1]+b[3])/2,
    Math.max(150,(b[2]-b[0])/2+70),Math.max(150,(b[3]-b[1])/2+70)]}); /*MAP169 bounds-aware (wall/building)*/
@@ -23418,13 +23547,18 @@ function fmScatter(){ // deterministic decor, hash-seeded per 256 cell
     cluster field (768px cells) makes dense groves, sparse clearings
     and normal ground, so the eye reads places instead of noise.*/
   const cl=fmHash2(Math.floor(gx/768)*3+11,Math.floor(gy/768)*5+7);
-  if(h<(cl<.35?.48:cl>.72?.02:.20))continue; /*AUDIT-B-MAP density restore: BOTW162 grove field cut scatter 338->247 and grass -40%; keep the grove/clearing contrast, refill the total*/
+  /*PROP241 density cut: v2.240 sprinkled ~390 hunting props; groves
+    stay groves, clearings stay clear, normal ground thins out*/
+  if(h<(PROP241_ON?(cl<.35?.58:cl>.72?.30:.46):(cl<.35?.48:cl>.72?.02:.20)))continue;
   const x=gx+(fmHash2(gx+7,gy)-.5)*176,y=gy+(fmHash2(gx,gy+7)-.5)*176; /*P1FIX142 de-grid*/
   if(zoneAt(x,y).biome!==z.biome)continue; /*ZONE173 jitter must not
     carry district furniture across a border (book piles leaked
     into the south fields at the library edge)*/
   if(Math.abs(y-2250)<175&&gy>1000&&gy<3600)continue; // east-west road clear
-  if(fmNearPath162(x,y,108))continue; /*BOTW162 trails stay walkable/readable*/
+  if(fmNearPath162(x,y,PROP241_ON?150:108))continue; /*BOTW162 trails; PROP241 wider route clearance*/
+  /*PROP241 combat pocket keep-out: no scatter inside 300px of a pack
+    point (flat tufts included - the arena floor must read clean)*/
+  if(PROP241_ON&&prop241PackDist(x,y)<300)continue;
   if(fmInPatch143(x,y))continue; /*ASSET143 no trees on lava/water/cliff patches*/
   let bad=false;
   for(const q of keepOut){const dx=(q[0]-x)/q[2],dy=(q[1]-y)/q[3];
@@ -23449,39 +23583,63 @@ function fmScatter(){ // deterministic decor, hash-seeded per 256 cell
     furniture (book piles / reading tables / shelf rows, loot urns
     and moon crystals stay); garden/fields/wilds keep nature.*/
   const lib=z.biome==='library';
-  const libProp=()=>{if(h2<.35)return; /*ZONE173 aisles: replacing
-     every nature scatter with furniture made a furniture field
-     (57/94 props); a third of the spots stay clear floor*/
-   fmAdd(h2<.68?{decor:'bookpile',x,y,w:144,r:54,rx:52,ry:24,cy:0}
-    :h2<.88?{decor:'table',x,y,w:256,r:104,rx:112,ry:42,cy:0}
-    :{decor:'shelf',x,y,w:288,r:120,rx:148,ry:44,cy:-10},
+  const libProp=()=>{if(h2<(PROP241_ON?.58:.35))return; /*ZONE173 aisles;
+     PROP241: most spots stay clear floor, furniture is the exception*/
+   /*PROP241 stacks stand in rows: snap to the archive grid instead of
+     jittered singles (x on 320 columns, y on 384 rows)*/
+   const lx=PROP241_ON?Math.round(x/320)*320:x,
+         ly=PROP241_ON?Math.round(y/384)*384:y;
+   if(PROP241_ON&&(prop241PackDist(lx,ly)<330||Math.abs(lx-6000)<430))return; /*carpet aisle stays clear*/
+   fmAdd(h2<.78?{decor:'bookpile',x:lx,y:ly,w:144,r:54,rx:52,ry:24,cy:0}
+    :h2<.92?{decor:'table',x:lx,y:ly,w:256,r:104,rx:112,ry:42,cy:0}
+    :{decor:'shelf',x:lx,y:ly,w:288,r:120,rx:148,ry:44,cy:-10},
     'sc'+gx+'-'+gy)};
+  /*PROP241 district prop tables (MAP234 plan props per district):
+    meadow=hay/fence/orchard/well/stream/lamp ground cover, waste=
+    crater/meteor/crystal/bone rock, garden=hedge/flower/tree,
+    library=shelf/table/book. No crystal/torch/reed stickers in the
+    meadow, no flowers/berry bushes in the waste, no rock spires or
+    crystals in the garden, no urns/crystals among the stacks.
+    Rollback (?prop241=0) keeps the v2.240 table via the same code
+    with the biome gates open. Tall scatter also keeps 360px spacing
+    from other tall scatter so canopies do not stack into walls.*/
+  const tall241=()=>{if(!PROP241_ON)return true;
+   for(const q of _tall241)if(Math.hypot(q[0]-x,q[1]-y)<360)return false;
+   _tall241.push([x,y]);return true};
   if(r<.28){if(lib)libProp();
    else{const p=z135Prop('grass',x,y);fmAdd(p,'sc'+gx+'-'+gy)}}
   else if(r<.40){if(lib)libProp();
+   else if(PROP241_ON&&z.biome==='wild')nat('fmGrassTuft',130,0); /*dry tuft, no flowers in the waste*/
    else nat(h2<.5?'fmGrassTuft'
-    :['fmFlowerRed','fmFlowerViolet','fmFlowerYellow'][Math.floor((h2-.5)*6)%3], /*ASSET143 red was unreachable*/
+    :['fmFlowerRed','fmFlowerViolet','fmFlowerYellow'][Math.floor((h2-.5)*6)%3],
     130,0)}
   else if(r<.54){if(lib)libProp();
-   else if(h2<.5){const p=z135Prop('rock',x,y);fmAdd(p,'sc'+gx+'-'+gy)}
-   else nat(['fmRockMossy','fmRockSpire','fmRockMossy'][Math.floor(h2*3)%3], /*P1FIX142 stones art = white eggs*/
-      190,52)}
-  else if(r<.64){const p=z135Prop('pot',x,y);fmAdd(p,'sc'+gx+'-'+gy)} /*loot urn: garden/library/fields all keep urns*/
+   else if(PROP241_ON&&z.biome==='garden'){if(tall241())nat('fmBushBerry',176,44)} /*no rock spires in a tended garden*/
+   else if(PROP241_ON&&z.biome==='field'){if(h2<.6)nat('fmStump',150,44)} /*meadow: stump, not boulders*/
+   else if(h2<.5){if(tall241()){const p=z135Prop('rock',x,y);fmAdd(p,'sc'+gx+'-'+gy)}}
+   else if(tall241())nat(['fmRockMossy','fmRockSpire','fmRockMossy'][Math.floor(h2*3)%3],190,52)}
+  else if(r<.64){/*loot urn, sparse; none among the stacks*/
+   if(PROP241_ON&&(lib||h2<.45)){if(!lib)nat('fmGrassTuft',120,0)}
+   else{const p=z135Prop('pot',x,y);fmAdd(p,'sc'+gx+'-'+gy)}}
   else if(r<.72){if(lib)libProp();
-   else nat(z.biome==='garden'?(h2<.5?'fmBushBerry':'fmMushroom')
-    :(h2<.5?'fmStump':'fmReed'),
-    z.biome==='garden'&&h2<.5?200:150,44)}
-  else if(r<.84){if(lib)fmAdd({decor:'shelf',x,y,w:320,r:120,
-     rx:158,ry:45,cy:-10},'sc'+gx+'-'+gy); /*stack row, not a tree indoors*/
-   else fmAdd({decor:'fmTree',x,y,
-   w:fmSnap210(256+fmHash2(gx+23,gy+2)*96), /*K210 tree 4T..5.5T*/flip:fmHash2(gx+5,gy+31)<.5?1:0,
+   else if(tall241())nat(z.biome==='garden'?(h2<.5?'fmBushBerry':'fmMushroom')
+    :z.biome==='wild'?'fmStump' /*no reeds/berry in the waste*/
+    :(h2<.5?'fmBushBerry':'fmStump'), /*meadow hedge bush/stump, no reeds*/
+    z.biome==='garden'&&h2<.5?176:150,44)}
+  else if(r<.84){if(lib)libProp(); /*PROP241 aligned stack rows via libProp*/
+   else if(tall241())fmAdd({decor:'fmTree',x,y,
+   w:fmSnap210(PROP241_ON?224+fmHash2(gx+23,gy+2)*64:256+fmHash2(gx+23,gy+2)*96),
+   flip:fmHash2(gx+5,gy+31)<.5?1:0,
    r:44,rx:40,ry:18,cy:0,
    img:z.biome==='garden'?(fmHash2(gx,gy+3)<.5?'fmTreeCherry':'fmTreeBroadleaf')
-      :z.biome==='field'?'fmTreeBroadleaf':'fmTreePine'}, /*ZONE173 south fields are farmland, not a pine forest*/
+      :z.biome==='field'?'fmTreeBroadleaf':'fmTreePine'},
    'sc'+gx+'-'+gy)}
-  else if(r<.93)fmAdd({img:'crystal',x,y,w:144,r:54,rx:52,ry:24,cy:0,
-   hue:z.biome==='library'?-40:z.biome==='wild'?30:0},'sc'+gx+'-'+gy);
+  else if(r<.93){/*crystal: waste meteor shards only (sparse)*/
+   if(PROP241_ON&&z.biome!=='wild')nat('fmGrassTuft',120,0);
+   else if(tall241())fmAdd({img:'crystal',x,y,w:144,r:54,rx:52,ry:24,cy:0,
+    hue:z.biome==='library'?-40:z.biome==='wild'?30:0},'sc'+gx+'-'+gy)}
   else if(lib)libProp(); /*no open flame among the stacks*/
+  else if(PROP241_ON)nat('fmGrassTuft',120,0); /*scatter torches retired: gate pairs carry the flame*/
   else{const p=z135Prop('torch',x,y);fmAdd(p,'sc'+gx+'-'+gy)}}}
 // ---- chunk activation + hashes --------------------------------------------
 function fmActivate(force){
@@ -25159,7 +25317,8 @@ function fmDrawDecor(p){const now=performance.now()/1000;
     pickets would hide them - same rule family as the south wall*/
   const behind=P.y<p.y-24&&P.y>p.y-170&&Math.abs(P.x-p.x)<p.len/2+30;
   ctx.save();if(behind)ctx.globalAlpha*=.42;
-  if(K210P_ON)groundShadow(p.x+8,p.y+4,p.len/2,16);
+  if(K210P_ON)prop242Ground(p.x,p.y+2,p.len/2,p.x,p.y,.07);
+  /*PROP242 soil line under the fence base*/
   else{ctx.fillStyle='rgba(4,6,20,.32)';
    ctx.beginPath();ctx.ellipse(p.x,p.y+3,p.len/2,13,0,0,6.29);ctx.fill()}
   if(im&&im.complete&&im.naturalWidth){
@@ -25266,7 +25425,11 @@ function fmDrawDecor(p){const now=performance.now()/1000;
      .includes(p.img))
    fmStructureApron172(0,0,K210P_ON?k210pSnap(dw210*.46,16)
      :Math.min(190,(p.w||200)*.46));
-  if(K210P_ON)k210pShadow(0,0,dw210*.40);
+  /*PROP242 grounding on the picture base (+8); pond is flat
+    water, no soil patch under it. Rotated wall keeps old shadow.*/
+  if(K210P_ON&&!p.rot&&p.img!=='stage2pond')
+   prop242Ground(0,8,dw210*.40,p.x,p.y);
+  else if(K210P_ON)k210pShadow(0,0,dw210*.40);
   else fmShadow143(0,6,Math.min(150,(p.w||200)*.32));
   if(im&&im.complete&&im.naturalWidth){
    const w=dw210,h=w*im.naturalHeight/im.naturalWidth;
@@ -25276,7 +25439,7 @@ function fmDrawDecor(p){const now=performance.now()/1000;
      floor, so every fmImg prop shouted at building volume and
      the town read as scattered stickers. One grade for all.*/
    const _im174=variant140(p.img,(p.hue?'hue-rotate('+p.hue+'deg) ':'')
-     +K210P_GRADE);
+     +prop242Grade(p.x,p.y)); /*PROP242 biome tint*/
    if(p.rot)ctx.drawImage(_im174,-w/2,-h*.55,w,h);
    else ctx.drawImage(_im174,-w/2,-h+8,w,h)}
   ctx.restore();
@@ -25360,7 +25523,7 @@ function fmDrawDecor(p){const now=performance.now()/1000;
     ellipse spanned y-30..+42, spilling south of the steps like a
     separate puddle. Ground it on the step line: wide soft pool
     centred on the base + tight contact core under the steps.*/
-  if(K210P_ON)k210pShadow(0,0,96); /*240 = 3.75T, already on module*/
+  if(K210P_ON)prop242Ground(0,8,96,p.x,p.y); /*PROP242 base +8, patch under steps*/
   else groundShadow(0,2,94,21); /*COORD §3 centre +2..8*/
   ctx.fillStyle='rgba(3,5,18,.30)';ctx.beginPath();
   ctx.ellipse(0,1,72,11,0,0,6.29);ctx.fill();
@@ -25400,7 +25563,7 @@ function fmDrawDecor(p){const now=performance.now()/1000;
     framed the fountain instead of the palace; 192 tall, narrower
     cloth, dimmer gold - a guide up the axis, not a landmark.*/
   ctx.save();ctx.translate(p.x,p.y);
-  if(K210P_ON)k210pShadow(0,0,32);else fmShadow143(0,4,28);
+  if(K210P_ON)prop242Ground(0,0,32,p.x,p.y);else fmShadow143(0,4,28);
   const sway=Math.sin(now*1.7+p.x*.01)*3,dir=p.x<3600?1:-1;
   /*KINGDOM210 pole 192=3T, cloth 64=1T: identical geometry to the
     art194 banner-sprite path, so loaded/unloaded never jumps*/
@@ -25418,7 +25581,7 @@ function fmDrawDecor(p){const now=performance.now()/1000;
   ctx.restore();return}
  if(p.decor==='fmStatue'){const im=IMG[p.img||'fmMoonStatue'];
   ctx.save();ctx.translate(p.x,p.y);
-  if(K210P_ON)k210pShadow(0,0,96);else fmShadow143(0,6,100);
+  if(K210P_ON)prop242Ground(0,0,96,p.x,p.y);else fmShadow143(0,6,100);
   if(p.flip)ctx.scale(-1,1); /*PALACE175 rabbit king faces axis*/
   if(im&&im.complete&&im.naturalWidth){
    /*STATUE177 dedicated 512x640 art keeps its aspect; moon statue
@@ -25437,20 +25600,27 @@ function fmDrawDecor(p){const now=performance.now()/1000;
   return}
  if(p.decor==='fmTree'){const im=IMG[p.img];
   ctx.save();ctx.translate(p.x,p.y);
-  if(K210P_ON)k210pShadow(0,0,56);else fmShadow143(0,4,46);
+  const _tw=K210P_ON?Math.max(256,Math.min(320,k210pSnap(p.w||288,16)))
+    :(p.w||300);
+  /*PROP242 shadow radius proportional to canopy (was fixed 56
+    for 256-320 wide trees) + transition patch at the trunk*/
+  if(K210P_ON)prop242Ground(0,0,Math.round(_tw*.22),p.x,p.y);
+  else fmShadow143(0,4,46);
   if(im&&im.complete&&im.naturalWidth){
-   const w=K210P_ON?Math.max(256,Math.min(320,k210pSnap(p.w||288,16)))
-     :(p.w||300),h=w*320/300; /*canopy 4-5T, trunk anchor at p.y*/
+   const w=_tw,h=w*320/300; /*canopy 4-5T, trunk anchor at p.y*/
    if(p.flip)ctx.scale(-1,1); /*P1FIX142*/
    /*AUDIT174 tree hue variation (same-asset repeat, P2-17 family)*/
    const _th=Math.round((fmHash2(Math.round(p.x)*3+7,
      Math.round(p.y)*5+11)-.5)*24);
    ctx.drawImage(variant140(p.img,(_th?'hue-rotate('+_th+'deg) ':'')
-     +K210P_GRADE),-w/2,-h,w,h)} /*MAP209 grade*/
+     +prop242Grade(p.x,p.y)),-w/2,-h,w,h)} /*MAP209 grade + PROP242 tint*/
   ctx.restore();return}
  if(p.decor==='fmSpire'){const im=IMG.crystal;
   ctx.save();ctx.translate(p.x,p.y);
-  if(K210P_ON)k210pShadow(0,0,80);else fmShadow143(0,6,80);
+  /*PROP242 crystal body base is -64 (drawn -320+256); shadow was
+    at 0, detached 64px south of the base like a separate puddle*/
+  if(K210P_ON)prop242Ground(0,prop242BaseOff(p)+8,80,p.x,p.y);
+  else fmShadow143(0,6,80);
   if(im&&im.complete&&im.naturalWidth){
    const _sim2=K210P_ON?variant140('crystal',K210P_GRADE):im;
    if(K210P_ON){ctx.globalAlpha=.55;
@@ -25637,7 +25807,7 @@ function fmBoardInk(p){
 function fmDrawBookpile174(p){
  ctx.save();ctx.translate(p.x,p.y);
  if(K210P_ON){ctx.scale(128/118,128/118); /*same 2T box as art194 sprite*/
-  k210pShadow(0,0,56)}
+  prop242Ground(0,4,56,p.x,p.y)} /*PROP242 warm floor shade, no speckle indoors*/
  else{ctx.fillStyle='rgba(4,6,20,.34)';ctx.beginPath();
   ctx.ellipse(3,7,62,17,0,0,6.29);ctx.fill()}
  const cols=['#6e2a24','#243f66','#2a5240','#5d421c','#402a5e','#31536b'];
@@ -25680,7 +25850,8 @@ function fmDrawHedge174(p){
  /*non-border hedge (rx>ry): layered foliage mass, no dot flowers*/
  ctx.save();ctx.translate(p.x,p.y);
  const rx=p.rx||175,ry=p.ry||52;
- if(K210P_ON)groundShadow(8,ry*.66,rx*.94,ry*.40);
+ if(K210P_ON)prop242Ground(0,ry*.66,rx*.94,p.x,p.y,.16);
+ /*PROP242 transition patch under the foliage mass*/
  else{ctx.fillStyle='rgba(3,14,8,.30)';ctx.beginPath();
   ctx.ellipse(6,ry*.72,rx*.94,ry*.42,0,0,6.29);ctx.fill()}
  const seed=Math.abs(Math.round(p.x+p.y))%97;
@@ -25707,7 +25878,7 @@ function fmDrawHedge174(p){
 function fmDrawVines174(p){
  if(p.state==='cut'||p.state==='done')return;
  ctx.save();ctx.translate(p.x,p.y);
- if(K210P_ON)k210pShadow(0,0,56);
+ if(K210P_ON)prop242Ground(0,2,56,p.x,p.y);
  else{ctx.fillStyle='rgba(3,14,8,.4)';ctx.beginPath();
   ctx.ellipse(0,6,58,15,0,0,6.29);ctx.fill()}
  const seed=p.seed||0,burning=p.state==='burning';
