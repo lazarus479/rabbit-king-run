@@ -8888,7 +8888,7 @@ I18N.init();
    on lay/*.webp.txt URLs): bump ONLY when asset file contents change —
    raising it with unchanged assets just forces 344 re-downloads.
    NOTE: FM.version in src/freemap.js must be kept equal to MR_BUILD. */
-var MR_BUILD='v2.244',MR_ASSET_V='210'; /*DEPLOY244 PROP244, Jun approval 2026-12-25 23:59 KST*/
+var MR_BUILD='v2.245',MR_ASSET_V='210'; /*DEPLOY245 PROP245, Jun approval 2026-12-26 00:16 KST*/
 const cv=document.createElement('canvas');document.body.appendChild(cv);
 const ctx=cv.getContext('2d',{alpha:false});/*HEAT108 opaque: cheaper compositing*/
 if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
@@ -10022,7 +10022,9 @@ function drawStageDecor(p){const nowS=performance.now()/1000;
    :(p.decor==='flowers'?230:p.w)||360,
    _h=_w*_im.naturalHeight/_im.naturalWidth;
   if(_244&&typeof prop242Ground==='function')
-   prop242Ground(p.x+6,p.y+4,_w*.46,p.x,p.y);
+   prop242Ground(p.x+4,p.y+((typeof PROP245_ON!=='undefined'&&PROP245_ON)?9:4),
+    _w*((typeof PROP245_ON!=='undefined'&&PROP245_ON)?.40:.46),p.x,p.y);
+  /*PROP245 contact core under the picture base line*/
   else shadow(p.x,p.y+6,p.rx||_w*.42);
   ctx.save();if(P.y<p.y-50&&Math.abs(P.x-p.x)<_w/2&&P.y>p.y-_h-40)ctx.globalAlpha*=.42;
   ctx.drawImage(_im,p.x-_w/2,p.y-_h+(_244?10:14),_w,_h);ctx.restore();return}}
@@ -22960,7 +22962,7 @@ if(typeof window!=='undefined')window.__hybrid136={H:H136,
 // points are the biome tile canvases below).
 const FM={props:[],active:[],activeZ:[],chunks:new Map(),activeChunks:new Set(),
  hash:new Map(),hashDirty:true,delta:{},zone:null,spawnT:0,chunkT:0,
- channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.244'}; /*MAP169 BUG191 = MR_BUILD*/
+ channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.245'}; /*MAP169 BUG191 = MR_BUILD*/
 try{FM.retreatFound=(Z135.save&&Z135.save.retreat)||{}}catch(e){}
 /*PROP241 (Jun 2026-12-25 23:05 KST 실기기: 사냥터 사물이 무분별하고
   엉성해 불편). Hunting props are planned per district, not sprinkled:
@@ -22989,6 +22991,21 @@ const PROP243_ON=!(typeof location!=='undefined'&&/[?&]prop243=0(?:&|$)/.test(lo
 /*PROP244 Jun 2026-12-25 23:49: castle walls on district borders,
   entrances open; root grounding fix in run-render/freemap-decor.*/
 const PROP244_ON=!(typeof location!=='undefined'&&/[?&]prop244=0(?:&|$)/.test(location.search));
+/*PROP245 Jun 2026-12-26 00:03: wall holes/no gates/floating props.
+  Root causes measured: (1) each wall run was ONE prop with ONE
+  y-sort key (NS sort = south end), so buildings/trees along the
+  run covered whole chunks of wall or were covered by it;
+  (2) PROP244 cut 10 openings but gate structures existed at only
+  2 (x3600 N/S) - garden/library N/S openings and NS side gaps
+  were bare holes, W/E entrances were garland swags only;
+  (3) wall elevation/apron palette alphas .02-.55 over a plan-view
+  sprite read as a translucent floor stripe, not masonry;
+  (4) tree sprites are front-view: thin trunk, canopy underside
+  high, wide flat shadow ellipse detached SE = floating.
+  Fix: segment walls (EW<=256, NS<=160) so sort is local, opaque
+  masonry, a gate/postern at EVERY opening, species-measured
+  tree sink + soil mound/root flare/tufts. ?prop245=0 rollback.*/
+const PROP245_ON=!(typeof location!=='undefined'&&/[?&]prop245=0(?:&|$)/.test(location.search));
 const PROP241_PACKS=[[2900, 4100], [2480, 4300], [2750, 4600], [3200, 4480], [4050, 4180], [4700, 4020], [4780, 4350], [4150, 4580], [2750, 560], [2600, 380], [3200, 300], [3300, 560], [3950, 560], [4050, 300], [4650, 380], [4500, 560], [1200, 1950], [950, 2400], [1200, 2850], [1550, 2400], [800, 1750], [520, 2100], [520, 2750], [800, 3050], [1550, 1800], [5750, 1900], [6150, 1750], [6500, 2050], [6500, 2750], [6150, 3050], [5750, 2900]]; /*MAP234 pack xy, sync check in prop241 audit*/
 function prop241PackDist(x,y){let m=1e9;
  /*MAP234 is a const declared later in the bundle: typeof would hit
@@ -23265,7 +23282,7 @@ function fmVariantProps(n,ox,oy){ // garden/library copies of kingdom props
   the safe-zone edge still reads in the world, and enemy leash /
   safe-zone rules are unchanged (zoneAt rect untouched).*/
 function fmBuildWalls169(){
- const segEW=(gy,x0,x1)=>{const n=Math.max(1,Math.ceil((x1-x0)/520)),
+ const segEW=(gy,x0,x1)=>{const n=Math.max(1,Math.ceil((x1-x0)/(PROP245_ON?256:520))),
    len=(x1-x0)/n;
   for(let i=0;i<n;i++){const xc=x0+len*(i+.5);
    fmAdd({decor:'fmWallEW',img:'fmWallEW',x:xc,y:gy+42,len,
@@ -23284,13 +23301,45 @@ function fmBuildWalls169(){
     fmAdd({decor:'fmCollider',x:px,y:gy+90,r:55,rx:55,ry:70,cy:-70,
      rect:{hw:55,hh:70,cy:-70},bounds:[px-55,gy-50,px+55,gy+96]},
      'gatepost244-'+px+'-'+gy)}
-  const segNS=(gx,y0,y1,flip)=>{const len=y1-y0;
-   fmAdd({decor:'fmWallNS',img:'fmWallNS',x:gx,y:y1,len,flip,
-    r:42,rx:42,ry:len/2,cy:-len/2,rect:{hw:42,hh:len/2,cy:-len/2},
-    bounds:[gx-80,y0-10,gx+80,y1+10]},'wall244-'+gx+'-'+y0)};
+  const segNS=(gx,y0,y1,flip)=>{/*PROP245 segment <=160: one sort
+    key per chunk, wall no longer vanishes behind buildings*/
+   const n=PROP245_ON?Math.max(1,Math.ceil((y1-y0)/160)):1;
+   for(let i=0;i<n;i++){const a=y0+(y1-y0)*i/n,b=y0+(y1-y0)*(i+1)/n,
+     len=b-a;
+    fmAdd({decor:'fmWallNS',img:'fmWallNS',x:gx,y:b,len,flip,
+     r:42,rx:42,ry:len/2,cy:-len/2,rect:{hw:42,hh:len/2,cy:-len/2},
+     bounds:[gx-80,a-10,gx+80,b+10]},'wall244-'+gx+'-'+Math.round(a))}};
   for(const gx of[2400,4800])for(const[y0,y1]of
     [[1200,1590],[1770,2030],[2470,2730],[2910,3600]])
    segNS(gx,y0,y1,gx>3600?1:0);
+  if(PROP245_ON){/*PROP245 a gate at EVERY opening Jun asked for:
+    garden/library north+south avenue openings get the real gate
+    structure (was a bare hole), NS side gaps get postern gates,
+    NS road gates get tower colliders matching the rotated gate
+    art in freemap-decor. Passage itself stays open, no lock.*/
+   for(const[gx,gy,lab,sub]of[
+     [1200,1200,'GARDEN NORTH GATE','Royal Garden north entrance'],
+     [6000,1200,'LIBRARY NORTH GATE','Royal Library north entrance'],
+     [1200,3600,'GARDEN SOUTH GATE','Royal Garden south entrance'],
+     [6000,3600,'LIBRARY SOUTH GATE','Royal Library south entrance']])
+    fmAdd({decor:'fmGate',kind:'fmGate',axis:'ns',x:gx,y:gy,
+     label:lab,sub,r:0,rx:0,ry:0,cy:0,w:448,
+     bounds:[gx-260,gy-470,gx+260,gy+110]},'gate245-'+gx+'-'+gy);
+   for(const gx of[2400,4800]){
+    for(const py of[2250-185,2250+185])
+     fmAdd({decor:'fmCollider',x:gx,y:py+40,r:55,rx:70,ry:55,cy:-55,
+      rect:{hw:70,hh:55,cy:-55},bounds:[gx-70,py-70,gx+70,py+50]},
+      'gatepost245-'+gx+'-'+py);
+    for(const py of[1680,2820]){
+     fmAdd({decor:'fmPostern245',kind:'fmGate',axis:'ew',x:gx,y:py,
+      label:gx<3600?'GARDEN POSTERN':'LIBRARY POSTERN',
+      sub:'Side gate in the castle wall',r:0,rx:0,ry:0,cy:0,w:160,
+      bounds:[gx-110,py-190,gx+110,py+130]},'postern245-'+gx+'-'+py);
+     for(const oy of[-95,95])
+      fmAdd({decor:'fmCollider',x:gx,y:py+oy+30,r:40,rx:44,ry:40,cy:-40,
+       rect:{hw:44,hh:40,cy:-40},
+       bounds:[gx-44,py+oy-50,gx+44,py+oy+40]},
+       'posternpost245-'+gx+'-'+(py+oy))}}}
   return}
  // north/south castle wall only, avenue gate gap x3370-3830
  segEW(1200,2400,3370);segEW(1200,3830,4800);
@@ -25142,11 +25191,14 @@ function fmDrawWallGround173(cx,cy,vw,vh){
  ctx.beginPath();
  for(const r of runs){const q=fmWallApronRect173(r,0);
   ctx.roundRect(q[0],q[1],q[2],q[3],16)}
- ctx.fillStyle=K210_PAL.wallApron;ctx.fill();
+ /*PROP245 apron alpha .40 + feather read as a translucent UI
+   panel floating on grass (Jun 00:03); solid worn stone instead*/
+ ctx.fillStyle=(typeof PROP245_ON!=='undefined'&&PROP245_ON)
+  ?'rgba(66,72,100,.72)':K210_PAL.wallApron;ctx.fill();
  /*feather bands .75T each face, alpha stepping down outward*/
  ctx.fillStyle=K210_PAL.wallApron;
  for(const[axis,f,a,b]of runs){
-  for(let i=0;i<6;i++){ctx.globalAlpha=.55-i*.09;
+  for(let i=0;i<((typeof PROP245_ON!=='undefined'&&PROP245_ON)?3:6);i++){ctx.globalAlpha=.55-i*.09;
    if(axis==='ew'){ctx.fillRect(a,f+80+i*8,b-a,8);
     ctx.fillRect(a,f-120-i*8,b-a,8)}
    else{ctx.fillRect(f+96+i*8,a,8,b-a);
@@ -25199,17 +25251,30 @@ function fmDrawWallGround173(cx,cy,vw,vh){
    joints on the 1T module*/
  const sill=(x,y,w,h)=>{
   if(x+w<x0||x>x1||y+h<y0||y>y1)return;
-  for(const[e,col]of[[32,K210_PAL.sill1],[16,K210_PAL.sill2],
-      [0,K210_PAL.sill3]]){
+  for(const[e,col]of((typeof PROP245_ON!=='undefined'&&PROP245_ON)
+      ?[[16,'rgba(92,96,124,.22)'],[8,'rgba(92,96,124,.40)'],
+        [0,'rgba(104,110,140,.58)']]
+      :[[32,K210_PAL.sill1],[16,K210_PAL.sill2],
+        [0,K210_PAL.sill3]])){
    ctx.beginPath();ctx.roundRect(x-e,y-e,w+2*e,h+2*e,16+e);
    ctx.fillStyle=col;ctx.fill()}
   ctx.strokeStyle=K210_PAL.sillJoint;ctx.lineWidth=2;
   for(let i=1;i<w/K210_TILE;i++){ctx.beginPath();
    ctx.moveTo(x+i*K210_TILE,y+4);ctx.lineTo(x+i*K210_TILE,y+h-4);
-   ctx.stroke()}};
+   ctx.stroke()}
+  if(typeof PROP245_ON!=='undefined'&&PROP245_ON)
+   for(let i=1;i<h/K210_TILE;i++){ctx.beginPath();
+    ctx.moveTo(x+4,y+i*K210_TILE);ctx.lineTo(x+w-4,y+i*K210_TILE);
+    ctx.stroke()}}; /*PROP245 paving grid, not a blank panel*/
  for(const gy of[1200,3600])for(const gx of
    (typeof PROP244_ON!=='undefined'&&PROP244_ON?[1200,3600,6000]:[3600]))
   sill(gx-224,gy-80,K210_TILE*7,K210_TILE*2.5);
+ /*PROP245 thresholds under NS road gates + posterns too: every
+   opening gets a stone sill, not a bare floor cut*/
+ if(typeof PROP245_ON!=='undefined'&&PROP245_ON)
+  for(const gx of[2400,4800]){
+   sill(gx-96,2250-224,192,448);
+   for(const py of[1680,2820])sill(gx-96,py-112,192,224)}
  ctx.restore()}
 /*MAP173 plinth/base course over the sprite's straight-cut bottom
   (EW) / front edge (NS): darker foundation stone with a lit top
@@ -25516,7 +25581,9 @@ function fmDrawDecor(p){const now=performance.now()/1000;
     ?(p.south&&P.y<p.y-42&&P.y>p.y-320&&Math.abs(P.x-p.x)<p.len/2+40)
     :(Math.abs(P.x-p.x)<150&&P.y<p.y&&P.y>p.y-p.len&&
       ((p.flip&&P.x>p.x)||(!p.flip&&P.x<p.x)));
-  ctx.save();if(behind)ctx.globalAlpha*=.38;
+  ctx.save();if(behind)ctx.globalAlpha*=
+    (typeof PROP245_ON!=='undefined'&&PROP245_ON)?.52:.38;
+  /*PROP245 ghost .38 read as wall not drawn at all (Jun 00:03)*/
   /*MAP170 top-down wall sprites (walkway visible, moonlight-graded,
     wrap-crossfaded ends) drawn at NATURAL aspect, repeated + clipped
     and world-aligned, so adjacent segments are one continuous wall
@@ -25545,24 +25612,62 @@ function fmDrawDecor(p){const now=performance.now()/1000;
    else{ctx.fillStyle='#cfc8b8';ctx.fillRect(p.x-40,p.y-p.len,80,p.len);
     ctx.fillStyle='#26315e';
     ctx.fillRect(p.x+(p.flip?16:-40),p.y-p.len,24,p.len)}}
-  if(p.decor==='fmWallEW')fmWallElevation174(p); /*AUDIT174 P1-14*/
+  if(p.decor==='fmWallEW'){fmWallElevation174(p); /*AUDIT174 P1-14*/
+   if(typeof PROP245_ON!=='undefined'&&PROP245_ON){
+    /*PROP245 opaque masonry face: palette washes alpha .02-.20
+      over the plan sprite read as translucent checkerboard.
+      Solid south face + string course + solid merlons, world
+      64px ashlar phase so segments stay one wall.*/
+    const x0=p.x-p.len/2;
+    ctx.fillStyle='rgba(28,34,62,.38)';
+    ctx.fillRect(x0,p.y-144,p.len,56); /*tone walkway down*/
+    ctx.fillStyle='#565f82';ctx.fillRect(x0,p.y-84,p.len,24);
+    ctx.fillStyle='#424a6c';ctx.fillRect(x0,p.y-60,p.len,28);
+    ctx.fillStyle='#303856';ctx.fillRect(x0,p.y-32,p.len,32);
+    ctx.fillStyle='#c8d2ea';ctx.fillRect(x0,p.y-88,p.len,5);
+    ctx.fillStyle='rgba(10,13,34,.55)';ctx.fillRect(x0,p.y-83,p.len,4);
+    ctx.strokeStyle='rgba(12,16,40,.6)';ctx.lineWidth=2;
+    for(const ry of[p.y-60,p.y-32]){ctx.beginPath();
+     ctx.moveTo(x0,ry);ctx.lineTo(x0+p.len,ry);ctx.stroke()}
+    for(let x=Math.floor(x0/64)*64;x<x0+p.len;x+=64){
+     if(x<x0+3)continue;ctx.beginPath();
+     ctx.moveTo(x,p.y-84);ctx.lineTo(x,p.y);ctx.stroke()}
+    for(let x=Math.floor(x0/64)*64;x<x0+p.len;x+=64){
+     const mx=Math.max(x,x0),mw=Math.min(x+40,x0+p.len)-mx;
+     if(mw<8)continue;
+     ctx.fillStyle='#39436a';ctx.fillRect(mx,p.y-140,mw,30);
+     ctx.fillStyle='#aebadd';ctx.fillRect(mx,p.y-140,mw,6);
+     ctx.fillStyle='rgba(6,8,24,.6)';
+     ctx.fillRect(mx+mw-8,p.y-134,8,24)}}}
   if(p.decor==='fmWallNS'&&typeof PROP244_ON!=='undefined'&&PROP244_ON){
    /*PROP244 NS elevation: plan-view strip alone read as a thin
      dark line, not a castle wall. Stone face bands + merlons on
      the outer edge + ashlar joints, world-aligned 64px pitch.*/
-   const y0=p.y-p.len,outer=p.flip?1:-1;
-   ctx.fillStyle='rgba(148,158,184,.55)';ctx.fillRect(p.x-56,y0,112,p.len);
-   ctx.fillStyle='rgba(196,206,228,.50)';
+   const y0=p.y-p.len,outer=p.flip?1:-1,
+     _245=typeof PROP245_ON!=='undefined'&&PROP245_ON;
+   /*PROP245 opaque NS masonry + cast shadow on the outer ground:
+     alpha .45-.55 bands read as a pale floor stripe Jun could
+     stand on. Solid walkway, lit outer face, shaded inner face.*/
+   if(_245){ctx.fillStyle='rgba(4,6,20,.38)';
+    ctx.fillRect(p.x+(outer>0?56:-84),y0,28,p.len)}
+   ctx.fillStyle=_245?'#525b7d':'rgba(148,158,184,.55)';
+   ctx.fillRect(p.x-56,y0,112,p.len);
+   ctx.fillStyle=_245?'#78839f':'rgba(196,206,228,.50)';
    ctx.fillRect(p.x+(outer>0?24:-56),y0,32,p.len); /*lit outer face*/
-   ctx.fillStyle='rgba(30,36,64,.45)';
+   ctx.fillStyle=_245?'#333c5c':'rgba(30,36,64,.45)';
    ctx.fillRect(p.x+(outer>0?-56:24),y0,32,p.len); /*inner shade*/
+   if(_245){ctx.fillStyle='#c8d2ea';
+    ctx.fillRect(p.x+(outer>0?52:-56),y0,4,p.len);
+    ctx.fillStyle='rgba(12,16,40,.65)';
+    ctx.fillRect(p.x+(outer>0?20:-24),y0,4,p.len)}
    ctx.strokeStyle='rgba(24,30,56,.55)';ctx.lineWidth=2;
    for(let y=Math.floor(y0/64)*64;y<p.y;y+=64){
     ctx.beginPath();ctx.moveTo(p.x-56,Math.max(y,y0));
     ctx.lineTo(p.x+56,Math.max(y,y0));ctx.stroke()}
    for(let y=Math.floor(y0/64)*64;y<p.y;y+=64){
     const my=Math.max(y,y0),mh=Math.min(40,p.y-my);if(mh<8)continue;
-    ctx.fillStyle='#aeb8d2';
+    ctx.fillStyle=(typeof PROP245_ON!=='undefined'&&PROP245_ON)
+      ?'#232b4e':'#aeb8d2'; /*PROP245 solid merlon*/
     ctx.fillRect(p.x+(outer>0?28:-68),my,40,mh);
     ctx.fillStyle='#d6deee';
     ctx.fillRect(p.x+(outer>0?28:-68),my,40,7);
@@ -25667,6 +25772,35 @@ function fmDrawDecor(p){const now=performance.now()/1000;
    else{ctx.strokeStyle='#d4af37';ctx.lineWidth=14;
     ctx.beginPath();ctx.moveTo(-150,90);ctx.lineTo(-150,-220);
     ctx.quadraticCurveTo(0,-330,150,-220);ctx.lineTo(150,90);ctx.stroke()}}
+  else if(typeof PROP245_ON!=='undefined'&&PROP245_ON){
+   /*PROP245 Jun 00:03: a castle wall must have a gate. W/E road
+     entrances were garland swags in a bare hole. The gatehouse
+     art rotated 90deg puts its towers north/south of the road
+     and the arch passage east-west, matching the NS wall.*/
+   /*upright twin gate towers flanking the road (rotated gate art
+     read as a fallen building - rejected on screenshot). Wall
+     ends meet the towers; passage between them stays open.*/
+   const im=IMG.fmTower;
+   const behind=P.y<p.y-40&&Math.abs(P.x-p.x)<260&&P.y>p.y-300;
+   ctx.save();if(behind)ctx.globalAlpha*=.55;
+   groundShadow(0,4,110,150);
+   for(const py of[-208,208]){
+    groundShadow(6,py+30,66,20);
+    if(im&&im.complete&&im.naturalWidth)
+     ctx.drawImage(variant140('fmTower',K210P_GRADE),
+      -58,py-238,116,276); /*base py+38, tower 215x512 art*/
+    else{ctx.fillStyle='#8b96b4';ctx.fillRect(-52,py-240,104,274);
+     ctx.fillStyle='#232b4e';ctx.beginPath();
+     ctx.moveTo(-62,py-240);ctx.lineTo(0,py-320);
+     ctx.lineTo(62,py-240);ctx.closePath();ctx.fill()}
+    /*banner on the road-facing side of each tower*/
+    const dir=py<0?1:-1;
+    ctx.fillStyle='#7a1f2b';
+    ctx.fillRect(p.x<3600?-58:34,py+dir*18,24,64);
+    ctx.fillStyle='#d4af37';
+    ctx.fillRect(p.x<3600?-58:34,py+dir*18,24,5);
+    fmCrescentMark((p.x<3600?-46:46),py+dir*18+26,8,.95)}
+   ctx.restore()}
   else{/*MAP174 garden/library entrance: an open arch over the road,
     not iron gate leaves against a fortress wall. Garden = vine arch
     between the hedge posts; library = timber lintel with book spines
@@ -25695,6 +25829,30 @@ function fmDrawDecor(p){const now=performance.now()/1000;
    const px=p.axis==='ew'?p.x+(p.x<3600?220:-220):p.x,
          py=p.axis==='ew'?p.y+182:p.y+(p.y<2400?168:-168);
    fmPlate(px,py,'♛ '+p.label,p.sub)}return}
+ if(p.decor==='fmPostern245'){/*PROP245 side gate in NS wall:
+   two stone gate posts with caps, lanterns, crescent, threshold
+   shadow - a door in the wall, passage open between posts*/
+  ctx.save();ctx.translate(p.x,p.y);
+  groundShadow(6,0,86,128);
+  for(const oy of[-95,95]){
+   groundShadow(4,oy+34,52,16);
+   ctx.fillStyle='#565f82';ctx.fillRect(-34,oy-58,68,92);
+   ctx.fillStyle='#5b6488';ctx.fillRect(-34,oy-58,26,92);
+   ctx.fillStyle='#303856';ctx.fillRect(14,oy-58,20,92);
+   ctx.strokeStyle='rgba(12,16,40,.6)';ctx.lineWidth=2;
+   for(const ry of[oy-28,oy+2]){ctx.beginPath();
+    ctx.moveTo(-34,ry);ctx.lineTo(34,ry);ctx.stroke()}
+   ctx.fillStyle='#232b4e';ctx.beginPath();
+   ctx.moveTo(-44,oy-58);ctx.lineTo(0,oy-96);ctx.lineTo(44,oy-58);
+   ctx.closePath();ctx.fill();
+   ctx.fillStyle='#aebadd';ctx.fillRect(-44,oy-62,88,6);
+   fmCrescentMark(0,oy-34,11,.95);
+   ctx.fillStyle='rgba(255,205,110,.95)';
+   ctx.beginPath();ctx.arc(p.x<3600?-44:44,oy-6,6,0,6.29);ctx.fill()}
+  ctx.restore();
+  if(Math.hypot(P.x-p.x,P.y-p.y)<520)
+   fmPlate(p.x+(p.x<3600?220:-220),p.y+120,'♛ '+p.label,p.sub);
+  return}
  if(p.decor==='fmRetreat'){const found=!!FM.retreatFound[p.retreatId];
   /*PORTAL186 (Jun 2026-12-24 "포탈 그림으로 해"): the portal picture
     IS the moon return - no procedural return circle, chevrons or
@@ -25716,6 +25874,17 @@ function fmDrawDecor(p){const now=performance.now()/1000;
   else groundShadow(0,2,94,21); /*COORD §3 centre +2..8*/
   ctx.fillStyle='rgba(3,5,18,.30)';ctx.beginPath();
   ctx.ellipse(0,1,72,11,0,0,6.29);ctx.fill();
+  if(typeof PROP245_ON!=='undefined'&&PROP245_ON){
+   /*PROP245 stone plinth under portal steps: iso art base ended
+     over bare floor with detached shadow = floating portal*/
+   ctx.fillStyle='#3d4666';ctx.beginPath();
+   ctx.ellipse(0,10,104,24,0,0,6.29);ctx.fill();
+   ctx.fillStyle='#565f82';ctx.beginPath();
+   ctx.ellipse(0,4,96,20,0,0,6.29);ctx.fill();
+   ctx.fillStyle='rgba(200,210,234,.5)';
+   ctx.beginPath();ctx.ellipse(0,-2,88,15,0,0,6.29);ctx.fill();
+   ctx.fillStyle='rgba(3,5,18,.5)';ctx.beginPath();
+   ctx.ellipse(0,6,70,11,0,0,6.29);ctx.fill()}
   if(found){const pulse=.75+.25*Math.sin(now*2.4);
    if(K210P_ON){ctx.save();ctx.globalCompositeOperation='lighter';
     ctx.globalAlpha=.30*pulse;
@@ -25795,21 +25964,47 @@ function fmDrawDecor(p){const now=performance.now()/1000;
     draw size) and aspect was forced 320/300, so trunk ended
     ~10px above p.y = floating tree. Natural aspect, sink +14
     so roots enter the soil mound; wide canopy cast SE.*/
-  if(K210P_ON)prop242Ground(6,2,Math.round(_tw*.34),p.x,p.y);
+  const _245t=typeof PROP245_ON!=='undefined'&&PROP245_ON;
+  /*PROP245 shadow rx .34 of canopy was a wide flat puddle detached
+    SE of a thin trunk; contact belongs at the trunk foot*/
+  if(K210P_ON)prop242Ground(4,2,Math.round(_tw*(_245t?.25:.34)),p.x,p.y);
   else fmShadow143(0,4,46);
   if(typeof PROP244_ON!=='undefined'&&PROP244_ON){
    ctx.fillStyle='rgba(38,28,18,.55)';ctx.beginPath();
    ctx.ellipse(0,3,_tw*.20,Math.max(9,_tw*.055),0,0,6.29);ctx.fill();
    ctx.fillStyle='rgba(74,56,34,.45)';ctx.beginPath();
    ctx.ellipse(-4,0,_tw*.14,Math.max(6,_tw*.038),0,0,6.29);ctx.fill()}
+  if(_245t){/*PROP245 soil mound + root flare + tufts: the front
+     -view sprite trunk ends in air over flat ground; a planted
+     tree has disturbed earth, roots entering it, grass at foot*/
+   ctx.fillStyle='rgba(30,22,14,.72)';ctx.beginPath();
+   ctx.ellipse(0,5,_tw*.17,Math.max(10,_tw*.052),0,0,6.29);ctx.fill();
+   ctx.fillStyle='rgba(92,70,42,.66)';ctx.beginPath();
+   ctx.ellipse(-3,2,_tw*.125,Math.max(7,_tw*.038),0,0,6.29);ctx.fill();
+   ctx.strokeStyle='rgba(52,38,22,.9)';ctx.lineCap='round';
+   for(const sgn of[-1,1]){ctx.lineWidth=7;ctx.beginPath();
+    ctx.moveTo(sgn*4,-8);ctx.quadraticCurveTo(sgn*_tw*.10,0,
+     sgn*_tw*.16,6);ctx.stroke()}
+   ctx.strokeStyle='rgba(96,160,92,.45)';ctx.lineWidth=2;
+   for(let i=0;i<9;i++){const gx=-_tw*.15+i*_tw*.0375+((i*53)%11)-5,
+     gh=7+((i*37)%7);
+    ctx.beginPath();ctx.moveTo(gx,7);
+    ctx.quadraticCurveTo(gx+3,7-gh*.6,gx+6,7-gh);ctx.stroke()}}
   if(im&&im.complete&&im.naturalWidth){
    const w=_tw,h=im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w*320/300;
    if(p.flip)ctx.scale(-1,1); /*P1FIX142*/
    /*AUDIT174 tree hue variation (same-asset repeat, P2-17 family)*/
    const _th=Math.round((fmHash2(Math.round(p.x)*3+7,
      Math.round(p.y)*5+11)-.5)*24);
+   /*PROP245 species trunk-pad measured on alpha (broadleaf 23,
+     cherry 28, pine 20 of 512): sink pad+6px so trunk foot is
+     below the soil line, not hovering at it*/
+   const _pad={fmTreeBroadleaf:23,fmTreeCherry:28,fmTreePine:20}[p.img]||23;
+   const _sink=(typeof PROP245_ON!=='undefined'&&PROP245_ON)
+     ?Math.round(_pad*w/512)+7
+     :(typeof PROP244_ON!=='undefined'&&PROP244_ON)?14:0;
    ctx.drawImage(variant140(p.img,(_th?'hue-rotate('+_th+'deg) ':'')
-     +prop242Grade(p.x,p.y)),-w/2,-h+((typeof PROP244_ON!=='undefined'&&PROP244_ON)?14:0),w,h)} /*PROP244 roots in soil*/
+     +prop242Grade(p.x,p.y)),-w/2,-h+_sink,w,h)} /*roots in soil*/
   ctx.restore();return}
  if(p.decor==='fmSpire'){const im=IMG.crystal;
   ctx.save();ctx.translate(p.x,p.y);
@@ -26003,7 +26198,9 @@ function fmBoardInk(p){
 function fmDrawBookpile174(p){
  ctx.save();ctx.translate(p.x,p.y);
  if(K210P_ON){ctx.scale(112/118,112/118); /*PROP244 pile under player scale*/
-  prop242Ground(0,2,54,p.x,p.y)} /*PROP242 warm floor shade, no speckle indoors*/
+  prop242Ground(0,(typeof PROP245_ON!=='undefined'&&PROP245_ON)?13:2,
+   (typeof PROP245_ON!=='undefined'&&PROP245_ON)?38:54,p.x,p.y)}
+  /*PROP245 contact under bottom book (base y+16), was detached*/
  else{ctx.fillStyle='rgba(4,6,20,.34)';ctx.beginPath();
   ctx.ellipse(3,7,62,17,0,0,6.29);ctx.fill()}
  const cols=['#6e2a24','#243f66','#2a5240','#5d421c','#402a5e','#31536b'];
@@ -26174,7 +26371,7 @@ drawStageDecor=function(p){
    procedural scribble must not bypass it (north-wild flat vines)*/
  if(p.decor==='fmGate'||p.decor==='fmPlate'||p.decor==='fmRetreat'||p.decor==='fmSpire'||p.decor==='fmStatue'||p.decor==='fmTree'
     ||p.decor==='fmImg'||p.decor==='fmWallEW'||p.decor==='fmWallNS'
-    ||p.decor==='fmTower169'||p.decor==='fmCollider'||p.decor==='fmFenceEW'
+    ||p.decor==='fmTower169'||p.decor==='fmCollider'||p.decor==='fmFenceEW'||p.decor==='fmPostern245'
     ||p.decor==='fmBanner175')
   return fmDrawDecor(p);
  const r=_fmDrawDecor(p);
