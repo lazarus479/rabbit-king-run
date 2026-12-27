@@ -2315,6 +2315,10 @@ body #msg{border-radius:16px;max-width:min(440px,calc(100vw - 150px));
   top:calc(104px + var(--safeT,0px));bottom:auto}
  /*verb pill clears the quickbar row instead of sitting on it*/
  body:not(.interior174) #z135Btn{bottom:calc(84px + var(--safeB,0px))!important}
+ /*K29FIX: interior LEAVE pill sat on the exit-door mat at the
+   screen bottom and read clipped; lift it like the outdoor pill*/
+ body.interior174 #z135Btn{bottom:calc(72px + var(--safeB,0px))!important}
+ body.interior174 #keyHint174{display:none!important}
  body.interior174 #keyHint174{display:none!important}
 }
 body.settingsOn #keyHint174,body.settingsOn #z135Btn,
@@ -2549,6 +2553,9 @@ body:has(#sideBtns.open) #zoomVal204,
    reduced-motion still hides (instantly, no transition).*/
 #keyHint174{transition:opacity 1s ease}
 #keyHint174.hintGone208{opacity:0!important;visibility:hidden}
+/*K29FIX: phone-landscape height never shows the WASD key hint,
+  even on hybrid/fine-pointer devices; touch wording owns it*/
+@media (max-height:540px){#keyHint174{display:none!important}}
 @media (prefers-reduced-motion:reduce){
  #keyHint174{transition:none}}
 </style>
@@ -3084,6 +3091,11 @@ I18N.register('en',{
   "furn213.msg.forge":"The forge is hot. Enhance gear in your bag.",
   "furn213.msg.anvil":"A fine anvil. Enhance gear in your bag.",
   "furn213.msg.grindstone":"Sharpen up. Enhance gear in your bag.",
+  "furn213.verb.look":"LOOK",
+  "furn213.msg.sofa":"A plush sofa for waiting guests.",
+  "furn213.msg.chair":"A sturdy chair, kept for visitors.",
+  "furn213.msg.stool":"A small stool, tucked out of the way.",
+  "furn213.msg.exam":"The exam table. The doctor sees patients here.",
 });
 /* I18N187 Korean catalog — full parity with strings-en.js.
    Voice (Jun 2026-12-24, natural, no AI feel): system toasts in
@@ -3270,6 +3282,11 @@ I18N.register('ko',{
   "furn213.msg.forge":"화로가 뜨거워요. 가방에서 장비를 강화해요.",
   "furn213.msg.anvil":"튼튼한 모루예요. 가방에서 장비를 강화해요.",
   "furn213.msg.grindstone":"날을 갈아요. 가방에서 장비를 강화해요.",
+  "furn213.verb.look":"둘러보기",
+  "furn213.msg.sofa":"손님을 위한 푹신한 소파예요.",
+  "furn213.msg.chair":"방문객을 위한 튼튼한 의자예요.",
+  "furn213.msg.stool":"구석에 놓인 작은 스툴이에요.",
+  "furn213.msg.exam":"진찰대예요. 의사가 환자를 보는 곳이에요.",
 });
 /* I18N187 Japanese catalog — full parity with strings-en.js.
    Voice (Jun 2026-12-24, natural, no AI feel): system toasts short
@@ -3456,6 +3473,11 @@ I18N.register('ja',{
   "furn213.msg.forge":"炉が熱い。バッグで装備を強化しよう。",
   "furn213.msg.anvil":"丈夫な金床だ。バッグで装備を強化しよう。",
   "furn213.msg.grindstone":"刃を研ぐ。バッグで装備を強化しよう。",
+  "furn213.verb.look":"見る",
+  "furn213.msg.sofa":"客人用のふかふかソファ。",
+  "furn213.msg.chair":"訪問者用の丈夫な椅子。",
+  "furn213.msg.stool":"隅に置かれた小さなスツール。",
+  "furn213.msg.exam":"診察台。医師が患者を診る場所。",
 });
 /* I18N187 Simplified Chinese catalog — full parity with strings-en.js.
    Voice (Jun 2026-12-24, natural, no AI feel): short native game
@@ -3642,12 +3664,17 @@ I18N.register('zh',{
   "furn213.msg.forge":"熔炉正热。在背包里强化装备吧。",
   "furn213.msg.anvil":"结实的铁砧。在背包里强化装备吧。",
   "furn213.msg.grindstone":"磨利刀刃。在背包里强化装备吧。",
+  "furn213.verb.look":"查看",
+  "furn213.msg.sofa":"给客人坐的柔软沙发。",
+  "furn213.msg.chair":"给访客留的结实椅子。",
+  "furn213.msg.stool":"角落里的小凳子。",
+  "furn213.msg.exam":"诊查台。医生在这里看诊。",
 });
 /* NPC188 persona speech catalog. Kept apart from the main locale files
    so character voice can be reviewed as one cast. I18N.merge adds these
    keys to the already-registered en/ko/ja/zh catalogs. */
 I18N.merge('en',{
-  "npc.persona.sage.greet1":"“Sit a moment, Your Majesty. A spell learned in a hurry rarely stays learned.”",
+  "npc.persona.sage.greet1":"“Take your time, Your Majesty. A spell learned in a hurry rarely stays learned.”",
   "npc.persona.sage.greet2":"“You came back. Good. Magic remembers the ones who return.”",
   "npc.persona.sage.idle":"“Fire, moonlight, or patience? Choose the lesson you can practise, not the one that merely shines.”",
   "npc.persona.sage.service":"“One lesson point and the tuition. The rest, I will teach you myself.”",
@@ -3659,7 +3686,7 @@ I18N.merge('en',{
   "npc.persona.armorer.greet2":"“That strap is sitting crooked again. Come here before it rubs.”",
   "npc.persona.armorer.idle":"“A fine helmet is useless if it blinds you. Fit first, shine second.”",
   "npc.persona.armorer.service":"“Helm, robe, boots, charm. We will fit each piece before you leave.”",
-  "npc.persona.grocer.greet1":"“Your Majesty! Sit, sit. You look like a hunt that forgot breakfast.”",
+  "npc.persona.grocer.greet1":"“Your Majesty! Come in, come in. You look like a hunt that forgot breakfast.”",
   "npc.persona.grocer.greet2":"“Smell that? Moon-bread. The oven has been showing off all morning.”",
   "npc.persona.grocer.idle":"“Hungry heroes make brave decisions and poor ones. Usually in that order.”",
   "npc.persona.grocer.service":"“Potions and sundries here, and I will buy a potion back any time. Gear belongs at its own counter.”",
@@ -3681,7 +3708,7 @@ I18N.merge('en',{
   "npc.persona.gardener.greet2":"“You have garden dust on your boots. The plants noticed before I did.”",
   "npc.persona.gardener.idle":"“Nothing worth growing enjoys being hurried.”",
   "npc.persona.gardener.service":"“Herbs and counsel are safer indoors. The Royal Garden is a hunting ground now.”",
-  "npc.persona.doctor.greet2":"“Sit down, Your Majesty. Breathing first, heroics after.”",
+  "npc.persona.doctor.greet2":"“Rest a moment, Your Majesty. Breathing first, heroics after.”",
   "npc.persona.doctor.idle":"“Pain is information. Ignoring it does not make you brave.”",
   "npc.persona.doctor.service":"“Let me see the damage. We will mend what can be mended today.”",
   "npc.persona.keeper.greet1":"“Your Majesty. Your crates are sealed, labelled, and exactly where you left them.”",
@@ -3710,7 +3737,7 @@ I18N.merge('en',{
   "npc.persona.herbKeeper.service":"“Bring me Moon Herbs from cut grass, and I will see you fed and paid.”",
   "npc.persona.herbKeeper.questNeed":"“Moon Herbs, dear. {need} will do; you have {have}.”",
   "npc.persona.herbKeeper.scare":"“Mercy! These old ears are not targets!”",
-  "npc.persona.herbKeeper.escalate":"“Again?! I will tell the King. Oh. Sit down, Your Majesty.”",
+  "npc.persona.herbKeeper.escalate":"“Again?! I will tell the King. Oh. Rest a moment, Your Majesty.”",
   "npc.persona.citizenBook.greet1":"“Oh! Your Majesty. Sorry, I was three pages into the palace steps.”",
   "npc.persona.citizenBook.greet2":"“Did you know the avenue was measured twice? The second measurer argued with the first.”",
   "npc.persona.citizenBook.idle":"“Cracked rocks hide things. Hammers open them. I read that in a margin.”",
@@ -3729,7 +3756,7 @@ I18N.merge('en',{
   "npc.persona.secretMerchant.service":"“The price is the price, Your Majesty. I do not dress it up.”"
 });
 I18N.merge('ko',{
-  "npc.persona.sage.greet1":"“잠깐 앉으세요, 폐하. 급히 배운 주문은 오래 남지 않더군요.”",
+  "npc.persona.sage.greet1":"“잠깐 쉬세요, 폐하. 급히 배운 주문은 오래 남지 않더군요.”",
   "npc.persona.sage.greet2":"“다시 오셨군요. 좋습니다. 마법은 돌아오는 사람을 기억하니까요.”",
   "npc.persona.sage.idle":"“불입니까, 달빛입니까, 인내입니까. 빛나 보이는 것보다 꾸준히 익힐 수 있는 수업을 고르세요.”",
   "npc.persona.sage.service":"“수업 포인트 하나와 수업료만 가져오세요. 나머지는 제가 직접 가르치겠습니다.”",
@@ -3741,7 +3768,7 @@ I18N.merge('ko',{
   "npc.persona.armorer.greet2":"“그 끈 또 비뚤어졌네요. 쓸리기 전에 이리 오세요.”",
   "npc.persona.armorer.idle":"“좋은 투구도 앞이 안 보이면 소용없어요. 맞는 게 먼저, 번쩍이는 건 그다음입니다.”",
   "npc.persona.armorer.service":"“투구, 로브, 부츠, 부적까지. 나가시기 전에 하나씩 맞춰드리죠.”",
-  "npc.persona.grocer.greet1":"“폐하! 앉으세요, 앉으세요. 아침도 거르고 사냥 다녀온 얼굴이잖아요.”",
+  "npc.persona.grocer.greet1":"“폐하! 어서 오세요, 어서 오세요. 아침도 거르고 사냥 다녀온 얼굴이잖아요.”",
   "npc.persona.grocer.greet2":"“냄새 맡으셨죠? 달빵이에요. 오븐이 아침 내내 자랑 중이라니까요.”",
   "npc.persona.grocer.idle":"“배고픈 영웅은 용감한 결정도 하고 엉뚱한 결정도 해요. 보통 그 순서로요.”",
   "npc.persona.grocer.service":"“물약이랑 잡화는 여기 있어요. 물약은 언제든 다시 사드릴게요. 장비는 제자리 카운터로 가야죠.”",
@@ -3763,7 +3790,7 @@ I18N.merge('ko',{
   "npc.persona.gardener.greet2":"“부츠에 정원 흙이 묻었네요. 저보다 식물이 먼저 알아봤습니다.”",
   "npc.persona.gardener.idle":"“자랄 가치가 있는 건 재촉받는 걸 좋아하지 않아요.”",
   "npc.persona.gardener.service":"“허브와 상담은 실내가 안전합니다. 왕실 정원은 이제 사냥터니까요.”",
-  "npc.persona.doctor.greet2":"“앉으세요, 폐하. 숨부터 고르고, 영웅 행세는 그다음입니다.”",
+  "npc.persona.doctor.greet2":"“쉬세요, 폐하. 숨부터 고르고, 영웅 행세는 그다음입니다.”",
   "npc.persona.doctor.idle":"“아픔은 신호예요. 무시한다고 용감해지는 건 아닙니다.”",
   "npc.persona.doctor.service":"“어디가 다쳤는지 봅시다. 오늘 고칠 수 있는 건 오늘 고치죠.”",
   "npc.persona.keeper.greet1":"“폐하. 상자는 봉인하고 이름표 붙여, 두신 자리에 그대로 있습니다.”",
@@ -3792,7 +3819,7 @@ I18N.merge('ko',{
   "npc.persona.herbKeeper.service":"“벤 풀에서 달허브를 가져오렴. 배도 채우고 삯도 챙겨주마.”",
   "npc.persona.herbKeeper.questNeed":"“달허브 말이다, 얘야. {need}개면 되고, 지금 {have}개 있구나.”",
   "npc.persona.herbKeeper.scare":"“어머나! 이 늙은 귀가 과녁은 아니란다!”",
-  "npc.persona.herbKeeper.escalate":"“또?! 왕께 이를 거야. 아, 앉으세요, 폐하.”",
+  "npc.persona.herbKeeper.escalate":"“또?! 왕께 이를 거야. 아, 쉬세요, 폐하.”",
   "npc.persona.citizenBook.greet1":"“앗! 폐하. 죄송합니다, 왕궁 계단 얘기를 세 쪽째 읽고 있었어요.”",
   "npc.persona.citizenBook.greet2":"“대로를 두 번 잰 거 아세요? 두 번째 측량사가 첫 번째랑 싸웠대요.”",
   "npc.persona.citizenBook.idle":"“갈라진 바위엔 뭔가 숨어 있고, 망치가 연대요. 여백에서 읽었습니다.”",
@@ -3811,7 +3838,7 @@ I18N.merge('ko',{
   "npc.persona.secretMerchant.service":"“가격은 가격입니다, 폐하. 포장해서 부풀리지 않습니다.”"
 });
 I18N.merge('ja',{
-  "npc.persona.sage.greet1":"「少しお座りください、陛下。急いで覚えた呪文は長持ちしません。」",
+  "npc.persona.sage.greet1":"「少しお休みください、陛下。急いで覚えた呪文は長持ちしません。」",
   "npc.persona.sage.greet2":"「また来られましたね。よろしい。魔法は戻ってくる者を覚えています。」",
   "npc.persona.sage.idle":"「炎か、月明かりか、忍耐か。光って見えるものより、続けられる稽古をお選びください。」",
   "npc.persona.sage.service":"「稽古の証ひとつと授業料を。あとは私が直接お教えします。」",
@@ -3823,7 +3850,7 @@ I18N.merge('ja',{
   "npc.persona.armorer.greet2":"「その紐、また曲がってます。擦れる前にこちらへ。」",
   "npc.persona.armorer.idle":"「立派な兜でも前が見えなければ無用です。合うことが先、輝きは後。」",
   "npc.persona.armorer.service":"「兜、ローブ、ブーツ、護符。出る前にひとつずつ合わせましょう。」",
-  "npc.persona.grocer.greet1":"「陛下！　座って座って。朝ごはんを忘れた狩りの顔ですよ。」",
+  "npc.persona.grocer.greet1":"「陛下！　どうぞどうぞ。朝ごはんを忘れた狩りの顔ですよ。」",
   "npc.persona.grocer.greet2":"「匂います？　月パンです。窯が朝から自慢してて。」",
   "npc.persona.grocer.idle":"「腹ペコの英雄は勇敢な決断も、とんでもない決断もします。だいたいその順で。」",
   "npc.persona.grocer.service":"「薬と日用品はここ。薬はいつでも買い戻します。装備はそれぞれの売り場へどうぞ。」",
@@ -3845,7 +3872,7 @@ I18N.merge('ja',{
   "npc.persona.gardener.greet2":"「ブーツに庭の土が。私より植物が先に気づきました。」",
   "npc.persona.gardener.idle":"「育つ価値のあるものは、急かされるのが好きではありません。」",
   "npc.persona.gardener.service":"「薬草と相談は室内が安全です。王室庭園は今や狩り場ですから。」",
-  "npc.persona.doctor.greet2":"「座ってください、陛下。まず呼吸、英雄ぶるのはその後です。」",
+  "npc.persona.doctor.greet2":"「お休みください、陛下。まず呼吸、英雄ぶるのはその後です。」",
   "npc.persona.doctor.idle":"「痛みは知らせです。無視しても勇敢にはなりません。」",
   "npc.persona.doctor.service":"「どこを傷めたか見せてください。今日治せるものは今日治しましょう。」",
   "npc.persona.keeper.greet1":"「陛下。箱は封をして札を付け、置かれた場所にそのままあります。」",
@@ -3874,7 +3901,7 @@ I18N.merge('ja',{
   "npc.persona.herbKeeper.service":"「刈った草から月草を持ってきな。腹も財布も満たしてあげる。」",
   "npc.persona.herbKeeper.questNeed":"「月草だよ。{need}あればいい。今は{have}だね。」",
   "npc.persona.herbKeeper.scare":"「まあ！　この年寄りの耳は的じゃないよ！」",
-  "npc.persona.herbKeeper.escalate":"「また？！　王様に言いつけるよ。ああ、座ってください、陛下。」",
+  "npc.persona.herbKeeper.escalate":"「また？！　王様に言いつけるよ。ああ、お休みください、陛下。」",
   "npc.persona.citizenBook.greet1":"「あっ！　陛下。すみません、宮殿の階段の話を三頁読んでいて。」",
   "npc.persona.citizenBook.greet2":"「大通りを二度測ったの、知ってます？　二人目の測量士が一人目と喧嘩したそうです。」",
   "npc.persona.citizenBook.idle":"「ひびの入った岩には何か隠れていて、槌で開くそうです。余白で読みました。」",
@@ -3893,7 +3920,7 @@ I18N.merge('ja',{
   "npc.persona.secretMerchant.service":"「値段は値段です、陛下。飾って膨らませません。」"
 });
 I18N.merge('zh',{
-  "npc.persona.sage.greet1":"“先坐一会儿，陛下。赶着学会的咒语，往往留不住。”",
+  "npc.persona.sage.greet1":"“先歇一会儿，陛下。赶着学会的咒语，往往留不住。”",
   "npc.persona.sage.greet2":"“您又来了。很好。魔法记得愿意回来的人。”",
   "npc.persona.sage.idle":"“火焰、月光，还是耐心？选您能坚持练的，不要只选看起来耀眼的。”",
   "npc.persona.sage.service":"“带一个课程点和学费来。剩下的，我亲自教您。”",
@@ -3905,7 +3932,7 @@ I18N.merge('zh',{
   "npc.persona.armorer.greet2":"“那根带子又歪了。磨破之前过来。”",
   "npc.persona.armorer.idle":"“再好的头盔，看不见路也没用。合身第一，闪亮第二。”",
   "npc.persona.armorer.service":"“头盔、长袍、靴子、护符。离开之前，我们一件件试合身。”",
-  "npc.persona.grocer.greet1":"“陛下！坐，坐。您这脸一看就是没吃早饭去打猎了。”",
+  "npc.persona.grocer.greet1":"“陛下！请进，请进。您这脸一看就是没吃早饭去打猎了。”",
   "npc.persona.grocer.greet2":"“闻到了吗？月亮面包。烤箱一上午都在显摆。”",
   "npc.persona.grocer.idle":"“饿着肚子的英雄会做勇敢的决定，也会做糊涂的决定。通常是这个顺序。”",
   "npc.persona.grocer.service":"“药水和杂货在这儿，药水随时可以卖回给我。装备得去它自己的柜台。”",
@@ -3927,7 +3954,7 @@ I18N.merge('zh',{
   "npc.persona.gardener.greet2":"“您靴子上有花园的土。植物比我先发现。”",
   "npc.persona.gardener.idle":"“值得生长的东西，都不喜欢被催。”",
   "npc.persona.gardener.service":"“草药和咨询在室内更安全。王室花园现在是猎场。”",
-  "npc.persona.doctor.greet2":"“坐下，陛下。先呼吸，逞英雄往后放。”",
+  "npc.persona.doctor.greet2":"“歇会儿，陛下。先呼吸，逞英雄往后放。”",
   "npc.persona.doctor.idle":"“疼痛是信号。无视它并不会让您更勇敢。”",
   "npc.persona.doctor.service":"“让我看看伤在哪儿。今天能治的，今天治。”",
   "npc.persona.keeper.greet1":"“陛下。您的箱子封好了，贴了标签，还在您放下的地方。”",
@@ -3956,7 +3983,7 @@ I18N.merge('zh',{
   "npc.persona.herbKeeper.service":"“从割下的草里带月草来，我让你吃饱，也拿到报酬。”",
   "npc.persona.herbKeeper.questNeed":"“月草，孩子。{need}株就够，你现在有{have}株。”",
   "npc.persona.herbKeeper.scare":"“哎呀！我这老耳朵可不是靶子！”",
-  "npc.persona.herbKeeper.escalate":"“又来？！我要告诉国王。哦，坐下吧，陛下。”",
+  "npc.persona.herbKeeper.escalate":"“又来？！我要告诉国王。哦，歇会儿吧，陛下。”",
   "npc.persona.citizenBook.greet1":"“啊！陛下。抱歉，我正读宫殿台阶读到第三页。”",
   "npc.persona.citizenBook.greet2":"“您知道大街量过两次吗？第二个测量员和第一个吵起来了。”",
   "npc.persona.citizenBook.idle":"“裂开的岩石里藏着东西，锤子能打开。我在页边读到的。”",
@@ -8888,7 +8915,7 @@ I18N.init();
    on lay/*.webp.txt URLs): bump ONLY when asset file contents change —
    raising it with unchanged assets just forces 344 re-downloads.
    NOTE: FM.version in src/freemap.js must be kept equal to MR_BUILD. */
-var MR_BUILD='v2.248',MR_ASSET_V='210'; /*DEPLOY246 PROP246, Jun approval 2026-12-26 00:57 KST*/
+var MR_BUILD='v2.249',MR_ASSET_V='210'; /*DEPLOY246 PROP246, Jun approval 2026-12-26 00:57 KST*/
 const cv=document.createElement('canvas');document.body.appendChild(cv);
 const ctx=cv.getContext('2d',{alpha:false});/*HEAT108 opaque: cheaper compositing*/
 if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
@@ -22993,7 +23020,7 @@ if(typeof window!=='undefined')window.__hybrid136={H:H136,
 // points are the biome tile canvases below).
 const FM={props:[],active:[],activeZ:[],chunks:new Map(),activeChunks:new Set(),
  hash:new Map(),hashDirty:true,delta:{},zone:null,spawnT:0,chunkT:0,
- channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.248'}; /*MAP169 BUG191 = MR_BUILD*/
+ channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.249'}; /*MAP169 BUG191 = MR_BUILD*/
 try{FM.retreatFound=(Z135.save&&Z135.save.retreat)||{}}catch(e){}
 /*PROP241 (Jun 2026-12-25 23:05 KST 실기기: 사냥터 사물이 무분별하고
   엉성해 불편). Hunting props are planned per district, not sprinkled:
@@ -27161,6 +27188,61 @@ const INT210_GLOW_EDGE=(typeof K210_PAL!=='undefined'?K210_PAL.glowEdge:'rgba(25
 const INT210_CONTACT='rgba(3,5,18,.42)';
 const INTERIOR174={active:false,facility:null,returnPos:null,near:null,
  nearId:null,line:'',enterT:0,exitCd:0}; /*NPC188 persona line chosen on approach*/
+/*FIX253 panel fit indoors: at 1280x720 the bank panel's last
+  button (CLAIM INTEREST) and the magic shop list were cut at
+  the panel fold with no visible scroll affordance (blind
+  review). Wider panel indoors = fewer wrapped lines = the
+  whole bank panel fits; a styled scrollbar + bottom padding
+  make any remaining scroll obvious instead of a cut button. */
+if(typeof document!=='undefined'&&document.head){
+ const _ps253=document.createElement('style');
+ _ps253.textContent='body.interior174 #panelBox{width:min(94vw,780px);'+
+  'padding-bottom:26px;scrollbar-width:thin;'+
+  'scrollbar-color:#d4af37 rgba(255,255,255,.08)}'+
+  'body.interior174 #panelBox::-webkit-scrollbar{width:10px}'+
+  'body.interior174 #panelBox::-webkit-scrollbar-thumb{'+
+  'background:#d4af37;border-radius:5px}'+
+  'body.interior174 #panelBox::-webkit-scrollbar-track{'+
+  'background:rgba(255,255,255,.08);border-radius:5px}'+
+  /*RIGPOSE (stage4b): phones hid the bottom action button
+    entirely (max-width:900 rule), leaving only the top strip
+    and a tiny EXIT. Indoors there is no combat thumb cluster,
+    so the verb pill gets a real touch target at bottom
+    centre whenever the context strip is actionable. */
+  /*RIGPOSE2: bottom-centre sat on the king at the spawn/exit
+    point (mobile palace/hospital: only ears visible). The
+    verb pill moves to the right thumb zone above the EXIT
+    pill; the centre column stays clear of the player. */
+  '@media(max-width:900px){body.interior174:not(.panelOn)'+
+  ':not(.overlayOn):has(#contextBar.actionable) #z135Btn{'+
+  'display:block!important;left:auto!important;'+
+  'right:calc(12px + var(--safeR,0px))!important;transform:none!important;'+
+  'bottom:calc(88px + var(--safeB,0px))!important;'+
+  'min-height:52px;min-width:156px;width:max-content;max-width:calc(100vw - 24px);font-size:16px;z-index:41}'+
+  'body.interior174 #z135Btn:active{transform:scale(.97)!important}}'+
+  /*PANELBAG (rigpose2 items 5/6): the old shop-only ::after
+    scroll hint showed on every shop panel, including the
+    one-row bakery, and the stable gutter left a dead track on
+    panels that fit (bank). The hint is now measured in ui.js
+    (.canScroll only while content really runs below the fold)
+    for every panel; no gutter is reserved when nothing scrolls.
+    Exit dedupe: indoors the bottom verb pill is the ONE verb
+    control (LEAVE/TALK/BROWSE); the top strip keeps title+sub
+    only, so its verb chip is hidden here. The strip stays
+    .actionable (verb still set in interiorContext174), which
+    is what keeps the mobile pill visible in the rule above -
+    pill position/size unchanged, so the mobile LEAVE-clear-of-
+    player PASS holds. The canvas EXIT pill is gone (draw code). */
+  'body.interior174 #panelBox{scroll-padding-bottom:44px}'+
+  'body.interior174 #contextBar .ctxVerb{display:none!important}'+
+  'body.interior174 #panelBox .shopGrid .itemCard{min-height:52px;padding:5px 9px}'+'body.interior174 #panelBox .sub{margin-bottom:8px}'+/*SCOPE-REDUCE: desktop verb pill pinned bottom-right corner (was 50%+265px: overlapped realty desk corner + exit chevrons); min-width scoped so mobile pill unchanged*/'@media(min-width:901px){body.interior174 #z135Btn{left:auto!important;right:24px!important;transform:none!important;bottom:22px!important}}'+'body.interior174 #panelBox .itemCard .act .somCoin{'+
+  'display:inline-block;margin:0 3px;vertical-align:-.22em}'+
+  /*shop panel: FREE / then 300 overlapped on one line*/
+  'body.interior174 #panelBox .itemCard .act{line-height:1.3!important;'+'text-align:center;'+
+  'text-align:center}'+
+  'body.interior174 #panelBox .chestCard .act{flex-direction:column;'+'align-items:center;justify-content:center}'+'body.interior174 #panelBox .itemCard .act small{display:block;'+
+  'margin-top:3px;line-height:1.3!important}';
+ document.head.appendChild(_ps253)}
 const INTERIOR174_ROOMS={
  /*SHOP174: separate shop buildings, one NPC each - the interior
    honours that split instead of reuniting the counters.*/
@@ -27179,7 +27261,7 @@ const INTERIOR174_ROOMS={
   rug:'#6e2438',accent:'#ffb3a0',
   npcs:[{id:'armorer',label:'ARMORER',role:'Armor & charms',
    img:'npcArmorer',x:600,y:318}]},
- 'shop-grocer':{title:'♛ BAKERY',sub:'Potions & sundries',
+ 'shop-grocer':{title:'♛ BAKERY',sub:'Bread, potions & sundries',
   wall:'#4a3420',wall2:'#2c1e10',floor:'#6b4e30',floor2:'#573e26',
   rug:'#8e5a2a',accent:'#ffd9a0',
   npcs:[{id:'grocer',label:'BAKER',role:'Potions & sundries',
@@ -27227,7 +27309,7 @@ const INTERIOR174_ROOMS={
   /*NPC175: the librarian keeps records indoors in the kingdom - the
     Royal Library stacks are a hunting ground, not a reading room
     with a shop counter.*/
-  npcs:[{id:'librarian',label:'ROYAL LIBRARIAN',role:'Archive records · library counsel',
+  npcs:[{id:'librarian',label:'ROYAL LIBRARIAN',role:'Archive records',
    img:'npcRoyalLibrarian' /*NPC176 dedicated art*/,x:400,y:318},
   {id:'editor',label:'NEWS EDITOR',role:'Moon Herald News Agency',
    img:'npcNewsEditor',x:600,y:318}, /*NEWS179*/
@@ -27494,7 +27576,23 @@ function interiorSprite199(k,cx,bottom,w,flip,noShadow){
 function interiorActive174(){return !!INTERIOR174.active}
 function interiorRoom174(){return INTERIOR174_ROOMS[INTERIOR174.facility]||null}
 function interiorNpcs174(){const r=interiorRoom174();if(!r)return[];
- return r.npcs.map(n=>Object.assign({kind:'interiorNpc'},n))}
+ /*PROP253: in plate rooms the NPC stands behind the baked
+   counter (data/interior212 npcs212, design space), not at the
+   old procedural row y=318 that floated him over the vault
+   door / throne back / shelves.*/
+ return r.npcs.map(n=>{const o=Object.assign({kind:'interiorNpc'},n);
+  let _platePos=null;
+  if(typeof int212NpcPos212==='function'){
+   _platePos=int212NpcPos212(INTERIOR174.facility,n.id);
+   if(_platePos){o.x=_platePos.x;o.y=_platePos.y}}
+  /*PANELBAG rollback bank (rigpose2 item 8): with plates off
+    (?prop253=0) the banker stands centre-back at y=318 and the
+    top BANK label strip covered his head. Procedural bank only:
+    banker+counter (counter/talk/solids all derive from o.y)
+    move 56 south, head clears the strip bottom (~106 screen
+    px) with margin; plate rooms keep their measured anchors. */
+  if(!_platePos&&INTERIOR174.facility==='bank')o.y+=92; /*SCOPE-REDUCE rollback: counter+banker further south so top strip clears vault wheel, waist meets counter top*/
+  return o})}
 function interiorExit174(){return{kind:'interiorExit',label:'EXIT',
  role:'Back to the kingdom',x:600,y:interiorGeo209().bottom-42}}
 function enterInterior174(facility,building){
@@ -27512,6 +27610,7 @@ function enterInterior174(facility,building){
  P.dashT=0;P.dashMoveT=0;G.atkHeld146=false;G.atkAim146=null;
  if(facility.startsWith('shop-')){G._insideShop173=true;
   G._shopNpc=room.npcs[0].id;G._shopBuilding=room.npcs[0].id}
+ if(typeof int212Load212==='function')int212Load212(facility); /*PROP253 plate first, no procedural flash*/
  if(typeof loadAsset128==='function'){
   for(const n of room.npcs)if(n.img)loadAsset128(n.img); /*NPC175 every counter*/
   for(const k in INTART199_ASSETS)loadAsset128(k); /*INTART199 furniture*/
@@ -27525,7 +27624,9 @@ function enterInterior174(facility,building){
    the banker because __ui171Context only updated on the next
    step tick (and not at all while paused/teleported by QA).*/
  if(typeof z135UiTick==='function')z135UiTick();
- msg(room.title+' · '+room.sub);sfx('buy');
+ if(typeof ui171Arbitrate==='function')ui171Arbitrate(); /*K29FIX strip sync on entry*/
+ if(typeof MSGQ!=='undefined')MSGQ.length=0;G.msg='';G.msgT=0; /*K29NORTH no stale facility msg*/
+ /*K29NORTH no enter msg: context strip names the facility*/sfx('buy');
  return true}
 function exitInterior174(){
  if(!INTERIOR174.active)return false;
@@ -27541,7 +27642,9 @@ function exitInterior174(){
   document.body.classList.remove('interior174');
  Z135.near=null;
  if(typeof z135UiTick==='function')z135UiTick(); /*FIX208 see enter*/
- msg(t('msg.solOMoonKingdom'));sfx('buy');
+ if(typeof ui171Arbitrate==='function')ui171Arbitrate(); /*K29FIX strip sync on exit*/
+ if(typeof MSGQ!=='undefined')MSGQ.length=0;G.msg='';G.msgT=0; /*K29NORTH*/
+ /*K29NORTH no exit msg over the next room's label*/sfx('buy');
  return true}
 function interiorReset174(){
  if(typeof furn213Reset213==='function')furn213Reset213(); /*FURN213*/
@@ -27562,8 +27665,10 @@ function interiorSolids174(){
  const base212=(typeof int212Solids212==='function')
   ?int212Solids212(f):null;
  const base=base212||interiorSolidsBase174(f),g=interiorGeo209(),out=[];
- for(const [x,y,w,h] of base){const a=interiorMap209(x,y),
-   b=interiorMap209(x+w,y+h);
+ for(const [x,y,w,h] of base){
+  /*PROP253: plate solids are design space = plate fractions*/
+  const a=base212?int212Map212(x,y,f):interiorMap209(x,y),
+   b=base212?int212Map212(x+w,y+h,f):interiorMap209(x+w,y+h);
   out.push([a.x,a.y,Math.max(30,b.x-a.x),Math.max(24,b.y-a.y)])}
  /*INT209: south dressing is solid at its feet (was walk-through:
    the king crossed benches/cauldrons like a ghost). Feet strip
@@ -27605,23 +27710,25 @@ function interiorCollide174(){
    const dl=P.x-x,dr=x+w-P.x,dt=P.y-y,db=y+h-P.y,m=Math.min(dl,dr,dt,db);
    if(m===dl)P.x=x-r;else if(m===dr)P.x=x+w+r;
    else if(m===dt)P.y=y-r;else P.y=y+h+r}}
+ const _npcR=54*(typeof int212Scale212==='function'?int212Scale212():1);
  for(const n of interiorNpcs174()){
   const dx=P.x-n.x,dy=P.y-n.y,d=Math.hypot(dx,dy);
-  if(d>0&&d<54){P.x=n.x+dx/d*54;P.y=n.y+dy/d*54}}
+  if(d>0&&d<_npcR){P.x=n.x+dx/d*_npcR;P.y=n.y+dy/d*_npcR}}
  P.x=Math.max(x0+r,Math.min(x1-r,P.x));
  P.y=Math.max(262+r,Math.min(Math.abs(P.x-600)<64?g.bottom-14
   :g.bottom-55-r,P.y))}
 function interiorNearest174(){
  let best=null,bd=1e9;
- const svc212=(typeof int212Service212==='function')
-  ?int212Service212(INTERIOR174.facility):null;
- const svcM212=svc212?interiorMap209(svc212[0],svc212[1]):null;
+ const _s212=(typeof int212Scale212==='function')?int212Scale212():1;
+ const _plate212=typeof INT212_ON!=='undefined'&&INT212_ON;
  for(const n of interiorNpcs174()){
-  /*talk across the counter: measure to the counter front, not the NPC;
-    INT212 measures to the floor-plan service point instead*/
-  const d=svcM212?Math.hypot(P.x-(svcM212.x+(n.x-600)),P.y-svcM212.y)
+  /*talk across the counter: measure to the counter front, not
+    the NPC. PROP253 plate rooms: front point is just south of
+    the NPC's baked counter, scaled with the plate (the old
+    service-point offset put the hospital prompt on the bed).*/
+  const d=_plate212?Math.hypot(P.x-n.x,P.y-(n.y+78*_s212))
    :Math.hypot(P.x-n.x,P.y-(n.y+118));
-  if(d<150&&d<bd){best=n;bd=d}}
+  if(d<165*_s212&&d<bd){best=n;bd=d}}
  const ex=interiorExit174(),de=Math.hypot(P.x-ex.x,P.y-ex.y);
  if(de<130&&de<bd)best=ex;
  /*FURN213: furniture prompt when clearly nearer than NPC/exit*/
@@ -27691,9 +27798,22 @@ function interiorAct174(){
 function interiorContext174(){
  if(!INTERIOR174.active||G.title||G.over||G.panel||G.paused)return null;
  const room=interiorRoom174(),p=INTERIOR174.near;
- if(p&&p.kind==='furniture213')return furn213Context213(p); /*FURN213*/
- if(p)return{title:(p.kind==='interiorExit'?'☾ ':'♛ ')+p.label,
-  sub:p.role||'',verb:p.kind==='interiorExit'?'▶ LEAVE':'☾ TALK'};
+ /*K29NORTH: the strip always names the facility the king is in;
+   near NPC/exit/furniture goes in the sub line + verb, so the
+   label can never read as a different facility (review F3/5).*/
+ if(p&&p.kind==='furniture213'){
+  const fc=furn213Context213(p);
+  return{title:room.title,sub:(fc&&fc.title)||room.sub,
+   verb:(fc&&fc.verb)||null}}
+ /*SCOPE-REDUCE (anchor2 item6): exit showed EXIT in the top
+   strip AND a LEAVE pill - one function, two labels. The
+   strip keeps the room sub; LEAVE pill is the single exit
+   control (desktop and mobile alike).*/
+ if(p&&p.kind==='interiorExit')return{title:room.title,
+  sub:room.sub,verb:'▶ LEAVE'};
+ if(p)return{title:room.title,
+  sub:p.label+(p.role?' · '+p.role:''),
+  verb:'☾ TALK'};
  return{title:room.title,sub:room.sub,verb:null}}
 /* ---- drawing ----------------------------------------------------------*/
 function interiorRR174(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
@@ -27736,6 +27856,9 @@ function interiorNpcMotion200(n,now){
   work:(Math.sin(now*m.tempo+ph)+1)/2}}
 function interiorNpcEffect200(n,now,mo){
  if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return;
+ /*K29JUNCTION2 floating coin/ticker/paper icons only while
+   the player is at that NPC, never ambient room clutter*/
+ if(!(INTERIOR174.near&&INTERIOR174.near.kind==='interiorNpc'&&INTERIOR174.near.id===n.id))return;
  const x=n.x,y=n.y,t=now*mo.tempo+mo.phase;
  ctx.save();ctx.lineCap='round';
  const dot=(dx,dy,r,c,a)=>{ctx.globalAlpha=a;ctx.fillStyle=c;
@@ -27774,10 +27897,11 @@ function interiorNpcEffect200(n,now,mo){
    py=y-78-Math.sin(t*.9+i*.9)*10-i*3;
    i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke();
   dot(100,-96-Math.sin(t*.9+5.4)*10,3.4,INT210_GOLD,.95)}
- else if(mo.kind==='pulse'){const p=1+Math.sin(t*2)*.18;
-  ctx.globalAlpha=.75;ctx.fillStyle='#ff8fa3';
-  ctx.fillRect(x+52-4*p,y-92-13*p,8*p,26*p);
-  ctx.fillRect(x+52-13*p,y-92-4*p,26*p,8*p)}
+ else if(mo.kind==='pulse'){const p=1+Math.sin(t*2)*.15;
+  /*FIX253: was a big pink cross floating beside the head*/
+  ctx.globalAlpha=.55;ctx.fillStyle='#ff8fa3';
+  ctx.fillRect(x+40-3*p,y-56-9*p,6*p,18*p);
+  ctx.fillRect(x+40-9*p,y-56-3*p,18*p,6*p)}
  else if(mo.kind==='key'||mo.kind==='keys'){
   const sw=Math.sin(t)*.5;
   ctx.globalAlpha=.95;ctx.strokeStyle=INT210_GOLD;ctx.lineWidth=3.4;
@@ -27790,20 +27914,18 @@ function interiorNpcEffect200(n,now,mo){
    ctx.moveTo(x+56+Math.cos(a)*20,y-66+Math.sin(a)*20);
    ctx.lineTo(x+56+Math.cos(a)*20+7,y-66+Math.sin(a)*20+3);ctx.stroke()}}
  else if(mo.kind==='pages'||mo.kind==='paper'){
-  for(let i=0;i<3;i++){const p=((now*.55+i/3)%1);
-   ctx.save();ctx.translate(x+52,y-58);ctx.rotate(-.5+p*1.0);
-   ctx.globalAlpha=.9;ctx.fillStyle='#f6ecd4';
-   ctx.fillRect(-3,-24,26,34);ctx.strokeStyle='#b39b62';ctx.lineWidth=1.4;
-   ctx.strokeRect(-3,-24,26,34);
-   ctx.strokeStyle='rgba(90,70,30,.55)';
-   for(let l=0;l<3;l++){ctx.beginPath();
-    ctx.moveTo(2,-16+l*8);ctx.lineTo(18,-16+l*8);ctx.stroke()}
-   ctx.restore()}}
+  /*PANELBAG (rigpose2 item 8): the shuffling-paper effect drew
+    a white sheet at x+52,y-58, detached from both hands - in
+    parliament it floated between librarian and king and read
+    as a defect. Librarian/editor/clerk sprites already hold
+    book, scroll and quill, so no loose paper is drawn; the
+    lean/breath motion still carries the work. */}
  ctx.restore()}
 function interiorDrawNpc174(n,now){
  const im=IMG[n.img],ready=im&&im.complete&&im.naturalWidth;
  const mo=interiorNpcMotion200(n,now);
- shadow(n.x,n.y,48); /*K210-INT 0.75T at the feet line*/
+ const _s=(typeof int212Scale212==='function')?int212Scale212():1; /*PROP253 plate scale*/
+ shadow(n.x,n.y,48*_s); /*K210-INT 0.75T at the feet line*/
  if(ready){
   /*dedicated art: 512 canvas, feet baseline y=500. Drawn 176px tall so
     the NPC reads the same size as the king (175px draw box).
@@ -27813,12 +27935,12 @@ function interiorDrawNpc174(n,now){
    const cell=im.naturalWidth/8;
    ctx.drawImage(im,2*cell,0,cell,cell,n.x-81,n.y-162,162,162)}
   else{
-   ctx.save();ctx.beginPath();ctx.rect(n.x-110,n.y-22,220,40);ctx.clip();
-   ctx.drawImage(im,n.x-88,n.y-172,176,176);ctx.restore();
-   ctx.save();ctx.beginPath();ctx.rect(n.x-110,n.y-196,220,182);ctx.clip();
-   ctx.translate(n.x,n.y-14);ctx.rotate(mo.lean+mo.nod);
-   ctx.scale(1,1+mo.breath);ctx.translate(-n.x,-(n.y-14));
-   ctx.drawImage(im,n.x-88,n.y-172,176,176);ctx.restore()}
+   ctx.save();ctx.beginPath();ctx.rect(n.x-110*_s,n.y-22*_s,220*_s,40*_s);ctx.clip();
+   ctx.drawImage(im,n.x-88*_s,n.y-172*_s,176*_s,176*_s);ctx.restore();
+   ctx.save();ctx.beginPath();ctx.rect(n.x-110*_s,n.y-196*_s,220*_s,182*_s);ctx.clip();
+   ctx.translate(n.x,n.y-14*_s);ctx.rotate(mo.lean+mo.nod);
+   ctx.scale(1,1+mo.breath);ctx.translate(-n.x,-(n.y-14*_s));
+   ctx.drawImage(im,n.x-88*_s,n.y-172*_s,176*_s,176*_s);ctx.restore()}
   interiorNpcEffect200(n,now,mo)}
  else{ /*loading fallback: robed stand-in, never invisible*/
   ctx.save();ctx.translate(n.x,n.y);ctx.rotate(mo.lean);ctx.scale(1,1+mo.breath);
@@ -27848,11 +27970,11 @@ function interiorDrawNpc174(n,now){
      the screen too (side menu / SOM corner).*/
    const v=INTERIOR174._view201||{scale:1,cx:600,cy:380,vw:1200,vh:760};
    const sx=(n.x-(v.cx-v.vw/2))*v.scale,sy=(n.y-(v.cy-v.vh/2))*v.scale;
-   let bx=n.x,by=n.y-202-bh; /*world top-left anchor centre/top*/
+   let bx=n.x,by=n.y-166*_s-bh; /*world top-left anchor centre/top*/
    const topLim=112/v.scale+(v.cy-v.vh/2); /*world y of strip bottom*/
    if(by<topLim){ /*beside the head, side with more room*/
     const side=sx<W/2?1:-1;
-    bx=n.x+side*(tw/2+96);by=n.y-196;
+    bx=n.x+side*(tw/2+96*_s);by=n.y-196*_s;
     if(by<topLim)by=topLim}
    const xLimL=(v.cx-v.vw/2)+8/v.scale+tw/2;
    const xLimR=(v.cx+v.vw/2)-8/v.scale-tw/2;
@@ -27863,7 +27985,7 @@ function interiorDrawNpc174(n,now){
    ctx.beginPath();
    const tailX=Math.max(bx-tw/2+14,Math.min(bx+tw/2-14,n.x));
    ctx.moveTo(tailX-7,by+bh-1);ctx.lineTo(tailX+7,by+bh-1);
-   ctx.lineTo(n.x,n.y-190);ctx.closePath();
+   ctx.lineTo(n.x,n.y-140*_s);ctx.closePath(); /*ANCHOR2 tail tip on the speaker's head, not empty air*/
    ctx.fillStyle='rgba(255,252,240,.96)';ctx.fill();
    ctx.fillStyle='#2a2118';
    lines.forEach((l,i)=>ctx.fillText(tr(l),bx,by+22+i*20));
@@ -27877,7 +27999,7 @@ function interiorDrawCounter174(n,room){
    the same floor line (n.y+106), feet hidden behind it. Collision
    rect (interiorCollide174) and talk distance are unchanged -
    this is the visual front only.*/
- const x=n.x-112,y=n.y-16,w=224,h=104; /*K210-INT 3.5T x 1.625T front*/
+ const x=n.x-112,y=n.y-16-((typeof INT212_ON!=='undefined'&&INT212_ON)?0:40),w=224,h=104; /*ANCHOR2 rollback: counter top meets the waist, no floating torso gap*/ /*K210-INT 3.5T x 1.625T front*/
  /*INTART199: dedicated counter art replaces the code-drawn body;
    trade goods below still draw on its top surface. Fallback is
    the procedural counter until the image arrives.*/
@@ -28067,7 +28189,8 @@ function interiorDrawPlayer174(){
  /*FURN213: seated/lying pose replaces the walk sprite*/
  if(typeof furn213DrawPlayer213==='function'&&furn213DrawPlayer213())
   return;
- shadow(P.x,P.y+2,48); /*K210-INT one 0.75T contact, was double*/
+ const _ps=(typeof int212Scale212==='function')?int212Scale212():1; /*PROP253*/
+ shadow(P.x,P.y+2,48*_ps); /*K210-INT one 0.75T contact, was double*/
  const look=buildLook(),im=look.walk||IMG.kingBase;
  const ok=im&&(im.complete===undefined||(im.complete&&im.naturalWidth!==0));
  if(!ok){ctx.save();ctx.fillStyle='#263069';ctx.strokeStyle=INT210_GOLD;
@@ -28082,7 +28205,7 @@ function interiorDrawPlayer174(){
   :(((P.frame|0)%4)+4)%4;
  const cell=im.width/cols,dir=Math.max(0,Math.min(3,P.dir|0));
  ctx.drawImage(im,fr*cell,dir*cell,cell,cell,
-  P.x-87.5,P.y+8-157,175,175)}
+  P.x-87.5*_ps,P.y+(8-157)*_ps,175*_ps,175*_ps)}
 function interiorColumn209(x,baseY,h,room){
  /*INT209 palace colonnade: code-drawn architecture (shaft fluting,
    capital, plinth) so the hall has structure, not just props.
@@ -28113,10 +28236,36 @@ function renderInterior174(){
  const L=600-g209.half,R=600+g209.half,TOP=g209.top,BOT=g209.bottom;
  /*INT209 per-room zoom: palace pulled back so the hall reads big,
    shops close-in so they read small; user zoom still multiplies*/
- const scale=viewScale81()*g209.zoom,vw=W/scale,vh=H/scale;
- const cx=vw>=R-L?600:Math.max(L+vw/2,Math.min(R-vw/2,P.x));
- const cy=vh>=BOT-TOP?(TOP+BOT)/2
-  :Math.max(TOP+vh/2,Math.min(BOT-vh/2,P.y-70));
+ let scale=viewScale81()*g209.zoom;
+ let cx,cy;
+ /*FIX253 plate rooms: frame the WHOLE furnished plate, fixed.
+   The follow camera cropped the plate differently as the king
+   walked north (sit on the throne = chandelier appears, throne
+   grows: read as a background pop), cut the throne/NPC/buttons
+   on mobile landscape, left letterbox bands around the four
+   shop plates, and cut the securities chart + storage prompt
+   icon at the top edge. A furnished room is one composed
+   picture; fit it (16:9 plate fills a 16:9 screen exactly,
+   wider phones get the surround gradient at the sides, never
+   a cut scene). King screen size becomes ~equal in every room. */
+ const _pb253=(typeof INT212_ON!=='undefined'&&INT212_ON&&
+  typeof int212PlateBox212==='function')
+  ?int212PlateBox212(f209):null;
+ if(_pb253){scale=Math.min(W/_pb253.w,H/_pb253.h);
+  /*RIGPOSE (stage4b): wide phones (844x390) left broad dark
+    pillarbox bands. Zoom up to 16% toward cover, cropping
+    mostly ceiling, so the room fills the screen and the
+    floor/exit/buttons stay in frame. 16:9 is unchanged. */
+  const _cover=Math.max(W/_pb253.w,H/_pb253.h);
+  if(_cover>scale)scale=Math.min(_cover,scale*1.16);
+  cx=600;cy=(TOP+BOT)/2;
+  const _cropH=_pb253.h-H/scale;
+  if(_cropH>0)cy+=_cropH*.30}
+ const vw=W/scale,vh=H/scale;
+ if(!_pb253){
+  cx=vw>=R-L?600:Math.max(L+vw/2,Math.min(R-vw/2,P.x));
+  cy=vh>=BOT-TOP?(TOP+BOT)/2
+   :Math.max(TOP+vh/2,Math.min(BOT-vh/2,P.y-70))}
  INTERIOR174._view201={scale,cx,cy,vw,vh}; /*UI201 bubble clamp*/
  ctx.fillStyle='#070b1e';ctx.fillRect(0,0,W,H);
  ctx.save();ctx.scale(scale,scale);ctx.translate(vw/2-cx,vh/2-cy);
@@ -28282,13 +28431,27 @@ function renderInterior174(){
  ctx.strokeStyle=room.accent;ctx.lineWidth=3;
  ctx.beginPath();ctx.moveTo(L,BOT-30);ctx.lineTo(536,BOT-30);
  ctx.moveTo(664,BOT-30);ctx.lineTo(R,BOT-30);ctx.stroke()}
- ctx.fillStyle=INT210_GROUND_DEEP;ctx.fillRect(536,BOT-32,128,48);
- ctx.strokeStyle=INT210_GOLD;ctx.strokeRect(536,BOT-32,128,48);
- ctx.fillStyle=INT210_GOLD;ctx.font='700 15px Cinzel,serif';
- ctx.textAlign='center';ctx.fillText('▼',600,BOT-6);
  interiorDrawPlayer174();
  if(typeof int212DrawLayers212==='function')
   int212DrawLayers212(f209,true,L,TOP,R,BOT);
+ /*PANELBAG exit dedupe (rigpose2 items 6/8): the canvas
+   EXIT pill was the third exit control on screen (top strip
+   LEAVE chip + bottom LEAVE verb pill + this). Both duplicates
+   are gone - strip chip hidden in the CSS above, this pill
+   removed - leaving the bottom verb pill as the single LEAVE
+   control (position unchanged, mobile player-clear PASS kept)
+   plus walking out through the door gap. What remains here is
+   only a floor marking: two flat gold chevrons in the door
+   gap, drawn on the floor plane so they read as wayfinding,
+   not as another button. */
+ {const _exitY=Math.min(BOT,cy+vh/2-6);
+  ctx.save();ctx.strokeStyle='rgba(255,213,74,.55)';
+  ctx.lineWidth=3/scale;ctx.lineCap='round';ctx.lineJoin='round';
+  for(let i=0;i<2;i++){const _cy=_exitY-(26-i*13)/scale,_cw=17/scale;
+   ctx.beginPath();ctx.moveTo(600-_cw,_cy-_cw*.55);
+   ctx.lineTo(600,_cy);ctx.lineTo(600+_cw,_cy-_cw*.55);ctx.stroke()}
+  ctx.restore()}
+
  if(!_plate212)interiorDress201('southFront'); /*INT209 props in front of king*/
  if(!_plate212)for(const c of cols209)if(c.y>P.y+12)
   interiorColumn209(c.x,c.y,256,room);
@@ -28297,7 +28460,16 @@ function renderInterior174(){
    alike (same wash the kingdom floor gets outdoors), so assets
    from different generations sit in one palette. DOM HUD/bubble
    text contrast is unaffected at .13 alpha (screenshot-checked).*/
- ctx.fillStyle=INT210_MOONWASH;ctx.fillRect(L,TOP,R-L,BOT-TOP);
+ /*RIGPOSE2: wash the whole VIEW, not the room rect - the
+   room-rect wash left unwashed vertical bands at both screen
+   edges in the hospital (plate wider than the room box).
+   PANELBAG (rigpose2 item 8): in the hospital this wash stacked
+   on the plate's blue multiply grade and the pair read as a
+   dark cover over the room while DOM UI stayed bright. The
+   plate grade is softened in interior212 and the wash here
+   drops to a faint cool tint for the ward only. */
+ ctx.fillStyle=f209==='hospital'?'rgba(36,52,92,.05)':INT210_MOONWASH;
+ ctx.fillRect(cx-vw/2-4,cy-vh/2-4,vw+8,vh+8);
  ctx.restore();
  /*DOM HUD stays honest indoors: coins + one context strip*/
  const hud=document.getElementById('hud');
@@ -28329,94 +28501,114 @@ if(typeof window!=='undefined')window.__interior174={
   the NPC, south-corner furniture after the king when he stands
   behind it) plus footprint solids matching the baked zones.
   Design space stays 1200x760; plate fractions are of the
-  1280x720 furnished plate. Default OFF (?int212=1 QA only).*/
+  1280x720 furnished plate. PROP253 (2026-12-26): default ON, rollback ?prop253=0 (or
+  ?int212=0). All coordinates below are DESIGN space =
+  plate fraction x (1200,760), measured on the furnished
+  plates; src/interior212.js maps design -> room through the
+  plate cover-fit box, NOT interiorMap209 (the old mapping
+  drifted NPCs/furniture off the baked counters: banker on
+  the vault door, herald on the throne back, king sitting
+  above the seat). npcs212 = NPC feet in design space,
+  behind their baked counter; occluders.counter is a list
+  of plate-fraction counter-front crops redrawn over the
+  NPC lower body.*/
 const INT212_ROOMS={
  palace:{concept:'luxury hall',plate:'int212PalaceFurnished',plateReady:true,
   plan:'throne back-centre on dais; carpet aisle door->throne; desk left wall; petition counter right wall; shelves side walls; candelabra flanking carpet',
   glow:[[600,180,260,'255,200,110']],
-  solids:[[500,205,200,155],[70,380,280,210],[850,380,280,210],[35,170,150,300],[1015,170,150,300]],
-  service:[600,520],layers:[],
-  occluders:{counter:null,front:[[0,.50,.25,.36],[.75,.50,.25,.36]]}},
+  solids:[[470,190,260,250],[0,380,300,190],[800,410,400,190],[0,120,180,280],[1020,120,180,280]],
+  service:[600,560],layers:[],npcs212:{herald:[740,580]} /*K29NORTH full body beside counter*/,
+  occluders:{counter:[[.66,.66,.32,.12]],front:[[0,.50,.25,.28],[.66,.54,.34,.24]]}},
  bank:{concept:'marble vault room',plate:'int212BankFurnished',plateReady:true,
   plan:'vault back-centre; long counter back third, NPC space behind centre; ledger shelves left wall; safe cabinets right wall; rope queue left foreground; chest right corner; central aisle',
   glow:[[600,300,220,'255,200,110']],
-  solids:[[390,295,480,115],[35,165,300,310],[940,165,225,310],[80,465,320,155],[800,495,260,155]],
-  service:[600,525],layers:[],
-  occluders:{counter:[.34,.34,.36,.16],front:[[0,.58,.28,.30],[.66,.60,.30,.28]]}},
+  solids:[[400,350,660,170],[0,80,330,380],[950,120,250,380],[60,430,330,140],[1020,470,180,150]],
+  service:[520,615] /*RIGPOSE2 open floor south of counter front, banker visible west*/,layers:[],npcs212:{banker:[340,545]} /*K29NORTH full body beside counter*/,
+  occluders:{counter:[[.33,.54,.55,.14]],front:[[0,.56,.30,.24],[.82,.60,.18,.24]]}},
  securities:{concept:'dark trading floor',plate:'int212SecuritiesFurnished',plateReady:true,
   plan:'boards back wall; trading counter back; stools at counter sides; sofa left foreground facing boards; side table right foreground; shelves left wall; central aisle',
   glow:[[380,220,190,'120,200,255'],[820,220,190,'120,255,190']],
-  solids:[[390,315,760,115],[90,495,330,155],[875,515,230,145],[35,215,300,310]],
-  service:[600,490],layers:[],
-  occluders:{counter:[.36,.40,.58,.16],front:[[0,.60,.32,.28],[.72,.62,.28,.26]]}},
+  solids:[[330,315,820,160],[0,80,300,380],[0,470,330,180]],
+  service:[660,530],layers:[],npcs212:{broker:[470,580]} /*K29NORTH full body beside counter*/,
+  occluders:{counter:[[.27,.52,.69,.10]],front:[[0,.60,.28,.28]]}},
  hospital:{concept:'bright ward',plate:'int212HospitalFurnished',plateReady:true,
   plan:'reception back-centre; exam bed left wall; ward beds right wall row; medicine cabinet back-right; plants corners; wide central aisle',
-  glow:[[600,200,300,'220,245,255']],
-  solids:[[360,300,300,110],[0,390,300,175],[650,360,430,275],[760,205,260,185]],
-  service:[600,520],layers:[],
-  occluders:{counter:[.28,.38,.24,.16],front:[[0,.58,.24,.30],[.52,.54,.38,.36]]}},
+  /*PANELBAG: light sources, not a cover - window daylight from
+    the left wall + warm reception pool (rigpose2 item 8)*/
+  glow:[[600,200,300,'220,245,255'],[210,330,340,'190,220,255'],
+   [600,430,260,'255,226,180']],
+  solids:[[560,360,240,115],[0,440,330,170],[840,400,360,260],[760,250,220,170]],
+  service:[645,565] /*SCOPE-REDUCE open floor SW of beds, not inside rear bed foot*/,layers:[],npcs212:{gardener:[380,485],doctor:[515,575]} /*K29NORTH doctor full body beside reception*/,
+  occluders:{counter:[[.46,.52,.21,.10]],front:[[0,.56,.28,.24],[.70,.52,.30,.36]]}},
  'shop-smith':{concept:'forge',plate:'int212WeaponFurnished',plateReady:true,
   plan:'forge left-back; weapon rack back wall; anvil left-centre work zone; sales counter right foreground corner; quench/barrels by forge; central aisle',
   glow:[[300,360,210,'255,140,60']],
-  solids:[[55,295,305,225],[375,245,450,175],[455,510,110,110],[755,500,365,200]],
-  service:[600,500],layers:[],
-  occluders:{counter:null,front:[[0,.58,.34,.32],[.60,.58,.36,.34]]}},
+  solids:[[0,300,340,220],[360,240,520,170],[400,430,130,110],[650,480,470,210],[250,470,120,120]],
+  service:[645,550] /*RIGPOSE2 south of workbench front, smith visible SW*/,layers:[],npcs212:{smith:[520,615]} /*FIX253 open floor south of anvil, not on crate/counter*/ /*K29NORTH full body in work zone*/,
+  occluders:{counter:[[.54,.76,.38,.12]],front:[[.54,.64,.38,.24]]}},
  'shop-armorer':{concept:'armor gallery / fitting room',plate:'int212ArmorFurnished',plateReady:true,
   plan:'armor stands back-wall row; mirror left wall; helmet/boot shelves right wall; fitting platform left foreground; folded cloaks right foreground; central aisle',
   glow:[[600,220,190,'255,230,190']],
-  solids:[[295,255,610,215],[75,325,185,265],[925,255,235,335],[175,585,185,95],[875,585,245,105]],
-  service:[600,540],layers:[],
-  occluders:{counter:null,front:[[0,.58,.26,.32],[.74,.58,.26,.32]]}},
+  solids:[[400,180,560,250],[240,200,140,260],[980,120,220,420],[180,540,260,120],[900,540,300,160]],
+  service:[505,590],layers:[],npcs212:{armorer:[610,545]} /*RIGPOSE2 service west-south so the armorer is not hidden behind the king*/,
+  occluders:{counter:[],front:[[.12,.68,.24,.18],[.74,.68,.26,.22]]}},
  'shop-magic':{concept:'crystal cave alchemy',plate:'int212MagicFurnished',plateReady:true,
   plan:'potion shelves back wall; cauldron left work zone on rug; crystal counter right foreground corner; crystals corners; central aisle',
   glow:[[300,380,200,'170,110,255'],[900,380,200,'120,255,210']],
-  solids:[[300,235,500,235],[85,465,285,195],[755,540,305,190],[25,555,155,155],[1020,555,155,155]],
-  service:[600,540],layers:[],
-  occluders:{counter:null,front:[[0,.58,.32,.32],[.60,.62,.32,.30]]}},
+  solids:[[360,180,560,260],[60,380,300,220],[680,500,440,200],[0,500,140,200],[1060,120,140,220]],
+  service:[600,520],layers:[],npcs212:{sage:[660,450]},
+  occluders:{counter:[[.56,.78,.36,.12]],front:[[.56,.66,.36,.24],[0,.62,.14,.30]]}},
  'shop-grocer':{concept:'oven cafe bakery',plate:'int212BakeryFurnished',plateReady:true,
   plan:'oven left-back; bread shelves back wall; display counter centre-right mid-room; cafe tables foreground corners; window right wall; central aisle to display',
   glow:[[340,330,220,'255,170,90']],
-  solids:[[55,295,285,225],[325,235,530,205],[470,400,420,180],[60,600,300,150],[755,590,325,160]],
-  service:[560,650],layers:[],
-  occluders:{counter:[.39,.52,.34,.20],front:[[0,.72,.28,.22],[.62,.68,.32,.24]]}},
+  solids:[[60,220,320,260],[400,180,480,220],[560,380,420,220],[120,600,300,160],[900,560,300,200]],
+  service:[700,660],layers:[],npcs212:{grocer:[455,655]} /*FIX253 open floor SW of display, full body*/ /*K29NORTH full body beside display*/,
+  occluders:{counter:[[.46,.62,.34,.16]],front:[[.08,.76,.26,.24],[.74,.70,.26,.30]]}},
  parliament:{concept:'round council chamber',plate:'int212ParliamentFurnished',plateReady:true,
   plan:'podium back-centre; semicircle desks; shelves back/side walls; central aisle door->semicircle opening; no foreground furniture',
   glow:[[600,210,280,'255,205,140']],
-  solids:[[495,245,210,135],[375,355,450,115],[175,375,305,235],[720,375,305,235],[35,175,225,305],[940,175,225,305]],
-  service:[600,560],layers:[],
-  occluders:{counter:null,front:[]}},
+  solids:[[450,260,180,140],[80,340,360,260],[760,340,360,260],[380,320,440,120],[0,60,300,260],[900,60,300,260]],
+  service:[500,620] /*RIGPOSE2 south of editor, no overlap/floating paper*/,layers:[],npcs212:{librarian:[430,590],editor:[600,545],clerk:[770,590]} /*K29NORTH editor full body south of podium*/,
+  occluders:{counter:[[.37,.42,.09,.08]],front:[[.05,.55,.30,.30],[.65,.55,.30,.30]]}},
  storage:{concept:'shelf warehouse',plate:'int212StorageFurnished',plateReady:true,
   plan:'shelves back/side walls; receiving counter centre mid-room; crates/sacks left foreground; inspection table right foreground; cart left corner; central aisle',
   glow:[[600,240,260,'255,205,150']],
-  solids:[[0,180,1200,300],[180,470,300,130],[0,635,305,115],[755,555,365,180]],
-  service:[600,565],layers:[],
-  occluders:{counter:[.15,.58,.25,.18],front:[[0,.78,.26,.20],[.60,.68,.34,.26]]}},
+  solids:[[0,60,1200,270],[560,320,420,150],[0,430,330,180],[830,500,370,210],[60,560,360,170]],
+  service:[700,540],layers:[],npcs212:{keeper:[480,565]} /*K29NORTH full body beside receiving counter*/,
+  occluders:{counter:[[.46,.50,.35,.10]],front:[[.04,.70,.30,.26],[.68,.64,.32,.30]]}},
  realty:{concept:'map and model consultation',plate:'int212RealtyFurnished',plateReady:true,
   plan:'map back wall; model table centre; sofa left wall; contract desk right foreground; shelves side walls; aisle south of table',
   glow:[[600,240,260,'255,215,160']],
-  solids:[[425,165,350,225],[410,460,430,170],[180,500,300,190],[700,620,380,150],[35,195,300,340],[900,195,265,340]],
-  service:[600,660],layers:[],
-  occluders:{counter:[.34,.58,.34,.22],front:[[0,.62,.32,.30],[.58,.76,.36,.22]]}},
+  solids:[[320,410,440,200],[0,480,300,190],[740,510,460,210],[120,120,260,300],[940,180,260,320]],
+  service:[660,680],layers:[],npcs212:{realtyBroker:[430,665]} /*K29NORTHFIX open floor SW of model table*/ /*K29NORTH full body east of model table*/,
+  occluders:{counter:[[.26,.68,.36,.10]],front:[[0,.60,.26,.28],[.60,.66,.40,.30]]}},
  /*news has no own room yet: the editor NPC sits in parliament.
    Furnished plate is prepared; a facility split is a Jun decision.*/
  news:{concept:'printing press office',plate:'int212NewsFurnished',plateReady:true,roomPending:true,
   plan:'press left wall; board back wall; paper counter centre-back; reporter desk right foreground; barrels/crates corners; central aisle',
   glow:[[600,280,220,'255,215,160']],
   solids:[[55,325,325,285],[425,185,350,225],[425,395,350,125],[845,525,335,195],[55,615,245,115]],
-  service:[600,580],layers:[],
-  occluders:{counter:[.34,.48,.32,.20],front:[[0,.62,.30,.30],[.70,.64,.30,.28]]}}};
+  service:[600,580],layers:[],npcs212:{},
+  occluders:{counter:[[.34,.48,.32,.20]],front:[[0,.62,.30,.30],[.70,.64,.30,.28]]}}};
 /*INT212 interior furnished plates (redesigned Jun 2026-12-25 13:51:
   furniture baked in the room's own perspective from a floor plan;
   same-plate occluder crops restore depth).
-  Default OFF so the frozen candidate is unchanged: enable with
-  ?int212=1 for QA. When on, the facility background plate covers
+  PROP253 (2026-12-26, stage 4 activation): default ON with
+  FURN213 furniture interaction; rollback ?prop253=0 (or
+  ?int212=0) restores the procedural INT209 rooms exactly.
+  ANCHOR217/MOTION218 baked-scene replacement stays OFF and
+  unhooked: it fixes one equipment set per scene, which Jun's
+  RIG214 directive (existing live character, joint motion)
+  superseded; PROP252 sit/lie scenes are the same representative
+  combination. When on, the facility background plate covers
   the procedural room shell before furniture/NPC/counter/player
   draw, code glow points light the plate, and furniture layers
   Y-sort by their feet baseline with the one contact-shadow spec.
   Collision/talk/economy stay with interior174 (data mirrors it).
   Plates load deferred per room, never at title. */
-const INT212_ON=typeof location!=='undefined'&&
- /[?&]int212=1/.test(location.search);
+const PROP253_ON=!(typeof location!=='undefined'&&
+ /[?&](?:prop253|int212)=0(?:&|$)/.test(location.search));
+const INT212_ON=PROP253_ON;
 const INT212_ASSETS={
  int212PalaceScene:'lay/int212-palace-scene.webp.txt?v=212',
  int212BankScene:'lay/int212-bank-scene.webp.txt?v=212',
@@ -28503,6 +28695,56 @@ function int212Load212(facility){
  const r=INT212_ROOMS[facility];if(!r)return;
  loadAsset128(r.plate);
  for(const [k] of r.layers)if(INT212_ASSETS[k])loadAsset128(k)}
+/*PROP253 plate-space mapping. Design space 1200x760 IS the
+  plate (fraction x 1200/760); the plate is cover-fit over the
+  INT209 room box, so design -> room goes through that box.
+  The old interiorMap209 mapping assumed the plate filled the
+  room rect, which drifted every NPC/furniture anchor off the
+  baked furniture whenever the room aspect differed from the
+  plate (palace worst). Box is computed from the room geometry
+  + fixed 1280x720 plate aspect, so mapping is stable before
+  the plate image arrives (no anchor pop on load).*/
+function int212PlateBox212(facility){
+ const g=interiorGeo209(facility);
+ const L=600-g.half,R=600+g.half,TOP=g.top,BOT=g.bottom;
+ const rw=R-L,rh=BOT-TOP,asp=1280/720;
+ let w=rw,h=w/asp;if(h<rh){h=rh;w=h*asp}
+ return{x:600-w/2,y:(TOP+BOT)/2-h/2,w,h}}
+function int212Map212(dx,dy,facility){
+ if(!INT212_ON)return interiorMap209(dx,dy);
+ const t=int212PlateBox212(facility||INTERIOR174.facility);
+ return{x:t.x+dx/1200*t.w,y:t.y+dy/760*t.h}}
+/*King/NPC draw scale in plate rooms: design king is 175/760 of
+  the plate height in every room, so he keeps one size against
+  the baked furniture (palace throne no longer dwarfs him,
+  shop counters no longer shrink under him).*/
+function int212Scale212(facility){
+ if(!INT212_ON)return 1;
+ return int212PlateBox212(facility||INTERIOR174.facility).h/760}
+function int212NpcPos212(facility,id){
+ if(!INT212_ON)return null;
+ const r=INT212_ROOMS[facility];
+ const d=r&&r.npcs212&&r.npcs212[id];
+ return d?int212Map212(d[0],d[1],facility):null}
+/*PANELBAG hospital light (rigpose2 item 8): the ward plate is
+  daylight; the old night grade multiplied it by rgb(96,112,168)
+  (~0.38/0.44/0.66), which crushed NPC/furniture contrast and
+  read as a dark blue cover while DOM UI stayed bright. The
+  grade is now a soft evening tint rgb(202,214,238)
+  (~0.79/0.84/0.93) plus window light falling from the left
+  windows, so it reads as lighting in the room. Plate and
+  occluder crops share this helper with the plate transform,
+  so a crop can never seam against the graded plate. */
+function int212HospitalGrade212(x,y,w,h,plateX,plateW){
+ ctx.save();ctx.globalCompositeOperation='multiply';
+ ctx.fillStyle='rgb(202,214,238)';ctx.fillRect(x,y,w,h);
+ ctx.globalCompositeOperation='lighter';
+ const lg=ctx.createLinearGradient(plateX,0,plateX+plateW*.72,0);
+ lg.addColorStop(0,'rgba(168,204,255,.17)');
+ lg.addColorStop(.55,'rgba(168,204,255,.05)');
+ lg.addColorStop(1,'rgba(168,204,255,0)');
+ ctx.fillStyle=lg;ctx.fillRect(x,y,w,h);
+ ctx.restore()}
 /*Draw the plate cover-fit over the room rect + code glow.
   Returns false when off/unloaded so the procedural shell shows. */
 function int212DrawPlate212(facility,L,TOP,R,BOT){
@@ -28512,11 +28754,15 @@ function int212DrawPlate212(facility,L,TOP,R,BOT){
  if(!im||!im.complete||!im.naturalWidth){int212Load212(facility);return false}
  const t=int212PlateXform212(im,L,TOP,R,BOT);
  ctx.drawImage(im,t.x,t.y,t.w,t.h);
+ /*K29JUNCTION2 hospital plate is daylight; grade it toward
+   evening. PANELBAG: soft tint + window light (helper above),
+   not the old contrast-crushing blue cover.*/
+ if(facility==='hospital')int212HospitalGrade212(t.x,t.y,t.w,t.h,t.x,t.w);
  ctx.save();ctx.globalCompositeOperation='lighter';
  for(const [gx,gy,gr,rgb] of r.glow){
-  const m=interiorMap209(gx,gy);
+  const m=int212Map212(gx,gy,facility);
   const gl=ctx.createRadialGradient(m.x,m.y,4,m.x,m.y,gr);
-  gl.addColorStop(0,'rgba('+rgb+',.10)');
+  gl.addColorStop(0,'rgba('+rgb+','+(facility==='hospital'?.16:.10)+')');
   gl.addColorStop(1,'rgba('+rgb+',0)');
   ctx.fillStyle=gl;ctx.beginPath();ctx.arc(m.x,m.y,gr,0,6.29);ctx.fill()}
  ctx.restore();return true}
@@ -28541,12 +28787,36 @@ function int212DrawCrop212(facility,rect,L,TOP,R,BOT){
  ctx.drawImage(im,fx*im.naturalWidth,fy*im.naturalHeight,
   fw*im.naturalWidth,fh*im.naturalHeight,
   t.x+fx*t.w,t.y+fy*t.h,fw*t.w,fh*t.h);
+ /*FIX253: the hospital plate is graded in drawPlate; an
+   ungraded crop pasted a bright daylight rectangle over the
+   graded room (exam/ward beds). Grade the crop identically
+   (PANELBAG shared helper, same plate transform). */
+ if(facility==='hospital')
+  int212HospitalGrade212(t.x+fx*t.w,t.y+fy*t.h,fw*t.w,fh*t.h,t.x,t.w);
  return true}
 function int212DrawCounter212(facility,L,TOP,R,BOT){
  if(!INT212_ON)return false;
  const r=INT212_ROOMS[facility];
- return !!(r&&r.occluders&&int212DrawCrop212(facility,
-  r.occluders.counter,L,TOP,R,BOT))}
+ if(!r||!r.occluders||!r.occluders.counter)return false;
+ /*counter is a list of counter-front crops (one per counter);
+   a bare rect from older data still works*/
+ const rects=Array.isArray(r.occluders.counter[0])
+  ?r.occluders.counter:[r.occluders.counter];
+ let drew=false;
+ for(const rect of rects){
+  /*K29NORTHFIX: the crop occludes an NPC standing BEHIND the
+    counter only. NPCs now stand full-body on open floor in front
+    of it; redrawing the crop over them cut the securities
+    broker's ears and the realty broker's torso (blind review 5).
+    Design space is 1200x760; skip a rect when every NPC whose
+    sprite overlaps it has feet south of the crop bottom. */
+  const cx0=rect[0]*1200,cx1=(rect[0]+rect[2])*1200,
+   cy1=(rect[1]+rect[3])*760;
+  const behind=Object.values(r.npcs212||{}).some(
+   ([nx,ny])=>nx+88>cx0&&nx-88<cx1&&ny<cy1);
+  if(!behind)continue;
+  drew=int212DrawCrop212(facility,rect,L,TOP,R,BOT)||drew}
+ return drew}
 /*Inverse of interiorMap209's y mapping: king room-y -> design-y,
   for Y-sorting south furniture against his feet. */
 function int212DesignY212(roomY){
@@ -28560,10 +28830,40 @@ function int212DrawLayers212(facility,front,L,TOP,R,BOT){
  if(!INT212_ON||!front)return;
  const r=INT212_ROOMS[facility];if(!r)return;
  if(r.occluders&&L!==undefined){
-  const kingDesignY=int212DesignY212(P.y);
+  const _pb=int212PlateBox212(facility);
+  const kingDesignY=(P.y-_pb.y)/_pb.h*760;
+  const kingDesignX=(P.x-_pb.x)/_pb.w*1200;
+  const posed253=typeof FURN213!=='undefined'&&(FURN213.pose||FURN213.seq);
   for(const rect of r.occluders.front||[]){
    const baseDesignY=(rect[1]+rect[3])*760;
-   if(kingDesignY<baseDesignY-12)
+   /*PROP253: a king sitting/lying ON the piece must not be
+     erased by its own front crop (ward bed hid him entirely)*/
+   if(posed253&&kingDesignX>rect[0]*1200&&
+      kingDesignX<(rect[0]+rect[2])*1200&&
+      kingDesignY>rect[1]*760&&kingDesignY<baseDesignY)continue;
+   /*FIX253: a front crop is an opaque plate rectangle (floor
+     included), so it erased any NPC standing inside it - the
+     banker was ears-only behind the rope queue crop, the
+     parliament librarian was cut by the desk crop. NPCs stand
+     full-body on open floor now; never crop over one. King
+     occlusion by south furniture is the lesser loss. */
+   const npcInRect=Object.values(r.npcs212||{}).some(
+    ([nx,ny])=>nx+72>rect[0]*1200&&nx-72<(rect[0]+rect[2])*1200&&
+     ny>rect[1]*760-30&&ny<baseDesignY+16);
+   if(npcInRect)continue;
+   /*RIGPOSE2: only redraw the crop when the king actually
+     overlaps it horizontally. Redrawing it unconditionally
+     resampled the plate at a fractional offset and left a
+     visible seam/glitch rectangle (hospital ward bed). */
+   const kingInRect=kingDesignX+70>rect[0]*1200&&
+    kingDesignX-70<(rect[0]+rect[2])*1200;
+   /*SCOPE3 (scope3 blind P0: king erased at the grindstone):
+     a front crop is taller than the king, so redrawing it
+     while his feet are INSIDE the rect erases him whole.
+     Occlude only when his feet are behind the rect's top
+     edge (standing north of the south furniture, lower body
+     hidden); beside/in front of it he stays whole.*/
+   if(kingInRect&&kingDesignY<rect[1]*760+36)
     int212DrawCrop212(facility,rect,L,TOP,R,BOT)}}
  if(facility==='securities')int212DrawSecBoard212(L,TOP,R,BOT)}
 /*Footprint solids for the baked zones, design space; interior174
@@ -28590,55 +28890,95 @@ function int212DrawSecBoard212(L,TOP,R,BOT){
  const r=INT212_ROOMS.securities,im=IMG[r.plate];
  if(!im||!im.complete||!im.naturalWidth||L===undefined)return;
  const t=int212PlateXform212(im,L,TOP,R,BOT);
- const bx=t.x+.375*t.w,by=t.y+.07*t.h,bw=.56*t.w,bh=.24*t.h;
+ const bw=.23*t.w,bh=.185*t.h; /*PROP253: right board only, broker stays visible*/
+ /*K29JUNCTION2 clamp the board inside the actual view:
+   cover-fit plate extends past the screen edge and cut it*/
+ const _v=typeof INTERIOR174!=='undefined'&&INTERIOR174._view201;
+ let bx=t.x+.63*t.w,by=t.y+.10*t.h;
+ if(_v){bx=Math.min(bx,_v.cx+_v.vw/2-bw-84/_v.scale);
+  /*RIGPOSE (stage4b): the 64px clamp put the title under
+     the top context strip (BTC cut). 108 clears the strip;
+     the smaller board stays on the chart, above the counter,
+     and the right clamp keeps it off the hamburger. */
+  by=Math.max(by,_v.cy-_v.vh/2+108/_v.scale)}
  const now=Date.now(),live=typeof REAL192!=='undefined'&&REAL192.live;
  ctx.save();
  ctx.fillStyle='rgba(8,12,32,.88)';ctx.strokeStyle='rgba(255,213,74,.8)';
  ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,10);ctx.fill();ctx.stroke();
  ctx.textAlign='left';ctx.font='700 15px Cinzel,serif';ctx.fillStyle='#ffd54a';
- ctx.fillText(live?'✦ BTC · GOLD · LIVE':'✦ BTC · GOLD',bx+14,by+24);
+ ctx.fillText(live?'✦ BTC · GOLD · LIVE':'✦ BTC · GOLD',bx+14,by+22);
  [['btc','#f7931a',0],['gold','#ffd54a',1]].forEach(([id,col,row])=>{
-  const y=by+52+row*40,cur=fin176Price(id,now);
+  const y=by+50+row*36,cur=fin176Price(id,now);
   const pts=[];for(let h=24;h>=0;h--)pts.push(fin176Price(id,now-h*3600e3));
   const mn=Math.min(...pts),mx=Math.max(...pts),rg=Math.max(1,mx-mn);
   ctx.font='700 16px Cinzel,serif';ctx.fillStyle=col;
   ctx.fillText(id.toUpperCase(),bx+14,y);
   ctx.fillStyle='#fff';ctx.fillText(cur+' SOM',bx+84,y);
   ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();
-  pts.forEach((v,i)=>{const x=bx+190+i*(bw-208)/24,yy=y-4-(v-mn)/rg*22;
+  pts.forEach((v,i)=>{const x=bx+bw-118+i*4.2,yy=y-4-(v-mn)/rg*22;
    i?ctx.lineTo(x,yy):ctx.moveTo(x,yy)});ctx.stroke()});
  ctx.restore()}
 if(typeof window!=='undefined')window.__int212={
  on:INT212_ON,rooms:INT212_ROOMS,assets:INT212_ASSETS,
+ map:int212Map212,scale:int212Scale212,npcPos:int212NpcPos212,
+ plateBox:int212PlateBox212,
  load:int212Load212,drawPlate:int212DrawPlate212,
  drawLayers:int212DrawLayers212,drawSecBoard:int212DrawSecBoard212,
  drawCounter:int212DrawCounter212,solids:int212Solids212,
  service:int212Service212};
 /*FURN213 (Jun 2026-12-25 13:57: furniture must have roles the
   king can use - sit, lie, trade, craft, store, read).
-  Interactables per furnished room, design space 1200x760:
-  [id,kind,anchorX,anchorY,approachX,approachY(,lieRot)].
-  Anchors are plate-fraction furniture centres converted
-  through the INT212 cover-fit + interiorMap209 inverse, so
-  they land on the baked furniture; approach points are the
-  nearest collision-free floor in front of each piece
-  (verified against INT212 solids). Kind behaviour, verbs
-  and panels live in src/furniture213.js. Default OFF with
-  the plates (?int212=1, or ?furn213=1 alone for QA).*/
+  Interactables per furnished room, design space 1200x760
+  (= plate fraction x 1200/760):
+  [id,kind,anchorX,anchorY,approachX,approachY(,lieRot,
+   pillowX,pillowY,blanketHalfW(cell px),blanketLen)].
+  PROP253 (2026-12-26): anchors/approaches re-measured on the
+  furnished plates (seat cushion / bed centre, not the piece's
+  back top) and mapped design -> room through the plate
+  cover-fit box in src/interior212.js. Approach points are
+  collision-free floor in front of each piece. Kind behaviour,
+  verbs and panels live in src/furniture213.js. Default ON
+  with the plates (rollback ?prop253=0).
+  RIGPOSE (2026-12-27, stage4b blind FAIL): gesture approach
+  points moved onto open floor south of the counter front /
+  beside the target piece (vault/mirror/oven/cauldron stood
+  ON the counter front or in front of the wrong furniture,
+  feet floating). Beds carry a measured pillow anchor + bed
+  axis angle + blanket size: the lying body is anchored by
+  the head on the pillow and extended along the bed axis,
+  instead of rotating the whole sprite around its feet.
+  Sofa anchors moved to the seat cushion centre. */
+/*RIGPOSE2 anchor semantics (2026-12-27 blind FAIL): sit
+  anchor = PELVIS point on the cushion (not feet baseline);
+  lie anchor = pelvis point on the bed edge for the edge-sit,
+  pillow = head-centre point on the pillow, rot = bed axis
+  (head->foot direction as sprite rotation, ~79deg for the
+  ward bed whose headboard is east, ~-80deg for the exam
+  table whose head is west). All re-measured on the plates. */
 const FURN213_ROOMS={
- palace:[['throne','throne',600,252,600,400],['desk','desk',71,398,220,350],['counter','counter',1036,398,1000,620]],
- bank:[['vault','vault',600,233,600,440],['shelf','shelf',176,245,430,440],['safe','vault',1048,413,910,460],['rope','rope',341,461,430,570],['chest','crate',1001,488,940,680]],
- securities:[['board','ticker',600,183,600,460],['counter','counter',659,324,660,460],['sofa','sofa',176,474,370,460],['stool','stool',859,392,840,500]],
- hospital:[['bed','bed',898,477,620,560,1.35],['exam','bed',130,477,330,530,-1.35],['medicine','shelf',784,315,620,460]],
- 'shop-smith':[['forge','forge',223,415,390,490],['rack','rack',600,324,600,460],['anvil','anvil',518,480,550,650],['counter','counter',906,519,720,560],['grind','grindstone',784,435,690,500]],
- 'shop-armorer':[['mirror','mirror',253,402,400,500],['armor','armorstand',651,350,650,500],['shelf','shelf',1039,389,890,500],['stool','stool',253,519,390,580]],
- 'shop-magic':[['cauldron','cauldron',233,480,400,550],['shelf','shelf',580,350,580,500],['crystal','crystal',906,519,770,510]],
- 'shop-grocer':[['oven','oven',233,402,410,490],['display','counter',682,454,620,610],['shelf','shelf',518,324,440,480],['chair','chair',998,526,920,560]],
- parliament:[['podium','podium',600,363,600,510],['chairL','chair',244,514,370,640],['chairR','chair',956,514,830,640],['shelf','shelf',172,295,340,340],['board','board',1134,322,1060,510]],
- storage:[['shelf','shelf',600,281,600,510],['counter','counter',348,504,540,540],['crates','crate',141,572,340,630],['table','desk',967,572,800,520]],
- realty:[['map','map',657,262,660,430],['model','model',657,504,660,660],['sofa','sofa',485,612,650,690],['desk','counter',967,619,870,590],['shelf','shelf',164,349,370,470]],
+ palace:[['throne','throne',600,374,600,500],['desk','desk',130,470,340,520],['counter','counter',960,500,840,665]],
+ bank:[['vault','vault',744,230,680,565],['shelf','shelf',176,245,430,550],['safe','vault',1048,413,915,582],['rope','rope',240,500,430,620],['chest','crate',1080,540,980,680]],
+ securities:[['board','ticker',600,183,600,520],['counter','counter',700,360,700,530],['sofa','sofa',215,545,355,575],['stool','stool',947,482,947,575]],
+ hospital:[['bed','bed',891,575,760,600,1.37,1055,492,82,210],['exam','bed',210,555,385,625,-1.40,105,490,70,215],['medicine','shelf',840,330,665,535]],
+ 'shop-smith':[['forge','forge',180,420,395,510],['rack','rack',600,320,600,470],['anvil','anvil',465,485,465,585],['counter','counter',900,580,820,730],['grind','grindstone',985,455,640,700]],
+ 'shop-armorer':[['mirror','mirror',310,380,350,540],['armor','armorstand',650,350,650,510],['shelf','shelf',1060,360,920,520],['stool','stool',98,548,250,610]],
+ 'shop-magic':[['cauldron','cauldron',220,500,375,600],['shelf','shelf',620,340,600,515],['crystal','crystal',900,580,645,580]],
+ 'shop-grocer':[['oven','oven',220,380,250,506],['display','counter',760,480,720,655],['shelf','shelf',620,300,505,585],['chair','chair',942,570,800,665]],
+ parliament:[['podium','podium',505,330,545,510],['chairL','chair',160,455,275,615],['chairR','chair',1040,455,935,660],['shelf','shelf',150,200,345,300],['board','board',1090,220,855,300]],
+ storage:[['shelf','shelf',400,200,500,530],['counter','counter',770,390,720,545],['crates','crate',170,520,455,580],['table','desk',1010,600,795,635]],
+ realty:[['map','map',660,260,805,405],['model','model',540,510,540,665],['sofa','sofa',240,498,330,640],['desk','counter',960,610,700,650],['shelf','shelf',250,300,300,460]],
  news:[['press','press',253,519,430,560],['board','board',824,324,810,500],['counter','counter',651,467,650,600],['desk','desk',1008,597,810,610]],
 };
+/*SCOPE4 (Jun 2026-12-28 07:05): sit/lie bakes removed with
+  throne/bed interactions OFF (scope3d blind FAIL - baked
+  feet/head contact never grounded). Source art preserved in
+  prop253-2026-12-26/scope3-art/ for the separate furniture-
+  interaction stage. Empty table keeps dormant draw code safe.*/
+const ANCHOR_BAKES={};
+/*SCOPE3 (Jun 2026-12-27 23:34): gesture bakes removed with
+  LOOK/gesture interactions OFF. Source art preserved in
+  prop253-2026-12-26/scope2-art/ for the separate furniture-
+  interaction stage.*/
 /*FURN213 furniture interaction (Jun 2026-12-25 13:57: "가구 및
   그것들의 특성 별 역할을 하고 캐릭터가 그걸 활용 가능한건지?").
   Every baked furniture piece in the INT212 furnished rooms now has
@@ -28656,8 +28996,8 @@ const FURN213_ROOMS={
   acting again or moving stands
   him back at the approach point. Collision, Y-sort occluders and
   NPC talk are unchanged; furniture only wins the prompt when it
-  is clearly nearer than the NPC/exit. Default OFF with the plates
-  (?int212=1 QA, or ?furn213=1 alone).*/
+  is clearly nearer than the NPC/exit. PROP253: default ON with
+  the plates (rollback ?prop253=0; ?furn213=1 alone still QA).*/
 const FURN213_ON=(typeof INT212_ON!=='undefined'&&INT212_ON)||
  (typeof location!=='undefined'&&/[?&]furn213=1/.test(location.search));
 /*kind -> icon, name/verb/role string keys, action family.
@@ -28676,66 +29016,106 @@ const FURN213_KINDS={
  forge:{icon:'🔨',act:'bag'},anvil:{icon:'🔨',act:'bag'},
  grindstone:{icon:'🔨',act:'bag'},mirror:{icon:'🪞',act:'bag'},
  crystal:{icon:'🔮',act:'info'},rope:{icon:'☾',act:'info'}};
-const FURN213={pose:null,nearId:null,seq:null};
-/*RIG214 (Jun 2026-12-25 14:09 "기준 몸하나 고정할땐 우리 기존
-  있던 캐릭터를 활용해야지"): furniture motion is joint angles on
-  the existing live character, not new pose art. Parts come from
-  rig148Parts(0,equip) - the same split of the same base-none
-  still + equipped layers that builds the idle/walk sheets - so
-  face/ears/crown/proportions and every equipped item are the
-  identical pixels, and idle -> sit/lie/gesture is a continuous
-  interpolation of bone {rot,dx,dy,sx,sy} with no pop. Equipment
-  parts carry their bone transform (armor torso, helmet head,
-  boots legs, weapon grip arm), so a seated king in auroraplate
-  + eclipsefangs stays in auroraplate + eclipsefangs; the
-  COMBO211 worn sheet is split the same way when equipped.
+const FURN213={pose:null,nearId:null,seq:null,look:null};
+/*RIGPOSE (2026-12-27, stage4b blind FAIL redesign). The old
+  RIG214 pose rotated whole arm/leg parts cut by rectangle
+  zones: the robe sleeve belonged to the torso, so raising an
+  arm pulled a long bare arm out of a stationary sleeve; the
+  robe skirt belonged to the torso and covered the legs, so
+  sitting sank a legless torso into the seat; lying rotated
+  the whole sprite around its feet, so the head missed the
+  pillow and a code blanket slab stuck out of the bed.
+  Structural fix, not joint tweaks:
+  1. Pose parts are re-derived with anatomical ownership:
+     sleeves (with cuff/hand) belong to the arms, the robe
+     skirt below the pelvis belongs to the thighs, the torso
+     keeps only the centre body. Overlap bands at every seam
+     so a rotated limb never opens a hole or a straight cut.
+  2. Limbs are two-segment: shoulder+elbow, hip+knee. Every
+     gesture bends the elbow; no straight-arm extension.
+     Sit = hips on the cushion, thighs draped forward/out,
+     shins near-vertical, feet below the seat front edge.
+  3. Lying is anchored by the head centre on the measured
+     pillow point (data/furniture213) and extended along the
+     bed axis; the blanket is drawn in body-axis space over
+     hips/legs, narrower than the bed, arms/head above it.
+  Identity/equipment: same rig148Parts pixels of the same
+  live character; crown/weapon/shield still come off in bed.
   Front direction only (furniture poses face the room).*/
-const RIG214_BONES=['root','torso','head','armL','armR','legL','legR'];
+const RIGPOSE_JOINTS=['shL','elL','shR','elR','hipL','kneeL','hipR','kneeR'];
 function rig214Pose214(spec){
- const P={};for(const b of RIG214_BONES)P[b]={rot:0,dx:0,dy:0,sx:1,sy:1};
- for(const b in (spec||{}))Object.assign(P[b],spec[b]);
- P.weapon={...P.armL};P.weaponOff={...P.armR};return P}
+ const P={root:{dx:0,dy:0},torso:{rot:0,dx:0,dy:0},
+  head:{rot:0,dx:0,dy:0},shinDy:0,lower:0,turn:0,eyes:0};
+ for(const j of RIGPOSE_JOINTS)P[j]=0;
+ for(const k in (spec||{})){
+  if(typeof spec[k]==='object')Object.assign(P[k],spec[k]);
+  else P[k]=spec[k]}
+ return P}
 const RIG214_IDLE214=rig214Pose214();
-/*Key poses in 512-cell space (pivots RIG148_PIVOT.front).
-  sit: root sinks 46, legs fold (sy .55 about the hip keeps feet
-  on the ground line), knees spread, hands to the armrests.
-  lie: reclined rest under a code blanket overlay (a front
-  sprite rotated horizontal reads as fallen, not asleep).*/
+/*Signs (512 cell, canvas rotation): shL+ / shR- raises the arm
+  outward, elL- / elR+ bends the forearm inward, hipL+ /
+  hipR- spreads the thigh outward, knee counter-rotates the
+  shin back toward vertical. */
+/*RIGPOSE2 (2026-12-27 blind FAIL on candidate3): the pose
+  numbers were not the disease - the DRAW ANCHOR was. Sit drew
+  the feet baseline on the cushion (standing on the throne),
+  lie anchored the head centre on a mis-measured pillow with
+  the body at 52 degrees, gestures flipped the whole sprite
+  (staff changed hands). Structural fixes: sit anchors the
+  PELVIS on the cushion with the lower body foreshortened
+  (lower=1: thigh drape spread, shins vertical below the seat
+  front, feet dangling/touching the step - a chibi king's legs
+  cannot reach the floor from human furniture, and must not
+  bear weight on the cushion); lie anchors the head centre on
+  the re-measured pillow along the real bed axis (~79 deg)
+  with closed eyes and feet peeking past the blanket; west
+  gestures use the staff arm on the west side with a torso/
+  head turn instead of a sprite flip. */
 const RIG214_KEYS214={
- sit:rig214Pose214({root:{dy:40},torso:{dy:2},head:{rot:-2,dy:2},
-  armL:{rot:24,dy:8},armR:{rot:-24,dy:8},
-  legL:{rot:16,dx:-20,sy:.62},legR:{rot:-16,dx:20,sy:.62}}),
- sitEdge:rig214Pose214({root:{dy:30},head:{rot:3},
-  armL:{rot:12,dy:14},armR:{rot:-12,dy:14},
-  legL:{rot:8,dx:-9,sy:.72},legR:{rot:-8,dx:9,sy:.72}}),
- lie:rig214Pose214({root:{dy:34},torso:{rot:-3,dy:6},
-  head:{rot:11,dy:12},armL:{rot:19,dy:17},armR:{rot:-19,dy:17},
-  legL:{rot:10,dx:-13,sy:.7},legR:{rot:-10,dx:13,sy:.7}}),
- mirror:rig214Pose214({head:{rot:-7,dx:4},
-  armR:{rot:-128,dy:-6},armL:{rot:16,dy:4},torso:{rot:-2}}),
- read:rig214Pose214({head:{rot:5,dy:9},torso:{rot:1.5,dy:3},
-  armL:{rot:-30,dy:-20},armR:{rot:30,dy:-20}}),
- oven:rig214Pose214({torso:{rot:-4,dx:7},head:{rot:4,dx:4},
-  armR:{rot:-72,dy:-12},armL:{rot:10}}),
- recoil:rig214Pose214({root:{dy:-10},torso:{rot:5,dx:-8},
-  head:{rot:-6},armR:{rot:-118,dy:-16},armL:{rot:34}}),
- stir:rig214Pose214({torso:{rot:-3,dx:6},head:{rot:5},
-  armR:{rot:-58,dy:-16},armL:{rot:12}}),
- safe:rig214Pose214({torso:{rot:-3,dx:5},head:{rot:3},
-  armR:{rot:-84,dy:-14},armL:{rot:8}}),
- surprise:rig214Pose214({root:{dy:-16},head:{rot:-5},
-  armL:{rot:42,dy:-8},armR:{rot:-42,dy:-8}}),
- point:rig214Pose214({head:{rot:-6,dx:3},torso:{rot:-2},
-  armR:{rot:-112,dy:-8},armL:{rot:10}}),
- reach:rig214Pose214({head:{rot:3},torso:{rot:-2,dx:4},
-  armR:{rot:-48,dy:-10},armL:{rot:8}}),
- browse:rig214Pose214({head:{rot:-4,dx:-4},torso:{rot:2,dx:-5},
-  armL:{rot:52,dy:-12},armR:{rot:-10}})};
-/*Gesture timelines: [phase, key] pairs, interpolated continuously
-  (smoothstep), returning to idle before the panel opens so the
-  king never snaps. Sit/lie enter via sitEdge and hold with
-  breathing; standing is the same interpolation reversed while
-  gliding seat -> approach point.*/
+ /*half-squat on the way down: knees bent, arms pressing the
+    seat - visibly different from both stand and sit, so the
+    mid-transition frame cannot read as a teleport*/
+ halfSit:rig214Pose214({root:{dy:34},torso:{rot:12,dy:8},
+  head:{rot:-5},shL:32,elL:-6,shR:-32,elR:6,
+  hipL:30,kneeL:-24,hipR:-30,kneeR:24,shinDy:24,lower:.6}),
+ sit:rig214Pose214({torso:{dy:2},head:{dy:0},
+  shL:28,elL:-32,shR:-28,elR:32,
+  hipL:38,kneeL:-34,hipR:-38,kneeR:34,shinDy:74,lower:1}),
+ sitEdge:rig214Pose214({torso:{rot:2,dy:2},
+  head:{rot:-2},shL:16,elL:-14,shR:-16,elR:14,
+  hipL:34,kneeL:-30,hipR:-34,kneeR:30,shinDy:58,lower:.9}),
+ lie:rig214Pose214({torso:{dy:2},head:{rot:3,dy:3},
+  shL:22,elL:-56,shR:-22,elR:56,
+  hipL:4,kneeL:-3,hipR:-4,kneeR:3,eyes:1}),
+ /*west targets (mirror/oven/cauldron): staff arm reaches
+    west, body turns west, staff stays in the same hand*/
+ mirror:rig214Pose214({head:{rot:-7,dx:-5},torso:{rot:-4,dx:-4},
+  shL:44,elL:-84,shR:-8,elR:14,turn:-1}),
+ read:rig214Pose214({head:{rot:6,dy:8},torso:{rot:2,dy:3},
+  shL:26,elL:-54,shR:-26,elR:54}),
+ oven:rig214Pose214({torso:{rot:-5,dx:-5},head:{rot:-6,dx:-4},
+  shL:72,elL:-24,shR:-8,elR:12,turn:-1}),
+ recoil:rig214Pose214({root:{dy:-8},torso:{rot:4,dx:5},
+  head:{rot:5},shL:78,elL:-30,shR:-20,elR:16,turn:-.6}),
+ stir:rig214Pose214({torso:{rot:-4,dx:-5},head:{rot:-6,dx:-4},
+  shL:62,elL:-30,shR:-8,elR:12,turn:-1}),
+ safe:rig214Pose214({torso:{rot:-2,dx:3},head:{rot:-6,dx:4,dy:-3},
+  shR:-76,elR:34,shL:8,elL:-12,turn:.7}),
+ surprise:rig214Pose214({root:{dy:-8},head:{rot:-4},
+  shL:30,elL:-20,shR:-30,elR:20,turn:.4}),
+ point:rig214Pose214({head:{rot:-6,dx:4},torso:{rot:-3,dx:3},
+  shR:-52,elR:22,shL:8,elL:-12,turn:.6}),
+ reach:rig214Pose214({head:{rot:3,dx:3},torso:{rot:-2,dx:3},
+  shR:-34,elR:40,shL:8,elL:-12,turn:.3}),
+ browse:rig214Pose214({head:{rot:-4,dx:3},torso:{rot:2,dx:3},
+  shR:-44,elR:58,shL:10,elL:-20,turn:.4}),
+ /*SCOPE2 LOOK: turn and point AT the piece (west/east by
+   target side), no floating book - the info lives on the
+   card furn213DrawFx213 draws over the piece itself*/
+ lookW:rig214Pose214({head:{rot:-8,dx:-6,dy:2},torso:{rot:-5,dx:-5},
+  shL:58,elL:-18,shR:-8,elR:14,turn:-1}),
+ lookE:rig214Pose214({head:{rot:8,dx:6,dy:2},torso:{rot:5,dx:5},
+  shR:-58,elR:18,shL:8,elL:-14,turn:1})};
 const RIG214_TIMELINES214={
  mirror:[[0,'idle'],[.35,'mirror'],[.6,'mirror'],[.8,'reach'],[1,'idle']],
  read:[[0,'idle'],[.3,'read'],[.75,'read'],[1,'idle']],
@@ -28744,24 +29124,36 @@ const RIG214_TIMELINES214={
  safe:[[0,'idle'],[.35,'safe'],[.55,'surprise'],[.8,'safe'],[1,'idle']],
  board:[[0,'idle'],[.3,'point'],[.65,'read'],[1,'idle']],
  browse:[[0,'idle'],[.35,'browse'],[.7,'reach'],[1,'idle']],
+ lookW:[[0,'idle'],[.3,'lookW'],[.8,'lookW'],[1,'idle']],
+ lookE:[[0,'idle'],[.3,'lookE'],[.8,'lookE'],[1,'idle']],
  reach:[[0,'idle'],[.4,'reach'],[.7,'reach'],[1,'idle']]};
 function rig214Motion214(kind,act){
  if(act==='sit'||act==='lie')return act;
  if(kind==='mirror')return'mirror';
- if(kind==='oven'||kind==='forge'||kind==='anvil'||kind==='grindstone')
+ if(kind==='grindstone')return'grind';
+ if(kind==='oven'||kind==='forge'||kind==='anvil')
   return'oven';
  if(kind==='cauldron'||kind==='crystal')return'cauldron';
  if(kind==='vault'||kind==='crate')return'safe';
  if(kind==='board'||kind==='press'||kind==='podium')return'board';
  if(kind==='rack'||kind==='armorstand'||kind==='shelf')return'browse';
+ /*SCOPE2: desk/map/model/ticker point at the piece like a
+   board; the old 'read' pose floated an empty book sticker
+   in front of the king (scope blind FAIL P0)*/
  if(kind==='desk'||kind==='map'||kind==='model'||kind==='ticker')
-  return'read';
+  return'board';
+ /*SCOPE2 LOOK pieces: turn + point at the piece; the info
+   card over the piece carries the actual information*/
+ if(kind==='sofa'||kind==='chair'||kind==='stool'||kind==='bed')
+  return'look';
  return'reach'}
 function rig214Lerp214(a,b,t){
- const e=t*t*(3-2*t),P={};
- for(const bone of[...RIG214_BONES,'weapon','weaponOff']){
-  P[bone]={};for(const k of['rot','dx','dy','sx','sy'])
-   P[bone][k]=a[bone][k]+(b[bone][k]-a[bone][k])*e}
+ const e=t*t*(3-2*t),P=rig214Pose214();
+ for(const k of['root','torso','head'])
+  for(const f in P[k])P[k][f]=a[k][f]+(b[k][f]-a[k][f])*e;
+ for(const j of RIGPOSE_JOINTS)P[j]=a[j]+(b[j]-a[j])*e;
+ for(const f of['shinDy','lower','turn','eyes'])
+  P[f]=a[f]+(b[f]-a[f])*e;
  return P}
 function rig214Timeline214(name,ph){
  const tl=RIG214_TIMELINES214[name]||RIG214_TIMELINES214.reach;
@@ -28772,30 +29164,40 @@ function rig214Timeline214(name,ph){
   const b=k1==='idle'?RIG214_IDLE214:RIG214_KEYS214[k1];
   return rig214Lerp214(a,b,t1>t0?(ph-t0)/(t1-t0):1)}
  return RIG214_IDLE214}
-/*Enter/hold pose for sit & lie: idle -> sitEdge -> sit (or lie),
-  then breathing on torso/head/arms only (legs stay planted).*/
-function rig214Hold214(act,t,now){
+/*Enter phase 0..1: sit passes through the half-squat, lie
+  sits on the bed edge first then reclines. Phase 1 = hold
+  with breathing (torso/head/arms only, legs stay planted).*/
+function rig214Hold214(act,ph,now){
  const target=RIG214_KEYS214[act];
- let P;
- if(t<.32)P=rig214Lerp214(RIG214_IDLE214,RIG214_KEYS214.sitEdge,t/.32);
- else if(t<.78)P=rig214Lerp214(RIG214_KEYS214.sitEdge,target,(t-.32)/.46);
- else{P=rig214Lerp214(target,target,1);
+ ph=Math.max(0,Math.min(1,ph));
+ if(ph>=1){const P=rig214Lerp214(target,target,1);
   const br=Math.sin(now*1.7);
   P.torso.dy+=br*1.6;P.head.dy+=br*2.2;
-  P.armL.rot+=br*.8;P.armR.rot-=br*.8;
-  if(act==='lie')P.head.rot+=Math.sin(now*.9)*1.2}
- return P}
-/*Parts cache: one split per equipment set (pixel work is done
-  once, poses are transforms). Returns null until lay512 assets
-  arrive - draw then falls back to the normal sprite, never to
-  a different character.*/
+  P.shL+=br*.8;P.shR-=br*.8;
+  if(act==='lie')P.head.rot+=Math.sin(now*.9)*1.2;
+  return P}
+ if(act==='lie'){
+  if(ph<.45)return rig214Lerp214(RIG214_IDLE214,
+   RIG214_KEYS214.sitEdge,ph/.45);
+  return rig214Lerp214(RIG214_KEYS214.sitEdge,target,(ph-.45)/.55)}
+ if(ph<.5)return rig214Lerp214(RIG214_IDLE214,
+  RIG214_KEYS214.halfSit,ph/.5);
+ return rig214Lerp214(RIG214_KEYS214.halfSit,target,(ph-.5)/.5)}
+/*Parts cache: one split per equipment set. Returns null until
+  lay512 assets arrive - draw then falls back to the normal
+  sprite, never to a different character.*/
 let _rig214Cache214={key:null,parts:null};
-function rig214Parts214(){
+function rig214Parts214(noGear){
  if(typeof rig148Parts!=='function'||typeof G==='undefined')return null;
- const equip={armor:G.equip.armor,helmet:G.equip.helmet,
-  weapon:G.equip.weapon,shield:G.equip.shield,
+ /*Jun rule - crown off and weapon down in bed. Build the
+   same character without helmet/weapon/shield so both arms
+   are whole. Armour/boots/amulet stay. */
+ const equip={armor:G.equip.armor,
+  helmet:noGear?null:G.equip.helmet,
+  weapon:noGear?null:G.equip.weapon,
+  shield:noGear?null:G.equip.shield,
   boots:G.equip.boots,amulet:G.equip.amulet};
- const key=Object.values(equip).map(v=>v||'-').join('+');
+ const key=Object.values(equip).map(v=>v||'-').join('+')+(noGear?'|bed':'');
  if(_rig214Cache214.key===key)return _rig214Cache214.parts;
  for(const sl in equip)if(equip[sl]&&typeof LAY512!=='undefined'&&
   !LAY512[equip[sl]]&&typeof load512==='function')load512(equip[sl]);
@@ -28809,66 +29211,351 @@ function rig214Parts214(){
  catch(e){parts=null}
  if(parts)_rig214Cache214={key,parts};
  return parts}
-/*Draw the existing king at interior scale (175px cell, same
-  anchor as interiorDrawPlayer174) under a joint pose, plus
-  code props that belong to the furniture, not the body:
-  blanket while lying, book while reading.*/
-function rig214Draw214(pose,x,y,opts){
- const parts=rig214Parts214();if(!parts)return false;
- shadow(x,y+2,48);
- ctx.save();ctx.translate(x-87.5,y-149);ctx.scale(175/512,175/512);
- rig148DrawCell(ctx,parts,0,pose);ctx.restore();
- if(opts&&opts.blanket>0){ctx.save();
-  ctx.globalAlpha=.88*opts.blanket;ctx.fillStyle='#2e8f86';
-  ctx.strokeStyle='#1d5f59';ctx.lineWidth=2;
-  ctx.beginPath();ctx.roundRect(x-64,y-54,128,38,12);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#ffd54a';ctx.beginPath();
-  ctx.arc(x,y-35,6,0,6.29);ctx.fill();ctx.restore()}
- if(opts&&opts.book>0){ctx.save();ctx.globalAlpha=opts.book;
-  ctx.translate(x,y-62);ctx.rotate(-.04);
-  ctx.fillStyle='#6e2438';ctx.fillRect(-26,-16,52,34);
-  ctx.fillStyle='#f2e3c2';ctx.fillRect(-22,-12,20,26);
-  ctx.fillRect(2,-12,20,26);ctx.strokeStyle='#8a6a3a';
-  ctx.strokeRect(-22,-12,20,26);ctx.strokeRect(2,-12,20,26);
+/* --- pose part derivation (anatomical ownership) --- */
+function _rigZone214(canvas,keep){
+ const c=document.createElement('canvas');c.width=c.height=512;
+ const g=c.getContext('2d');
+ const src=canvas.getContext('2d').getImageData(0,0,512,512);
+ const img=g.createImageData(512,512),d=src.data,o=img.data;
+ for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+  if(!keep(x,y))continue;
+  const i=(y*512+x)*4;
+  o[i]=d[i];o[i+1]=d[i+1];o[i+2]=d[i+2];o[i+3]=d[i+3]}
+ g.putImageData(img,0,0);return c}
+function _rigMerge214(canvases){
+ const c=document.createElement('canvas');c.width=c.height=512;
+ const g=c.getContext('2d');
+ for(const cv of canvases)if(cv)g.drawImage(cv,0,0);
+ return c}
+let _rigPoseCache214={src:null,parts:null};
+function rigPoseParts214(noGear){
+ const base=rig214Parts214(noGear);
+ if(!base)return null;
+ if(_rigPoseCache214.src===base)return _rigPoseCache214.parts;
+ const byBone={};
+ for(const p of base)(byBone[p.bone]=byBone[p.bone]||[]).push(p);
+ const torsoP=(byBone.torso||[]).find(p=>p.src==='torso')||
+  (byBone.torso||[])[0];
+ const out=[];
+ const add=(canvas,chain,z,grip)=>out.push({canvas,chain,z,grip});
+ /*RIGPOSE2 ownership with CURVED cuts (candidate3 straight
+   rectangle cuts read as a horizontal sleeve tube with a
+   square end, and the torso kept a duplicate sleeve stub
+   that stayed behind when the arm raised):
+   - torso keeps only the centre body (x204-308 below the
+     shoulder caps); sleeves belong wholly to the arms, so a
+     raised arm leaves a natural gap, never a stub.
+   - elbow split is a curved hem (sleeve fold), forearm
+     overlaps it; thigh top is curved under the torso hem. */
+ for(const side of['L','R']){
+  const leg=(byBone['leg'+side]||[]).filter(p=>p.src!=='boots');
+  const boots=(byBone['leg'+side]||[]).filter(p=>p.src==='boots');
+  add(_rigMerge214([...leg.map(p=>p.canvas),
+   ...boots.map(p=>p.canvas)]),'shin'+side,side==='L'?10:11);
+  const tcx=side==='L'?218:294;
+  if(torsoP)add(_rigZone214(torsoP.canvas,(x,y)=>
+   (side==='L'?x<264:x>=248)&&
+   y>=378+Math.pow((x-tcx)/52,2)*14),'thigh'+side,
+   side==='L'?18:19)}
+ /*torso centre body + shoulder caps, curved bottom hem*/
+ if(torsoP)add(_rigZone214(torsoP.canvas,(x,y)=>
+  y<=396-Math.max(0,Math.abs(x-256)-30)*.35&&
+  (y<252?(x>=182&&x<=330):(x>=204&&x<=308))),'torso',20);
+ for(const p of byBone.torso||[])
+  if(p!==torsoP)add(p.canvas,'torso',p.z); /*amulet*/
+ /*arms: sleeve (from torso) over the bare arm, split at the
+   elbow with a curved overlap. Combo211 arms carry the sword
+   in the arm canvas and are already whole: keep them on the
+   shoulder chain, no torso slice merged in (that slice was a
+   duplicate chest panel swinging with the arm).*/
+ for(const side of['L','R']){
+  const armParts=byBone['arm'+side]||[];
+  const combo=armParts.some(p=>p.src==='combo211');
+  if(combo){add(_rigMerge214(armParts.map(p=>p.canvas)),
+   'arm'+side+'Upper',side==='L'?30:31);continue}
+  const sleeve=torsoP?_rigZone214(torsoP.canvas,(x,y)=>
+   y>=220&&y<408&&(side==='L'?x<230:x>282)):null;
+  const merged=_rigMerge214([...armParts.map(p=>p.canvas),sleeve]);
+  const ecx=side==='L'?188:324;
+  const hem=x=>340-Math.pow((x-ecx)/36,2)*16;
+  add(_rigZone214(merged,(x,y)=>y<hem(x)),'arm'+side+'Upper',
+   side==='L'?24:25);
+  add(_rigZone214(merged,(x,y)=>y>=hem(x)-18),'arm'+side+'Fore',
+   side==='L'?34:35)}
+ for(const p of byBone.head||[])add(p.canvas,'head',p.z);
+ for(const bone of['weapon','weaponOff'])
+  for(const p of byBone[bone]||[])
+   add(p.canvas,(p.grip&&p.grip[0]>=256)?'weaponR':'weaponL',
+    p.z,p.grip);
+ for(const p of byBone.shield||[])
+  add(p.canvas,'shield'+(p.bone==='armR'?'R':'L'),p.z);
+ out.sort((a,b)=>a.z-b.z);
+ _rigPoseCache214={src:base,parts:out};
+ return out}
+const RIGPOSE_PIVOT214={
+ shoulderL:[202,240],shoulderR:[310,240],
+ elbowL:[188,338],elbowR:[324,338],
+ hipL:[230,398],hipR:[282,398],
+ kneeL:[226,438],kneeR:[286,438],
+ neck:[256,214],pelvis:[256,392]};
+function _rigRot214(pivot,deg){
+ ctx.translate(pivot[0],pivot[1]);
+ ctx.rotate(deg*Math.PI/180);
+ ctx.translate(-pivot[0],-pivot[1])}
+function _rigChain214(pose,chain,grip){
+ const PV=RIGPOSE_PIVOT214;
+ ctx.translate(pose.root.dx,pose.root.dy);
+ /*turn: torso/head foreshorten toward the target side
+   (a front sprite cannot yaw; squash+shift reads as turning
+   without flipping the staff into the other hand)*/
+ const torso=()=>{ctx.translate(pose.torso.dx+pose.turn*4,
+   pose.torso.dy);
+  if(pose.turn){ctx.translate(256,300);
+   ctx.scale(1-.14*Math.abs(pose.turn),1);ctx.translate(-256,-300)}
+  _rigRot214(PV.pelvis,pose.torso.rot)};
+ const arm=(side,shScale,elScale)=>{
+  torso();
+  _rigRot214(PV['shoulder'+side],pose['sh'+side]*shScale);
+  _rigRot214(PV['elbow'+side],pose['el'+side]*elScale)};
+ /*lower: seated foreshortening - thighs drape forward
+   (spread + vertical squash around the pelvis), shins hang
+   near-vertical below the seat front via knee counter-turn*/
+ const lower=()=>{if(!pose.lower)return;
+  ctx.translate(256,392);
+  ctx.scale(1+.28*pose.lower,1-.42*pose.lower);
+  ctx.translate(-256,-392)};
+ switch(chain){
+  case 'torso':torso();break;
+  case 'head':torso();ctx.translate(pose.head.dx+pose.turn*5,
+   pose.head.dy);_rigRot214(PV.neck,pose.head.rot);break;
+  case 'armLUpper':torso();_rigRot214(PV.shoulderL,pose.shL);break;
+  case 'armRUpper':torso();_rigRot214(PV.shoulderR,pose.shR);break;
+  case 'armLFore':arm('L',1,1);break;
+  case 'armRFore':arm('R',1,1);break;
+  case 'weaponL':case 'weaponR':{
+   const side=chain.slice(-1);
+   arm(side,1,1);
+   /*grip point follows the hand; the shaft counter-rotates
+     toward vertical so it never swings like a second arm*/
+   if(grip)_rigRot214(grip,-(pose['sh'+side]+pose['el'+side])*.72);
+   break}
+  case 'shieldL':arm('L',.8,.5);break;
+  case 'shieldR':arm('R',.8,.5);break;
+  case 'thighL':lower();_rigRot214(PV.hipL,pose.hipL);break;
+  case 'thighR':lower();_rigRot214(PV.hipR,pose.hipR);break;
+  case 'shinL':lower();_rigRot214(PV.hipL,pose.hipL);
+   ctx.translate(0,pose.shinDy);_rigRot214(PV.kneeL,pose.kneeL);break;
+  case 'shinR':lower();_rigRot214(PV.hipR,pose.hipR);
+   ctx.translate(0,pose.shinDy);_rigRot214(PV.kneeR,pose.kneeR);break;
+ }
+}
+/*Blanket in body-axis (cell) space: over hips/legs only,
+  head/shoulders/arms above the fold. Width is capped by the
+  measured bed width from data, so it cannot stick out of
+  the bed silhouette the way the old rotated slab did. */
+function _rigBlanket214(alpha,halfW){
+ /*RIGPOSE2: tapered along the body axis (wide at the hips,
+   narrow at the feet), ends at the ankles so the feet peek
+   out toward the foot of the bed - candidate3's rectangle
+   slab swallowed the legs and stuck out of the bed. */
+ ctx.save();ctx.globalAlpha=.97*alpha;
+ const hw=Math.min(halfW||74,80);
+ const bg=ctx.createLinearGradient(256-hw,306,256+hw,452);
+ bg.addColorStop(0,'#7fa3b5');bg.addColorStop(.45,'#5d8299');
+ bg.addColorStop(1,'#42657c');
+ ctx.fillStyle='rgba(8,18,36,.28)';
+ ctx.beginPath();ctx.ellipse(262,392,hw+8,86,.12,0,6.29);ctx.fill();
+ ctx.fillStyle=bg;ctx.strokeStyle='#4d6878';ctx.lineWidth=4;
+ ctx.beginPath();
+ ctx.moveTo(256-hw,322);
+ ctx.quadraticCurveTo(256,300,256+hw,322);
+ ctx.quadraticCurveTo(256+hw*.92,392,256+hw*.74,438);
+ ctx.quadraticCurveTo(256,458,256-hw*.74,438);
+ ctx.quadraticCurveTo(256-hw*.92,392,256-hw,322);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ /*folded top band*/
+ ctx.fillStyle='rgba(238,248,250,.6)';
+ ctx.beginPath();
+ ctx.moveTo(256-hw,322);
+ ctx.quadraticCurveTo(256,300,256+hw,322);
+ ctx.quadraticCurveTo(256+hw*.97,344,256+hw*.9,356);
+ ctx.quadraticCurveTo(256,336,256-hw*.9,356);
+ ctx.quadraticCurveTo(256-hw*.97,344,256-hw,322);
+ ctx.closePath();ctx.fill();
+ /*lengthwise folds + foot bump*/
+ ctx.strokeStyle='rgba(52,78,94,.4)';ctx.lineWidth=3.5;
+ for(const fx of[-.45,0,.45]){ctx.beginPath();
+  ctx.moveTo(256+hw*fx,352);
+  ctx.quadraticCurveTo(256+hw*fx*1.15,398,256+hw*fx*.8,440);
+  ctx.stroke()}
+ ctx.fillStyle='rgba(226,240,244,.35)';
+ ctx.beginPath();ctx.ellipse(256,436,hw*.52,17,0,0,6.29);ctx.fill();
+ ctx.restore()}
+/*Closed eyes for lying (candidate3 slept with eyes open
+  under the Zzz). Drawn in head-chain cell space over the
+  eye positions of the base head (233/279,169).*/
+function _rigEyelids214(alpha){
+ ctx.save();ctx.globalAlpha=alpha;
+ for(const[ex,tilt]of[[233,-.14],[279,.14]]){
+  ctx.save();ctx.translate(ex,169);ctx.rotate(tilt);
+  ctx.fillStyle='#f6d7a4';
+  ctx.beginPath();ctx.ellipse(0,0,15,11,0,0,6.29);ctx.fill();
+  ctx.strokeStyle='#6b4423';ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-12,-2);
+  ctx.quadraticCurveTo(0,7,12,-2);ctx.stroke();
   ctx.restore()}
+ ctx.restore()}
+/*Draw the existing king at interior scale under a joint pose.
+  opts: flip (face west), lie {x,y,rot,halfW} pillow anchor,
+  blanket 0..1, book 0..1, noGear (bed). */
+function rig214Draw214(pose,x,y,opts){
+ const parts=rigPoseParts214(opts&&opts.noGear);if(!parts)return false;
+ const _alpha=opts&&opts._alpha!==undefined?opts._alpha:1;
+ if(_alpha<=0)return true;
+ const _s=(typeof int212Scale212==='function')?int212Scale212():1;
+ /*RIGPOSE2 anchor semantics: opts.pelvisMix 0 = (x,y) is the
+   feet baseline (standing/gesture), 1 = (x,y) is the pelvis
+   point ON the cushion (seated). Candidate3 always used the
+   feet origin, so the king stood on the seat. */
+ const pm=opts&&opts.pelvisMix?Math.max(0,Math.min(1,opts.pelvisMix)):0;
+ if(!(opts&&opts.lie)&&_alpha>.5)shadow(x,y+(2+30*pm)*_s,48*_s);
+ ctx.save();ctx.globalAlpha=_alpha;
+ if(opts&&opts._squash&&opts._squash!==1){
+  ctx.translate(x,y);ctx.scale(1,opts._squash);ctx.translate(-x,-y)}
+ if(opts&&opts.lie){
+  /*head centre (cell 256,168) on the pillow, body extended
+    along the bed axis; scale identical to standing (the old
+    1.15 zoom made the body overflow the bed)*/
+  ctx.translate(opts.lie.x,opts.lie.y);
+  ctx.rotate(opts.lie.rot);
+  ctx.scale(175*_s*1.12/512,175*_s*1.12/512);
+  ctx.translate(-256,-168);
+ }else{
+  const oy=(149+(392/512*175-149)*pm)*_s;
+  ctx.translate(x-87.5*_s,y-oy);
+  ctx.scale(175*_s/512,175*_s/512);
+ }
+ let blanketDrawn=false,headLeft=parts.filter(p=>p.chain==='head').length;
+ for(const part of parts){
+  if(opts&&opts.blanket>0&&!blanketDrawn&&part.z>=24){
+   _rigBlanket214(opts.blanket,opts.lie&&opts.lie.halfW);
+   blanketDrawn=true}
+  ctx.save();
+  _rigChain214(pose,part.chain,part.grip);
+  ctx.drawImage(part.canvas,0,0);
+  if(part.chain==='head'&&--headLeft===0&&pose.eyes>0)
+   _rigEyelids214(Math.min(1,pose.eyes));
+  ctx.restore()}
+ if(opts&&opts.blanket>0&&!blanketDrawn)
+  _rigBlanket214(opts.blanket,opts.lie&&opts.lie.halfW);
+ ctx.restore();
+ /*SCOPE2: the floating empty-book sticker is gone for good -
+   nothing may hover in front of the king unheld (scope FAIL)*/
  return true}
 function furn213Kind213(p){return FURN213_KINDS[p.fkind]||{icon:'✦',act:'info'}}
-function furn213Name213(p){return t('furn213.name.'+p.fkind)}
+/*SCOPE-REDUCE (Jun 2026-12-27 22:34): anchor sit/lie scenes
+  only where the front-facing bake truly fits the furniture -
+  the throne (sit) and the ward bed (lie). Sofa/chair/stool
+  sit and exam-table lie are disabled: those pieces become a
+  harmless LOOK (info message, no pose, no SIT/LIE promise on
+  the button). Side-facing furniture cannot host a front bake
+  without reading as sitting on the backrest (anchor2 P0).*/
+/*SCOPE3 (Jun 2026-12-27 23:34, scope2 blind FAIL): LOOK and
+  gesture interactions are OFF. Only the throne sit and the
+  ward-bed lie - the two anchor scenes that hold - plus the
+  interior body itself (plates, NPC service, exit) stay on.
+  Every other furniture piece is scenery: no prompt, no verb,
+  no info card, no gesture, no panel through the piece (NPC
+  talk still opens the same service panels). Furniture
+  interaction returns as its own stage; the dormant LOOK/
+  gesture code below is unreachable through furn213Act213
+  and the gesture bakes are removed from data/furniture213
+  so the shipped candidate carries no dead interaction art.*/
+/*SCOPE4 (Jun 2026-12-28 07:05, scope3d blind FAIL):
+  throne sit and ward-bed lie are OFF too. The baked poses
+  never grounded (feet dangling over the dais, body floating
+  across the bed) and code compositing could not fix art
+  whose feet/head contact was wrong inside the picture.
+  Interior body only: plates, NPC service, exit. Every
+  furniture piece is scenery - no prompt, no verb, no pose.
+  Furniture interaction (sit/lie/LOOK/gesture) returns as
+  its own stage with regenerated pose art; the dormant pose
+  code below is unreachable through furn213Enabled213 and
+  the sit/lie bakes are removed from data/furniture213 so
+  the candidate carries no dead interaction art.*/
+function furn213Enabled213(p){return false}
+function furn213ActKind213(p){
+ if(!furn213Enabled213(p))return'info';
+ return furn213Kind213(p).act}
+function furn213Name213(p){/*ANCHOR2: exam table is not a Bed*/
+ if(p.fid&&p.fid.endsWith(':exam'))return'Exam Table';
+ return t('furn213.name.'+p.fkind)}
 function furn213Verb213(p){
+ if(!furn213Enabled213(p)&&!(FURN213.pose&&FURN213.pose.id===p.fid))
+  return''; /*SCOPE3: scenery pieces promise nothing*/
  if(FURN213.pose&&FURN213.pose.id===p.fid)
   return '▶ '+t('furn213.verb.stand');
+ /*FIX253: oven verb was BUY BREAD but the baker's actual
+   stock is RED POTION (potions & sundries) - label the real
+   transaction, TRADE, like every other counter. */
+ if(p.fkind==='oven')return furn213Kind213(p).icon+' '+t('furn213.verb.counter');
+ if(p.fkind==='cauldron')return furn213Kind213(p).icon+' '+t('furn213.verb.shelf');
+ /*SCOPE-REDUCE: disabled sit/lie pieces promise only LOOK*/
+ if(furn213ActKind213(p)==='info'&&
+  (furn213Kind213(p).act==='sit'||furn213Kind213(p).act==='lie'))
+  return furn213Kind213(p).icon+' '+t('furn213.verb.look');
  return furn213Kind213(p).icon+' '+t('furn213.verb.'+p.fkind)}
 function furn213Label213(p){return furn213Kind213(p).icon+' '+furn213Name213(p)}
 function furn213Context213(p){
  return{title:'♛ '+furn213Name213(p),
-  sub:t('furn213.role.'+furn213Kind213(p).act),
+  sub:t('furn213.role.'+furn213ActKind213(p)),
   verb:furn213Verb213(p)}}
 function furn213Items213(){
  if(!FURN213_ON||typeof FURN213_ROOMS==='undefined')return[];
  const f=INTERIOR174.facility,rows=FURN213_ROOMS[f]||[];
  return rows.map(r=>{
-  const a=interiorMap209(r[2],r[3]),ap=interiorMap209(r[4],r[5]);
+  /*PROP253: design = plate fractions, map through plate box*/
+  const a=int212Map212(r[2],r[3],f),ap=int212Map212(r[4],r[5],f);
+  const pil=r[7]!==undefined?int212Map212(r[7],r[8],f):null;
   return{kind:'furniture213',fid:f+':'+r[0],fkind:r[1],
    x:a.x,y:a.y,ax:ap.x,ay:ap.y,rot:r[6]||0,
+   /*RIGPOSE bed geometry: pillow anchor (room), blanket
+     half-width in 512-cell units (capped in the draw)*/
+   pillow:pil,blanketHalfW:r[9]||92,
    label:furn213Name213({fkind:r[1]})}})}
 /*Nearest furniture by approach-point distance (room space).
   _d213 carries a small penalty so NPC talk / exit keep priority
   at their own counters; furniture wins when clearly closer.*/
 function furn213Nearest213(){
- if(!FURN213_ON||FURN213.pose)return null;
- let best=null,bd=165;
+ if(!FURN213_ON||FURN213.pose||FURN213.seq)return null;
+ const _s=(typeof int212Scale212==='function')?int212Scale212():1;
+ let best=null,bd=165*_s;
  for(const p of furn213Items213()){
+  if(!furn213Enabled213(p))continue; /*SCOPE3*/
   const d=Math.hypot(P.x-p.ax,P.y-p.ay);
   if(d<bd){best=p;bd=d}}
- if(best)best._d213=bd+25;
+ if(best)best._d213=bd+25*_s;
  return best}
-function furn213Reset213(){FURN213.pose=null;FURN213.nearId=null}
+function furn213Reset213(){FURN213.pose=null;FURN213.nearId=null;
+ FURN213.seq=null;FURN213.look=null} /*PROP253: exit mid-gesture left a stuck seq*/
 /*Pose step: returns true while seated/lying (movement locked).
   Any movement input stands the king back at the approach point
   and lets the normal interior step move him that same frame.*/
 function furn213Step213(dt,moving){
- if(FURN213.seq){FURN213.seq.t+=dt;
-  if(FURN213.seq.t>=FURN213.seq.dur){const then=FURN213.seq.then;
+ /*SCOPE2 LOOK card lifetime: counts down after the gesture,
+   movement dismisses it at once*/
+ if(FURN213.look){FURN213.look.t-=dt;
+  if(moving||FURN213.look.t<=0)FURN213.look=null}
+ if(FURN213.seq){const q=FURN213.seq;
+  /*PROP253: movement cancels a gesture/enter glide instead of
+    locking input for the whole sequence; standing completes.*/
+  if(moving&&!q.reverse){FURN213.seq=null;
+   if(q.enter){P.x=q.fromX;P.y=q.fromY}
+   return false}
+  q.t+=dt;
+  const ph=Math.min(1,q.t/q.dur),e=ph*ph*(3-2*ph);
+  P.x=q.fromX+(q.x-q.fromX)*e;P.y=q.fromY+(q.y-q.fromY)*e;
+  if(q.t>=q.dur){const then=q.then;
    FURN213.seq=null;if(then)then()}
   return true}
  const pose=FURN213.pose;if(!pose)return false;
@@ -28887,19 +29574,31 @@ function furn213Stand213(){
  FURN213.pose=null;sfx('click');
  /*RIG214 rising: joint pose interpolates back to idle while the
   king glides seat -> approach point (no teleport, no pop)*/
- FURN213.seq={motion:pose.act,reverse:true,t:0,dur:.78,
+ FURN213.seq={motion:pose.act,reverse:true,item:pose.item,t:0,
+  dur:pose.act==='lie'?1.1:.9,
   x:pose.item.ax,y:pose.item.ay,fromX:pose.item.x,fromY:pose.item.y,
   then:()=>{P.x=pose.item.ax;P.y=pose.item.ay;P.dir=0;P.frame=0}};
- P.x=pose.item.ax;P.y=pose.item.ay;
+ /*PROP253: P glides with the draw (furn213Step213); the old
+   instant P reset popped the camera/near target to the
+   approach point while the body was still at the seat.*/
  return true}
 function furn213Pose213(p,act){
- FURN213.pose={id:p.fid,act,item:p,t:0,healed:false};
- P.x=p.x;P.y=p.y;P.dir=0;P.frame=0;
+ /*PROP253 enter glide: approach -> seat/bed over .78s with the
+   joint pose interpolating idle -> sit/lie. The old code
+   teleported P 259-363px in one frame (measured), so the
+   smooth pose still read as a pop. Pose hold starts on arrival;
+   movement during the glide cancels back to the approach.*/
  msg(t(act==='lie'?'furn213.msg.lie':'furn213.msg.sit',
   {name:furn213Name213(p)}));
  sfx('click');
- if(typeof burst==='function')
-  burst(p.x,p.y-70,act==='lie'?0x8fe3c0:0xffd54a,10,140);
+ FURN213.seq={motion:act,enter:true,item:p,t:0,
+  dur:act==='lie'?1.25:1.05,
+  x:p.x,y:p.y,fromX:P.x,fromY:P.y,
+  then:()=>{FURN213.pose={id:p.fid,act,item:p,t:0,healed:false};
+   P.x=p.x;P.y=p.y;P.dir=0;P.frame=0;
+   if(typeof burst==='function')
+    burst(p.x,p.y-70,act==='lie'?0x8fe3c0:0xffd54a,10,140)}};
+ INTERIOR174.near=p;
  return true}
 function furn213Shop213(npc,tab){
  G._insideShop173=true;G._shopNpc=npc;G._shopBuilding=npc;
@@ -28926,6 +29625,16 @@ function furn213Panel213(p){
   msg(t('furn213.msg.'+k));sfx('click');
   if(typeof burst==='function')burst(p.x,p.y-80,0xc39bff,14,180);
   return true}
+ /*SCOPE2: sofa/chair/stool/exam-table LOOK - a real info
+   card over the piece (name + description + role, drawn by
+   furn213DrawFx213) while the king turns and points at it.
+   The old empty-book sticker promised information and gave
+   none (scope blind FAIL P0).*/
+ if(k==='sofa'||k==='chair'||k==='stool'||k==='bed'){
+  FURN213.look={item:p,t:4.2};
+  msg(t('furn213.msg.'+(k==='bed'?'exam':k)));sfx('click');
+  if(typeof burst==='function')burst(p.x,p.y-80,0xffd54a,8,120);
+  return true}
  /*counter/vault/crate/ticker/map/model/board/podium/press/desk*/
  if(f&&f.startsWith('shop-')){
   const npc=f==='shop-smith'?'smith':f==='shop-armorer'?'armorer'
@@ -28944,36 +29653,322 @@ function furn213Panel213(p){
  msg(t('furn213.msg.shelf'));return true}
 function furn213Act213(p){
  if(!p||G.title||G.over||isInputBlocked191())return false;
+ if(FURN213.seq){ /*PROP253: re-act cancels enter/gesture glide*/
+  const q=FURN213.seq;FURN213.seq=null;
+  if(q.enter){P.x=q.fromX;P.y=q.fromY}
+  return true}
  if(FURN213.pose)return furn213Stand213();
- const act=furn213Kind213(p).act;
+ if(!furn213Enabled213(p))return false; /*SCOPE3 gate*/
+ const act=furn213ActKind213(p);
  if(act==='sit'||act==='lie')return furn213Pose213(p,act);
- FURN213.seq={motion:rig214Motion214(p.fkind,act),t:0,dur:1.6,
+ return false; /*unreachable: enabled pieces are sit/lie only*/
+ let motion=rig214Motion214(p.fkind,act);
+ /*SCOPE2 LOOK: card opens with the gesture (not after it)
+   and the point arm follows the piece's side*/
+ if(motion==='look'){FURN213.look={item:p,t:5.8};
+  motion=p.x<p.ax?'lookW':'lookE'}
+ FURN213.seq={motion,t:0,dur:1.6,item:p,
   x:p.ax,y:p.ay,fromX:p.ax,fromY:p.ay,
   then:()=>furn213Panel213(p)};
  return true}
-/*Posed king draw (RIG214): the existing character under joint
-  interpolation. Sit/lie enter through sitEdge and hold with
-  breathing; standing reverses the same path; gestures play
-  their timeline at the approach point, then the panel opens.
-  Stirring adds a circular arm path on top of the stir key.*/
+/*ANCHOR-BAKE draw (Jun 2026-12-27 anchor-scene switch, rig
+  bending FAIL: sit waist-cut + detached feet, lie pillow
+  miss + cylinder blanket, gestures identical + sleeve split).
+  Final sit/lie/gesture poses are baked anchor sprites where
+  character+furniture contact holds inside one picture
+  (data/furniture213 ANCHOR_BAKES, two representative sets:
+  default basestaff+basiccrown+baserobe, armor auroraplate+
+  eclipsefangs+voidcrown+wingboots; armor set when a non-robe
+  armor is worn, default otherwise - equipment-fixed tradeoff
+  accepted by Jun). Transition = standing sprite root descent
+  + crossfade into the bake, so mid reads as an intermediate
+  pose, never the rig bend. Rig draw remains only as the
+  standing layer and as fallback until a bake image loads. */
+const _anchorImgs213={};
+function _anchorImg213(name){
+ if(typeof ANCHOR_BAKES==='undefined'||!ANCHOR_BAKES[name])return null;
+ if(!_anchorImgs213[name]){const im=new Image();
+  im.src=ANCHOR_BAKES[name].src;_anchorImgs213[name]=im}
+ const im=_anchorImgs213[name];
+ return(im.complete&&im.naturalWidth)?im:null}
+function _anchorSet213(){
+ return(typeof G!=='undefined'&&G.equip&&G.equip.armor&&
+  G.equip.armor!=='baserobe')?'armor':'default'}
+function _anchorScale213(){
+ return(typeof int212Scale212==='function')?int212Scale212():1}
+/*Draw a bake with its anchor fraction at (x,y); hDesign is
+  sprite height in design units (plate 1200x760 space).*/
+function _anchorDraw213(name,x,y,hDesign,alpha,flip,rot){
+ const d=(typeof ANCHOR_BAKES!=='undefined')&&ANCHOR_BAKES[name];
+ const im=_anchorImg213(name);if(!d||!im)return false;
+ const _s=_anchorScale213(),h=hDesign*_s,w=h*d.w/d.h;
+ ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,alpha));
+ ctx.translate(x,y);if(rot)ctx.rotate(rot);
+ if(flip)ctx.scale(-1,1);
+ ctx.drawImage(im,-d.fx*w,-d.fy*h,w,h);
+ ctx.restore();return true}
+/*SCOPE-REDUCE size continuity (anchor2 items 1/2): bake
+  heights are matched to the STANDING head, not the furniture.
+  Standing face ~=35 design units; sit-default face is ~43% of
+  its width, so h=152 gives face ~35 (h=192 read 28% swollen).
+  sit-armor face ~38% of width -> h=158. Lie bakes are new
+  pillow/blanket-free art (scope-art): body length at w=205 is
+  ~190 design vs standing ~149 tall - still slightly grand,
+  but the head no longer dwarfs the bed and the bed's own
+  pillow/runner stay single (no double bedding).*/
+function _anchorSitH213(item){
+ /*SCOPE2: new sit art carries the real crown at standing
+   size and dangling shins; h raised 152->166 so crown/head
+   no longer shrink at the mid->final swap (scope P1)*/
+ /*SCOPE3 (scope2 P1: final body visibly larger than mid,
+   blades fused into the armrests): bake matched back to
+   standing head size; the narrower armor bake pulls both
+   blades inside the armrests so grips read against the
+   dark seat, not gold-on-gold.*/
+ return _anchorSet213()==='armor'?146:140}
+function _anchorLieW213(item){
+ /*SCOPE2: body length vs standing height - w252 read as a
+   1.7x plank floating over the runner; w218 keeps the head
+   at standing size and the feet well inside the mattress*/
+ return _anchorSet213()==='armor'?228:218}
+function _anchorLieDraw213(item,alpha,dy){
+ const name='lie-'+_anchorSet213();
+ const d=ANCHOR_BAKES[name],wD=_anchorLieW213(item);
+ const _s=_anchorScale213();
+ /*SCOPE2 (scope FAIL P0: body floated, head off the pillow):
+   head centre ON the pillow centre (east+north of the old
+   anchor), body axis flattened to the mattress centreline
+   (-0.17rad, was -0.28 steep diagonal), and a contact
+   shadow + mattress depression drawn under the whole body
+   axis so weight reads on the bed, not a sticker over it.
+   New art: relaxed curve, flopped ears onto the pillow,
+   flat underside. Exam-table lie stays disabled (LOOK).*/
+ /*FOOTFIX2 (scope3c P0: head off pillow east edge, body
+   across bed width): head anchor moved west onto the pillow
+   centre and body axis steepened to the bed length axis
+   (pillow NE -> footboard SW).*/
+ const hx=item.pillow.x-8*_s,hy=item.pillow.y-34*_s+(dy||0);
+ const rot=-0.34;
+ if(alpha>.05){ctx.save();ctx.globalAlpha=.48*alpha;
+  ctx.translate(hx,hy);ctx.rotate(rot);
+  ctx.fillStyle='#20303a';
+  ctx.beginPath();
+  ctx.ellipse(-wD*.40*_s,20*_s,wD*.47*_s,17*_s,0,0,6.29);ctx.fill();
+  ctx.globalAlpha=.16*alpha;ctx.fillStyle='#0e1a22';
+  ctx.beginPath();
+  ctx.ellipse(-wD*.40*_s,26*_s,wD*.40*_s,10*_s,0,0,6.29);ctx.fill();
+  ctx.restore()}
+ return _anchorDraw213(name,hx,hy,wD*d.h/d.w,alpha,false,rot)}
+function _anchorSitDraw213(item,alpha,dy){
+ const name='sit-'+_anchorSet213(),hD=_anchorSitH213(item);
+ const d=ANCHOR_BAKES[name];
+ const _s=_anchorScale213();
+ /*SCOPE3 (scope2 P1: bare feet dangling with no shadow,
+   asymmetric float): the smaller bake sits 8 design units
+   lower so the feet rest just above the dais step, and a
+   contact shadow is drawn under EACH foot on the step -
+   the old single soft shadow vanished into the carpet.
+   Feet are the king's own rabbit feet, same as standing.*/
+ /*FOOTFIX (scope3b P1: feet floated, shadow detached below):
+   drop 30->42 so soles meet the dais carpet, shadow centred
+   ON the sole line (feetY+1, was +6) as a tight contact
+   ellipse - a separated black oval below the feet is what
+   read as floating.*/
+ const drop=48*_s,feetY=item.y+drop+(1-d.fy)*hD*_s;
+ if(alpha>.05){ctx.save();ctx.globalAlpha=alpha;
+  /*FOOTFIX2 (scope3c P0: dangling toes read as floating even
+    at carpet level): a dais footrest whose top surface is
+    exactly the sole line, drawn before the sprite, so the
+    feet visibly REST on a surface instead of hovering over
+    the carpet pattern.*/
+  const fw=118*_s,fh=16*_s,fx0=item.x-fw/2,fy0=feetY-2*_s;
+  ctx.fillStyle='#1b2a6b';ctx.fillRect(fx0,fy0,fw,fh);
+  ctx.fillStyle='#24377f';ctx.fillRect(fx0,fy0,fw,5*_s);
+  ctx.strokeStyle='#c9a227';ctx.lineWidth=2*_s;
+  ctx.strokeRect(fx0,fy0,fw,fh);
+  ctx.globalAlpha=.55*alpha;ctx.fillStyle='#0a0618';
+  for(const fx of[-17,17]){ctx.beginPath();
+   ctx.ellipse(item.x+fx*_s,feetY+1*_s,22*_s,5*_s,0,0,6.29);
+   ctx.fill()}
+  ctx.restore()}
+ return _anchorDraw213(name,item.x,item.y+drop+(dy||0),hD,alpha,false,0)}
+const _ANCHOR_GESTURE213={mirror:'gesture-mirror',oven:'gesture-oven',
+ cauldron:'gesture-cauldron',safe:'gesture-vault',grind:'gesture-grind'};
+/*SCOPE2 gesture contact FX (scope FAIL P0: gestures touched
+  nothing and read as one generic wave). Each bake now faces
+  its target with a tool that reaches it - peel into the oven
+  mouth, long ladle into the cauldron rim, key presented to
+  the vault door, sword pressed to the grindstone wheel,
+  back to camera adjusting the crown before the mirror -
+  and the target answers: embers, bubbles, door glow ring,
+  grinding sparks, a real reflection in the glass.
+  Tool-tip offsets are design units from the feet anchor,
+  measured on the scope2-art contact sheet.*/
+const _GESTURE_TIP213={oven:[-80,-206],cauldron:[-73,-190],
+ safe:[65,-187],grind:[56,-245],mirror:[0,-154]};
+function _gestureFx213(motion,x,y,ee,now){
+ const _s=_anchorScale213();
+ const tip=_GESTURE_TIP213[motion];
+ if(!tip||ee<=.05)return;
+ const tx=x+tip[0]*_s,ty=y+tip[1]*_s;
+ ctx.save();ctx.globalAlpha=ee;
+ if(motion==='safe'){
+  /*vault door answers the key: gold ring pulse on the wheel
+    (door centre design 744,255 mapped through the plate)*/
+  const door=(typeof int212Map212==='function')?
+   int212Map212(730,250,'bank'):{x:tx+60*_s,y:ty-90*_s};
+  const pulse=.5+.5*Math.sin(now*5);
+  ctx.strokeStyle='rgba(255,213,74,'+(.35+.45*pulse)+')';
+  ctx.lineWidth=3*_s;
+  ctx.beginPath();ctx.arc(door.x,door.y,(105+9*pulse)*_s,0,6.29);
+  ctx.stroke();
+  ctx.strokeStyle='rgba(255,240,190,'+(.25+.35*pulse)+')';
+  ctx.beginPath();ctx.arc(door.x,door.y,78*_s,0,6.29);ctx.stroke();
+  for(let i=0;i<5;i++){const ph=(now*.9+i/5)%1;
+   ctx.globalAlpha=ee*(1-ph);
+   ctx.fillStyle='#ffe082';
+   ctx.beginPath();
+   ctx.arc(tx+(door.x-tx)*ph,ty+(door.y-ty)*ph-
+    Math.sin(ph*3.14)*26*_s,(2.6-1.6*ph)*_s,0,6.29);ctx.fill()}}
+ else if(motion==='grind'){
+  /*sparks where the blade meets the wheel*/
+  for(let i=0;i<9;i++){const ph=(now*2.2+i/9)%1;
+   const a=-.6+((i*37)%10)/10*1.5;
+   ctx.globalAlpha=ee*(1-ph);
+   ctx.strokeStyle=i%2?'#ffd54a':'#fff3c4';ctx.lineWidth=2*_s;
+   ctx.beginPath();ctx.moveTo(tx,ty);
+   ctx.lineTo(tx+Math.cos(a)*34*ph*_s,
+    ty+Math.sin(a)*34*ph*_s+22*ph*ph*_s);ctx.stroke()}}
+ else if(motion==='oven'){
+  for(let i=0;i<6;i++){const ph=(now*1.1+i/6)%1;
+   ctx.globalAlpha=ee*(1-ph)*.9;
+   ctx.fillStyle=i%2?'#ffab40':'#ffd54a';
+   ctx.beginPath();
+   ctx.arc(tx+Math.sin(i*7+now*3)*10*_s,ty-ph*30*_s,
+    (3-2*ph)*_s,0,6.29);ctx.fill()}}
+ else if(motion==='cauldron'){
+  for(let i=0;i<6;i++){const ph=(now*.8+i/6)%1;
+   ctx.globalAlpha=ee*(1-ph)*.85;
+   ctx.strokeStyle='#d8b4fe';ctx.lineWidth=1.8*_s;
+   ctx.beginPath();
+   ctx.arc(tx+Math.sin(i*5+now*2)*12*_s,ty-ph*36*_s,
+    (2.5+4*ph)*_s,0,6.29);ctx.stroke()}}
+ else if(motion==='mirror'){
+  /*crown sparkle; the reflection itself is drawn before the
+    bake in furn213DrawPlayer213 (behind the king)*/
+  const pulse=.5+.5*Math.sin(now*6);
+  ctx.globalAlpha=ee*pulse;ctx.fillStyle='#fff3c4';
+  ctx.beginPath();ctx.arc(x-6*_s,y-148*_s,3.2*_s,0,6.29);ctx.fill()}
+ ctx.restore()}
+/*SCOPE2 mirror reflection: the king's front, clipped inside
+  the fitting-mirror glass (design quad measured on the
+  armorer plate), while the bake shows his back adjusting
+  the crown. Scope P1: reflection was an empty room.*/
+function _mirrorReflection213(ee){
+ if(ee<=.05||typeof int212Map212!=='function')return;
+ const quad=[[252,215],[338,225],[340,420],[258,430]]
+  .map(([dx,dy])=>int212Map212(dx,dy,'shop-armorer'));
+ const feet=int212Map212(292,428,'shop-armorer');
+ ctx.save();
+ ctx.beginPath();
+ ctx.moveTo(quad[0].x,quad[0].y);
+ for(let i=1;i<4;i++)ctx.lineTo(quad[i].x,quad[i].y);
+ ctx.closePath();ctx.clip();
+ ctx.globalAlpha=.55*ee;
+ rig214Draw214(RIG214_IDLE214,feet.x,feet.y,{_alpha:.55*ee});
+ /*glass sheen over the reflection*/
+ ctx.globalAlpha=.13*ee;ctx.fillStyle='#cfe8ff';
+ ctx.beginPath();
+ ctx.moveTo(quad[0].x,quad[0].y);ctx.lineTo(quad[1].x,quad[1].y);
+ ctx.lineTo((quad[1].x+quad[2].x)/2,(quad[1].y+quad[2].y)/2);
+ ctx.lineTo((quad[0].x+quad[3].x)/2,(quad[0].y+quad[3].y)/2);
+ ctx.closePath();ctx.fill();
+ ctx.restore()}
+function _furnLieOpts213(item,ph){
+ const e=ph*ph*(3-2*ph);
+ return{lie:{x:item.pillow.x,y:item.pillow.y,
+   rot:(item.rot||0)*e,halfW:item.blanketHalfW},
+  blanket:Math.max(0,Math.min(1,ph*1.5-.35)),
+  noGear:ph>.3}}
 function furn213DrawPlayer213(){
- const now=performance.now()/1000;
+ const now=performance.now()/1000,_s=_anchorScale213();
  if(FURN213.seq){const q=FURN213.seq;
-  const ph=Math.min(1,q.t/q.dur);
-  const x=q.fromX+(q.x-q.fromX)*ph,y=q.fromY+(q.y-q.fromY)*ph;
-  if(q.reverse){
-   const pose=rig214Hold214(q.motion,.78*(1-ph),now);
-   return rig214Draw214(pose,x,y,
-    {blanket:q.motion==='lie'?Math.max(0,1-ph*1.6):0})}
+  const ph=Math.min(1,q.t/q.dur),e=ph*ph*(3-2*ph);
+  const x=q.fromX+(q.x-q.fromX)*e,y=q.fromY+(q.y-q.fromY)*e;
+  if(q.enter||q.reverse){
+   const p=q.reverse?1-ph:ph; /*0 stand .. 1 posed*/
+   /*SCOPE-REDUCE transition (anchor2 P0 mid body-cut): the
+     rig-bent mid frame severed the body (robe skirt covered
+     the legs, feet floated detached under a shadow ellipse).
+     Structural replacement, not joint tuning: the WHOLE
+     standing sprite glides to the seat front / bedside with
+     a small hop and an anticipation squash, then swaps to
+     the head-size-matched bake in a short crossfade at the
+     very end (classic 2D pose swap). Every mid frame is one
+     intact body with feet connected and shadow under feet;
+     no ghost, no cut, no size jump at the swap.*/
+   const bp=Math.max(0,Math.min(1,(p-.80)/.20));
+   const pe=bp*bp*(3-2*bp);
+   /*stand point: sit stops at the seat front (steps), lie at
+     the bedside floor - never standing on cushion/mattress*/
+   const sf=q.motion==='lie'?.12:.58;
+   const it=q.item||{ax:q.fromX,ay:q.fromY,x:q.x,y:q.y};
+   const sx=it.ax+(it.x-it.ax)*sf*Math.min(1,p/.80),
+         sy=it.ay+(it.y-it.ay)*sf*Math.min(1,p/.80);
+   const hop=Math.sin(Math.min(1,p/.80)*Math.PI)*9*_s;
+   const squash=p<.72?1:1-.14*Math.sin(Math.min(1,(p-.72)/.16)*Math.PI);
+   let drew=false;
+   if(pe<.98)drew=rig214Draw214(RIG214_IDLE214,sx,sy-hop,
+     {_alpha:1-pe,_squash:squash,
+      /*SCOPE2: crown/staff stay on during the glide and come
+        off only inside the bake swap (scope P2: equipment
+        vanished mid-transition while still standing)*/
+      noGear:q.motion==='lie'&&p>.82})||drew;
+   if(pe>0){
+    const settle=(1-pe)*7*_s; /*bake drops the last few px*/
+    if(q.motion==='lie'&&q.item&&q.item.pillow)
+     drew=_anchorLieDraw213(q.item,pe,settle)||drew;
+    else if(q.motion==='sit')
+     drew=_anchorSitDraw213(q.item,pe,settle)||drew}
+   if(drew)return true;
+   return rig214Draw214(RIG214_IDLE214,sx,sy,{})}
+  const gname=_ANCHOR_GESTURE213[q.motion];
+  if(gname){
+   const env=Math.min(1,ph/.22)*Math.min(1,Math.max(0,(1-ph)/.18));
+   const ee=env*env*(3-2*env);
+   let drew=false,rot=0,dy=0;
+   if(q.motion==='cauldron')rot=Math.sin(now*5.2)*.035;
+   if(q.motion==='oven')dy=Math.sin(now*3.1)*2.2*_s;
+   if(q.motion==='mirror')dy=Math.sin(now*2.4)*1.8*_s;
+   if(q.motion==='safe')rot=Math.sin(now*4.4)*.025;
+   if(q.motion==='grind')dy=Math.sin(now*7.5)*1.6*_s;
+   if(q.motion==='mirror')_mirrorReflection213(ee);
+   if(ee<.98)drew=rig214Draw214(RIG214_IDLE214,x,y+8*_s*ee,
+     {_alpha:1-ee})||drew;
+   if(ee>.5)shadow(x,y+4*_s,44*_s);
+   /*SCOPE2: bake height is per-motion so the BODY stays
+     standing-size (156) while the tool extends above it -
+     one shared height shrank the king wherever a peel/
+     ladle/key/sword reached up. Feet stay on open floor,
+     never on the counter (scope P0).*/
+   const gh={mirror:160,oven:215,cauldron:200,safe:195,
+    grind:250}[q.motion]||156;
+   drew=_anchorDraw213(gname,x,y+dy,gh,ee,false,rot)||drew;
+   _gestureFx213(q.motion,x,y+dy,ee,now);
+   if(drew)return true}
   const pose=rig214Timeline214(q.motion,ph);
   if(q.motion==='cauldron'&&ph>.25&&ph<.8){
-   const a=now*7;pose.armR.rot+=Math.sin(a)*16;
-   pose.armR.dy+=Math.cos(a)*9;pose.weapon={...pose.armR}}
-  return rig214Draw214(pose,x,y,
-   {book:q.motion==='read'?Math.min(1,ph*3)*(ph>.85?(1-ph)/.15:1):0})}
+   const a=now*7;pose.elL+=Math.sin(a)*13;pose.shL+=Math.cos(a)*6}
+  return rig214Draw214(pose,x,y,{})}
  const pose=FURN213.pose;if(!pose)return false;
- return rig214Draw214(rig214Hold214(pose.act,pose.t,now),P.x,P.y,
-  {blanket:pose.act==='lie'?Math.max(0,Math.min(1,(pose.t-.4)/.38)):0})}
+ const br=Math.sin(now*1.7)*1.4*_s;
+ if(pose.act==='lie'&&pose.item.pillow){
+  if(_anchorLieDraw213(pose.item,1,br*.5))return true;
+  return rig214Draw214(rig214Hold214('lie',1,now),P.x,P.y,
+   _furnLieOpts213(pose.item,1))}
+ if(_anchorSitDraw213(pose.item,1,br))return true;
+ return rig214Draw214(rig214Hold214(pose.act,1,now),P.x,P.y,
+  {pelvisMix:1})}
 /*Near marker (pulsing ring at the approach point + icon over the
   piece) and lying Zzz. Drawn after the king so the prompt reads
   over south-corner occluders; alpha only, no layout change.*/
@@ -28988,25 +29983,80 @@ function furn213DrawFx213(){
    ctx.globalAlpha=(1-ph)*.85;
    ctx.font='800 '+(15+ph*13)+'px Nunito,sans-serif';
    ctx.fillStyle='#bfe3ff';
-   ctx.fillText('Z',P.x+34+ph*22,P.y-84-ph*44)}
+   const _zs=(typeof int212Scale212==='function')?int212Scale212():1;
+   const _pil=pose.item.pillow||{x:P.x,y:P.y-84*_zs};
+  ctx.fillText('Z',_pil.x+(30+ph*22)*_zs,_pil.y-(26+ph*40)*_zs)}
   ctx.restore();return}
+ /*SCOPE2 LOOK info card over the piece itself: icon + name,
+   what it is, and its role - the information LOOK promises.
+   Shown during the point gesture and a few seconds after;
+   movement dismisses it (furn213Step213).*/
+ if(FURN213.look&&!G.panel){
+  const p=FURN213.look.item,_ls=_anchorScale213();
+  const fade=Math.max(0,Math.min(1,FURN213.look.t/.4));
+  const title=furn213Label213(p);
+  const desc=t('furn213.msg.'+(p.fkind==='bed'?'exam':p.fkind));
+  const role=t('furn213.role.info');
+  ctx.save();ctx.globalAlpha=fade;
+  ctx.font='800 '+Math.round(17*_ls)+'px Nunito,sans-serif';
+  const tw=Math.max(ctx.measureText(title).width,
+   ctx.measureText(desc).width)+36*_ls;
+  const w=Math.min(tw,430*_ls),h=86*_ls;
+  let cx=p.x-w/2,cy=p.y-196*_ls;
+  const _v=INTERIOR174._view201;
+  if(_v){cx=Math.max(_v.cx-_v.vw/2+14/_v.scale,
+    Math.min(cx,_v.cx+_v.vw/2-w-14/_v.scale));
+   cy=Math.max(cy,_v.cy-_v.vh/2+92/_v.scale)}
+  ctx.fillStyle='rgba(13,18,44,.92)';
+  ctx.strokeStyle='rgba(255,213,74,.85)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(cx,cy,w,h,14*_ls);ctx.fill();ctx.stroke();
+  /*pointer tail toward the piece*/
+  ctx.fillStyle='rgba(13,18,44,.92)';
+  ctx.beginPath();
+  ctx.moveTo(p.x-10*_ls,cy+h-2);ctx.lineTo(p.x+10*_ls,cy+h-2);
+  ctx.lineTo(p.x,cy+h+14*_ls);ctx.closePath();ctx.fill();
+  ctx.textAlign='center';
+  ctx.fillStyle='#ffd54a';
+  ctx.fillText(title,cx+w/2,cy+30*_ls);
+  ctx.font='600 '+Math.round(15*_ls)+'px Nunito,sans-serif';
+  ctx.fillStyle='#eef2ff';
+  ctx.fillText(desc,cx+w/2,cy+56*_ls);
+  ctx.font='700 '+Math.round(12*_ls)+'px Nunito,sans-serif';
+  ctx.fillStyle='#9fb4e8';
+  ctx.fillText(role,cx+w/2,cy+76*_ls);
+  ctx.restore();
+  if(FURN213.seq)return}
+ /*RIGPOSE2: no ring/icon while seated or mid-sequence (the
+   ring used to linger on the floor/steps during sit), and
+   the ring anchors under the king's feet, not the approach
+   point (it drifted off his feet in bank/storage/securities
+   whenever he stood at the service point instead). */
+ if(pose||FURN213.seq)return;
  const p=INTERIOR174.near;
  if(!p||p.kind!=='furniture213'||G.panel)return;
  ctx.save();
  const pulse=.55+.3*Math.sin(now*4);
  ctx.strokeStyle='rgba(255,213,74,'+pulse+')';ctx.lineWidth=3;
- ctx.beginPath();ctx.ellipse(p.ax,p.ay+4,34,12,0,0,6.29);ctx.stroke();
+ const _fs=(typeof int212Scale212==='function')?int212Scale212():1;
+ ctx.beginPath();ctx.ellipse(P.x,P.y+4,34*_fs,12*_fs,0,0,6.29);ctx.stroke();
  ctx.font='20px Nunito,sans-serif';ctx.textAlign='center';
  ctx.globalAlpha=.75+.25*Math.sin(now*4);
- ctx.fillText(furn213Kind213(p).icon,p.x,p.y-118+Math.sin(now*3)*4);
+ /*FIX253: clamp the prompt icon inside the view (storage
+   shelf icon was cut at the top edge) */
+ const _v253=INTERIOR174._view201;
+ const _iy=_v253?Math.max(p.y-118*_fs,
+  _v253.cy-_v253.vh/2+76/_v253.scale):p.y-118*_fs;
+ ctx.fillText(furn213Kind213(p).icon,p.x,_iy+Math.sin(now*3)*4);
  ctx.restore()}
 if(typeof window!=='undefined')window.__furn213={
  on:FURN213_ON,kinds:FURN213_KINDS,items:furn213Items213,
- nearest:furn213Nearest213,act:furn213Act213,
+ nearest:furn213Nearest213,act:furn213Act213,enabled:furn213Enabled213,
  get pose(){return FURN213.pose},stand:furn213Stand213,
+ anchor:{set:_anchorSet213,img:_anchorImg213,draw:_anchorDraw213},
  rig214:{keys:RIG214_KEYS214,timelines:RIG214_TIMELINES214,
   hold:rig214Hold214,timeline:rig214Timeline214,
-  lerp:rig214Lerp214,idle:RIG214_IDLE214,parts:rig214Parts214}};
+  lerp:rig214Lerp214,idle:RIG214_IDLE214,parts:rig214Parts214,
+  poseParts:rigPoseParts214,draw:rig214Draw214}};
 /*ANCHOR217 layer/transition data (Jun 2026-12-25 15:40). Anchors in
   1280x720 furnished-plate space, from ANCHOR216 measurements.*/
 const ANCHOR217_DATA={
