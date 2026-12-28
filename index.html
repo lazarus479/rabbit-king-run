@@ -5012,6 +5012,7 @@ I18N.registerFull('ko',{
  "Poor": "나쁨",
  "Potion +1": "물약 +1",
  "Potions & sundries": "물약과 잡화",
+ "Bread & moon cakes": "빵과 달케이크",
  "Potions & sundries · or your own bakery counter": "물약과 잡화 · 또는 내 제과점 카운터",
  "Potions sell back here · gear at its own counter": "물약은 여기서 되팔아요 · 장비는 각 카운터에서요",
  "Potions, sundries and moon-bread from the Baker.": "제빵사의 물약, 잡화, 달빵이에요.",
@@ -6640,6 +6641,7 @@ I18N.registerFull('ja',{
  "Poor": "不良",
  "Potion +1": "ポーション +1",
  "Potions & sundries": "ポーションと雑貨",
+ "Bread & moon cakes": "パンと月ケーキ",
  "Potions & sundries · or your own bakery counter": "ポーションと雑貨 · または自分のパン屋カウンター",
  "Potions sell back here · gear at its own counter": "ポーションはここで買い取ります · 装備は各カウンターで",
  "Potions, sundries and moon-bread from the Baker.": "パン職人のポーション、雑貨、月パンです。",
@@ -8268,6 +8270,7 @@ I18N.registerFull('zh',{
  "Poor": "较差",
  "Potion +1": "药水 +1",
  "Potions & sundries": "药水与杂货",
+ "Bread & moon cakes": "面包与月亮蛋糕",
  "Potions & sundries · or your own bakery counter": "药水与杂货 · 或你自己的面包店柜台",
  "Potions sell back here · gear at its own counter": "药水在此卖回 · 装备去各自柜台",
  "Potions, sundries and moon-bread from the Baker.": "面包师的药水、杂货和月亮面包。",
@@ -8915,7 +8918,7 @@ I18N.init();
    on lay/*.webp.txt URLs): bump ONLY when asset file contents change —
    raising it with unchanged assets just forces 344 re-downloads.
    NOTE: FM.version in src/freemap.js must be kept equal to MR_BUILD. */
-var MR_BUILD='v2.249',MR_ASSET_V='210'; /*DEPLOY246 PROP246, Jun approval 2026-12-26 00:57 KST*/
+var MR_BUILD='v2.263',MR_ASSET_V='210'; /*DEPLOY246 PROP246, Jun approval 2026-12-26 00:57 KST*/
 const cv=document.createElement('canvas');document.body.appendChild(cv);
 const ctx=cv.getContext('2d',{alpha:false});/*HEAT108 opaque: cheaper compositing*/
 if(ctx&&!ctx.roundRect)ctx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
@@ -9328,21 +9331,21 @@ Object.assign(ASSETS,{
  /*INTERIOR174 dedicated building NPCs (Jun 2026-12-24: enter the
    building and meet them in person). 512 canvas, feet y=500,
    deferred load on PLAY, procedural stand-in until then.*/
- npcMoonSage:'lay/npc-moon-sage.webp.txt?v=174',
- npcWeaponsmith:'lay/npc-weaponsmith.webp.txt?v=174',
- npcArmorer:'lay/npc-armorer.webp.txt?v=174',
- npcRoyalHerald:'lay/npc-royal-herald.webp.txt?v=174',
- npcBanker:'lay/npc-banker.webp.txt?v=174',
- npcBroker:'lay/npc-broker.webp.txt?v=174',
- npcParliamentClerk:'lay/npc-parliament-clerk.webp.txt?v=174',
- npcNewsEditor:'lay/npc-news-editor.webp.txt?v=179', /*NEWS179*/
- npcRealtyBroker:'lay/npc-realty-broker.webp.txt?v=181', /*REALTY181*/
- npcDoctor:'lay/npc-doctor.webp.txt?v=174',npcWarehouseKeeper:'lay/npc-warehouse-keeper.webp.txt?v=174', /*HOSP174*/
+ npcMoonSage:'lay/npc-moon-sage.webp.txt?v=263',
+ npcWeaponsmith:'lay/npc-weaponsmith.webp.txt?v=263',
+ npcArmorer:'lay/npc-armorer.webp.txt?v=263',
+ npcRoyalHerald:'lay/npc-royal-herald.webp.txt?v=263',
+ npcBanker:'lay/npc-banker.webp.txt?v=263',
+ npcBroker:'lay/npc-broker.webp.txt?v=263',
+ npcParliamentClerk:'lay/npc-parliament-clerk.webp.txt?v=263',
+ npcNewsEditor:'lay/npc-news-editor.webp.txt?v=263', /*NEWS179*/
+ npcRealtyBroker:'lay/npc-realty-broker.webp.txt?v=263', /*REALTY181*/
+ npcDoctor:'lay/npc-doctor.webp.txt?v=263',npcWarehouseKeeper:'lay/npc-warehouse-keeper.webp.txt?v=263', /*HOSP174*/
  /*NPC176 dedicated interior art (Jun 2026-12-24): gardener/librarian/
    baker no longer reuse outdoor walk atlases indoors. 512, feet y=500.*/
- npcRoyalGardener:'lay/npc-royal-gardener.webp.txt?v=176',
- npcRoyalLibrarian:'lay/npc-royal-librarian.webp.txt?v=176',
- npcBaker:'lay/npc-baker.webp.txt?v=176',
+ npcRoyalGardener:'lay/npc-royal-gardener.webp.txt?v=263',
+ npcRoyalLibrarian:'lay/npc-royal-librarian.webp.txt?v=263',
+ npcBaker:'lay/npc-baker.webp.txt?v=263',
  propDecreeBoard:'lay/prop-decree-board.webp.txt?v=155',
  propFloorSwitch:'lay/prop-floor-switch.webp.txt?v=155',
  propGateHunting:'lay/prop-gate-hunting.webp.txt?v=155',
@@ -12111,7 +12114,7 @@ const SHOP_NPCS173={
  sage:{name:'MOON SAGE',role:'Skill teacher',icon:'✨'},
  smith:{name:'WEAPONSMITH',role:'Weapons & shields',icon:'⚔'},
  armorer:{name:'ARMORER',role:'Armor & charms',icon:'🛡'},
- grocer:{name:'BAKER',role:'Potions & sundries',icon:'🧺'}};
+ grocer:{name:'BAKER',role:'Bread & moon cakes',icon:'🧺'} /*FIX253 베이커리 부제*/};
 const SKILL_DEFS={
  fire:{name:'FIREBALL',family:'flame',icon:'iconFire',maxLv:5,pair:'multi',passive:true,
    perLv:{dmgPct:.20},desc:lv=>'Fireball damage +'+(lv*20)+'% · sets enemies burning'},
@@ -16748,37 +16751,7 @@ function figSharp115(){try{const key='inv126:'+LAYER_ORDER.map(sl=>G.equip[sl]||
  if(_figCache115.key===key&&_figCache115.url)return _figCache115.url;
  const _f512=fig512();if(_f512){_figCache115={key,url:_f512};return _f512}
  if(_figCache115.url&&holdActive126(key))return _figCache115.url; /*FIX126 이전 fig 유지*/
- const base=IMG.baseFig;if(!base||!base.complete||!base.naturalWidth)return '';
- const S=768,c=document.createElement('canvas');c.width=S;c.height=S;const g=c.getContext('2d');
- g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- g.drawImage(base,0,0,S,S);
- /*INV117 slot scale around wearing anchor (192-space): amulet pendants were
-   chest-covering discs, shields torso-sized; shrink toward the body joint*/
- const SC117={amulet:[.58,96,86],shield:[.66,102,118],weapon:[.82,58,128],helmet:[.96,96,44],armor:[.97,96,118],boots:[.95,96,168]};/*AUDIT120 shield/weapon smaller+closer to hand, amulet smaller*/
- for(const slot of ['armor','boots','helmet','shield','amulet','weapon']){const id=G.equip[slot];
-  if(!id||!ITEM_LAYER[id])continue;
-  const im=IMG['lay_'+ITEM_LAYER[id]+'_fig'];
-  if(!im||!im.complete||!im.naturalWidth)return '';
-  let sc=SC117[slot]||[1,96,96];const k=S/192;
-  /*AUDIT120 crown-type helmets sit up between the ears, not as a forehead tiara*/
-  if(slot==='helmet'&&['basiccrown','crownhelm','voidcrown','umbraveil'].includes(id))sc=[.88,96,36];
-  try{g.filter=(slot==='armor'?'saturate(.90) brightness(.92)':'none')}catch(e){}
-  g.save();g.translate(sc[1]*k,sc[2]*k);g.scale(sc[0],sc[0]);g.translate(-sc[1]*k,-sc[2]*k);
-  g.drawImage(im,0,0,S,S);g.restore();try{g.filter='none'}catch(e){}}
- sharpen115(c,.85); /*AUDIT120 fig crease up: legs/boots/armor boundaries were mush*/
- /*INV117 crop to alpha bbox (+pad) so character fills the paperdoll frame*/
- const d=g.getImageData(0,0,S,S).data;let x0=S,y0=S,x1=0,y1=0;
- for(let y=0;y<S;y+=2)for(let x=0;x<S;x+=2){if(d[(y*S+x)*4+3]>12){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
- if(x1<=x0||y1<=y0)return '';
- const pad=18;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(S,x1+pad);y1=Math.min(S,y1+pad);
- const o=document.createElement('canvas');o.width=x1-x0;o.height=y1-y0;
- o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
- /*FIX126 C: 폴백도 512 fig와 같은 기하(512캔버스, 키434, 발470, 중심256)로 정규화*/
- const n=document.createElement('canvas');n.width=n.height=512;const ng=n.getContext('2d');
- ng.imageSmoothingEnabled=true;ng.imageSmoothingQuality='high';
- const sc=Math.min(434/o.height,470/o.width);
- ng.drawImage(o,256-o.width*sc/2,470-o.height*sc,o.width*sc,o.height*sc);
- const url=n.toDataURL('image/png');_figCache115={key,url};return url}catch(e){return ''}}
+ return ''}catch(e){return ''}} /*WEAR250 192 레이어 합성 미리보기 제거*/
 /*SHARP115 paperdoll: 192px fig layers composited at 384 + sharpen + gold rim,
   displayed at 224 = downscale instead of 1.24x upscale blur*/
 function sparkles115(){const leg=legCount115(),epic=epicCount115();
@@ -16931,7 +16904,10 @@ function load512(name){
    /*FREEMAP140 only equipped/base 512 arrival invalidates the look*/
    let _rel=name==='base-none';
    if(!_rel)try{for(const sl in G.equip)if(G.equip[sl]===name||name===G.equip[sl]+'-worn195')_rel=true;
-    if(name==='eclipsefangs-auroraplate-combo211'&&G.equip.weapon==='eclipsefangs'&&G.equip.armor==='auroraplate')_rel=true}catch(e){} /*WORN195 COMBO211*/
+    if(name==='eclipsefangs-auroraplate-combo211'&&G.equip.weapon==='eclipsefangs'&&G.equip.armor==='auroraplate')_rel=true;
+    if(G.equip.armor==='silk'&&name===COMBO254_NAMES[G.equip.weapon])_rel=true;
+    if(G.equip.armor==='silk'&&FRAME256_NAMES[G.equip.weapon]
+     &&Object.values(FRAME256_NAMES[G.equip.weapon]).includes(name))_rel=true}catch(e){} /*WORN195 COMBO211 FIX255 FIX256*/
    if(_rel){lookCache.key=null;try{_figCache115.key=''}catch(e){}}
    if(G.panel==='bag'||G.panel==='shop'){clearTimeout(_panelRefresh125);
     _panelRefresh125=setTimeout(()=>{if(G.panel==='bag'||G.panel==='shop')openPanel(G.panel)},350)}};
@@ -16939,19 +16915,24 @@ function load512(name){
    if(G.panel==='bag'||G.panel==='shop'){clearTimeout(_panelRefresh125);
     _panelRefresh125=setTimeout(()=>{if(G.panel==='bag'||G.panel==='shop')openPanel(G.panel)},400)}}; /*FIX126 실패 시에도 패널 갱신*/
  const im=new Image();im.onload=()=>done(im);
- const viaTxt=()=>{const url='lay512/'+name+'.webp.txt?v=155';
+ const viaTxt=()=>{const url='lay512/'+name+'.webp.txt?v=263';
   fetch(url).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
    const im2=new Image();im2.onload=()=>done(im2);im2.onerror=fail;
    im2.src='data:image/webp;base64,'+t.trim()}).catch(fail)};
  /*FIX128 live repo has txt only: after first webp 404, go straight to txt
    for the rest of the session (next session re-probes webp once)*/
  im.onerror=()=>{_webpMissing128=true;viaTxt()};
- if(_webpMissing128)viaTxt();else im.src='lay512/'+name+'.webp?v=155'}
+ if(_webpMissing128)viaTxt();else im.src='lay512/'+name+'.webp?v=263'}
 function preload512(){load512('base-none');
  for(const sl of['armor','boots','amulet','helmet','shield','weapon'])
   if(G.equip[sl])load512(G.equip[sl]);
  if(G.equip.weapon==='eclipsefangs'&&G.equip.armor==='auroraplate')
   load512('eclipsefangs-auroraplate-combo211'); /*COMBO211*/
+ if(G.equip.armor==='silk'&&(G.equip.weapon==='fangs'
+  ||G.equip.weapon==='eclipsefangs')){
+  load512(G.equip.weapon+'-silk-combo254'); /*FIX255*/
+  for(const k of['walk','cast','castAlt'])
+   load512(FRAME256_NAMES[G.equip.weapon][k])} /*FIX256*/
  /*FRAME143 착용 무기군 cast 시트 지연 로드*/
  try{const k=typeof weaponGroup==='function'&&castSheetKey143(weaponGroup());
   if(k&&typeof loadAsset128==='function')loadAsset128(k)}catch(e){}}
@@ -17066,8 +17047,202 @@ function voidFix167(final,dir,clips){
    g.translate(365,340);g.rotate(-10*Math.PI/180);
    g.drawImage(side,310,210,58,195,332-365,210-340,58,195);g.restore()}}
  return final}catch(e){return final}}
+/*WEAR250 (2026-12-28 무기 잘림 4종: inferno/fangs/ember/sunhammer).
+  원인 3겹(WEAR-AUDIT-249): 몸통 이동 보정(offset)이 무기 머리를 512 셀
+  밖으로 밀고, generic 스트립 클립이 머리를 자르고, 걷기 회전이 상단을
+  셀 위로 밀어 QA208FIX 셀 클립이 수평 절단했다. 구조 해법:
+  (1) 마스크 추출을 PAD192 오버플로 캔버스에서 해 offset으로 셀 밖에
+      나간 픽셀까지 캡처한다 (원본 시트는 온전하므로 자산 재생성 없음).
+  (2) 스트립 클립 자동 확장: 몸통 반대쪽으로 192, 망치류만 상단까지
+      (클립 y100이 머리 상단을 자름). 몸통 쪽 경계는 그대로라 몸통
+      고스트 유입 경로는 늘지 않는다.
+  (3) 그립 기준 fit 축소: 정지+걷기16위상+캐스트6프레임(쌍칼 양쪽 주도)
+      포즈 변환을 알파 경계 표본점에 적용해, 걷기 512셀(여유8)과 캐스트
+      640셀(패딩64-여유8) 안에 들어가는 최대 배율 s<=1을 그립 중심으로
+      적용한다. 그립 좌표는 불변이라 손-무기 접합이 유지된다.
+  활/폭풍활은 런타임 조준 기하(BOW_TIP131)가 팁 좌표를 소유하고 감사
+  접촉 0이라 제외, voidstaff는 뒷면 샤프트 이식 좌표 계약+감사 0이라 제외.*/
+const FIT250_LOG={};
+function fit250MatMul(A,B){return[
+ A[0]*B[0]+A[2]*B[1],A[1]*B[0]+A[3]*B[1],
+ A[0]*B[2]+A[2]*B[3],A[1]*B[2]+A[3]*B[3],
+ A[0]*B[4]+A[2]*B[5]+A[4],A[1]*B[4]+A[3]*B[5]+A[5]]}
+function fit250Trans(x,y){return[1,0,0,1,x,y]}
+function fit250Rot(deg){const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
+ return[c,s,-s,c,0,0]}
+function fit250Scale(x,y){return[x,0,0,y,0,0]}
+function fit250ApplyMat(p,pivot,scale){
+ if(!p)return[1,0,0,1,0,0];
+ let M=fit250Trans(p.dx*scale,p.dy*scale);
+ M=fit250MatMul(M,fit250Trans(pivot[0],pivot[1]));
+ M=fit250MatMul(M,fit250Rot(p.rot*scale));
+ M=fit250MatMul(M,fit250Scale(1+((p.sx||1)-1)*scale,1+((p.sy||1)-1)*scale));
+ M=fit250MatMul(M,fit250Trans(-pivot[0],-pivot[1]));return M}
+/*rig148DrawPart와 동일한 변환 합성 (root->torso->bone->fix208)*/
+function fit250PoseMat(dir,bone,grip,pose,isCast,weapon){
+ const follow=dir>=2?.75:.55;
+ const f=isCast?1:follow;
+ const bp=pose[bone]||{rot:0,dx:0,dy:0,sy:1};
+ let M=fit250ApplyMat(pose.root,RIG148_PIVOT.front.root,1);
+ M=fit250MatMul(M,fit250ApplyMat(pose.torso,RIG148_PIVOT.front.root,1));
+ const pivot=rig148Pivot(dir,bone,{grip});
+ if(isCast&&(bp.gripRot||bp.gripSy)){
+  M=fit250MatMul(M,fit250ApplyMat(bp,pivot,f));
+  M=fit250MatMul(M,fit250Trans(grip[0],grip[1]));
+  M=fit250MatMul(M,fit250Rot(bp.gripRot||0));
+  if(bp.gripSy)M=fit250MatMul(M,fit250Scale(1,bp.gripSy));
+  M=fit250MatMul(M,fit250Trans(-grip[0],-grip[1]));
+ }else M=fit250MatMul(M,fit250ApplyMat(bp,pivot,f));
+ /*WEAR250 P6 fit 행렬도 오므림 회전 제거 (렌더와 일치)*/
+ return M}
+function fit250ScaleFor(pts,dir,grip,weapon,strip){
+ let s=1;const bones=strip===1?['weaponOff']:strip===0?['weapon']
+   :['weapon','weaponOff'];
+ const kind=(typeof WEAPON_GROUP!=='undefined'&&WEAPON_GROUP[weapon])||'staff';
+ const cases=[];
+ cases.push({pose:rig148IdlePose(dir),cast:false,box:[8,8,504,504]});
+ for(let i=0;i<16;i++)cases.push({pose:rig148WalkPose(dir,i/16),
+   cast:false,box:[8,8,504,504]});
+ for(const lead of[0,1])for(let fr=0;fr<6;fr++)
+  cases.push({pose:rig148CastPose(dir,fr,
+    kind==='fangs'?lead:undefined,kind),cast:true,box:[-56,-56,568,568]});
+ for(const bone of bones)for(const cs of cases){
+  const M=fit250PoseMat(dir,bone,grip,cs.pose,cs.cast,weapon);
+  const gx=M[0]*grip[0]+M[2]*grip[1]+M[4],gy=M[1]*grip[0]+M[3]*grip[1]+M[5];
+  for(const p of pts){
+   const vx=M[0]*p[0]+M[2]*p[1]+M[4]-gx,vy=M[1]*p[0]+M[3]*p[1]+M[5]-gy;
+   if(vx>0)s=Math.min(s,(cs.box[2]-gx)/vx);
+   else if(vx<0)s=Math.min(s,(cs.box[0]-gx)/vx);
+   if(vy>0)s=Math.min(s,(cs.box[3]-gy)/vy);
+   else if(vy<0)s=Math.min(s,(cs.box[1]-gy)/vy)}}
+ return Math.max(.5,Math.min(1,s))}
+function maskLayerFit250(id,dir,clips,grips,opts){
+ const off=opts.offset||[0,0],fit=opts.fit250,grip=fit.grip;
+ const key=id+'|'+dir+'|'+clips.map(z=>z.join(',')).join(';')
+   +'|'+(grips||[]).map(g=>g.join(',')).join(';')+'|'+(opts.thresh||52)
+   +'|'+off.join(',')+'|'+(opts.furKeepTag||'')+'|fit250';
+ if(_mask131[key])return _mask131[key];
+ try{
+ const none=LAY512['base-none'],im=LAY512[id];if(!none||!im)return null;
+ const PAD=192,S=512+PAD*2;
+ const cellOf=(src,dx,dy)=>{const c=document.createElement('canvas');
+   c.width=c.height=S;
+   c.getContext('2d').drawImage(src,dir*512,0,512,512,PAD+(dx||0),PAD+(dy||0),512,512);
+   return c};
+ const src=cellOf(im,off[0],off[1]),bs=cellOf(none);
+ const d=src.getContext('2d').getImageData(0,0,S,S).data;
+ const bd=bs.getContext('2d').getImageData(0,0,S,S).data;
+ const thresh=opts.thresh||52,m=new Uint8Array(S*S);
+ for(const z0 of clips){
+  /*스트립 자동 확장 (원본 셀 좌표): 몸통 반대쪽으로만 넓힌다.
+    세로 확장은 망치류만: 클립 상단 y100이 머리 상단(실측 y24~44)을
+    자르고 있었다. 쌍칼 클립(130~400) 등 나머지를 전고로 넓히면
+    귀/발 차이 성분이 유입됨을 성분 프로브로 확인해 제외한다.*/
+  const z=[z0[0],(id==='hammer'||id==='sunhammer')?4:z0[1],z0[2],z0[3]];
+  if((z0[0]+z0[2])/2<256)z[0]-=PAD;else z[2]+=PAD;
+  const zx0=z[0]+off[0]+PAD,zy0=z[1]+off[1]+PAD,
+        zx1=z[2]+off[0]+PAD,zy1=z[3]+off[1]+PAD;
+  for(let y=Math.max(0,zy0);y<Math.min(S,zy1);y++)
+   for(let x=Math.max(0,zx0);x<Math.min(S,zx1);x++){
+   const i=y*S+x,o=i*4;if(d[o+3]<=40)continue;
+   const diff=Math.max(Math.abs(d[o]-bd[o]),Math.abs(d[o+1]-bd[o+1]),
+     Math.abs(d[o+2]-bd[o+2]));
+   if(bd[o+3]>40&&diff<=thresh)continue;
+   m[i]=1}}
+ for(const[gcx,gcy,grx,gry]of grips||[])
+  for(let y=Math.max(0,gcy+PAD-gry);y<Math.min(S,gcy+PAD+gry);y++)
+   for(let x=Math.max(0,gcx+PAD-grx);x<Math.min(S,gcx+PAD+grx);x++){
+     const i=y*S+x;
+     if(((x-PAD-gcx)/grx)**2+((y-PAD-gcy)/gry)**2<=1&&d[i*4+3]>40)m[i]=1}
+ const lab=new Int32Array(S*S).fill(-1),comps=[],stack=[];
+ for(let s0=0;s0<S*S;s0++){if(!m[s0]||lab[s0]>=0)continue;
+   const idc=comps.length;let size=0,faceIn=0;stack.length=0;
+   stack.push(s0);lab[s0]=idc;
+   while(stack.length){const i=stack.pop(),x=i%S,y=(i/S)|0;size++;
+     if(inFace164(dir,x-PAD,y-PAD))faceIn++;
+     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+       const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=S||ny>=S)continue;
+       const j=ny*S+nx;if(m[j]&&lab[j]<0){lab[j]=idc;stack.push(j)}}}
+   comps.push({size,faceIn})}
+ const minComp=opts.minComp||14;
+ let keep=new Uint8Array(S*S);
+ for(let i=0;i<S*S;i++){const c=lab[i]>=0?comps[lab[i]]:null;
+   if(c&&c.size<=2500&&c.faceIn>=c.size*.8)continue; /*AUDIT-A164b 동일*/
+   if(c&&c.size>=minComp)keep[i]=1}
+ if(opts.furKeep){const shapes=opts.furKeep;
+  const inZone=(x,y)=>shapes.some(sh=>{
+   if(sh.e){const dx=(x-sh.e[0])/sh.e[2],dy=(y-sh.e[1])/sh.e[3];
+     return dx*dx+dy*dy<=1}
+   const vx=sh.c[2]-sh.c[0],vy=sh.c[3]-sh.c[1];
+   let t=((x-sh.c[0])*vx+(y-sh.c[1])*vy)/Math.max(1,vx*vx+vy*vy);
+   t=Math.max(0,Math.min(1,t));
+   const dx=x-(sh.c[0]+vx*t),dy=y-(sh.c[1]+vy*t);
+   return dx*dx+dy*dy<=sh.c[4]*sh.c[4]});
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x;
+   if(!keep[i])continue;const o=i*4,r=d[o],gg=d[o+1],b=d[o+2];
+   if(r>185&&gg>140&&b>90&&(r-b)<160&&r>gg+12&&gg>b+25
+     &&!inZone(x-PAD,y-PAD))keep[i]=0}}
+ if(opts.open1){/*FIX253 가는 가닥 opening (dir1은 2회)*/
+  let er=new Uint8Array(keep);
+  for(let p=0;p<opts.open1;p++){const nx=new Uint8Array(S*S);
+   for(let y=1;y<S-1;y++)for(let x=1;x<S-1;x++){const i=y*S+x;
+    if(er[i]&&er[i-1]&&er[i+1]&&er[i-S]&&er[i+S])nx[i]=1}
+   er=nx}
+  const lab2=new Int32Array(S*S).fill(-1),sz2=[],st2=[];
+  for(let s0=0;s0<S*S;s0++){if(!er[s0]||lab2[s0]>=0)continue;
+   const idc=sz2.length;let size=0;st2.length=0;st2.push(s0);lab2[s0]=idc;
+   while(st2.length){const i=st2.pop();size++;const x=i%S,y=(i/S)|0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+     const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=S||ny>=S)continue;
+     const j=ny*S+nx;if(er[j]&&lab2[j]<0){lab2[j]=idc;st2.push(j)}}}
+   sz2.push(size)}
+  let op=new Uint8Array(S*S);
+  for(let i=0;i<S*S;i++)if(er[i]&&sz2[lab2[i]]>=minComp)op[i]=1;
+  for(let p=0;p<opts.open1;p++){const nx=new Uint8Array(op);
+   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x;
+    if(!op[i])continue;
+    if(x>0)nx[i-1]=1;if(x<S-1)nx[i+1]=1;
+    if(y>0)nx[i-S]=1;if(y<S-1)nx[i+S]=1}
+   op=nx}
+  for(let i=0;i<S*S;i++)keep[i]=keep[i]&&op[i]?1:0}
+ for(let pass=0;pass<(opts.dilate===undefined?2:opts.dilate);pass++){const dil=new Uint8Array(keep); /*FIX252*/
+   for(let y=0;y<S;y++)for(let x=0;x<S;x++){if(!keep[y*S+x])continue;
+     if(x>0)dil[y*S+x-1]=1;if(x<S-1)dil[y*S+x+1]=1;
+     if(y>0)dil[(y-1)*S+x]=1;if(y<S-1)dil[(y+1)*S+x]=1}
+   keep=dil}
+ const mc=document.createElement('canvas');mc.width=mc.height=S;
+ const mg=mc.getContext('2d'),mimg=mg.createImageData(S,S);
+ for(let i=0;i<S*S;i++)if(keep[i]){
+   mimg.data[i*4]=mimg.data[i*4+1]=mimg.data[i*4+2]=255;mimg.data[i*4+3]=255}
+ mg.putImageData(mimg,0,0);
+ const padded=document.createElement('canvas');padded.width=padded.height=S;
+ const og=padded.getContext('2d');og.drawImage(src,0,0);
+ og.globalCompositeOperation='destination-in';
+ try{og.filter='blur(1.2px)'}catch(e){}
+ og.drawImage(mc,0,0);og.drawImage(mc,0,0);
+ /*알파 경계 표본 (최종 512 좌표계, 셀 밖 음수 포함)*/
+ const pa=og.getImageData(0,0,S,S).data,pts=[];
+ let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;
+ for(let y=0;y<S;y+=2){let mn=-1,mx=-1;
+  for(let x=0;x<S;x++)if(pa[(y*S+x)*4+3]>40){if(mn<0)mn=x;mx=x}
+  if(mn>=0){pts.push([mn-PAD,y-PAD],[mx-PAD,y-PAD]);
+   bx0=Math.min(bx0,mn-PAD);bx1=Math.max(bx1,mx-PAD);
+   by0=Math.min(by0,y-PAD);by1=Math.max(by1,y-PAD)}}
+ for(let x=0;x<S;x+=2){let mn=-1,mx=-1;
+  for(let y=0;y<S;y++)if(pa[(y*S+x)*4+3]>40){if(mn<0)mn=y;mx=y}
+  if(mn>=0)pts.push([x-PAD,mn-PAD],[x-PAD,mx-PAD])}
+ const s=pts.length?fit250ScaleFor(pts,dir,grip,id,fit.strip):1;
+ FIT250_LOG[id+'|'+dir+'|'+fit.strip]={s:+s.toFixed(4),
+   bbox:[bx0,by0,bx1,by1],grip};
+ const out=document.createElement('canvas');out.width=out.height=512;
+ const fg=out.getContext('2d');
+ fg.imageSmoothingEnabled=true;fg.imageSmoothingQuality='high';
+ fg.drawImage(padded,grip[0]-(grip[0]+PAD)*s,grip[1]-(grip[1]+PAD)*s,S*s,S*s);
+ if(Object.keys(_mask131).length>48)for(const k in _mask131)delete _mask131[k];
+ _mask131[key]=out;return out}catch(e){return null}}
 function maskLayer131(id,dir,clips,grips,opts){
- opts=opts||{};const off=opts.offset||[0,0];
+ opts=opts||{};if(opts.fit250)return maskLayerFit250(id,dir,clips,grips,opts); /*WEAR250*/
+ const off=opts.offset||[0,0];
  const key=id+'|'+dir+'|'+clips.map(z=>z.join(',')).join(';')
    +'|'+(grips||[]).map(g=>g.join(',')).join(';')+'|'+(opts.thresh||52)
    +'|'+off.join(',')+'|'+(opts.maskScale||1)+'|'+(opts.furKeepTag||'');
@@ -17139,11 +17314,54 @@ function maskLayer131(id,dir,clips,grips,opts){
   for(let y=0;y<512;y++)for(let x=0;x<512;x++){const i=y*512+x;
    if(!keep[i])continue;const o=i*4,r=d[o],gg=d[o+1],b=d[o+2];
    if(r>185&&gg>140&&b>90&&(r-b)<160&&r>gg+12&&gg>b+25&&!inZone(x,y))keep[i]=0}}
- for(let pass=0;pass<2;pass++){const dil=new Uint8Array(keep);
+ for(let pass=0;pass<(opts.dilate===undefined?2:opts.dilate);pass++){const dil=new Uint8Array(keep); /*FIX252*/
    for(let y=0;y<512;y++)for(let x=0;x<512;x++){if(!keep[y*512+x])continue;
      if(x>0)dil[y*512+x-1]=1;if(x<511)dil[y*512+x+1]=1;
      if(y>0)dil[(y-1)*512+x]=1;if(y<511)dil[(y+1)*512+x]=1}
    keep=dil}
+ /*WEAR250 silk 닫힌 구멍 채우기: 은백 하이라이트가 furCut에 먹혀
+    마스크에 구멍이 남고 걷기 워프에서 베이스 털 반점이 비쳤다.
+    배경 플러드로 닫힌 구멍만 찾아(꼬리 원 (256,392) r34 제외,
+    600px 이하) 경계 비털색 중앙값으로 채운다. 열린 반점은 대상 아님.*/
+ if(id==='silk'){try{
+  const bg=new Uint8Array(512*512),st=[];
+  for(let x=0;x<512;x++){if(!keep[x])st.push(x);
+   if(!keep[511*512+x])st.push(511*512+x)}
+  for(let y=0;y<512;y++){if(!keep[y*512])st.push(y*512);
+   if(!keep[y*512+511])st.push(y*512+511)}
+  while(st.length){const i=st.pop();if(bg[i]||keep[i])continue;bg[i]=1;
+   const x=i%512,y=(i/512)|0;
+   if(x>0)st.push(i-1);if(x<511)st.push(i+1);
+   if(y>0)st.push(i-512);if(y<511)st.push(i+512)}
+  const seen=new Uint8Array(512*512);let dirty=false;
+  for(let s0=0;s0<512*512;s0++){
+   if(keep[s0]||bg[s0]||seen[s0])continue;
+   const comp=[],q=[s0];seen[s0]=1;
+   while(q.length){const i=q.pop();comp.push(i);
+    const x=i%512,y=(i/512)|0;
+    for(const j of[i-1,i+1,i-512,i+512]){
+     if(j<0||j>=512*512||seen[j]||keep[j]||bg[j])continue;
+     if(Math.abs((j%512)-x)>1)continue;seen[j]=1;q.push(j)}}
+   if(comp.length>600)continue;
+   const ring=[];
+   for(const i of comp){const x=i%512,y=(i/512)|0;
+    for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+     const nx=x+dx,ny=y+dy;
+     if(nx<0||ny<0||nx>=512||ny>=512)continue;
+     const j=ny*512+nx,o=j*4;
+     if(keep[j]&&!(d[o]>185&&d[o+1]>145&&d[o+2]>105
+       &&(d[o]-d[o+2])<115&&d[o]>d[o+1]+18&&d[o+1]>d[o+2]+18))
+      ring.push(j)}}
+   if(ring.length<8)continue;
+   const med=c=>{const v=ring.map(j=>d[j*4+c]).sort((a,b)=>a-b);
+     return v[v.length>>1]};
+   const cr=med(0),cg=med(1),cb=med(2);
+   for(const i of comp){const x=i%512,y=(i/512)|0,o=i*4;
+    if(d[o+3]<=40)continue;
+    if(dir===1&&(x-256)*(x-256)+(y-392)*(y-392)<=34*34)continue;
+    keep[i]=1;d[o]=cr;d[o+1]=cg;d[o+2]=cb;d[o+3]=255;dirty=true}}
+  if(dirty)src.getContext('2d').putImageData(new ImageData(d,512,512),0,0);
+ }catch(e){}}
  const mc=document.createElement('canvas');mc.width=mc.height=512;
  const mg=mc.getContext('2d'),mimg=mg.createImageData(512,512);
  for(let i=0;i<512*512;i++)if(keep[i]){
@@ -17176,6 +17394,10 @@ function weaponMaskOpts131(item,dir){
    다리/발 고스트 성분(310~390px)까지 중심을 끌어내렸다. 고스트 성분을
    minComp로 제거하고 furKeep 통로를 좁혀(아래) 완드+손 중심으로 만든다.*/
  if(item==='aurorawand')return{thresh:44,minComp:420,offset:[0,0]};
+ if(item==='fangs'||item==='eclipsefangs')
+  return{thresh:44,minComp:900,dilate:1,open1:1,offset:bodyOff131(item,dir||0)}; /*FIX253 금색 가닥 성분 제거*/
+ if(item==='ember')
+  return{thresh:44,minComp:420,dilate:1,offset:bodyOff131(item,dir||0)}; /*FIX252 잔선 조각 제거*/
  return{thresh:44,minComp:14,offset:bodyOff131(item,dir||0)}}
 /*RETUNE131 합성: 베이스 위에 슬롯 마스크만 얹는다. 미장착 슬롯은
   맨몸 그대로(구 대표 풀셋 잔재 없음). 방패는 뒷면/오른쪽에서 몸 뒤,
@@ -17238,6 +17460,11 @@ function weaponOpts140(weapon,dir,strip){
  const o=weaponMaskOpts131(weapon,dir);
  o.furKeep=furKeepShapes140(weapon,dir,strip);
  o.furKeepTag=weapon+'|'+dir+'|'+(strip===undefined?'all':strip);
+ /*WEAR250 오버플로 추출+그립 fit (활/폭풍활/voidstaff 제외 사유는
+   maskLayerFit250 주석). 그립은 최종 셀 좌표.*/
+ if(!['bow','stormbow','voidstaff'].includes(weapon))
+  o.fit250={weapon,dir,strip:strip===undefined?-1:strip,
+   grip:grip512(weapon,dir,strip)};
  return o}
 function erasePoly140(g,pts){
  g.save();g.globalCompositeOperation='destination-out';
@@ -18272,8 +18499,10 @@ setInterval(()=>{try{preload512();
  if(!miss&&lookCache.key&&!lookCache.is512&&Date.now()>=_look512BlankUntil161)lookCache.key=null}catch(e){}},500);
 function fig512(){
  preload512();
- const c=composite512(0,true);if(!c)return '';
- try{return c.toDataURL('image/png')}catch(e){return ''}}
+ /*WEAR250 미리보기도 리그 스틸 단일 경로 (옛 composite512 미사용)*/
+ try{const l=buildLook();
+  if(l&&l.rig148&&l.stills&&l.stills[0])return l.stills[0].toDataURL('image/png');
+  return ''}catch(e){return ''}}
 
 let _lookBuiltKey140=null,_lookIdle140=false;
 function buildLook(){ensureEquipLay128(); /*FIX128b*/
@@ -18290,8 +18519,14 @@ function buildLook(){ensureEquipLay128(); /*FIX128b*/
    return lookCache}
   const _l512=buildLook512(key); /*INTEGRATE124*/
   if(_l512){lookCache=_l512;_lookBuiltKey140=key;return lookCache}
-  /*FIX126 A 인게임도 이전 룩 유지, 3.5초 타임아웃 후에만 192 폴백*/
-  if(lookCache&&lookCache.walk&&lookCache.cast&&holdActive126(key))return lookCache;
+  /*WEAR250 경로 단일화: 512 자산 로딩/리그 재빌드 중에는 이전 룩을
+    무기한 유지하고, 첫 로딩이면 베이스 시트만으로 버틴다. 옛 192
+    합성 폴백으로는 떨어지지 않는다 (자산 도착 시 load512가 무효화).*/
+  if(lookCache&&lookCache.walk&&lookCache.cast)return lookCache;
+  lookCache={key,walk:IMG.kingBase,cast:IMG.kingBaseCast,
+   atk:IMG.kingBaseCast,wepImg:null,wepKind:'cast',complete:false,
+   is512:false,rig148:false};
+  lookRetryAt=Date.now()+600;return lookCache;
  const layers=wornLayers(),slots=slotLayers();
  const CELL=384; /*SHARP115 2x supersampled composite: downscale at draw, not upscale*/
  const mk=(cols,baseKey,kind,weaponSheet,skipWeapon)=>{ // WEPSWING96
@@ -18451,10 +18686,11 @@ function figureHTML(){ /*SHARP115 sharpened 384px composite, layered fallback*/
 // 산출 시트 포맷은 기존과 동일
 // (walk 5열x4행 512셀, cast 6열x4행 640셀)이라 렌더러 무변경.
 // 전환 계획: RIG-TRANSITION-2026-12-22.md
-const RIG148_ON=(()=>{try{
-  if(/[?&]rig=0/.test(location.search))return false;
-  if(/[?&]rig=1/.test(location.search))return true;
-  return localStorage.getItem('rig148')!=='0'}catch(e){return true}})();
+/*WEAR250 경로 단일화: 옛 합성 폴백 플래그(URL/localStorage)
+  제거. 실기기에 남은 플래그로 뒷면 스커트 패치 없는 옛 경로가 살아나
+  결함이 재발하던 경로를 차단하고, 저장된 키도 지운다.*/
+const RIG148_ON=(()=>{try{localStorage.removeItem('rig148')}catch(e){}
+ return true})();
 // 뼈 피벗 (512셀 좌표, 발 기준선 y=470, 실측: publish/lay512 스틸)
 const RIG148_PIVOT={
  front:{neck:[256,212],shoulderL:[202,238],shoulderR:[310,238],
@@ -18544,44 +18780,9 @@ function rig148Shade(c){const out=rig148Canvas(),g=out.getContext('2d');
  밑단 열(column)마다 자기 질감을 아래로 연장해 골반을 덮는 뒷면
  스커트를 만들고 꼬리공은 스커트 위에 다시 얹는다. 열별 연장이라
  로브 자락/판금 태셋/실크 사시 등 아이템별 밑단 모양을 그대로 잇는다.*/
-function rig211BackSkirt(robe,base){
- const ext=rig148Canvas(),g=ext.getContext('2d');
- const d=robe.getContext('2d').getImageData(0,0,512,512).data;
- const TARGET=432;let covered=0;
- /*임시 후보 패치: 사시처럼 밑단이 대각이라 열 연장이 닿지 않는
-   갑옷(silk)은 골반 패널을 갑옷 평균색으로 먼저 깔아 맨엉덩이를
-   가린다. 최종 해법은 파츠 원본 재제작 (Jun 2026-12-25 방향 확정)*/
- {let sr=0,sg=0,sb=0,n=0;
-  for(let y=280;y<=390;y+=3)for(let x=200;x<=312;x+=3){
-   const i=(y*512+x)*4;if(d[i+3]<=40)continue;
-   if(d[i]>175&&d[i+1]>130&&d[i+2]>80&&(d[i]-d[i+2])<=130)continue;
-   sr+=d[i];sg+=d[i+1];sb+=d[i+2];n++}
-  if(n>50){const r=sr/n|0,gg=sg/n|0,b=sb/n|0;
-   const gr=g.createLinearGradient(0,362,0,TARGET);
-   gr.addColorStop(0,`rgb(${r},${gg},${b})`);
-   gr.addColorStop(1,`rgb(${r*.55|0},${gg*.55|0},${b*.6|0})`);
-   g.fillStyle=gr;g.beginPath();
-   g.moveTo(200,366);g.lineTo(312,366);g.lineTo(306,TARGET);
-   g.quadraticCurveTo(256,TARGET+12,206,TARGET);g.closePath();g.fill()}}
- for(let x=192;x<=320;x++){
-  let yb=-1;
-  for(let y=455;y>=300;y--)if(d[(y*512+x)*4+3]>40){yb=y;break}
-  if(yb<0||yb>=TARGET)continue;
-  /*밑단 위 20px 질감을 연장 구간으로 늘리고 아래로 갈수록 어둡게*/
-  g.drawImage(robe,x,yb-20,1,21,x,yb,1,TARGET-yb);covered++}
- if(covered<40)return null; /*밑단이 이미 충분히 긴 갑옷은 건드리지 않음*/
- g.save();g.globalCompositeOperation='source-atop';
- const gr=g.createLinearGradient(0,360,0,TARGET);
- gr.addColorStop(0,'rgba(28,18,40,0)');gr.addColorStop(1,'rgba(28,18,40,.34)');
- g.fillStyle=gr;g.fillRect(192,360,129,TARGET-360);g.restore();
- /*꼬리공은 스커트 위로: 베이스 뒷면 꼬리만 원형 페더로 다시 얹는다
-   (타원 클립은 꼬리 아래 엉덩이까지 세로 타원으로 다시 그렸다)*/
- {const tc=rig148Canvas(),tg=tc.getContext('2d');
-  tg.drawImage(base,0,0);tg.globalCompositeOperation='destination-in';
-  const rg=tg.createRadialGradient(256,392,16,256,392,31);
-  rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(1,'rgba(0,0,0,0)');
-  tg.fillStyle=rg;tg.fillRect(218,354,76,76);g.drawImage(tc,0,0)}
- return ext}
+/*WEAR250 BACK211 제거: 갑옷 9종 뒷면 셀 재생성(골반 덮개+꼬리
+ 슬릿)으로 밑단 연장 패치가 불필요해졌다. 뒷면 손 z18과 목걸이
+ 뒷면 제외는 최종 유지 규칙이라 남긴다.*/
 // 방향별 부위 조립: [{canvas,bone,z,follow}] z 오름차순으로 그린다.
 // follow<1: 천(로브 자락)이 다리 변환을 부분만 따라감.
 /*PART172xBOOT171: 부츠 착용 시 다리 파츠의 털은 커프 위에서 끝나야
@@ -18711,10 +18912,8 @@ function rig148Parts(dir,equip){
    if(boots&&typeof eraseLegUnderBoot171==='function')
     eraseLegUnderBoot171(torsoC.getContext('2d'),boots,0,0,512,512);
    add(torsoC,'torso',20);
-   /*BACK211 뒷면 스커트(갑옷별 밑단 연장+꼬리), 목걸이 펜던트는
+   /*WEAR250 BACK211 스커트 패치 제거(셀 재생성). 목걸이 펜던트는
      뒷면에서 안 보이므로 제외 (옛 합성 경로와 동일 규칙)*/
-   if(dir===1&&robe){const skirt=rig211BackSkirt(robe,base);
-    if(skirt)add(skirt,'torso',21,1,'armor')}
    if(amulet&&dir!==1)add(merge('torso',[[amulet,'amulet']]),'torso',21,1,'amulet')}
   for(const bone of['armL','armR']){
    /*ATTACH195 무기/방패가 팔을 대체하면 상완까지 사라져 몸통 확장
@@ -18821,14 +19020,16 @@ function rig148Parts(dir,equip){
     if(d[i]>185&&d[i+1]>140&&d[i+2]>90&&(d[i]-d[i+2])<160&&
        d[i]>d[i+1]+12&&d[i+1]>d[i+2]+25)d[i+3]=0}}
    g.putImageData(img,0,0)}
-  const wp={canvas:c,bone:sp.bone,z:sp.bone==='weapon'?50:49,
+  const wp={canvas:c,bone:sp.bone,
+   z:(isFangs205&&dir===1)?(sp.bone==='weapon'?19:18)
+     :(sp.bone==='weapon'?50:49), /*WEAR250 P6 쌍검 뒷면 몸통 뒤*/
    src:'weapon',follow:dir>=2?.75:.55,grip:sp.grip||RIG148_GRIP[dir]};
   /*ANIM208 쌍칼 뒷면 오므림 (Jun 규칙: 뒷면도 정면처럼 몸 앞에서
     오므린 자세, 양옆 벌어짐 금지. SKILLS-AUDIT208 P0-7). 뒷면 스틸은
     칼이 몸 양옆에 세워져 있어 그립을 몸 앞쪽으로 당기고 칼끝을
     중심 쪽으로 기울인다. 걷기/시전/스틸 공통이라 방향 전환 팝이 없다.*/
-  if(isFangs205&&dir===1){const gr=wp.grip,inward=gr[0]<256?1:-1;
-   wp.fix208={dx:inward*30,dy:-16,rot:inward*19,cx:gr[0],cy:gr[1]}}
+  /*WEAR250 P6 쌍검 뒷면 오므림 회전 제거: dir1 자산 자세(칼 양옆,
+    손 골반 옆)가 정답이라 회전이 등판·골반·꼬리를 덮었다.*/
   parts.push(wp)}
  // 무기 팔은 걷기 스윙을 절반만 (짚고 걷는 팔)
  parts.sort((a,b)=>a.z-b.z);
@@ -18877,7 +19078,7 @@ function rig148WalkPose(dir,phase){
  P.weapon=P[dir===0?'armL':dir===1?'armR':'armN'];
  /*DUAL205 반대쪽 칼은 반대 팔 위상(걷기에서도 교대)*/
  P.weaponOff=P[dir===0?'armR':dir===1?'armL':'armF'];
- return P}
+ P._phase=phase;return P} /*FIX255*/
 // 시전 포즈 6프레임: 예비(챔버링 f0-2) -> 타격/홀드(f3-4) ->
 // 팔로스루/복귀(f5). DUAL205 leadSide(0/1): 쌍칼 주도 칼만 크게
 // 휘두르고 반대 칼은 가드(동시 휘두름 금지, game-graphics 법칙 6-1).
@@ -18894,7 +19095,7 @@ const RIG208_CAST={
   arm:[7,5],grip:[4,3],torso:[2,2.5],tdx:[1.5,2],root:[0,1,2,1,0,0],
   leg:5,gripSy:1},
  fangs:{seq:[0,.6,1,.8,.55,.15],strike:[0,0,0,1,.75,.3],
-  arm:[38,56],grip:[28,40],torso:[4,8],tdx:[3,6],root:[0,1,2,-2,-1,0],
+  arm:[38,40],grip:[28,28] /*FIX253 cast 손 뭉개짐 축소*/,torso:[4,8],tdx:[3,6],root:[0,1,2,-2,-1,0],
   leg:12,gripSy:.6},
  sword:{seq:[0,.55,1,.85,.6,.2],strike:[0,0,0,1,.9,.4],
   arm:[44,58],grip:[30,40],torso:[5,9],tdx:[3,7],root:[0,1,3,-2,-1,0],
@@ -18928,7 +19129,7 @@ function rig148CastPose(dir,f,leadSide,kind){
   legF:{rot:(dir===2?-1:1)*(prof.leg*.6*seq-prof.leg*strike),dx:0,dy:-2,sy:1}};
  const raise=side*(-prof.arm[0]*seq+prof.arm[1]*strike); // 주도 팔 회전
  const fx=dir===2?-1:1;
- const raiseSide=fx*(prof.arm[0]*.9*seq-prof.arm[1]*.95*strike);
+ const raiseSide=fx*(prof.arm[0]*.9*seq-prof.arm[1]*.95*strike*.55); /*FIX253 쌍검 측면도 축소*/ /*FIX252 측면 cast 얼굴 가림 축소*/
  P.armN={rot:raiseSide,dx:0,dy:0,sy:1};
  /*양손 무기는 먼 팔도 같은 방향으로 동행, 활은 당기는 팔이 뒤로,
    그 외는 반대 스윙(힘의 사슬)*/
@@ -18958,16 +19159,16 @@ function rig148CastPose(dir,f,leadSide,kind){
  /*반대 손 주도면 손목 회전도 거울로 뒤집어야 팔 회전과 합쳐진다
    (안 뒤집으면 50-34=16도로 상쇄돼 휘두름이 사라진다)*/
  const mirror205=dual205&&dir<2&&((dir===0&&lead===1)||(dir===1&&lead===0))?-1:1;
- const gripLead=mirror205*(dir>=2?fx*(prof.grip[0]*seq-prof.grip[1]*strike)
+ const gripLead=mirror205*(dir>=2?fx*(prof.grip[0]*seq-prof.grip[1]*strike*.55) /*FIX253*/
    :side*(-prof.grip[0]*seq+prof.grip[1]*strike));
  const gripGuard=mirror205*(dir>=2?fx*(7*seq-4*strike)
    :-side*(-5*seq+6*strike));
  const leadPart=Object.assign({},leadPose,{gripRot:gripLead,
-  gripSy:dir<2?1-(1-prof.gripSy)*strike:1});
+  gripSy:1}); /*WEAR250 P7 cast 머리 압축 제거(등방만)*/
  const guardPart=Object.assign({},guardPose,{gripRot:gripGuard});
  if(lead===0){P.weapon=leadPart;P.weaponOff=guardPart}
  else{P.weapon=guardPart;P.weaponOff=leadPart}
- P._cast=true;return P}
+ P._cast=true;P._seq=seq;P._strike=strike;P._lead=lead;return P} /*FIX255*/
 function rig148IdlePose(dir){const z=()=>({rot:0,dx:0,dy:0,sy:1});
  return{root:z(),torso:z(),head:z(),armL:z(),armR:z(),armN:z(),armF:z(),
   legL:z(),legR:z(),legN:z(),legF:z(),weapon:z(),weaponOff:z()}}
@@ -18999,6 +19200,19 @@ function rig148DrawPart(g,part,dir,pose){
  apply(pose.root,RIG148_PIVOT.front.root,1);
  if(bone!=='legL'&&bone!=='legR'&&bone!=='legN'&&bone!=='legF')
   apply(pose.torso,RIG148_PIVOT.front.root,1);
+ if(part.combo255){/*FIX255 통째 베이크 전체 움직임*/
+  const T=pose.torso.rot||0;let ex=0,dx=0,sy=1;
+  if(pose._cast){const seq=pose._seq||0,st=pose._strike||0;
+   ex=dir===3?-2.5*T:.5*T; /*기울임 증폭, dir3 전방 부호 교정*/
+   dx=(dir===2?-7:dir===3?7:Math.sign(T||1)*4)*st
+      +(dir===2?3:dir===3?-3:0)*seq*(1-st);
+   sy=1-.03*seq*(1-st)+.015*st}
+  else if(pose._phase!==undefined){
+   const sw=Math.sin(pose._phase*Math.PI*2);
+   ex=dir<2?1.1*sw:0;sy=1-.012*Math.abs(sw)}
+  if(ex||dx||sy!==1){g.translate(dx,0);
+   g.translate(256,470);g.rotate(ex*Math.PI/180);g.scale(1,sy);
+   g.translate(-256,-470)}}
  if((bone==='weapon'||bone==='weaponOff')&&(bp.gripRot||bp.gripSy)){
   apply(bp,rig148Pivot(dir,bone,part),f);
   const gr=part.grip||RIG148_GRIP[dir];
@@ -19071,6 +19285,175 @@ function combo211Parts(dir,normalParts){
  for(const p of normalParts)
   if(['helmet','boots','amulet','shield'].includes(p.src))parts.push(p);
  parts.sort((a,b)=>a.z-b.z);return parts}
+/*FIX255 조합 시트 통째 베이크: 파츠 분리가 만든 경계 결함
+  (부유 가닥/치마 노치/등 파편/국수 가닥/검은 바/f2 파편)을 경계
+  자체를 없애 제거. still/walk/cast 전 상태 동일 외형이라 팝 없음.
+  움직임은 rig148DrawPart의 combo255 전체 변환(기울임/런지/스쿼시).*/
+const COMBO254_NAMES={fangs:'fangs-silk-combo254',
+ eclipsefangs:'eclipsefangs-silk-combo254'};
+function combo255Parts(dir,normalParts,img){
+ const cell=rig148Cell(img,dir);
+ const parts=[{canvas:cell,bone:'combo255',z:20,src:'combo255',
+  follow:1,combo255:1}];
+ for(const p of normalParts)
+  if(['helmet','boots','amulet','shield'].includes(p.src))
+   parts.push(Object.assign({},p,{bone:'combo255',follow:1,combo255:1}));
+ parts.sort((a,b)=>a.z-b.z);return parts}
+/*FIX256 silk 쌍검 프레임 베이크: walk9/cast6 착용 프레임.
+  몸은 프레임 시트(windboots 베이크 포함), 투구/목걸이/방패만 오버레이.
+  FIX260: 타부츠/부츠없음도 이 베이크를 쓴다. 베이크 은색 부츠
+  픽셀만 착용 부츠 색으로 리컬러(boot260Cell)하고 wingboots 날개는
+  발 위치 뒤에 얹어 walk 다리 스윙/cast 팔 스윙을 전 부츠에서 유지.
+  combo255 동결 폴백은 프레임 자산 미로드 시에만 남는다.*/
+const FRAME256_NAMES={
+ fangs:{walk:'fangs-silk-walk256',cast:'fangs-silk-cast256',
+  castAlt:'fangs-silk-castalt256'},
+ eclipsefangs:{walk:'eclipsefangs-silk-walk256',
+  cast:'eclipsefangs-silk-cast256',
+  castAlt:'eclipsefangs-silk-castalt256'}};
+const FRAME256_ANCHORS={"fangs": {"walk": [[[9, 6, [186, 438, 237, 470], [193, 382, 251, 451], 11, 6], [70, 5, [181, 380, 288, 464], [386, 380, 436, 415], 78, 5], [-1, 3, [235, 433, 283, 466], [239, 381, 300, 448], 0, 3], [5, 7, [249, 435, 294, 466], [251, 383, 309, 451], 6, 6], [63, 2, [182, 432, 250, 466], [219, 380, 286, 453], 66, 1], [25, 2, [189, 435, 250, 470], [205, 380, 270, 450], 27, 2], [9, 2, [210, 437, 257, 470], [212, 384, 262, 451], 11, 3], [12, 2, [215, 381, 267, 448], [219, 436, 266, 470], 13, 2], [15, 2, [212, 383, 264, 448], [217, 436, 264, 468], 17, 3]], [[-1, 0, [183, 380, 337, 388], [205, 391, 248, 453]], [24, 0, [202, 380, 290, 387], [230, 393, 278, 453]], [12, -1, [191, 380, 289, 387], [218, 390, 261, 455]], [5, -1, [185, 380, 341, 387], [216, 392, 257, 454]], [-7, -4, [215, 390, 239, 424], [243, 422, 297, 468]], [10, -1, [220, 390, 262, 452], [234, 445, 263, 470]], [1, -1, [193, 380, 285, 386], [207, 392, 255, 455]], [-5, -3, [246, 432, 294, 470], [249, 384, 309, 450]], [-3, -2, [217, 390, 242, 425], [244, 427, 279, 454]]], [[86, 3, [291, 441, 359, 470], [313, 385, 379, 455], 75, 6], [86, 5, [308, 444, 364, 470], [320, 385, 385, 456], 75, 6], [85, 8, [235, 441, 290, 470], [267, 383, 312, 457], 76, 7], [84, 10, [180, 424, 227, 453], [222, 385, 290, 454], 76, 8], [83, 11, [179, 428, 227, 458], [217, 384, 287, 454], 74, 9], [88, 0, [317, 380, 393, 439], [331, 438, 387, 470], 77, 2], [82, 2, [276, 386, 351, 470], [368, 391, 429, 427], 74, 5], [89, 3, [220, 436, 272, 465], [255, 388, 317, 457], 78, 5], [85, 0, [250, 439, 308, 469], [279, 386, 330, 454], 74, 3]], [[-83, 5, [152, 380, 202, 454], [170, 435, 233, 470], -80, 6], [-86, 6, [24, 432, 65, 470], [29, 380, 103, 436], -83, 6], [-84, 4, [50, 380, 79, 431], [68, 380, 142, 399], -80, 4], [-81, 4, [135, 396, 166, 450], [146, 446, 193, 469], -78, 4], [-84, 5, [47, 432, 91, 470], [52, 380, 130, 436], -80, 4], [-82, 6, [120, 380, 201, 395], [154, 395, 197, 454], -81, 4], [-85, 7, [112, 380, 179, 396], [152, 409, 179, 454], -84, 6], [-86, 7, [112, 380, 195, 396], [116, 405, 156, 447], -84, 5], [-75, 5, [124, 380, 185, 396], [125, 404, 166, 444], -74, 5]]], "cast": [[[14, 8, [62, 380, 103, 467], [151, 425, 208, 459], 15, 7], [106, 10, [227, 420, 299, 451], [257, 380, 313, 432], 69, 8], [108, 22, [220, 429, 290, 461], [251, 383, 304, 441], 71, 16], [97, 35, [-46, 380, 96, 432], [174, 437, 224, 470], 107, 26], [91, 34, [-52, 380, 96, 437], [167, 436, 219, 470], 104, 26], [22, 35, [100, 438, 151, 470], [106, 380, 306, 450], 33, 27]], [[-5, 7, [72, 380, 115, 445], [180, 380, 333, 403]], [-5, 22, [168, 407, 204, 445], [168, 438, 195, 464]], [-3, 17, [155, 402, 196, 451], [160, 442, 187, 466]], [1, 23, [60, 380, 98, 440], [98, 444, 128, 469]], [-11, 23, [50, 380, 88, 442], [84, 391, 155, 456]], [-13, 7, [50, 380, 106, 440], [153, 403, 201, 447]]], [[54, 13, [192, 432, 259, 463], [224, 387, 287, 446], 54, 16], [8, 20, [212, 428, 275, 458], [239, 382, 291, 440], 59, 5], [22, 18, [228, 427, 289, 456], [322, 380, 412, 441], 9, 1], [110, 17, [194, 431, 270, 468], [239, 380, 323, 450], 63, 28], [107, 35, [215, 435, 285, 468], [258, 386, 331, 452], 60, 47], [48, 28, [230, 434, 284, 462], [267, 404, 292, 442], 46, 32]], [[-47, 31, [149, 380, 221, 390], [150, 395, 215, 456], -42, 33], [-7, 62, [136, 394, 181, 444], [216, 391, 283, 457], -27, 49], [13, 83, [123, 400, 174, 444], [224, 394, 291, 457], -10, 27], [-64, 52, [64, 396, 146, 448], [74, 445, 130, 470], -29, 50], [-77, 42, [73, 444, 122, 470], [75, 395, 142, 447], -36, 44], [-51, 31, [171, 391, 230, 456], [197, 443, 262, 470], -52, 31]]], "castAlt": [[[11, 13, [-2, 380, 74, 461], [162, 431, 221, 465], 10, 4], [-95, 23, [-44, 380, 39, 468], [11, 387, 84, 438], -29, 3], [-93, 31, [-19, 380, 19, 469], [23, 429, 75, 463], -43, 23], [-56, 77, [39, 438, 93, 467], [68, 404, 113, 452], -67, 69], [-12, 72, [58, 380, 253, 448], [95, 436, 146, 462], -31, 67], [13, 66, [93, 380, 133, 470], [169, 435, 216, 462], 14, 66]], [[-9, 6, [187, 380, 332, 402], [190, 401, 231, 453]], [-11, 9, [168, 396, 211, 453], [178, 443, 212, 469]], [-3, 13, [163, 401, 207, 450], [176, 439, 210, 467]], [-36, 12, [143, 382, 190, 453], [156, 443, 191, 469]], [10, 17, [185, 382, 241, 454], [198, 443, 232, 468]], [-6, 6, [133, 380, 234, 469], [179, 380, 336, 401]]], [[26, 11, [180, 434, 234, 459], [218, 390, 257, 447], 31, 12], [-15, 46, [190, 442, 255, 470], [217, 386, 281, 456], 8, 36], [-32, 68, [183, 440, 251, 469], [204, 387, 274, 455], -10, 19], [71, 37, [152, 436, 216, 470], [198, 382, 272, 457], 35, 35], [96, 23, [184, 435, 250, 468], [229, 381, 298, 452], 56, 28], [33, 11, [234, 441, 303, 470], [266, 385, 329, 455], 39, 12]], [[-46, 35, [131, 393, 212, 450], [142, 380, 227, 392], -47, 34], [12, 40, [148, 387, 230, 447], [155, 440, 220, 470], -30, 32], [7, 39, [152, 383, 234, 444], [164, 439, 224, 470], 19, 16], [-90, 38, [2, 391, 89, 440], [5, 438, 56, 469], -43, 47], [-106, 39, [-25, 390, 54, 440], [-20, 439, 30, 470], -56, 50], [-39, 33, [163, 390, 239, 453], [183, 440, 251, 470], -39, 34]]]}, "eclipsefangs": {"walk": [[[9, 5, [184, 438, 235, 469], [200, 391, 249, 451]], [44, 5, [209, 435, 266, 470], [217, 381, 284, 450]], [30, 6, [205, 439, 256, 470], [210, 391, 267, 452]], [15, 7, [202, 440, 249, 469], [206, 393, 252, 450]], [-25, 7, [84, 415, 114, 451], [250, 388, 316, 457]], [20, 13, [207, 441, 255, 470], [209, 394, 259, 452]], [14, 12, [200, 394, 252, 452], [200, 441, 248, 470]], [28, 6, [216, 381, 279, 448], [216, 433, 271, 470]], [-8, 4, [234, 380, 302, 445], [239, 433, 289, 470]]], [[0, 0, [199, 380, 340, 389], [212, 389, 254, 453]], [53, 0, [192, 383, 271, 451], [195, 439, 226, 470]], [1, -2, [221, 393, 259, 455], [230, 446, 257, 470]], [-6, -1, [239, 427, 279, 457], [243, 387, 301, 447]], [-57, 3, [85, 380, 153, 433], [167, 380, 267, 388]], [0, -1, [237, 407, 286, 456], [248, 380, 312, 431]], [-7, -2, [214, 389, 240, 432], [236, 428, 289, 469]], [-3, -3, [236, 431, 289, 470], [240, 389, 300, 450]], [-2, -2, [196, 380, 336, 386], [236, 425, 270, 455]]], [[1, 0, [206, 440, 265, 470], [235, 380, 296, 456]], [31, 1, [100, 380, 220, 460], [335, 380, 435, 440]], [23, 1, [200, 441, 260, 470], [233, 382, 290, 457]], [0, 1, [184, 441, 243, 470], [214, 382, 271, 457]], [25, 0, [103, 431, 156, 460], [147, 380, 224, 455]], [19, 1, [199, 440, 256, 470], [230, 382, 290, 457]], [5, 1, [183, 441, 242, 470], [215, 381, 274, 456]], [33, 0, [116, 432, 174, 462], [158, 380, 235, 455]], [10, 1, [127, 435, 184, 464], [168, 380, 242, 455]]], [[-1, -1, [216, 380, 276, 453], [236, 435, 306, 470]], [-19, 2, [87, 380, 172, 441], [93, 442, 141, 470]], [22, 1, [239, 380, 291, 449], [251, 443, 306, 470]], [-4, -1, [217, 380, 275, 454], [235, 434, 305, 470]], [-13, 1, [96, 380, 181, 440], [102, 441, 149, 470]], [19, 0, [238, 380, 296, 450], [251, 442, 305, 470]], [-7, -1, [216, 380, 275, 453], [235, 435, 315, 470]], [-12, 1, [158, 380, 230, 444], [166, 442, 219, 470]], [-33, 1, [135, 380, 204, 444], [141, 443, 189, 469]]]], "cast": [[[5, 4, [151, 436, 209, 469], [175, 394, 231, 451]], [7, -1, [131, 433, 193, 464], [159, 386, 218, 448]], [26, -10, [131, 432, 191, 469], [148, 380, 233, 449]], [45, 11, [130, 430, 188, 470], [147, 380, 244, 445]], [78, 13, [160, 431, 216, 470], [178, 380, 273, 449]], [9, 3, [139, 433, 204, 466], [167, 389, 229, 448]]], [[-9, 7, [184, 395, 229, 454], [186, 380, 333, 395]], [-3, 13, [167, 392, 220, 449], [169, 444, 201, 469]], [-20, 5, [159, 393, 208, 447], [162, 443, 191, 469]], [-18, 17, [90, 386, 163, 448], [92, 444, 123, 469]], [-13, 19, [94, 385, 170, 454], [99, 445, 128, 470]], [-8, 8, [181, 380, 337, 395], [181, 394, 226, 454]]], [[40, 12, [229, 434, 298, 469], [262, 380, 334, 453]], [16, 4, [230, 437, 301, 470], [262, 380, 334, 453]], [26, -3, [233, 438, 304, 470], [247, 380, 329, 453]], [91, 28, [190, 432, 256, 466], [229, 380, 307, 453]], [93, 30, [190, 434, 253, 466], [228, 380, 308, 453]], [19, 15, [232, 437, 301, 470], [263, 380, 333, 453]]], [[-40, 17, [189, 381, 242, 454], [208, 439, 271, 470]], [-26, 21, [186, 383, 263, 454], [210, 441, 274, 470]], [-2, 12, [196, 381, 275, 453], [215, 441, 281, 470]], [-15, 29, [2, 439, 49, 470], [12, 380, 125, 446]], [-17, 28, [25, 439, 70, 470], [37, 383, 139, 453]], [-18, 19, [187, 382, 244, 454], [202, 440, 268, 470]]]], "castAlt": [[[14, 4, [159, 437, 214, 469], [178, 393, 235, 450]], [22, 11, [141, 435, 198, 470], [176, 394, 233, 449]], [-13, 16, [133, 431, 190, 459], [216, 380, 256, 401]], [-1, 9, [122, 428, 184, 458], [153, 384, 201, 440]], [0, 7, [110, 429, 173, 458], [137, 385, 191, 441]], [10, 1, [146, 433, 209, 464], [175, 392, 231, 446]]], [[-8, 8, [180, 397, 228, 454], [189, 380, 337, 397]], [1, 22, [164, 402, 198, 448], [169, 441, 200, 467]], [2, 12, [157, 406, 186, 446], [159, 441, 190, 464]], [-8, 18, [145, 390, 194, 452], [152, 443, 184, 467]], [35, 18, [223, 397, 267, 452], [227, 380, 391, 400]], [-7, 8, [182, 398, 226, 453], [184, 380, 338, 397]]], [[27, 16, [163, 440, 216, 466], [192, 387, 243, 454]], [9, 23, [166, 443, 220, 470], [189, 386, 248, 458]], [-5, 30, [187, 441, 246, 470], [189, 382, 267, 451]], [43, 25, [248, 441, 300, 464], [252, 383, 314, 444]], [37, 25, [178, 436, 233, 467], [214, 384, 283, 454]], [-4, 18, [156, 441, 208, 467], [185, 388, 229, 454]]], [[-41, 19, [195, 386, 246, 454], [210, 440, 273, 470]], [-2, 24, [204, 384, 268, 453], [227, 441, 289, 470]], [4, 38, [130, 380, 232, 396], [211, 387, 280, 453]], [-20, 33, [109, 393, 175, 444], [117, 442, 164, 469]], [-22, 30, [114, 387, 178, 447], [126, 442, 175, 470]], [-26, 19, [212, 385, 269, 454], [228, 442, 290, 470]]]]}};
+function frame256Ready(w){const n=FRAME256_NAMES[w];
+ return!!(n&&LAY512[n.walk]&&LAY512[n.cast]&&LAY512[n.castAlt])}
+function frame256OverlayPose(d,pose){const P=rig148IdlePose(d);
+ for(const b of['legL','legR','legN','legF'])
+  if(pose[b])P[b]=pose[b];
+ /*머리는 앵커 이동으로 추종, 회전 이중 적용 방지*/
+ return P}
+function frame256Clean(p){if(p._clean256)return p._clean256;
+ /*오버레이 파츠에는 몸 밑그림(털)이 딸려 있다: 털색과 영역 밖을
+   지워 장비만 남긴다 (GHOST196과 같은 방식).*/
+ const c=rig148Canvas(),g=c.getContext('2d');
+ g.drawImage(p.canvas,0,0);
+ const img=g.getImageData(0,0,512,512),dd=img.data;
+ for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+  const i=(y*512+x)*4;if(!dd[i+3])continue;
+  const fur=dd[i]>175&&dd[i+1]>130&&dd[i+2]>80&&(dd[i]-dd[i+2])<=130&&
+    dd[i]>dd[i+1]+8&&dd[i+1]>dd[i+2]+18;
+  if(fur)dd[i+3]=0;
+  else if(p.src==='helmet'&&y>=310)dd[i+3]=0;
+  else if(p.src==='amulet'&&(y<190||y>350))dd[i+3]=0}
+ g.putImageData(img,0,0);
+ return p._clean256=Object.assign({},p,{canvas:c})}
+/*FIX260 부츠 리컬러: 프레임에 베이크된 은색 windboots를 착용 부츠
+  색으로 바꾼다. 마스크=하단(y>=378/512, cast 640셀은 비례) 저채도
+  밝은 픽셀 중 바닥(470) 근처까지 닿는 연결 성분만(치마 끝·칼날
+  성분 제외, 들린 발 ymax450까지 허용). 명암(luminance)은 유지하고
+  색조만 입힌다. 금트림/보석은 고채도라 그대로 남아 전 부츠 공통
+  금장식으로 읽힌다. 부츠 없음(none)은 실루엣 내부(행 채움)까지
+  털색으로 바꿔 트림/보석이 남지 않게 한다.*/
+const BOOT260_TINT={wingboots:[218,154,58],stoneboots:[126,120,110],
+ emberboots:[182,60,26],glacierboots:[146,196,228],
+ midnightboots:[78,62,120],none:[228,174,102]};
+function boot260Known(b){return b==='windboots'||!b||!!BOOT260_TINT[b]}
+function boot260Cell(img,sx,sy,size,boots,flip){
+ const c=document.createElement('canvas');c.width=c.height=size;
+ const g=c.getContext('2d');
+ if(flip){g.translate(size,0);g.scale(-1,1)}
+ g.drawImage(img,sx,sy,size,size,0,0,size,size);
+ if(boots==='windboots')return{canvas:c,boxes:[]};
+ const tint=BOOT260_TINT[boots||'none'];if(!tint)return{canvas:c,boxes:[]};
+ /*cast 640셀은 512공간+64 오프셋(캐릭터 크기 동일), walk는 오프셋0*/
+ const off=(size-512)/2,y0=378+off,bottom=470+off;
+ const im=g.getImageData(0,0,size,size),d=im.data;
+ const mask=new Uint8Array(size*size);
+ for(let y=y0;y<size;y++)for(let x=0;x<size;x++){
+  const i=(y*size+x)*4;if(d[i+3]<=40)continue;
+  const mx=Math.max(d[i],d[i+1],d[i+2]),
+        mn=Math.min(d[i],d[i+1],d[i+2]);
+  if(mx>60&&(mx-mn)<0.30*mx)mask[y*size+x]=1}
+ const seen=new Uint8Array(size*size),keep=new Uint8Array(size*size);
+ const boxes=[];
+ for(let s0=0;s0<size*size;s0++){
+  if(!mask[s0]||seen[s0])continue;
+  const stack=[s0];seen[s0]=1;const px=[];
+  let x0=size,y1=0,x1=-1,yy0=size;
+  while(stack.length){const i=stack.pop();px.push(i);
+   const x=i%size,y=(i/size)|0;
+   if(x<x0)x0=x;if(x>x1)x1=x;if(y<yy0)yy0=y;if(y>y1)y1=y;
+   if(x>0&&mask[i-1]&&!seen[i-1]){seen[i-1]=1;stack.push(i-1)}
+   if(x<size-1&&mask[i+1]&&!seen[i+1]){seen[i+1]=1;stack.push(i+1)}
+   if(y>0&&mask[i-size]&&!seen[i-size]){seen[i-size]=1;stack.push(i-size)}
+   if(y<size-1&&mask[i+size]&&!seen[i+size]){seen[i+size]=1;stack.push(i+size)}}
+  if(px.length<250||y1<bottom-38)continue;
+  for(const i of px)keep[i]=1;
+  if(!boots){/*맨발: 실루엣 내부 트림/보석까지 털색*/
+   const rowMin={},rowMax={};
+   for(const i of px){const x=i%size,y=(i/size)|0;
+    if(rowMin[y]===undefined||x<rowMin[y])rowMin[y]=x;
+    if(rowMax[y]===undefined||x>rowMax[y])rowMax[y]=x}
+   for(const y in rowMin)for(let x=rowMin[y];x<=rowMax[y];x++)
+    if(d[(y*size+x)*4+3]>40)keep[y*size+x]=1}
+  boxes.push([x0,yy0,x1,y1])}
+ for(let i=0;i<size*size;i++){if(!keep[i])continue;
+  const o=i*4;let lum=(0.299*d[o]+0.587*d[o+1]+0.114*d[o+2])/185;
+  if(!boots)lum=0.72+0.28*lum; /*맨발: 부츠 음영 패턴 대비 완화*/
+  d[o]=Math.min(255,tint[0]*lum);d[o+1]=Math.min(255,tint[1]*lum);
+  d[o+2]=Math.min(255,tint[2]*lum)}
+ g.putImageData(im,0,0);
+ return{canvas:c,boxes}}
+/*FIX260 wingboots 날개: 부츠 파츠(날개+부츠만 분리된 캔버스)에서
+  날개 영역만 잘라 프레임별 발 박스 뒤에 그린다. 몸보다 먼저
+  그려 날개 뿌리는 다리/부츠 뒤에 숨고 끝만 밖으로 나온다.*/
+function boot260WingSprites(normalParts,d){
+ const parts=normalParts.filter(p=>p.src==='boots');
+ if(!parts.length)return null;
+ const crop=(part,box)=>{const key='_wing260_'+box.join('_');
+  if(part[key])return part[key];
+  const c=document.createElement('canvas');
+  c.width=box[2]-box[0];c.height=box[3]-box[1];
+  c.getContext('2d').drawImage(part.canvas,box[0],box[1],
+   c.width,c.height,0,0,c.width,c.height);
+  return part[key]=c};
+ if(d<2){const L=parts.find(p=>p.bone==='legL')||parts[0],
+   R=parts.find(p=>p.bone==='legR')||parts[parts.length-1];
+  return{L:crop(L,[128,318,208,472]),R:crop(R,[304,318,384,472])}}
+ return d===2?{B:crop(parts[0],[252,336,346,452])}
+             :{B:crop(parts[0],[168,336,260,452])}}
+function boot260DrawWings(g,normalParts,d,cell,size,off){
+ const spr=boot260WingSprites(normalParts,d);if(!spr)return;
+ let boxes=cell.boxes.map(b=>[b[0]+off,b[1]+off,
+  b[2]+off,b[3]+off]).sort((a,b)=>a[0]-b[0]);
+ if(d<2&&boxes.length===1&&boxes[0][2]-boxes[0][0]>110){
+  const b=boxes[0],mid=(b[0]+b[2])/2;
+  boxes=[[b[0],b[1],mid,b[3]],[mid,b[1],b[2],b[3]]]}
+ boxes.forEach((b,i)=>{
+  const h=Math.max(92,Math.min(d<2?150:128,(b[3]-b[1])*1.7));
+  const s=d<2?(i===0?spr.L:spr.R):spr.B;
+  const w=s.width*h/s.height;
+  let x;
+  if(d<2)x=i===0?b[0]+38-w:b[2]-38;
+  else if(d===2)x=b[2]-58;
+  else x=b[0]+58-w;
+  if(d>=2){/*측면 날개는 뒤로 누운 각도라야 발목에 붙어 읽힌다*/
+   g.save();g.translate(x+w/2,b[3]-16);
+   g.rotate((d===2?18:-18)*Math.PI/180);
+   g.drawImage(s,-w/2,-h,w,h);g.restore()}
+  else g.drawImage(s,x,b[3]+2-h,w,h)})}
+function frame256Draw(g,normalParts,d,pose,bodyFn,anchor,kind,boot260){
+ const over=normalParts.filter(p=>
+  ['helmet','amulet','shield'].includes(p.src)).map(frame256Clean);
+ const op=frame256OverlayPose(d,pose);
+ const drawOver=p=>{g.save();
+  if(anchor){
+   /*후드(helmet)는 cast 전용 보정 앵커[0],[1], 아뮬렛/방패는
+     보정 전 앵커[4],[5](있을 때)를 써서 위치를 바꾸지 않는다.
+     앵커[6]=후드 회전(도, FIX260 castAlt dir0 머리 기울기 보정)*/
+   const ax=p.src==='helmet'||anchor[4]===undefined?anchor[0]:anchor[4];
+   const ay=p.src==='helmet'||anchor[5]===undefined?anchor[1]:anchor[5];
+   if(p.src==='helmet'&&anchor[6]){
+    g.translate(256+ax,150+ay);g.rotate(anchor[6]*Math.PI/180);
+    g.translate(-256,-150)}
+   else g.translate(p.src==='helmet'?ax:Math.max(-80,Math.min(80,ax)),
+    p.src==='helmet'?ay:Math.max(-12,Math.min(24,ay)))}
+  rig148DrawPart(g,p,d,op);
+  g.restore()};
+ for(const p of over)if(p.z<20)drawOver(p);
+ bodyFn();
+ /*날개는 몸 뒤에 그리면 뿌리가 가려져 분리 덩어리로 읽힌다:
+   발목 옆에 붙은 날개로 보이게 몸 위에 얹는다 (FIX260)*/
+ if(boot260&&boot260.boots==='wingboots')
+  boot260DrawWings(g,normalParts,d,boot260.cell,boot260.size,boot260.off);
+ for(const p of over)if(p.z>=20)drawOver(p)}
 function rig148Build(key){
  const equip={armor:G.equip.armor,helmet:G.equip.helmet,weapon:G.equip.weapon,
   shield:G.equip.shield,boots:G.equip.boots,amulet:G.equip.amulet};
@@ -19079,10 +19462,20 @@ function rig148Build(key){
  if(!LAY512['base-none']){load512('base-none');return null}
  const combo211=equip.weapon==='eclipsefangs'&&equip.armor==='auroraplate';
  if(combo211&&!LAY512[COMBO211_NAME])load512(COMBO211_NAME);
- const allParts=[],stills=[];
+ const combo254=equip.armor==='silk'&&COMBO254_NAMES[equip.weapon];
+ if(combo254&&!LAY512[COMBO254_NAMES[equip.weapon]])
+  load512(COMBO254_NAMES[equip.weapon]); /*FIX255*/
+ if(equip.armor==='silk'&&FRAME256_NAMES[equip.weapon])
+  for(const k of['walk','cast','castAlt'])
+   if(!LAY512[FRAME256_NAMES[equip.weapon][k]])
+    load512(FRAME256_NAMES[equip.weapon][k]); /*FIX256*/
+ const allParts=[],stills=[],normalAll=[]; /*FIX256*/
  for(let d=0;d<4;d++){let parts=rig148Parts(d,equip);
+  normalAll.push(parts);
   if(parts&&combo211&&LAY512[COMBO211_NAME])
    parts=combo211Parts(d,parts)||parts;
+  if(parts&&combo254&&LAY512[COMBO254_NAMES[equip.weapon]])
+   parts=combo255Parts(d,parts,LAY512[COMBO254_NAMES[equip.weapon]])||parts; /*FIX255 전 상태*/
   if(!parts)return null;allParts.push(parts);
   const still=rig148Canvas();
   rig148DrawCell(still.getContext('2d'),parts,d,rig148IdlePose(d));
@@ -19174,23 +19567,81 @@ function rig148Build(key){
   rig148Harden172(sheet);return sheet};
  const cast=mkCast205(isFangs205?0:undefined);
  const castAlt=isFangs205?mkCast205(1):cast;
+ if(equip.armor==='silk'&&boot260Known(equip.boots)
+  &&frame256Ready(equip.weapon)){
+  /*FIX260 프레임 베이크 전 부츠 확장 (BLIND259 치명1 동결
+    해소): 베이크 은색 부츠를 착용 부츠 색으로 리컬러하고
+    wingboots 날개를 발 위치에 얹어 walk/cast 실제 포즈를
+    전 부츠에서 유지한다. combo255는 자산 미로드 시만.
+    중요2: eclipse castAlt dir2 f2 얼굴 왜곡 프레임은 cast
+    dir3 f2 거울+거울 앵커로 교체. 중요3: castAlt dir0
+    후드는 머리 기울기에 맞춰 -6도 회전(f1-4).*/
+  const fn=FRAME256_NAMES[equip.weapon];
+  const walkImg=LAY512[fn.walk];
+  wg.clearRect(0,0,4608,2048);
+  for(let d=0;d<4;d++)for(let f=0;f<9;f++){
+   wg.save();wg.beginPath();wg.rect(f*512,d*512,512,512);wg.clip();
+   wg.translate(f*512,d*512);
+   const pose=f===0?rig148IdlePose(d):rig148WalkPose(d,phases[f-1]);
+   const cell260=boot260Cell(walkImg,f*512,d*512,512,equip.boots);
+   frame256Draw(wg,normalAll[d],d,pose,()=>{
+    wg.drawImage(cell260.canvas,0,0)},
+    FRAME256_ANCHORS[equip.weapon].walk[d][f],'walk',
+    {boots:equip.boots,cell:cell260,size:512,off:0});
+   wg.restore()}
+  rig148Harden172(walk);
+  for(let d=0;d<4;d++){const st=stills[d].getContext('2d');
+   st.clearRect(0,0,512,512);
+   const cell260=boot260Cell(walkImg,0,d*512,512,equip.boots);
+   frame256Draw(st,normalAll[d],d,rig148IdlePose(d),()=>{
+    st.drawImage(cell260.canvas,0,0)},
+    FRAME256_ANCHORS[equip.weapon].walk[d][0],'walk',
+    {boots:equip.boots,cell:cell260,size:512,off:0});
+   rig148Harden172(stills[d])}
+  const bakeCast256=(sheet,img,kind)=>{const g=sheet.getContext('2d');
+   g.clearRect(0,0,3840,2560);
+   for(let d=0;d<4;d++)for(let f=0;f<6;f++){
+    g.save();g.beginPath();g.rect(f*640,d*640,640,640);g.clip();
+    g.translate(f*640+64,d*640+64);
+    let srcImg=img,srcD=d,flip260=false;
+    let anch260=FRAME256_ANCHORS[equip.weapon][kind][d][f];
+    if(kind==='castAlt'&&equip.weapon==='eclipsefangs'
+     &&d===2&&f===2){/*FIX260 중요2 얼굴 왜곡 프레임 교체*/
+     srcImg=LAY512[fn.cast];srcD=3;flip260=true;
+     const a=FRAME256_ANCHORS[equip.weapon].cast[3][2];
+     anch260=[-a[0],a[1],0,0,
+      a[4]===undefined?undefined:-a[4],a[5]]}
+    else if(kind==='castAlt'&&d===0&&f>=1&&f<=4){
+     /*FIX260 중요3 후드 비대칭: 머리 기울기만큼 후드 회전*/
+     anch260=anch260.slice();anch260[6]=-6}
+    const cell260=boot260Cell(srcImg,f*640,srcD*640,640,
+     equip.boots,flip260);
+    frame256Draw(g,normalAll[d],d,rig148CastPose(d,f,0,kind208),()=>{
+     g.drawImage(cell260.canvas,-64,-64)},anch260,kind,
+     {boots:equip.boots,cell:cell260,size:640,off:-64});
+    g.restore()}
+   rig148Harden172(sheet)};
+  bakeCast256(cast,LAY512[fn.cast],'cast');
+  bakeCast256(castAlt,LAY512[fn.castAlt],'castAlt')}
  return{key,walk,cast,castAlt,atk:cast,wepImg:null,wepKind:'cast',
   complete:true,is512:true,stills,real143:true,realCast143:true,
   bowMasks:bowMasks208,rig148:true}}
 // 기존 합성을 건드리지 않는 훅: 플래그+슬라이스일 때만 리그 빌드,
 // 실패하면 기존 경로로 폴백한다.
+/*WEAR250 리그 빌드 실패/자산 로딩 중에도 옛 합성으로 떨어지지 않는다.
+  null을 반환하면 buildLook이 이전 룩 또는 베이스 시트를 유지한다.*/
 if(RIG148_ON&&typeof buildLook512==='function'){
- const _rig148OrigBuild=buildLook512;
  buildLook512=function(key){
   try{if(rig148Eligible()&&Date.now()>=_look512BlankUntil161){const r=rig148Build(key);
    if(r&&lookSheetsVisible161(r.walk,r.cast))return r; /*MOBILE161 blank rig sheet*/
    if(r)_look512BlankUntil161=Date.now()+10000}}
-  catch(e){console.warn('RIG148 fallback',e)}
-  return _rig148OrigBuild(key)}}
+  catch(e){console.warn('RIG148 build error',e)}
+  return null}}
 // QA/증명용 노출 (8위상 샘플링, 부위 검사)
 window.RIG148={on:RIG148_ON,part172:true,eligible:rig148Eligible,parts:rig148Parts,
  walkPose:rig148WalkPose,castPose:rig148CastPose,idlePose:rig148IdlePose,
- drawCell:rig148DrawCell,build:rig148Build};
+ drawCell:rig148DrawCell,build:rig148Build,
+ fit250Log:(typeof FIT250_LOG!=='undefined'?FIT250_LOG:{})}; /*WEAR250 QA*/
 // ===== Potions + quickslot bar (keys 1-4 / tap) =====
 const POTION={price:25,sell:8,heal:25,cd:1,name:'RED POTION'};
 const POTION_ICON='data:image/svg+xml;utf8,'+encodeURIComponent(
@@ -23020,7 +23471,7 @@ if(typeof window!=='undefined')window.__hybrid136={H:H136,
 // points are the biome tile canvases below).
 const FM={props:[],active:[],activeZ:[],chunks:new Map(),activeChunks:new Set(),
  hash:new Map(),hashDirty:true,delta:{},zone:null,spawnT:0,chunkT:0,
- channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.249'}; /*MAP169 BUG191 = MR_BUILD*/
+ channel:null,retreatFound:{},bannerEl:null,bannerT:0,version:'v2.263'}; /*MAP169 BUG191 = MR_BUILD*/
 try{FM.retreatFound=(Z135.save&&Z135.save.retreat)||{}}catch(e){}
 /*PROP241 (Jun 2026-12-25 23:05 KST 실기기: 사냥터 사물이 무분별하고
   엉성해 불편). Hunting props are planned per district, not sprinkled:
@@ -27261,10 +27712,10 @@ const INTERIOR174_ROOMS={
   rug:'#6e2438',accent:'#ffb3a0',
   npcs:[{id:'armorer',label:'ARMORER',role:'Armor & charms',
    img:'npcArmorer',x:600,y:318}]},
- 'shop-grocer':{title:'♛ BAKERY',sub:'Bread, potions & sundries',
+ 'shop-grocer':{title:'♛ BAKERY',sub:'Bread & moon cakes',
   wall:'#4a3420',wall2:'#2c1e10',floor:'#6b4e30',floor2:'#573e26',
   rug:'#8e5a2a',accent:'#ffd9a0',
-  npcs:[{id:'grocer',label:'BAKER',role:'Potions & sundries',
+  npcs:[{id:'grocer',label:'BAKER',role:'Bread & moon cakes',
    img:'npcBaker' /*NPC176 dedicated art*/,x:600,y:318}]},
  palace:{title:'♛ PALACE',sub:'Decrees & royal bounty',
   wall:'#2b2a5e',wall2:'#151238',floor:'#4d4370',floor2:'#3d3560',
@@ -27276,7 +27727,7 @@ const INTERIOR174_ROOMS={
   rug:'#14524a',accent:'#8fe3c0',
   npcs:[{id:'banker',label:'BANKER',role:'Deposits & loans',
    img:'npcBanker',x:600,y:318}]},
- securities:{title:'✦ SECURITIES',sub:'Bitcoin · gold · real prices',
+ securities:{title:'♛ SECURITIES' /*FIX252 헤더 아이콘 통일*/,sub:'Bitcoin · gold · real prices',
   wall:'#33204f',wall2:'#1d1230',floor:'#46345e',floor2:'#382a4c',
   rug:'#3c2a6e',accent:'#c39bff',
   npcs:[{id:'broker',label:'BROKER',role:'Bitcoin & gold',
@@ -27287,12 +27738,14 @@ const INTERIOR174_ROOMS={
   /*NPC175 (Jun 2026-12-24): the gardener works indoors in the
     kingdom - the Royal Garden is a hunting ground, so nobody trades
     or counsels out there where monsters can kill a customer.*/
-  npcs:[{id:'gardener',label:'ROYAL GARDENER',role:'Moon herbs · garden counsel',
-   img:'npcRoyalGardener' /*NPC176 dedicated art*/,x:400,y:318},
-  {id:'doctor',label:'DOCTOR',role:'Treatment & recovery',
+  /*FIX251 병원 대표 NPC=doctor: 헤더/기본 근접이 의료 인력을
+    가리키게 첫 항목으로. gardener 허브 상담은 id 연결 그대로.*/
+  npcs:[{id:'doctor',label:'DOCTOR',role:'Treatment & recovery',
    img:'npcDoctor',x:800,y:318,
    /*Jun 2026-12-24: treatment is free, and the doctor says so.*/
-   lineKey:'npc.doctorTreatmentFreeForNow'}]},
+   lineKey:'npc.doctorTreatmentFreeForNow'},
+  {id:'gardener',label:'ROYAL GARDENER',role:'Moon herbs · garden counsel',
+   img:'npcRoyalGardener' /*NPC176 dedicated art*/,x:400,y:318}]},
  storage:{title:'♛ PERSONAL STORAGE',sub:'Free · keep gear safe', /*STORAGE177*/
   wall:'#3d2c22',wall2:'#241812',floor:'#54402e',floor2:'#443322',
   rug:'#5b4a2a',accent:'#ffd9a0',
@@ -27730,7 +28183,7 @@ function interiorNearest174(){
    :Math.hypot(P.x-n.x,P.y-(n.y+118));
   if(d<165*_s212&&d<bd){best=n;bd=d}}
  const ex=interiorExit174(),de=Math.hypot(P.x-ex.x,P.y-ex.y);
- if(de<130&&de<bd)best=ex;
+ if(de<130&&de<bd&&!best)best=ex; /*FIX252 talk 범위 NPC 우선*/
  /*FURN213: furniture prompt when clearly nearer than NPC/exit*/
  const fn213=typeof furn213Nearest213==='function'
   ?furn213Nearest213():null;
@@ -27872,47 +28325,21 @@ function interiorNpcEffect200(n,now,mo){
   for(let i=0;i<7;i++){const a=-2.6+i*.42,d=10+b*34*(0.5+((i*37)%10)/14);
    dot(58+Math.cos(a)*d,-34+Math.sin(a)*d*.7,2.2,'#ffb36b',b*.9)}
   dot(58,-34,4+b*3,'#ffe9b0',.25+b*.6)}
- else if(mo.kind==='shine'){const a=t;
-  ctx.globalAlpha=.5;ctx.strokeStyle='#dfe9ff';ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(x+56,y-52,17,a,a+2.1);ctx.stroke();
-  dot(56+Math.cos(a)*17,-52+Math.sin(a)*17,3,'#ffffff',.8)}
+ else if(mo.kind==='shine'){
+  /*WEAR250 P8 흰 호 이펙트 제거: 손에서 떨어져 떠 보였다*/}
  else if(mo.kind==='steam'){for(let i=0;i<4;i++){
    const p=((now*.45+i*.25)%1);
    dot(-44+i*29+Math.sin(t+i)*5,-44-p*52,4+p*7,'#fff4e0',(1-p)*.34)}}
  else if(mo.kind==='seal'||mo.kind==='stamp'){
-  const d=Math.pow(Math.max(0,Math.sin(t)),4);
-  ctx.globalAlpha=.85;ctx.fillStyle='#6e2438';
-  ctx.beginPath();ctx.ellipse(x+54,y-30-d*16,13,9,0,0,6.29);ctx.fill();
-  ctx.fillStyle=INT210_GOLD;ctx.fillRect(x+50,y-62-d*16,8,24);
-  dot(54,-28,16,INT210_GOLD,d*.22)}
- else if(mo.kind==='coins'){for(let i=0;i<4;i++){
-   const p=((now*.8+i*.25)%1);
-   dot(-52+p*104,-36-Math.sin(p*Math.PI)*34,6,INT210_GOLD,.9);
-   ctx.globalAlpha=.9;ctx.strokeStyle='#b8860b';ctx.lineWidth=1.6;
-   ctx.beginPath();ctx.arc(x-52+p*104,y-36-Math.sin(p*Math.PI)*34,6,0,6.29);
-   ctx.stroke()}}
- else if(mo.kind==='ticker'){ctx.globalAlpha=.9;
-  ctx.strokeStyle='#7be495';ctx.lineWidth=3;ctx.beginPath();
-  for(let i=0;i<=6;i++){const px=x+34+i*11,
-   py=y-78-Math.sin(t*.9+i*.9)*10-i*3;
-   i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke();
-  dot(100,-96-Math.sin(t*.9+5.4)*10,3.4,INT210_GOLD,.95)}
- else if(mo.kind==='pulse'){const p=1+Math.sin(t*2)*.15;
-  /*FIX253: was a big pink cross floating beside the head*/
-  ctx.globalAlpha=.55;ctx.fillStyle='#ff8fa3';
-  ctx.fillRect(x+40-3*p,y-56-9*p,6*p,18*p);
-  ctx.fillRect(x+40-9*p,y-56-3*p,18*p,6*p)}
+  /*FIX252 떠 있는 인장 조각 제거: 전령 자산에 두루마리가 있다*/}
+ else if(mo.kind==='coins'){
+  /*FIX252 떠 있는 금화 원반 제거: 은행원 자산에 돈주머니가 있다*/}
+ else if(mo.kind==='ticker'){
+  /*FIX251 떠 있는 녹색 꺾은선 제거: 자산이 이미 차트판을 든다*/}
+ else if(mo.kind==='pulse'){
+  /*FIX252 떠 있는 분홍 십자 제거: 의사 자산에 이미 십자가 있다*/}
  else if(mo.kind==='key'||mo.kind==='keys'){
-  const sw=Math.sin(t)*.5;
-  ctx.globalAlpha=.95;ctx.strokeStyle=INT210_GOLD;ctx.lineWidth=3.4;
-  ctx.beginPath();ctx.arc(x+56,y-74,9,0,6.29);ctx.stroke();
-  for(let i=0;i<(mo.kind==='keys'?3:1);i++){
-   const a=1.35+sw+(i-1)*.34;
-   ctx.beginPath();ctx.moveTo(x+56,y-66);
-   ctx.lineTo(x+56+Math.cos(a)*26,y-66+Math.sin(a)*26);ctx.stroke();
-   ctx.beginPath();
-   ctx.moveTo(x+56+Math.cos(a)*20,y-66+Math.sin(a)*20);
-   ctx.lineTo(x+56+Math.cos(a)*20+7,y-66+Math.sin(a)*20+3);ctx.stroke()}}
+  /*WEAR250 P8 떠 있는 열쇠 이펙트 제거: 자산이 이미 열쇠를 든다*/}
  else if(mo.kind==='pages'||mo.kind==='paper'){
   /*PANELBAG (rigpose2 item 8): the shuffling-paper effect drew
     a white sheet at x+52,y-58, detached from both hands - in
@@ -27921,6 +28348,21 @@ function interiorNpcEffect200(n,now,mo){
     book, scroll and quill, so no loose paper is drawn; the
     lean/breath motion still carries the work. */}
  ctx.restore()}
+/*WEAR250 NPC 알파 bbox 측정 캐시 (이미지당 1회, 자산 파일 무변경)*/
+const _npcBox250Cache=new WeakMap();
+function npcBox250(im){
+ try{
+  let b=_npcBox250Cache.get(im);if(b!==undefined)return b;
+  const w=im.naturalWidth,h=im.naturalHeight;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d');g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,w,h).data;
+  let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)
+   if(d[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;
+    if(y<y0)y0=y;if(y>y1)y1=y}
+  b=(x1>=x0&&y1>y0)?{cx:(x0+x1+1)/2,bottom:y1+1,h:y1+1-y0,w:x1+1-x0}:null;
+  _npcBox250Cache.set(im,b);return b}catch(e){return null}}
 function interiorDrawNpc174(n,now){
  const im=IMG[n.img],ready=im&&im.complete&&im.naturalWidth;
  const mo=interiorNpcMotion200(n,now);
@@ -27933,14 +28375,24 @@ function interiorDrawNpc174(n,now){
     around the waist (counter hides the seam), feet never move.*/
   if(/Walk$/.test(n.img)){ /*walk atlas fallback (outdoor NPCs): idle passing frame, down row*/
    const cell=im.naturalWidth/8;
-   ctx.drawImage(im,2*cell,0,cell,cell,n.x-81,n.y-162,162,162)}
+   ctx.drawImage(im,2*cell,0,cell,cell,n.x-79.5*_s,n.y-155*_s,159*_s,159*_s)}
   else{
+   /*WEAR250 NPC 표시 통일 훅: 자산 알파 bbox를 이미지당 1회 측정해
+     표시 알파 높이 146px(플레이어 146.3 실측과 동일), 발(bbox 하단)을
+     n.y 기준선에, bbox 중심을 n.x에 맞춘다. 구 자산(알파 468~470,
+     발 y~499)과 재생성 자산(치비 비율) 모두 같은 코드로 통일된다.
+     상/하체 분리 클립(발 밴드/상체 lean)은 기존 기하 유지.*/
+   const _b250=npcBox250(im);
+   const _k250=_b250?Math.min(146/_b250.h,146.3/428)*_s:176*_s/512; /*WEAR250 배율 상한=플레이어 배율*/
+   const _dw250=im.naturalWidth*_k250,_dh250=im.naturalHeight*_k250;
+   const _dx250=_b250?n.x-_b250.cx*_k250:n.x-88*_s;
+   const _dy250=_b250?n.y-_b250.bottom*_k250:n.y-172*_s;
    ctx.save();ctx.beginPath();ctx.rect(n.x-110*_s,n.y-22*_s,220*_s,40*_s);ctx.clip();
-   ctx.drawImage(im,n.x-88*_s,n.y-172*_s,176*_s,176*_s);ctx.restore();
+   ctx.drawImage(im,_dx250,_dy250,_dw250,_dh250);ctx.restore();
    ctx.save();ctx.beginPath();ctx.rect(n.x-110*_s,n.y-196*_s,220*_s,182*_s);ctx.clip();
    ctx.translate(n.x,n.y-14*_s);ctx.rotate(mo.lean+mo.nod);
    ctx.scale(1,1+mo.breath);ctx.translate(-n.x,-(n.y-14*_s));
-   ctx.drawImage(im,n.x-88*_s,n.y-172*_s,176*_s,176*_s);ctx.restore()}
+   ctx.drawImage(im,_dx250,_dy250,_dw250,_dh250);ctx.restore()}
   interiorNpcEffect200(n,now,mo)}
  else{ /*loading fallback: robed stand-in, never invisible*/
   ctx.save();ctx.translate(n.x,n.y);ctx.rotate(mo.lean);ctx.scale(1,1+mo.breath);
@@ -28538,7 +28990,7 @@ const INT212_ROOMS={
   glow:[[600,200,300,'220,245,255'],[210,330,340,'190,220,255'],
    [600,430,260,'255,226,180']],
   solids:[[560,360,240,115],[0,440,330,170],[840,400,360,260],[760,250,220,170]],
-  service:[645,565] /*SCOPE-REDUCE open floor SW of beds, not inside rear bed foot*/,layers:[],npcs212:{gardener:[380,485],doctor:[515,575]} /*K29NORTH doctor full body beside reception*/,
+  service:[645,565] /*SCOPE-REDUCE open floor SW of beds, not inside rear bed foot*/,layers:[],npcs212:{doctor:[640,545],gardener:[405,515]} /*FIX251 doctor 접수대 앞 중앙, gardener 서쪽 화분 자리*/ /*K29NORTH doctor full body beside reception*/,
   occluders:{counter:[[.46,.52,.21,.10]],front:[[0,.56,.28,.24],[.70,.52,.30,.36]]}},
  'shop-smith':{concept:'forge',plate:'int212WeaponFurnished',plateReady:true,
   plan:'forge left-back; weapon rack back wall; anvil left-centre work zone; sales counter right foreground corner; quench/barrels by forge; central aisle',
@@ -28562,7 +29014,7 @@ const INT212_ROOMS={
   plan:'oven left-back; bread shelves back wall; display counter centre-right mid-room; cafe tables foreground corners; window right wall; central aisle to display',
   glow:[[340,330,220,'255,170,90']],
   solids:[[60,220,320,260],[400,180,480,220],[560,380,420,220],[120,600,300,160],[900,560,300,200]],
-  service:[700,660],layers:[],npcs212:{grocer:[455,655]} /*FIX253 open floor SW of display, full body*/ /*K29NORTH full body beside display*/,
+  service:[700,660],layers:[],npcs212:{grocer:[500,615]} /*FIX252 출구 LEAVE보다 talk 지점이 가깝게*/ /*FIX253 open floor SW of display, full body*/ /*K29NORTH full body beside display*/,
   occluders:{counter:[[.46,.62,.34,.16]],front:[[.08,.76,.26,.24],[.74,.70,.26,.30]]}},
  parliament:{concept:'round council chamber',plate:'int212ParliamentFurnished',plateReady:true,
   plan:'podium back-centre; semicircle desks; shelves back/side walls; central aisle door->semicircle opening; no foreground furniture',
