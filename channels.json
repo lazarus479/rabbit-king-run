@@ -1,0 +1,19 @@
+{
+  "stable": {
+    "version": "v2.263",
+    "md5": "cd055abb53bc3f8e362251ece702a9c3",
+    "bytes": 4888878,
+    "deployedAt": "2026-12-29T06:10+09:00",
+    "path": "/"
+  },
+  "dev": {
+    "version": "v2.290-dev.1",
+    "md5": "708ee74e0f81594cd77ac7a8a97af295",
+    "bytes": 6709829,
+    "deployedAt": "2026-12-30T07:54+09:00",
+    "path": "/dev/",
+    "sourceCandidate": "stage34-fix v2.290 crit0/imp3",
+    "shellMd5": "1e3c1615d34c4bd7111b7bee292fb1f5",
+    "note": "index split into 3 parts + shell loader, village-hires split 4 parts (MCP 413 limit); md5/bytes are reassembled index"
+  }
+}
