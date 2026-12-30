@@ -46,7 +46,7 @@ HP4qTxesD1bdb7pN1YOlvbcZEoT0QfdHCjSnhWisncMvSqMZBtTzdh08LO0ZdKf5QLylO6IZfb3gE/D9
   for(var k in B){var b=B[k];
    if(Math.abs(x-b[4])<42&&y>=b[3]&&y<b[3]+34)return k;}return null;}
  var img=new Image();
- fetch('village-moongold.webp.txt') /*STAGE13C*/.then(function(r){return r.text()}).then(function(t){
+ Promise.all([1,2,3,4,5].map(function(i){return fetch('village-moongold.webp.txt.part'+i).then(function(r){if(!r.ok)throw new Error('plate part'+i+' '+r.status);return r.text()})})).then(function(a){return a.join('')}) /*STAGE13C split-plate fix*/.then(function(t){
   img.src='data:image/webp;base64,'+t.trim().replace(/^data:image\/webp;base64,/,'');}).catch(function(){V11.on=false;});
  var V11=window.__V11={on:!off,ready:false,img:img,near:null,blockedWorld:blockedWorld,
   entryAt:entryAt,buildings:B,
