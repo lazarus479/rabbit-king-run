@@ -1,78 +1,4 @@
-d functional zones, a clear central aisle from the
-  south door to the service point, foreground pieces only in the
-  corners, density from grouped props/rugs/shelves. Separate
-  furniture sprites are no longer placed (layers:[]); depth is
-  recovered with same-plate occluder crops (counter front after
-  the NPC, south-corner furniture after the king when he stands
-  behind it) plus footprint solids matching the baked zones.
-  Design space stays 1200x760; plate fractions are of the
-  1280x720 furnished plate. PROP253 (2026-12-26): default ON, rollback ?prop253=0 (or
-  ?int212=0). All coordinates below are DESIGN space =
-  plate fraction x (1200,760), measured on the furnished
-  plates; src/interior212.js maps design -> room through the
-  plate cover-fit box, NOT interiorMap209 (the old mapping
-  drifted NPCs/furniture off the baked counters: banker on
-  the vault door, herald on the throne back, king sitting
-  above the seat). npcs212 = NPC feet in design space,
-  behind their baked counter; occluders.counter is a list
-  of plate-fraction counter-front crops redrawn over the
-  NPC lower body.*/
-const INT212_ROOMS={
- palace:{concept:'luxury hall',plate:'int212PalaceFurnished',plateReady:true,
-  plan:'throne back-centre on dais; carpet aisle door->throne; desk left wall; petition counter right wall; shelves side walls; candelabra flanking carpet',
-  glow:[[600,180,260,'255,200,110']],
-  solids:[[470,190,260,250],[0,380,300,190],[800,410,400,190],[0,120,180,280],[1020,120,180,280]],
-  service:[600,560],layers:[],npcs212:{herald:[740,580]} /*K29NORTH full body beside counter*/,
-  occluders:{counter:[[.66,.66,.32,.12]],front:[[0,.50,.25,.28],[.66,.54,.34,.24]]}},
- bank:{concept:'marble vault room',plate:'int212BankFurnished',plateReady:true,
-  plan:'vault back-centre; long counter back third, NPC space behind centre; ledger shelves left wall; safe cabinets right wall; rope queue left foreground; chest right corner; central aisle',
-  glow:[[600,300,220,'255,200,110']],
-  solids:[[400,350,660,170],[0,80,330,380],[950,120,250,380],[60,430,330,140],[1020,470,180,150]],
-  service:[520,615] /*RIGPOSE2 open floor south of counter front, banker visible west*/,layers:[],npcs212:{banker:[340,545]} /*K29NORTH full body beside counter*/,
-  occluders:{counter:[[.33,.54,.55,.14]],front:[[0,.56,.30,.24],[.82,.60,.18,.24]]}},
- securities:{concept:'dark trading floor',plate:'int212SecuritiesFurnished',plateReady:true,
-  plan:'boards back wall; trading counter back; stools at counter sides; sofa left foreground facing boards; side table right foreground; shelves left wall; central aisle',
-  glow:[[380,220,190,'120,200,255'],[820,220,190,'120,255,190']],
-  solids:[[330,315,820,160],[0,80,300,380],[0,470,330,180]],
-  service:[660,530],layers:[],npcs212:{broker:[470,580]} /*K29NORTH full body beside counter*/,
-  occluders:{counter:[[.27,.52,.69,.10]],front:[[0,.60,.28,.28]]}},
- hospital:{concept:'bright ward',plate:'int212HospitalFurnished',plateReady:true,
-  plan:'reception back-centre; exam bed left wall; ward beds right wall row; medicine cabinet back-right; plants corners; wide central aisle',
-  /*PANELBAG: light sources, not a cover - window daylight from
-    the left wall + warm reception pool (rigpose2 item 8)*/
-  glow:[[600,200,300,'220,245,255'],[210,330,340,'190,220,255'],
-   [600,430,260,'255,226,180']],
-  solids:[[560,360,240,115],[0,440,330,170],[840,400,360,260],[760,250,220,170]],
-  service:[645,565] /*SCOPE-REDUCE open floor SW of beds, not inside rear bed foot*/,layers:[],npcs212:{doctor:[640,545],gardener:[405,515]} /*FIX251 doctor 접수대 앞 중앙, gardener 서쪽 화분 자리*/ /*K29NORTH doctor full body beside reception*/,
-  occluders:{counter:[[.46,.52,.21,.10]],front:[[0,.56,.28,.24],[.70,.52,.30,.36]]}},
- 'shop-smith':{concept:'forge',plate:'int212WeaponFurnished',plateReady:true,
-  plan:'forge left-back; weapon rack back wall; anvil left-centre work zone; sales counter right foreground corner; quench/barrels by forge; central aisle',
-  glow:[[300,360,210,'255,140,60']],
-  solids:[[0,300,340,220],[360,240,520,170],[400,430,130,110],[650,480,470,210],[250,470,120,120]],
-  service:[645,550] /*RIGPOSE2 south of workbench front, smith visible SW*/,layers:[],npcs212:{smith:[520,615]} /*FIX253 open floor south of anvil, not on crate/counter*/ /*K29NORTH full body in work zone*/,
-  occluders:{counter:[[.54,.76,.38,.12]],front:[[.54,.64,.38,.24]]}},
- 'shop-armorer':{concept:'armor gallery / fitting room',plate:'int212ArmorFurnished',plateReady:true,
-  plan:'armor stands back-wall row; mirror left wall; helmet/boot shelves right wall; fitting platform left foreground; folded cloaks right foreground; central aisle',
-  glow:[[600,220,190,'255,230,190']],
-  solids:[[400,180,560,250],[240,200,140,260],[980,120,220,420],[180,540,260,120],[900,540,300,160]],
-  service:[505,590],layers:[],npcs212:{armorer:[610,545]} /*RIGPOSE2 service west-south so the armorer is not hidden behind the king*/,
-  occluders:{counter:[],front:[[.12,.68,.24,.18],[.74,.68,.26,.22]]}},
- 'shop-magic':{concept:'crystal cave alchemy',plate:'int212MagicFurnished',plateReady:true,
-  plan:'potion shelves back wall; cauldron left work zone on rug; crystal counter right foreground corner; crystals corners; central aisle',
-  glow:[[300,380,200,'170,110,255'],[900,380,200,'120,255,210']],
-  solids:[[360,180,560,260],[60,380,300,220],[680,500,440,200],[0,500,140,200],[1060,120,140,220]],
-  service:[600,520],layers:[],npcs212:{sage:[660,450]},
-  occluders:{counter:[[.56,.78,.36,.12]],front:[[.56,.66,.36,.24],[0,.62,.14,.30]]}},
- 'shop-grocer':{concept:'oven cafe bakery',plate:'int212BakeryFurnished',plateReady:true,
-  plan:'oven left-back; bread shelves back wall; display counter centre-right mid-room; cafe tables foreground corners; window right wall; central aisle to display',
-  glow:[[340,330,220,'255,170,90']],
-  solids:[[60,220,320,260],[400,180,480,220],[560,380,420,220],[120,600,300,160],[900,560,300,200]],
-  service:[700,660],layers:[],npcs212:{grocer:[500,615]} /*FIX252 출구 LEAVE보다 talk 지점이 가깝게*/ /*FIX253 open floor SW of display, full body*/ /*K29NORTH full body beside display*/,
-  occluders:{counter:[[.46,.62,.34,.16]],front:[[.08,.76,.26,.24],[.74,.70,.26,.30]]}},
- parliament:{concept:'round council chamber',plate:'int212ParliamentFurnished',plateReady:true,
-  plan:'podium back-centre; semicircle desks; shelves back/side walls; central aisle door->semicircle opening; no foreground furniture',
-  glow:[[600,210,280,'255,205,140']],
-  solids:[[450,260,180,140],[80,340,360,260],[760,340,360,260],[380,320,440,120],[0,60,300,260],[900,60,300,260]],
+0],[0,60,300,260],[900,60,300,260]],
   service:[500,620] /*RIGPOSE2 south of editor, no overlap/floating paper*/,layers:[],npcs212:{librarian:[430,590],editor:[600,545],clerk:[770,590]} /*K29NORTH editor full body south of podium*/,
   occluders:{counter:[[.37,.42,.09,.08]],front:[[.05,.55,.30,.30],[.65,.55,.30,.30]]}},
  storage:{concept:'shelf warehouse',plate:'int212StorageFurnished',plateReady:true,
@@ -5611,7 +5537,7 @@ setInterval(inject,1500);inject();
 </style>
 <div id="v11prompt"></div>
 <script>
-/* ===== STAGE11 village integration (candidate v2.290, ?village=0 rollback) =====
+/* ===== STAGE11 village integration (candidate v2.292, ?village=0 rollback) =====
    Painting 1952x1296 stretched over world MAP_W x MAP_H (7200x4800).
    Collision/entry data: stage9d measured-outline + stage10 entry zones (PASS).
    Existing systems (interior/NPC/economy/combat) untouched. */
@@ -11756,7 +11682,7 @@ I18N.registerFull('zh',{
 try{if(window.I18N&&I18N.applyStatic)I18N.applyStatic();}catch(e){}
 </script>
 <script>
-/* ===== STAGE12a prototype overlay (on stage11 candidate v2.290) =====
+/* ===== STAGE12a prototype overlay (on stage11 candidate v2.292) =====
    A1 prop/NPC/enemy realignment to the village painting + A2 foreground
    depth layer. Rollback: ?village=0 (stage11) or ?stage12a=0 (this layer).
    Painting 1952x1296 over world 7200x4800. All coords below are painting px
@@ -11850,8 +11776,7 @@ try{if(window.I18N&&I18N.applyStatic)I18N.applyStatic();}catch(e){}
   var x=wx/SX,y=wy/SY;
   for(var k in B){var b=B[k];
    if(x>b[0]&&x<b[1]&&y>ROOF[k]&&y<b[3])return true;}
-  if(x>665&&x<900&&y>470&&y<640)return true;
-  if(x>1050&&x<1285&&y>470&&y<640)return true;
+  /*STAGE35 hedge/flower gardens walkable*/
   return false;};
  /* stage11's fmCollide wrapper calls its closure blockedWorld, so wrap
     fmCollide once more for the roof/hedge rects (player axis-revert,
@@ -12173,7 +12098,7 @@ window.__stage12b={applyCss,tagPanel,wrapSecurities,squareBagGrid,
 })();
 </script>
 <script>
-/* ===== STAGE12FIX-A overlay (on stage12 candidate v2.290, MD5 ba677799) =====
+/* ===== STAGE12FIX-A overlay (on stage12 candidate v2.292, MD5 ba677799) =====
    Fixes blind FAIL critical1 (NW roof standing), critical3 (south void /
    dotted border / enemy density), important1 (depth evidence method).
    Rollback: ?stage12fix=0 (overlay off; source patches in build script are
@@ -12221,7 +12146,7 @@ window.__stage12b={applyCss,tagPanel,wrapSecurities,squareBagGrid,
      sprite is ~16px wide; without margin feet beside the wall still
      draw half the body over the roof edge */
   for(var k in B){var b=B[k];
-   if(x>b[0]-14&&x<b[1]+14&&y>ROOF[k]&&y<b[3])return true;}
+   if(x>b[0]&&x<b[1]&&y>ROOF[k]&&y<b[3])return true; /*STAGE35 no side margin*/}
   return false;};
  /* --- 2. teleport-into-blocked eject (lastSafe null hole): after the
     stage11/12a axis-revert chain, if the player is still inside a
@@ -12403,7 +12328,7 @@ window.__stage12b={applyCss,tagPanel,wrapSecurities,squareBagGrid,
   {id:'bld:parliament',base:298,occ:14,
    polys:[[[215,132],[258,72],[302,66],[342,132],[400,126],[406,292],[218,292]]]
      .concat(signPost(300,175,386,246,342,306)),
-   blocks:[rect([207,60,414,298]),rect([334,246,350,306])]},
+   blocks:[rect([215,66,406,298]),rect([334,246,350,306])]},
   {id:'fix:parlTurretW',base:298,occ:12,
    polys:[[[185,112],[218,182],[212,298],[160,298],[152,182]]],
    blocks:[[[185,100],[226,182],[218,302],[154,302],[144,182]]]},
@@ -12413,35 +12338,35 @@ window.__stage12b={applyCss,tagPanel,wrapSecurities,squareBagGrid,
            [1168,348],[792,348],[782,164]],
           [[762,104],[782,150],[782,205],[764,205]],
           [[1178,150],[1198,104],[1196,205],[1178,205]]],
-   blocks:[rect([774,40,1186,360])]},
+   blocks:[rect([782,48,1178,360])]},
   {id:'bld:hospital',base:298,occ:14,
    polys:[[[1592,126],[1746,126],[1752,292],[1596,292]],
           [[1696,54],[1738,128],[1654,128]],
           [[1660,128],[1732,128],[1732,164],[1660,164]]]
      .concat(signPost(1724,160,1822,232,1766,288)),
-   blocks:[rect([1584,112,1760,298]),rect([1758,232,1774,288])]},
+   blocks:[rect([1592,118,1752,298]),rect([1758,232,1774,288])]},
   /* --- mid row: north gap 10 (road south edge ~y435), side margin 8 --- */
   {id:'bld:bank',base:610,occ:14,
    polys:house(148,362,448,532,610,signPost(288,494,368,566,326,628)),
-   blocks:[rect([140,438,370,610]),rect([318,566,334,628])]},
+   blocks:[rect([148,448,362,610]),rect([318,566,334,628])]},
   {id:'bld:securities',base:610,occ:14,
    polys:house(438,448,645,532,610,signPost(574,494,662,566,616,628)),
-   blocks:[rect([430,438,653,610]),rect([608,566,624,628])]},
+   blocks:[rect([438,448,645,610]),rect([608,566,624,628])]},
   {id:'bld:realty',base:610,occ:14,
    polys:house(1296,1504,452,536,610,signPost(1434,500,1522,570,1476,626)),
-   blocks:[rect([1288,442,1512,610]),rect([1468,570,1484,626])]},
+   blocks:[rect([1296,452,1504,610]),rect([1468,570,1484,626])]},
   {id:'bld:shop-grocer',base:610,occ:14,
    polys:house(1548,1758,452,536,610,signPost(1684,500,1776,566,1726,626)),
-   blocks:[rect([1540,442,1766,610]),rect([1718,566,1734,626])]},
+   blocks:[rect([1548,452,1758,610]),rect([1718,566,1734,626])]},
   /* --- hedge gardens: north gap 12, occ 12 --- */
   {id:'hedgeW',base:642,occ:12,
    polys:[[[682,456],[888,456],[904,482],[904,628],[888,642],[682,642],
            [666,628],[666,482]]],
-   blocks:[rect([658,444,912,642])]},
+   blocks:[] /*STAGE35 hedgeW walkable*/},
   {id:'hedgeE',base:642,occ:12,
    polys:[[[1062,456],[1272,456],[1288,482],[1288,628],[1272,642],
            [1062,642],[1046,628],[1046,482]]],
-   blocks:[rect([1038,444,1296,642])]},
+   blocks:[] /*STAGE35 hedgeE walkable*/},
   /* --- fountain / statues --- */
   {id:'fountain',base:830,occ:13,
    polys:ellipse(978,782,80,52).concat([[[964,742],[992,742],[986,786],[970,786]]]),
@@ -12460,16 +12385,16 @@ window.__stage12b={applyCss,tagPanel,wrapSecurities,squareBagGrid,
      [[[300,874],[356,874],[356,926],[300,926]],
       [[356,832],[392,832],[392,932],[356,932]],
       [[134,888],[216,888],[216,956],[134,956]]]),
-   blocks:[rect([120,774,400,960])]},
+   blocks:[rect([128,786,368,960])]},
   {id:'bld:shop-magic',base:955,occ:14,
    polys:house(398,612,786,880,955,[[[554,874],[612,874],[612,916],[554,916]]]),
-   blocks:[rect([390,774,620,955])]},
+   blocks:[rect([398,786,612,955])]},
   {id:'bld:shop-smith',base:955,occ:14,
    polys:house(1284,1504,786,876,955,[[[1434,874],[1506,874],[1506,916],[1434,916]]]),
-   blocks:[rect([1276,774,1512,955])]},
+   blocks:[rect([1284,786,1504,955])]},
   {id:'bld:shop-armorer',base:955,occ:14,
    polys:house(1544,1764,790,880,955,[[[1708,874],[1786,874],[1786,922],[1708,922]]]),
-   blocks:[rect([1536,778,1794,955])]},
+   blocks:[rect([1544,790,1764,955])]},
   /* --- walls + gate: occ 12-14 so the outside/front side is in front;
          south-wall inside block starts 12 north of the wall top so feet
          stop on the grass strip, not on the wall walkway edge --- */
@@ -13232,7 +13157,7 @@ window.__V15={defects:['GATE-DEPTH','HUNT-AGGRO','BG-SEAM','TOWER-BASE','BLDG-BA
 /*STAGE16 merged asset config (tracks 1/2)*/
 window.__V16_GATE_ASSETS={back:'data:,',floor:'data:,'}; /*STAGE17 gate asset ownership removed*/
 window.__V16_RING_MANIFEST={"grass.v0": [0, 0], "grass.v1": [1, 0], "grass.v2": [2, 0], "grass.v3": [3, 0], "forest.v0": [4, 0], "forest.v1": [5, 0], "forest.v2": [6, 0], "forest.v3": [7, 0], "cliff.v0": [0, 1], "cliff.v1": [1, 1], "cliff.v2": [2, 1], "cliff.v3": [3, 1], "grass-forest.w00.v0": [4, 1], "grass-forest.w00.v1": [5, 1], "grass-forest.w01.v0": [6, 1], "grass-forest.w01.v1": [7, 1], "grass-forest.w02.v0": [0, 2], "grass-forest.w02.v1": [1, 2], "grass-forest.w03.v0": [2, 2], "grass-forest.w03.v1": [3, 2], "grass-forest.w04.v0": [4, 2], "grass-forest.w04.v1": [5, 2], "grass-forest.w05.v0": [6, 2], "grass-forest.w05.v1": [7, 2], "grass-forest.w06.v0": [0, 3], "grass-forest.w06.v1": [1, 3], "grass-forest.w07.v0": [2, 3], "grass-forest.w07.v1": [3, 3], "grass-forest.w08.v0": [4, 3], "grass-forest.w08.v1": [5, 3], "grass-forest.w09.v0": [6, 3], "grass-forest.w09.v1": [7, 3], "grass-forest.w10.v0": [0, 4], "grass-forest.w10.v1": [1, 4], "grass-forest.w11.v0": [2, 4], "grass-forest.w11.v1": [3, 4], "grass-forest.w12.v0": [4, 4], "grass-forest.w12.v1": [5, 4], "grass-forest.w13.v0": [6, 4], "grass-forest.w13.v1": [7, 4], "grass-forest.w14.v0": [0, 5], "grass-forest.w14.v1": [1, 5], "grass-forest.w15.v0": [2, 5], "grass-forest.w15.v1": [3, 5], "forest-cliff.w00.v0": [4, 5], "forest-cliff.w00.v1": [5, 5], "forest-cliff.w01.v0": [6, 5], "forest-cliff.w01.v1": [7, 5], "forest-cliff.w02.v0": [0, 6], "forest-cliff.w02.v1": [1, 6], "forest-cliff.w03.v0": [2, 6], "forest-cliff.w03.v1": [3, 6], "forest-cliff.w04.v0": [4, 6], "forest-cliff.w04.v1": [5, 6], "forest-cliff.w05.v0": [6, 6], "forest-cliff.w05.v1": [7, 6], "forest-cliff.w06.v0": [0, 7], "forest-cliff.w06.v1": [1, 7], "forest-cliff.w07.v0": [2, 7], "forest-cliff.w07.v1": [3, 7], "forest-cliff.w08.v0": [4, 7], "forest-cliff.w08.v1": [5, 7], "forest-cliff.w09.v0": [6, 7], "forest-cliff.w09.v1": [7, 7], "forest-cliff.w10.v0": [0, 8], "forest-cliff.w10.v1": [1, 8], "forest-cliff.w11.v0": [2, 8], "forest-cliff.w11.v1": [3, 8], "forest-cliff.w12.v0": [4, 8], "forest-cliff.w12.v1": [5, 8], "forest-cliff.w13.v0": [6, 8], "forest-cliff.w13.v1": [7, 8], "forest-cliff.w14.v0": [0, 9], "forest-cliff.w14.v1": [1, 9], "forest-cliff.w15.v0": [2, 9], "forest-cliff.w15.v1": [3, 9]};
-window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
+window.__V16_BUILD={version:'v2.292',base:'stage15-fix v2.270',
  economyA:{meadow:1.78,waste:2.06,garden:2.22,library:2.06},
  posternOpeningPaintingX:[674,726]};
 </script>
@@ -13926,7 +13851,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
 (function () {
   if (/[?&]stage17=0/.test(location.search)) return;
   var SX = 7200 / 1952, SY = 4800 / 1296;
-  window.__V17 = { version: 'v2.290', plate: 'village-day-stage17',
+  window.__V17 = { version: 'v2.292', plate: 'village-day-stage17',
     posternPainting: { doorX: [632, 652], centre: 642 },
     removedOwners: ['wang-ring', 'gate-back-arch-asset', 'gate-floor-procedural',
       'postern-sticker', 'bldg-back-templates', 'mirror-strips', 'edge-bake',
@@ -14372,7 +14297,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
   if (/[?&]stage18=0/.test(location.search)) return;
   var INSET = { x0: 150, x1: 7050, y0: 150, y1: 4670 };
   var NPC_ANCHOR = { securities: [132, 486], bank: [105, 455] };
-  window.__V18 = { version: 'v2.290', inset: INSET,
+  window.__V18 = { version: 'v2.292', inset: INSET,
     portraitDecoded: {}, edgeZoomCap: 2.2,
     fixes: ['interior-decode-gate', 'enter-sync-first-frame',
       'resize-sync-repaint', 'camera-hero-invariant',
@@ -14761,7 +14686,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
    Minor: HUD corner insets. */
 (function () {
   if (/[?&]stage19=0/.test(location.search)) return;
-  window.__V19 = { version: 'v2.290',
+  window.__V19 = { version: 'v2.292',
     fixes: ['plate-coord-contract', 'fg-hires-bake',
       'plate-visible-crop', 'banner-hero-avoid', 'fg-occluder-fade',
       'hero-feet-ring', 'target-marker', 'auto-onscreen-gate',
@@ -15017,7 +14942,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
     { x: 395, y: 4260, rx: 235, ry: 340 },
     { x: 6805, y: 4260, rx: 235, ry: 340 }
   ];
-  window.__V20 = { version: 'v2.290', rect: RECT,
+  window.__V20 = { version: 'v2.292', rect: RECT,
     northBand: NORTH_BAND, southBand: SOUTH_BAND, towers: TOWERS,
     edgeZoomCap: 1.22,
     fixes: ['inset-recontract', 'wall-face-bands', 'tower-ellipse',
@@ -15702,7 +15627,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
     HOMES26[t.district] = [[GATE - t.home, 4620], [GATE + t.home, 4620]];
   });
   var V26 = window.__V26 = {
-    version: 'v2.290', gate: GATE, tiers: TIERS26, homes: HOMES26,
+    version: 'v2.292', gate: GATE, tiers: TIERS26, homes: HOMES26,
     fixes: ['north-lane-and-packs-removed', 'north-street-safe',
       'postern-closed-gate-bars-sign-collision',
       'south-only-four-tier-hunt', 'signs-south-single-owner-no-fade',
@@ -15904,7 +15829,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
   if (window.__V11 && typeof __V11.blockedWorld === 'function') {
     var _blocked26 = __V11.blockedWorld;
     __V11.blockedWorld = function (wx, wy) {
-      if (wy < 1440 && wy >= 560 && !northCorridor26(wx, wy)) /*STAGE27 hedge line*/
+      if (false && wy < 1440 && wy >= 560 && !northCorridor26(wx, wy)) /*STAGE35 north lawn free*/ /*STAGE27 hedge line*/
         return true;
       return _blocked26(wx, wy);
     };
@@ -15913,7 +15838,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
     try {
       if (typeof P === 'undefined' || interiorOn()) return;
       if (P.y < 560) { P.y = 560; V26.counters.heroClamped++; }
-      else if (P.y < 1440 && !northCorridor26(P.x, P.y)) { /*STAGE27*/
+      else if (false && P.y < 1440 && !northCorridor26(P.x, P.y)) { /*STAGE35 north lawn free*/
         P.y = 1440; V26.counters.northEdgeClamped++;
       }
     } catch (e) {}
@@ -16056,7 +15981,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
 (function () {
   if (/[?&]stage27=0/.test(location.search)) return;
   var V27 = window.__V27 = {
-    version: 'v2.290',
+    version: 'v2.292',
     fixes: ['combat-separation', 'hp-bar-all-types', 'telegraph-source-link',
       'floater-contrast', 'postern-arch-fit-lock', 'enemy-grounding',
       'mobile-sign-hud-atk', 'sign-direction-first', 'interior-leave-dedupe',
@@ -16410,7 +16335,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
 (function () {
   if (/[?&]stage28=0/.test(location.search)) return;
   var V28 = window.__V28 = {
-    version: 'v2.290',
+    version: 'v2.292',
     fixes: ['interior-talk-service-anchor', 'bank-entry-point',
       'leave-unified-top-right', 'bag-no-jump-reserved-detail',
       'worn-badge-fit', 'death-panel-fit-scroll',
@@ -16498,7 +16423,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
 (function () {
   if (/[?&]stage29=0/.test(location.search)) return;
   var V29 = window.__V29 = {
-    version: 'v2.290',
+    version: 'v2.292',
     fixes: ['bank-panel-fits-720p', 'bag-tall-icon-size',
       'fountain-wall-slide', 'play-click-queued-while-loading'],
     counters: { slides: 0, playQueued: 0, playAutoStarted: 0 }
@@ -16745,7 +16670,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
 (function () {
   if (/[?&]stage30=0/.test(location.search)) return;
   var V30 = window.__V30 = {
-    version: 'v2.290',
+    version: 'v2.292',
     fixes: ['gate-corridor-prop-colliders-cleared',
       'south-fields-objective-pill',
       'fountain-diagonal-centre-slide',
@@ -17183,7 +17108,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
 (function () {
   if (/[?&]stage31=0/.test(location.search)) return;
   var V31 = window.__V31 = {
-    version: 'v2.290',
+    version: 'v2.292',
     fixes: ['fg-occluder-rebake-destination-in-once',
       'south-gate-arch-solid-foreground-in-corridor',
       'decree-objective-and-ticker-state-derived',
@@ -17508,7 +17433,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
 (function () {
   if (/[?&]stage32=0/.test(location.search)) return;
   var V32 = window.__V32 = {
-    version: 'v2.290',
+    version: 'v2.292',
     fixes: ['arch-foreground-translucent-in-corridor',
       'tall-signposts-board-above-head-background',
       'panel-menu-combat-hard-pause-hp-pill',
@@ -18208,7 +18133,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
 (function () {
   if (/[?&]stage33=0/.test(location.search)) return;
   var V33 = window.__V33 = {
-    version: 'v2.290',
+    version: 'v2.292',
     fixes: ['arch-foreground-ghost-depth',
       'mobile-landscape-bag-close-sticky',
       'mobile-portrait-hud-stack-no-space-hint',
@@ -18838,7 +18763,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
 (function () {
   if (/[?&]stage34=0/.test(location.search)) return;
   var V34 = window.__V34 = {
-    version: 'v2.290',
+    version: 'v2.292',
     fixes: ['arch-entry-depth-behind-face-rim-lip',
       'reload-xp-level-sidecar-restore',
       'signpost-column-collider-slide-out',
@@ -18987,7 +18912,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
           try {
             var geom34 = (typeof _playerGeom173 !== 'undefined')
               ? _playerGeom173 : null;
-            if (geom34 && geom34.sheet) {
+            if (geom34 && geom34.sheet && !geom34.split) {
               var signs34 = allSigns34();
               for (var si = 0; si < signs34.length; si++) {
                 var sdx = P.x - signs34[si][0];
@@ -19001,10 +18926,17 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
                   var cy34 = (typeof CAM !== 'undefined' &&
                     CAM.cy) || P.y;
                   ctx.save();
-                  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-                  ctx.scale(sc34, sc34);
-                  ctx.translate(vw34 / 2 - cx34,
-                    vh34 / 2 - cy34);
+                  /* STAGE35: exact clarity-draw transform (shake/
+                     motion/breathing included); recomputing the
+                     camera here offset the redraw at zoom and
+                     showed two heroes. Fallback only if absent. */
+                  if (geom34.tr) ctx.setTransform(geom34.tr);
+                  else {
+                    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                    ctx.scale(sc34, sc34);
+                    ctx.translate(vw34 / 2 - cx34,
+                      vh34 / 2 - cy34);
+                  }
                   ctx.globalAlpha = 1;
                   ctx.drawImage(geom34.sheet,
                     geom34.fr * geom34.cell,
@@ -19099,7 +19031,7 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
 
   /* ---------- I2: signpost column collider -------------- */
   var FIELD_SIGNS34 = [
-    [3043, 4506], [4143, 4506], [2418, 4506], [4768, 4506],
+    /*STAGE36 Lv1 signs out of return funnel*/ [2418, 4506], [4768, 4506],
     [1668, 4506], [5518, 4506], [1043, 4506], [6143, 4506],
     [3520, 2180]
   ];
@@ -19257,4 +19189,244 @@ window.__V16_BUILD={version:'v2.290',base:'stage15-fix v2.270',
 })();
 
 </script>
-<!--DEV-BADGE-START--><div id="dev-channel-badge" style="position:fixed;top:8px;left:8px;z-index:2147483647;pointer-events:none;background:rgba(180,30,30,.92);color:#fff;font:600 12px/1.4 system-ui,sans-serif;padding:4px 8px;border-radius:6px;letter-spacing:.04em">DEV v2.290-dev.1 2ddc4ec9</div><!--DEV-BADGE-END--></body></html>
+<script>/*overlay-stage35*/
+/* ===== STAGE35 free movement (Jun 2026-12-30) =====
+   Cause: stage12 blocked both hedge/flower gardens as solid
+   rects, stage13a expanded every building block beyond its
+   walls/roof (storage/magic blocks overlapped, sealing the
+   alley), stage12fix added +-14px side margins, and stage26
+   clamped the whole north lawn to door corridors only.
+   Fix (source patches in build_stage35.py): gardens/lawns/
+   alleys walkable; only building wall/roof silhouette, castle
+   wall/towers/gate piers, fountain and statues block.
+   Here: drop the hedge foreground occluders so the hero stays
+   visible walking through the flower gardens instead of being
+   erased by the hedge crop. Rollback ?stage35=0 (this layer;
+   source patches stay, rebuild from stage34 to fully revert). */
+(function () {
+  if (/[?&]stage35=0/.test(location.search)) return;
+  var V35 = window.__V35 = {
+    version: 'v2.291',
+    fixes: ['hedge-flower-gardens-walkable',
+      'north-lawn-free-movement-no-corridor-clamp',
+      'building-blocks-tightened-to-wall-roof',
+      'building-side-margin-removed',
+      'hedge-foreground-occluder-removed'],
+    counters: { hedgeFgRemoved: 0 }
+  };
+  try {
+    if (window.__V12 && __V12.fg) {
+      for (var i = __V12.fg.length - 1; i >= 0; i--) {
+        var id = __V12.fg[i].id;
+        if (id === 'hedgeW' || id === 'hedgeE') {
+          __V12.fg.splice(i, 1);
+          V35.counters.hedgeFgRemoved++;
+        }
+      }
+    }
+  } catch (e) { V35.error = String(e); }
+})();
+
+</script>
+<script>/*overlay-stage35-southgate*/
+/* ===== STAGE35 south-gate exit (Jun 2026-12-30) =====
+   Base: stage34-fix v2.290. Rollback: ?stage35gate=0.
+
+   Why exiting was hard (measured, blind stage34 IMP-2):
+   1. The only opening in the south wall is painting
+      x935..1013 = world x3450..3738 (288px), while the
+      gate pier blocks start at painting y1032 = world
+      y3819, i.e. 125px NORTH of the wall face (y3944).
+      Approaching even slightly off-centre, the hero hits
+      an invisible tower block long before the visible
+      wall.
+   2. The south signpost (3320,3780) sits inside that
+      funnel's west edge; stage34's sign collider pushes
+      the hero WEST to x3256, directly north of the west
+      pier block.
+   3. Collision resolution is axis-revert: holding S only
+      reverts y and never tries an east/west slide, so
+      the hero pins at (3256,3820) forever (blind trace:
+      35s+ at one coordinate) while the objective says
+      "follow the wall" -- no wall slide existed.
+
+   Fix, three parts, all gated on southward/northward
+   intent so idle or unrelated movement is untouched:
+   A. Wall slide / funnel: in the gate approach zone,
+      when the way ahead is blocked and the hero is not
+      aligned with the opening, slide sideways toward
+      the opening centre at 340px/s. Works for exit
+      (south intent, north side) and return (north
+      intent, south side). Zone is limited to x2300..
+      4900 (stage36 widened) so pushing south elsewhere along the wall
+      does not drag the hero to the gate.
+   B. Corridor widening: carve the passage strip to
+      world x3430..3755 (325px, painting 930..1018,
+      still inside the inner arch 916..1032) so the
+      feet centre has real margin at both jambs instead
+      of a 288px slot with a 70px inset per side.
+   C. South signpost moved out of the funnel to
+      (3260,3700): west of the avenue, north of the
+      pier blocks, still inside F-read range from the
+      approach; its collider can no longer deflect the
+      hero into the pier corner on the exit route. */
+(function () {
+  if (/[?&]stage35gate=0/.test(location.search)) return;
+  var V35G = window.__V35G = {
+    version: 'v2.291',
+    fixes: ['south-gate-wall-slide-funnel',
+      'south-gate-corridor-widened-325',
+      'south-signpost-out-of-funnel'],
+    counters: { slideSouth: 0, slideNorth: 0,
+      corridorCarve: 0, signMoved: 0 },
+    gap: { x0: 3430, x1: 3755, cx: 3592 }
+  };
+  var playing = function () {
+    try {
+      return typeof G !== 'undefined' &&
+        typeof P !== 'undefined' && !G.title && !G.over &&
+        !(typeof interiorActive174 === 'function' &&
+          interiorActive174());
+    } catch (e) { return false; }
+  };
+  var blocked = function (x, y) {
+    try {
+      return !!(window.__V11 && __V11.blockedWorld &&
+        __V11.blockedWorld(x, y));
+    } catch (e) { return false; }
+  };
+
+  /* B: corridor carve. Wrap the shared blockedWorld so
+     every collision wrapper (stage11/12/13a/26...) sees
+     the same widened passage. Only the strip inside the
+     arch depth is carved; wall/piers outside it still
+     block, so wall/roof standing stays impossible. */
+  try {
+    if (window.__V11 &&
+        typeof __V11.blockedWorld === 'function' &&
+        !__V11._stage35GateCarve) {
+      var blocked0 = __V11.blockedWorld;
+      __V11.blockedWorld = function (wx, wy) {
+        if (wx >= V35G.gap.x0 && wx <= V35G.gap.x1 &&
+            wy >= 3780 && wy <= 4520) {
+          if (blocked0(wx, wy)) V35G.counters.corridorCarve++;
+          return false;
+        }
+        return blocked0(wx, wy);
+      };
+      __V11._stage35GateCarve = true;
+      V35G.carveInstalled = true;
+    }
+  } catch (e) { V35G.carveError = String(e); }
+
+  /* C: south signpost out of the funnel. __V30.signs is
+     read live by draw/prompt/collider code, so moving
+     the entry moves board, prompt and collider together. */
+  try {
+    if (window.__V30 && Array.isArray(__V30.signs)) {
+      for (var i = 0; i < __V30.signs.length; i++) {
+        if (__V30.signs[i].id === 'south') {
+          __V30.signs[i].x = 3260;
+          __V30.signs[i].y = 3700;
+          V35G.counters.signMoved++;
+        }
+      }
+    }
+  } catch (e) { V35G.signError = String(e); }
+
+  /* A: wall slide / funnel toward the opening. */
+  var slide = function (dt) {
+    if (!playing()) return;
+    var iy = 0;
+    try { iy = (typeof INPUT !== 'undefined' && INPUT)
+      ? (INPUT.iy || 0) : 0; } catch (e) {}
+    if (Math.abs(iy) < 0.3) return;
+    if (P.x < 2300 || P.x > 4900) return; /*STAGE36 widened funnel: return from west/east fields*/
+    var south = iy > 0;
+    /* approach zones: north side exiting, south side
+       returning; inside the passage no slide needed */
+    if (south ? (P.y < 3350 || P.y > 3960)
+              : (P.y < 3960 || P.y > 4620)) return;
+    /* aligned with the opening: walk straight through */
+    if (P.x >= V35G.gap.x0 + 30 && P.x <= V35G.gap.x1 - 30)
+      return;
+    var aheadY = P.y + (south ? 26 : -26);
+    if (!blocked(P.x, aheadY) &&
+        !blocked(P.x, P.y + (south ? 70 : -70))) return;
+    var dir = P.x < V35G.gap.cx ? 1 : -1;
+    var stepX = dir * Math.min(340 * (dt || 0.016),
+      Math.abs(V35G.gap.cx - P.x));
+    var nx = P.x + stepX;
+    /* STAGE36: probe 40px back from the wall face, not
+       14: the south wall block extends to y~4490, so at
+       hero y4474 both 14px probes are inside the block
+       and the slide pinned at the sign/jamb (probe
+       t3200 pin 3432,4477). 40px back is south of the
+       block (y4514 free) / north of it on exit. */
+    if (blocked(nx, P.y) &&
+        blocked(nx, P.y + (south ? -40 : 40))) return;
+    /* STAGE36: hero feet sit ~32px inside the south wall
+       block (y4474, block to ~4506); sliding east there is
+       reverted by wall collision each step. Step back
+       south of the block first, then slide along the face. */
+    if (!south && P.y < 4512) P.y = 4512;
+    P.x = nx;
+    if (south) V35G.counters.slideSouth++;
+    else V35G.counters.slideNorth++;
+  };
+  V35G.slide = slide;
+  try {
+    if (typeof step === 'function' && !step._stage35Gate) {
+      var origStep = step;
+      var step35 = function (dt) {
+        var r = origStep(dt);
+        try { slide(dt); }
+        catch (e) { V35G.slideError = String(e); }
+        return r;
+      };
+      step35._stage35Gate = true;
+      step = step35;
+      V35G.stepInstalled = true;
+    }
+  } catch (e) { V35G.stepError = String(e); }
+})();
+
+</script>
+<script>/*overlay-camera-zoomfix*/
+/* ===== CAMERA ZOOMFIX (Jun 2026-12-30: hunting zoom-in) =====
+   Cause: stage18 "camera hero-visibility invariant" wrapped
+   viewScale81() to zoom IN near world edges
+   (need = max(W/(4*distX), H/(4*distY)), cap base*2.2), and
+   stage20 capped that at base*1.22. The south hunting strip
+   sits against the 4800 world edge, so entering it raised the
+   scale up to +22% (mobile fields +12.5%, southmost +22%)
+   while the village stayed at base scale: a sudden zoom-in
+   with no user input. The stage14 landmark auto-frame is NOT
+   the cause (disabled since stage17 via window.__V17).
+   Fix: one camera everywhere outdoors. viewScale81() returns
+   the original single source baseViewScale81() *
+   CAMERA_ZOOM204.value at every position; only the player's
+   own pinch/wheel/button zoom changes it, identically in the
+   village and the hunting fields. Interior rendering already
+   used this value (stage18/20 wrappers returned base indoors),
+   so interiors are unchanged. Trade-off: at the extreme south
+   edge the existing plate camera clamp leaves the hero lower
+   on screen instead of zooming in to recenter.
+   Rollback ?camerazoomfix=0. */
+(function () {
+  if (/[?&]camerazoomfix=0/.test(location.search)) return;
+  window.__CAMERA_ZOOMFIX = {
+    version: 'stage35-camera-zoomfix',
+    fixes: ['edge-zoom-in-removed', 'same-camera-village-hunting',
+      'user-zoom-only']
+  };
+  if (typeof baseViewScale81 === 'function' &&
+      typeof CAMERA_ZOOM204 !== 'undefined') {
+    viewScale81 = function () {
+      return baseViewScale81() * CAMERA_ZOOM204.value;
+    };
+  }
+})();
+
+</script>
+<!--DEV-BADGE-START--><div id="dev-channel-badge" style="position:fixed;top:8px;left:8px;z-index:2147483647;pointer-events:none;background:rgba(180,30,30,.92);color:#fff;font:600 12px/1.4 system-ui,sans-serif;padding:4px 8px;border-radius:6px;letter-spacing:.04em">DEV v2.292-dev.1 6bd1d134</div><!--DEV-BADGE-END--></body></html>
