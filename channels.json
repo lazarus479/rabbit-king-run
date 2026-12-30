@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.2",
-    "md5": "157ade2e655564aa577c327019606ae3",
-    "bytes": 7001907,
-    "deployedAt": "2026-12-30T21:05+09:00",
+    "version": "v2.294-dev.3",
+    "md5": "3fe04ae44e97901a83620e985a697b84",
+    "bytes": 7002352,
+    "deployedAt": "2026-12-30T21:25+09:00",
     "path": "/dev/",
     "sourceCandidate": "fx46-integrate (stage45 landscape + HDR sky/soft shadow/motion blur/color grade/cobblestone)",
-    "shellMd5": "4e6b2282d4c9c4cbc9ff1c71b62a88e6",
-    "note": "fix: village-moongold plate fetched as split parts 1-5 (was 404 on assembled txt); index split into 4 parts + shell loader"
+    "shellMd5": "8260ec9a1e51c145f576bfd2c002e003",
+    "note": "fix: FX46 overlay opaque black rect in portrait (multiply->source-over, transparent canvas, resize redraw, glfx full-screen CSS); plate split-part loading kept; index split 4 parts + shell"
   }
 }
