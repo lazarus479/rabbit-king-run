@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.293-dev.1",
-    "md5": "837f5465a3edd4b8cf5862c3cc9cd14d",
-    "bytes": 6843441,
-    "deployedAt": "2026-12-30T15:04+09:00",
+    "version": "v2.294-dev.1",
+    "md5": "218d016fb30c823fb69dd9df3d08a920",
+    "bytes": 7001743,
+    "deployedAt": "2026-12-30T20:46+09:00",
     "path": "/dev/",
-    "sourceCandidate": "stage43-merged v2.293 sheathe+npc-life+imp fixes",
-    "shellMd5": "a8d2fd4e42655df924e2e0f2f1ef8f14",
-    "note": "index split into 3 parts + shell loader, village-moongold split 5 parts (MCP 413 limit); md5/bytes are reassembled index"
+    "sourceCandidate": "fx46-integrate (stage45 landscape + HDR sky/soft shadow/motion blur/color grade/cobblestone)",
+    "shellMd5": "23c8170ff28c90143ec2094abc4bc93f",
+    "note": "index split into 4 parts + shell loader (MCP 413 limit); md5/bytes are reassembled index incl DEV badge; pre-badge fx46 md5 711aaa4eabd66b4c5e239bda77cc1c2d"
   }
 }
