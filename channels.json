@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.4",
-    "md5": "e81e27113cbc8262ef9e4e1d3b521610",
-    "bytes": 7002644,
-    "deployedAt": "2026-12-30T21:35+09:00",
+    "version": "v2.294-dev.5",
+    "md5": "de245c55e26f1b922622509beb662808",
+    "bytes": 7006536,
+    "deployedAt": "2026-12-31T01:45+09:00",
     "path": "/dev/",
     "sourceCandidate": "fx46-integrate (stage45 landscape + HDR sky/soft shadow/motion blur/color grade/cobblestone)",
-    "shellMd5": "6ef9da3cf3801d94ddf5c2b6e80a8fa1",
-    "note": "fix: FX46 motion-blur streaks only during dash/skill cast (was showing during normal walking, rain-like); plate split-part loading kept; index split 4 parts + shell"
+    "shellMd5": "2994fd70cd67d8e922105f299b27f3ea",
+    "note": "fix: bag item detail compact bottom sheet + close button + grid scroll room (Jun 2026-12-31 inventory sheet covered items); motion-blur/plate fixes kept; index split 4 parts + shell"
   }
 }
