@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.5",
-    "md5": "de245c55e26f1b922622509beb662808",
-    "bytes": 7006536,
-    "deployedAt": "2026-12-31T01:45+09:00",
+    "version": "v2.294-dev.6",
+    "md5": "1caa8c28073ef581aa6b581973a32447",
+    "bytes": 7013195,
+    "deployedAt": "2026-12-31T02:30+09:00",
     "path": "/dev/",
     "sourceCandidate": "fx46-integrate (stage45 landscape + HDR sky/soft shadow/motion blur/color grade/cobblestone)",
-    "shellMd5": "2994fd70cd67d8e922105f299b27f3ea",
-    "note": "fix: bag item detail compact bottom sheet + close button + grid scroll room (Jun 2026-12-31 inventory sheet covered items); motion-blur/plate fixes kept; index split 4 parts + shell"
+    "shellMd5": "9dd94a37568c18b2037733e419cbafd6",
+    "note": "fix: weapon-holding character breakage - equip56 224 images integrated as whole slot patches (eq56 atlases), inventory+world QA; stable untouched"
   }
 }
