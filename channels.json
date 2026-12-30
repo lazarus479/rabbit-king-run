@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.292-dev.1",
-    "md5": "785c1a283eb10d18b5c923860248de9c",
-    "bytes": 6720379,
-    "deployedAt": "2026-12-30T10:07+09:00",
+    "version": "v2.293-dev.1",
+    "md5": "837f5465a3edd4b8cf5862c3cc9cd14d",
+    "bytes": 6843441,
+    "deployedAt": "2026-12-30T15:04+09:00",
     "path": "/dev/",
-    "sourceCandidate": "stage36-merged v2.292 free-move+south-hunt",
-    "shellMd5": "6e2107b3ee5637e551b019987c9725cc",
-    "note": "index split into 3 parts + shell loader, village-hires split 4 parts (MCP 413 limit); md5/bytes are reassembled index"
+    "sourceCandidate": "stage43-merged v2.293 sheathe+npc-life+imp fixes",
+    "shellMd5": "a8d2fd4e42655df924e2e0f2f1ef8f14",
+    "note": "index split into 3 parts + shell loader, village-moongold split 5 parts (MCP 413 limit); md5/bytes are reassembled index"
   }
 }
