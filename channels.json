@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.23",
-    "md5": "4b12fae2f7db2aebcda348a2b818d05e",
-    "bytes": 7154065,
-    "deployedAt": "2027-01-01T05:38+09:00",
+    "version": "v2.294-dev.25",
+    "md5": "f5b13c54afafc108441b4289d45125bc",
+    "bytes": 7163699,
+    "deployedAt": "2027-01-01T08:06+09:00",
     "path": "/dev/",
-    "sourceCandidate": "occ-fade-2026-12-31 (dev22 yt-gfx-hitfeel + wrist-fix merge + smooth occlusion fade)",
-    "shellMd5": "00f3e75ae6bb0275a7290c5c39597c27",
-    "note": "deploy-lock single deploy; smooth building/tree occlusion fade (FG painting slices + props), replay double-opacity removed; wrist pd atlases included; weapon near/far HOLD untouched; stable untouched"
+    "sourceCandidate": "haze-fix-2027-01-01 (dev23 + haze wash reduction + fig360 drag rotate + arm fix + skill perf)",
+    "shellMd5": "101608ad24c63ed1432accf2e01ddb08",
+    "note": "deploy-lock single deploy; stable untouched"
   }
 }
