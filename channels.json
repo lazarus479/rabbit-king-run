@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.19",
-    "md5": "3a005c3c8f1128486c7a9e4cee1add70",
-    "bytes": 7122985,
-    "deployedAt": "2026-12-31T21:25+09:00",
+    "version": "v2.294-dev.20",
+    "md5": "ec86ef01e2b4fab1619c221f231ad10e",
+    "bytes": 7124174,
+    "deployedAt": "2026-12-31T21:40+09:00",
     "path": "/dev/",
-    "sourceCandidate": "cand-merge-dev18-2026-12-31 (dev18 magenta-fix2 + skill-fx-all 18 + dedup-clean + armor-side union)",
-    "shellMd5": "ac1ce69185abb3d1fe8c189c3d02d2e9",
+    "sourceCandidate": "magenta-fix3-2026-12-31 (dev19 + pink line root fix + duplicate fist erase)",
+    "shellMd5": "3e5dbfc1701c67013e2d55ec20e9a395",
     "note": "deploy-lock single deploy; weapon near/far HOLD untouched; stable untouched"
   }
 }
