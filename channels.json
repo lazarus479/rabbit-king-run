@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.26",
-    "md5": "5990c793cee9a3ed1b3b3a2de8afe73b",
-    "bytes": 7166417,
-    "deployedAt": "2027-01-01T08:31+09:00",
+    "version": "v2.294-dev.27",
+    "md5": "29e17fcce7ac3b41e3358b7e7b825899",
+    "bytes": 7166460,
+    "deployedAt": "2027-01-01T08:50+09:00",
     "path": "/dev/",
-    "sourceCandidate": "title-dedup-2027-01-01 (dev25 + title maker dedup + side leg cross + hammer grip front + NPC 4dir walk + fig continuous 3D rotate)",
-    "shellMd5": "1ed50178327b610e0f58ebcd6efd9dea",
+    "sourceCandidate": "library-block-fix-2027-01-01 (dev26 + signpost hero collider removed, library road open)",
+    "shellMd5": "682309aa0884105052a6a27b3815d664",
     "note": "deploy-lock single deploy; stable untouched"
   }
 }
