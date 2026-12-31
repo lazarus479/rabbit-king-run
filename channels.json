@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.9",
-    "md5": "1540d1e249773e5e94c4fda5fd154e1f",
-    "bytes": 7025296,
-    "deployedAt": "2026-12-31T11:40+09:00",
+    "version": "v2.294-dev.11",
+    "md5": "05c1cd054c030ec16b92eba01c8bdfcb",
+    "bytes": 7035133,
+    "deployedAt": "2026-12-31T13:19+09:00",
     "path": "/dev/",
-    "sourceCandidate": "paperdoll-prod-2026-12-31 (dev.8 + paperdoll 56 layers, patch discarded)",
-    "shellMd5": "3fb3f92ccf9ee8db051ea6d8532b7e62",
-    "note": "paperdoll: 56 species frame-aligned layers, runtime composite base>armor>boots>amulet>helmet>weapon>shield, real walk4 frames; stable untouched"
+    "sourceCandidate": "meeting-exec-2026-12-31 (dev10 HUD+paperdoll + GoldenWave FX + ECON-C3)",
+    "shellMd5": "83a672eca99d67372d82c3e18a8f6101",
+    "note": "deploy-lock order single deploy; econ S1-S6 SQL prepared, client RPC flag off pending server apply; stable untouched"
   }
 }
