@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.13",
-    "md5": "61f0dd1d42d678cd86e8ebf7e8aa0d38",
-    "bytes": 7050477,
-    "deployedAt": "2026-12-31T20:38+09:00",
+    "version": "v2.294-dev.14",
+    "md5": "e1314513225aa27523048330e2e94fb8",
+    "bytes": 7052107,
+    "deployedAt": "2026-12-31T20:50+09:00",
     "path": "/dev/",
-    "sourceCandidate": "econ-dev12-2026-12-31 candidate (dev11+econ C1/C2/C4/C5 + RPC flag on, contract fixes); dev.12 tag was reserved by parallel work",
-    "shellMd5": "5e243c544cc17ff1412bfaebd7f19759",
-    "note": "deploy-lock single deploy; econ S1-S6 SQL applied+verified; RPC flag on; stable untouched"
+    "sourceCandidate": "magenta-fix-2026-12-31 (dev13 econ + SIDEWALK restore + magenta despill + cleaned atlases)",
+    "shellMd5": "f4ff00d98adfd90d080d250083ae9485",
+    "note": "deploy-lock single deploy; pink fringe removed; side walk restored (dev13 had lost it); stable untouched"
   }
 }
