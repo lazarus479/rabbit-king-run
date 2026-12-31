@@ -19153,7 +19153,7 @@ var atlases=[null,null,null,null],ready=false,loading=false,cache={};
 function load(){
  if(loading||ready)return;loading=true;
  var ps=[0,1,2,3].map(function(i){
-  return fetch('pd/atlas'+i+'.webp.txt?v=294dev15').then(function(r){if(!r.ok)throw new Error('pd atlas'+i);return r.text()})
+  return fetch('pd/atlas'+i+'.webp.txt?v=294dev17').then(function(r){if(!r.ok)throw new Error('pd atlas'+i);return r.text()})
   .then(function(t){return new Promise(function(res,rej){var im=new Image();
    im.onload=function(){atlases[i]=im;res()};im.onerror=rej;
    im.src='data:image/webp;base64,'+t.trim()})})});
