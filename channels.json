@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.6",
-    "md5": "1caa8c28073ef581aa6b581973a32447",
-    "bytes": 7013195,
-    "deployedAt": "2026-12-31T02:30+09:00",
+    "version": "v2.294-dev.7",
+    "md5": "b89e0cd519fc90a67f12f3727c4bdbc9",
+    "bytes": 7026135,
+    "deployedAt": "2026-12-31T11:18+09:00",
     "path": "/dev/",
-    "sourceCandidate": "fx46-integrate (stage45 landscape + HDR sky/soft shadow/motion blur/color grade/cobblestone)",
-    "shellMd5": "9dd94a37568c18b2037733e419cbafd6",
-    "note": "fix: weapon-holding character breakage - equip56 224 images integrated as whole slot patches (eq56 atlases), inventory+world QA; stable untouched"
+    "sourceCandidate": "i18n-title-fix-2026-12-31 (fx46-integrate dev.6 + language 100% + main-screen simple redesign)",
+    "shellMd5": "edaeb116640e46aa0c1302b27493ed46",
+    "note": "fix: language switch left Korean PLAY/guest/best/ticker (reverse-translation safety net + force refresh); main screen simplified - title wraps never clipped, PLAY/Settings/Account only, record+SOM small, kingdom fold/stage selector off main, sign-out/version overlap removed, portrait+landscape QA; stable untouched"
   }
 }
