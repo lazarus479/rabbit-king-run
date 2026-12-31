@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.12",
-    "md5": "3dd50708c95aa4632819b95cc1ee716a",
-    "bytes": 7036060,
-    "deployedAt": "2026-12-31T20:36+09:00",
+    "version": "v2.294-dev.13",
+    "md5": "61f0dd1d42d678cd86e8ebf7e8aa0d38",
+    "bytes": 7050477,
+    "deployedAt": "2026-12-31T20:38+09:00",
     "path": "/dev/",
-    "sourceCandidate": "side-walk-fix-2026-12-31 (dev11 + SIDEWALK passing pose)",
-    "shellMd5": "4a28a0e037ae8cfaee6de4b4e2e0e49f",
-    "note": "deploy-lock single deploy; side walk passing pose; econ client candidate must reapply patch.py; stable untouched"
+    "sourceCandidate": "econ-dev12-2026-12-31 candidate (dev11+econ C1/C2/C4/C5 + RPC flag on, contract fixes); dev.12 tag was reserved by parallel work",
+    "shellMd5": "5e243c544cc17ff1412bfaebd7f19759",
+    "note": "deploy-lock single deploy; econ S1-S6 SQL applied+verified; RPC flag on; stable untouched"
   }
 }
