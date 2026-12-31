@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.15",
-    "md5": "41fcc517f50d77815450df45c57f8b5e",
-    "bytes": 7054745,
-    "deployedAt": "2026-12-31T20:59+09:00",
+    "version": "v2.294-dev.16",
+    "md5": "dde31a333256ad3481c66f010e1062e7",
+    "bytes": 7075617,
+    "deployedAt": "2026-12-31T21:05+09:00",
     "path": "/dev/",
-    "sourceCandidate": "armor9-fix-2026-12-31 (dev14 + ARMOR9 armor-over-weapon masked reapply)",
-    "shellMd5": "e9efb73b11536a0e5973b6701719559f",
-    "note": "deploy-lock single deploy; armor 9 side-view fixed; stable untouched"
+    "sourceCandidate": "jun-audit-merge-2026-12-31 (dev15 armor9 + CAND20261231 jun-audit overlay patch)",
+    "shellMd5": "c85940e2287c9afd016d169dc39fdcfc",
+    "note": "deploy-lock single deploy; nickname/chat/friends/title/mount/auto-hunt/auto-potion/XP-hide/season banner; server SQL 05 NOT applied (awaiting Jun approval); stable untouched"
   }
 }
