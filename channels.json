@@ -8,12 +8,12 @@
   },
   "dev": {
     "version": "v2.294-dev.9",
-    "md5": "7e327983dc98ced91cabaf7bb1e63542",
-    "bytes": 7028696,
-    "deployedAt": "2026-12-31T11:50+09:00",
+    "md5": "1540d1e249773e5e94c4fda5fd154e1f",
+    "bytes": 7025296,
+    "deployedAt": "2026-12-31T11:40+09:00",
     "path": "/dev/",
-    "sourceCandidate": "hud-menu-fix-2026-12-31 (dev.8 + P0-1 menu disappearance fix)",
+    "sourceCandidate": "paperdoll-prod-2026-12-31 (dev.8 + paperdoll 56 layers, patch discarded)",
     "shellMd5": "3fb3f92ccf9ee8db051ea6d8532b7e62",
-    "note": "fix P0-1: menu buttons vanished mid-game - overlayOn/panelOn scattered class toggles removed, single syncHudVisibility() derives HUD from actual overlay DOM (cards/result/pause/panel/settings), self-healing; portrait+landscape regression QA pass; stable untouched"
+    "note": "paperdoll: 56 species frame-aligned layers, runtime composite base>armor>boots>amulet>helmet>weapon>shield, real walk4 frames; stable untouched"
   }
 }
