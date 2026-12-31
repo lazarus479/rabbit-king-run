@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.17",
-    "md5": "0b4120e462a0408eb997a79ae355a0fa",
-    "bytes": 7075617,
-    "deployedAt": "2026-12-31T21:12+09:00",
+    "version": "v2.294-dev.18",
+    "md5": "faf195dd36a073af8121fb284654aad5",
+    "bytes": 7076633,
+    "deployedAt": "2026-12-31T21:18+09:00",
     "path": "/dev/",
-    "sourceCandidate": "color-fill-fix-2026-12-31 (dev16 jun-audit + solid-fill layers v4 atlases)",
-    "shellMd5": "08e47c4fbd59b01e013edbc7c8a30a57",
-    "note": "deploy-lock single deploy; leg/robe color fill fixed all 56; stable untouched"
+    "sourceCandidate": "magenta-fix2-2026-12-31 (dev17 + sheetCell despill all paths + cleaned layers q98 atlas)",
+    "shellMd5": "2dae08a64d9365379c9934bd0e1e726d",
+    "note": "deploy-lock single deploy; pink fringe root fix; stable untouched"
   }
 }
