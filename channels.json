@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.16",
-    "md5": "dde31a333256ad3481c66f010e1062e7",
+    "version": "v2.294-dev.17",
+    "md5": "0b4120e462a0408eb997a79ae355a0fa",
     "bytes": 7075617,
-    "deployedAt": "2026-12-31T21:05+09:00",
+    "deployedAt": "2026-12-31T21:12+09:00",
     "path": "/dev/",
-    "sourceCandidate": "jun-audit-merge-2026-12-31 (dev15 armor9 + CAND20261231 jun-audit overlay patch)",
-    "shellMd5": "c85940e2287c9afd016d169dc39fdcfc",
-    "note": "deploy-lock single deploy; nickname/chat/friends/title/mount/auto-hunt/auto-potion/XP-hide/season banner; server SQL 05 NOT applied (awaiting Jun approval); stable untouched"
+    "sourceCandidate": "color-fill-fix-2026-12-31 (dev16 jun-audit + solid-fill layers v4 atlases)",
+    "shellMd5": "08e47c4fbd59b01e013edbc7c8a30a57",
+    "note": "deploy-lock single deploy; leg/robe color fill fixed all 56; stable untouched"
   }
 }
