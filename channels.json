@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.7",
-    "md5": "b89e0cd519fc90a67f12f3727c4bdbc9",
-    "bytes": 7026135,
-    "deployedAt": "2026-12-31T11:18+09:00",
+    "version": "v2.294-dev.9",
+    "md5": "7e327983dc98ced91cabaf7bb1e63542",
+    "bytes": 7028696,
+    "deployedAt": "2026-12-31T11:50+09:00",
     "path": "/dev/",
-    "sourceCandidate": "i18n-title-fix-2026-12-31 (fx46-integrate dev.6 + language 100% + main-screen simple redesign)",
-    "shellMd5": "edaeb116640e46aa0c1302b27493ed46",
-    "note": "fix: language switch left Korean PLAY/guest/best/ticker (reverse-translation safety net + force refresh); main screen simplified - title wraps never clipped, PLAY/Settings/Account only, record+SOM small, kingdom fold/stage selector off main, sign-out/version overlap removed, portrait+landscape QA; stable untouched"
+    "sourceCandidate": "hud-menu-fix-2026-12-31 (dev.8 + P0-1 menu disappearance fix)",
+    "shellMd5": "3fb3f92ccf9ee8db051ea6d8532b7e62",
+    "note": "fix P0-1: menu buttons vanished mid-game - overlayOn/panelOn scattered class toggles removed, single syncHudVisibility() derives HUD from actual overlay DOM (cards/result/pause/panel/settings), self-healing; portrait+landscape regression QA pass; stable untouched"
   }
 }
