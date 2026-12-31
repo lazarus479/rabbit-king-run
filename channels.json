@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.25",
-    "md5": "f5b13c54afafc108441b4289d45125bc",
-    "bytes": 7163699,
-    "deployedAt": "2027-01-01T08:06+09:00",
+    "version": "v2.294-dev.26",
+    "md5": "5990c793cee9a3ed1b3b3a2de8afe73b",
+    "bytes": 7166417,
+    "deployedAt": "2027-01-01T08:31+09:00",
     "path": "/dev/",
-    "sourceCandidate": "haze-fix-2027-01-01 (dev23 + haze wash reduction + fig360 drag rotate + arm fix + skill perf)",
-    "shellMd5": "101608ad24c63ed1432accf2e01ddb08",
+    "sourceCandidate": "title-dedup-2027-01-01 (dev25 + title maker dedup + side leg cross + hammer grip front + NPC 4dir walk + fig continuous 3D rotate)",
+    "shellMd5": "1ed50178327b610e0f58ebcd6efd9dea",
     "note": "deploy-lock single deploy; stable untouched"
   }
 }
