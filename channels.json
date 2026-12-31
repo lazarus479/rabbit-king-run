@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.11",
-    "md5": "05c1cd054c030ec16b92eba01c8bdfcb",
-    "bytes": 7035133,
-    "deployedAt": "2026-12-31T13:19+09:00",
+    "version": "v2.294-dev.12",
+    "md5": "3dd50708c95aa4632819b95cc1ee716a",
+    "bytes": 7036060,
+    "deployedAt": "2026-12-31T20:36+09:00",
     "path": "/dev/",
-    "sourceCandidate": "meeting-exec-2026-12-31 (dev10 HUD+paperdoll + GoldenWave FX + ECON-C3)",
-    "shellMd5": "83a672eca99d67372d82c3e18a8f6101",
-    "note": "deploy-lock order single deploy; econ S1-S6 SQL prepared, client RPC flag off pending server apply; stable untouched"
+    "sourceCandidate": "side-walk-fix-2026-12-31 (dev11 + SIDEWALK passing pose)",
+    "shellMd5": "4a28a0e037ae8cfaee6de4b4e2e0e49f",
+    "note": "deploy-lock single deploy; side walk passing pose; econ client candidate must reapply patch.py; stable untouched"
   }
 }
