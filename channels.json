@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.18",
-    "md5": "faf195dd36a073af8121fb284654aad5",
-    "bytes": 7076633,
-    "deployedAt": "2026-12-31T21:18+09:00",
+    "version": "v2.294-dev.19",
+    "md5": "3a005c3c8f1128486c7a9e4cee1add70",
+    "bytes": 7122985,
+    "deployedAt": "2026-12-31T21:25+09:00",
     "path": "/dev/",
-    "sourceCandidate": "magenta-fix2-2026-12-31 (dev17 + sheetCell despill all paths + cleaned layers q98 atlas)",
-    "shellMd5": "2dae08a64d9365379c9934bd0e1e726d",
-    "note": "deploy-lock single deploy; pink fringe root fix; stable untouched"
+    "sourceCandidate": "cand-merge-dev18-2026-12-31 (dev18 magenta-fix2 + skill-fx-all 18 + dedup-clean + armor-side union)",
+    "shellMd5": "ac1ce69185abb3d1fe8c189c3d02d2e9",
+    "note": "deploy-lock single deploy; weapon near/far HOLD untouched; stable untouched"
   }
 }
