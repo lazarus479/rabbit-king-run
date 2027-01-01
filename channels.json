@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.29",
-    "md5": "e4e050fb445853fd42973776fa93623b",
-    "bytes": 7182356,
-    "deployedAt": "2027-01-01T13:17+09:00",
+    "version": "v2.294-dev.30",
+    "md5": "71ce841db7d94625ef2799ef5924ba94",
+    "bytes": 7195737,
+    "deployedAt": "2027-01-01T14:10+09:00",
     "path": "/dev/",
-    "sourceCandidate": "side-arm-struct-2027-01-01 SIDEARM29 + news-wire-2027-01-01 NEWSWIRE (dev28 base)",
-    "shellMd5": "3aca451fdb66bc3e2a695ebf75222167",
+    "sourceCandidate": "dev29 SIDEARM29+NEWSWIRE + FRONTARM30 + SIDEARM31 side ownership + SIDEARM30 smudge finish (transparent slit fill, luminance texture)",
+    "shellMd5": "9def76cec6e0e1a9bc9742bcaa76bd46",
     "note": "deploy-lock single deploy; stable untouched"
   }
 }
