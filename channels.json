@@ -7,13 +7,13 @@
     "path": "/"
   },
   "dev": {
-    "version": "v2.294-dev.27",
-    "md5": "29e17fcce7ac3b41e3358b7e7b825899",
-    "bytes": 7166460,
-    "deployedAt": "2027-01-01T08:50+09:00",
+    "version": "v2.294-dev.28",
+    "md5": "539c7474ddccf826c0a064ddd431117c",
+    "bytes": 7171993,
+    "deployedAt": "2027-01-01T11:08+09:00",
     "path": "/dev/",
-    "sourceCandidate": "library-block-fix-2027-01-01 (dev26 + signpost hero collider removed, library road open)",
-    "shellMd5": "682309aa0884105052a6a27b3815d664",
+    "sourceCandidate": "side-arm-fix-2027-01-01 (dev27 + side three-arm fix SIDEARM28)",
+    "shellMd5": "e74f77f576909c9acb239e6975b5406f",
     "note": "deploy-lock single deploy; stable untouched"
   }
 }
